@@ -1,0 +1,139 @@
+{
+  "record_type": "contributor_runtime_observations",
+  "classification": "Batched decode throughput and resident-memory readings from one AMD Strix Halo mini PC. One machine; not a universal fit, capacity, calibration or performance claim.",
+  "status": "contributor_reported_execution",
+  "evidence_disposition": "unverified_contributor_report",
+  "device": {
+    "system": "Minisforum MS-S1 MAX",
+    "processor": "AMD Ryzen AI Max+ 395",
+    "gpu": "Radeon 8060S (gfx1151), integrated",
+    "memory": "128 GB unified system memory, shared by CPU and GPU; not dedicated VRAM",
+    "backend": "Vulkan (RADV)",
+    "source": "contributor statement; the captures do not contain a device readout"
+  },
+  "batched_decode": {
+    "engine": "llama.cpp commit c06f84160 (local build number 11427), llama-batched-bench",
+    "model": "Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (GGUF, two shards)",
+    "flags": "-c 16384 -npp 512 -ntg 128 -npl 1,4,8,9,12,16 -kvu -fa on -ngl 999",
+    "started_utc": "2026-10-06T02:00:15Z",
+    "unit": "aggregate decode tokens/s by number of parallel sequences",
+    "repeats": {
+      "bb-1": {
+        "1": 28.18,
+        "4": 64.75,
+        "8": 78.29,
+        "9": 28.37,
+        "12": 36.65,
+        "16": 46.63
+      },
+      "bb-2": {
+        "1": 28.08,
+        "4": 64.77,
+        "8": 78.2,
+        "9": 28.39,
+        "12": 36.61,
+        "16": 46.71
+      },
+      "bb-3": {
+        "1": 28.32,
+        "4": 64.61,
+        "8": 78.23,
+        "9": 28.33,
+        "12": 36.7,
+        "16": 46.65
+      }
+    },
+    "lowest_mem_available_gib": {
+      "bb-1": 41.91,
+      "bb-2": 41.93,
+      "bb-3": 41.94
+    },
+    "evidence_ids": [
+      "strix-halo-batched-bench-runlog",
+      "strix-halo-batched-bench-summary"
+    ]
+  },
+  "resident_memory": {
+    "engine": "llama.cpp; build 12156 (commit 45b6604b2) is a contributor statement, not in the capture",
+    "method": "System counters read after load with one model resident; not allocator allocated/reserved peaks. MemAvailable counts page cache as available.",
+    "unit": "GiB as reported",
+    "readings": [
+      {
+        "state": "start",
+        "utc": "2026-11-26T22:41:06Z",
+        "gtt_used_gib": 49.37,
+        "mem_available_gib": 66.61
+      },
+      {
+        "state": "no model loaded",
+        "utc": "2026-11-26T22:41:21Z",
+        "gtt_used_gib": 0.02,
+        "mem_available_gib": 116.5
+      },
+      {
+        "state": "Qwen3-Coder-30B-A3B-Instruct-Q6_K loaded",
+        "utc": "2026-11-26T22:41:56Z",
+        "gtt_used_gib": 47.34,
+        "mem_available_gib": 68.91
+      },
+      {
+        "state": "Qwen3-Coder-30B-A3B-Instruct-Q6_K unloaded",
+        "utc": "2026-11-26T22:42:11Z",
+        "gtt_used_gib": 0.02,
+        "mem_available_gib": 116.56
+      },
+      {
+        "state": "Qwen3.8-27B-UD-IQ4_XS loaded",
+        "utc": "2026-11-26T22:42:36Z",
+        "gtt_used_gib": 18.12,
+        "mem_available_gib": 98.2
+      },
+      {
+        "state": "Qwen3.8-27B-UD-IQ4_XS unloaded",
+        "utc": "2026-11-26T22:42:52Z",
+        "gtt_used_gib": 0.02,
+        "mem_available_gib": 116.49
+      },
+      {
+        "state": "Qwen3-Coder-Next-UD-Q4_K_XL loaded",
+        "utc": "2026-11-26T22:44:12Z",
+        "gtt_used_gib": 71.86,
+        "mem_available_gib": 45.01
+      },
+      {
+        "state": "Qwen3-Coder-Next-UD-Q4_K_XL unloaded",
+        "utc": "2026-11-26T22:44:27Z",
+        "gtt_used_gib": 0.02,
+        "mem_available_gib": 117.33
+      },
+      {
+        "state": "house model back",
+        "utc": "2026-11-26T22:45:02Z",
+        "gtt_used_gib": 49.36,
+        "mem_available_gib": 67.46
+      }
+    ],
+    "evidence_ids": [
+      "strix-halo-model-memory"
+    ]
+  },
+  "sha256": {
+    "strix-halo-batched-bench-runlog": "046fc4a30bdf36ddd6d9c8927026bea4c10b796a2d7cdcb642016fad7af66f7b",
+    "strix-halo-batched-bench-summary": "c4c08244dde2359c8bd94a87b2b4d6495c809064dc0c7d1276f9b05f0eaa4fc8",
+    "strix-halo-model-memory": "efecd0d782af3dc132c05fcfe24b3546a1d762e99cd3f8426e05f0703182af31"
+  },
+  "missing_for_admission": [
+    "engine binary hashes",
+    "model, config and tokenizer revisions and hashes",
+    "original llama-batched-bench stdout",
+    "whole-runtime peak allocated and reserved memory with repetitions",
+    "context, slot and KV settings of the memory readings",
+    "matched estimator results"
+  ],
+  "does_not_establish": [
+    "a ResourceEstimate",
+    "calibration or an MR-09 pair",
+    "dedicated VRAM",
+    "behaviour of other models, builds or backends"
+  ]
+}
