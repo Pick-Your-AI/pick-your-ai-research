@@ -4,6 +4,6 @@
   "version": "commit bd45ec58e659904c21795fffcadf607c20042e50",
   "sha256": "c4c08244dde2359c8bd94a87b2b4d6495c809064dc0c7d1276f9b05f0eaa4fc8",
   "access": "Public, no authentication. HTTPS GET of a commit-pinned raw URL in the contributor's repository AIalliAI/strix-halo-evidence. Downloaded back on 2026-12-03; SHA-256 matched.",
-  "description": "Aggregate decode tokens/s at 1, 4, 8, 9, 12 and 16 sequences for three repeats, parsed by the contributor from llama-batched-bench output that is not published. 410 bytes.",
+  "description": "Aggregate decode tokens/s at 1, 4, 8, 9, 12 and 16 sequences for three repeats, parsed by the contributor from the output in strix-halo-batched-bench-stdout-1 to -3. 410 bytes.",
   "rights": "CC0 1.0 Universal dedication by the contributor: https://github.com/AIalliAI/strix-halo-evidence/blob/bd45ec58e659904c21795fffcadf607c20042e50/LICENSE"
 }

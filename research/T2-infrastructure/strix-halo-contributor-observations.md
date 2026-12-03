@@ -26,6 +26,10 @@ memory, not dedicated VRAM.
 
 Manifests: [run log](../../evidence/strix-halo-batched-bench-runlog.json),
 [summary](../../evidence/strix-halo-batched-bench-summary.json),
+raw output [1](../../evidence/strix-halo-batched-bench-stdout-1.json),
+[2](../../evidence/strix-halo-batched-bench-stdout-2.json),
+[3](../../evidence/strix-halo-batched-bench-stdout-3.json),
+[binary and model hashes](../../evidence/strix-halo-batched-bench-hashes.json) (read after the run),
 [memory readings](../../evidence/strix-halo-model-memory.json). Contributor-published, CC0.
 
 ## Disposition

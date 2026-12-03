@@ -1,0 +1,9 @@
+{
+  "id": "strix-halo-batched-bench-stdout-1",
+  "uri": "https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-20261006T020015Z.bb-1.out",
+  "version": "commit 2d8d3f593868ee198425772ffccb3545a592c99b",
+  "sha256": "bcb7d36ed10e44e2d61aa3d7a7d7605da15beb1314acc88f68d4146dc8c7eba6",
+  "access": "Public, no authentication. HTTPS GET of a commit-pinned raw URL in the contributor's repository AIalliAI/strix-halo-evidence. Downloaded back on 2026-12-03; SHA-256 matched.",
+  "description": "Raw llama-batched-bench stdout of repeat bb-1, unchanged. 993 bytes.",
+  "rights": "CC0 1.0 Universal dedication by the contributor: https://github.com/AIalliAI/strix-halo-evidence/blob/2d8d3f593868ee198425772ffccb3545a592c99b/LICENSE"
+}

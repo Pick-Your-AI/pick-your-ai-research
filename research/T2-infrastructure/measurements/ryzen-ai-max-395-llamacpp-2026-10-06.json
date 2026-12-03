@@ -50,8 +50,14 @@
     },
     "evidence_ids": [
       "strix-halo-batched-bench-runlog",
-      "strix-halo-batched-bench-summary"
-    ]
+      "strix-halo-batched-bench-summary",
+      "strix-halo-batched-bench-stdout-1",
+      "strix-halo-batched-bench-stdout-2",
+      "strix-halo-batched-bench-stdout-3",
+      "strix-halo-batched-bench-hashes"
+    ],
+    "model_source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF at ed59f92082b1e93c0e96d60a8b11aab089b52f09, folder IQ3_S",
+    "hash_scope": "Binary and shard hashes were read on 2026-12-03, after the run; none was recorded at run time."
   },
   "resident_memory": {
     "engine": "llama.cpp; build 12156 (commit 45b6604b2) is a contributor statement, not in the capture",
@@ -120,15 +126,19 @@
   "sha256": {
     "strix-halo-batched-bench-runlog": "046fc4a30bdf36ddd6d9c8927026bea4c10b796a2d7cdcb642016fad7af66f7b",
     "strix-halo-batched-bench-summary": "c4c08244dde2359c8bd94a87b2b4d6495c809064dc0c7d1276f9b05f0eaa4fc8",
-    "strix-halo-model-memory": "efecd0d782af3dc132c05fcfe24b3546a1d762e99cd3f8426e05f0703182af31"
+    "strix-halo-model-memory": "efecd0d782af3dc132c05fcfe24b3546a1d762e99cd3f8426e05f0703182af31",
+    "strix-halo-batched-bench-stdout-1": "bcb7d36ed10e44e2d61aa3d7a7d7605da15beb1314acc88f68d4146dc8c7eba6",
+    "strix-halo-batched-bench-stdout-2": "ceed6058734908c88e8c12f81044d47d9fa22889a18893d0e55cede630b7b73d",
+    "strix-halo-batched-bench-stdout-3": "86c3a07dc7ed9acbdaef57c868c7a30c404944edb326865bc42cbee6682e94c3",
+    "strix-halo-batched-bench-hashes": "236bff239fe2fd8e261f71924e363a91a0866161a65077a7d27570cf8968cacc"
   },
   "missing_for_admission": [
-    "engine binary hashes",
-    "model, config and tokenizer revisions and hashes",
-    "original llama-batched-bench stdout",
+    "engine binary hashes recorded at run time; engine binary hashes for the memory readings",
+    "model hashes for the memory readings; separate config and tokenizer hashes",
     "whole-runtime peak allocated and reserved memory with repetitions",
     "context, slot and KV settings of the memory readings",
-    "matched estimator results"
+    "matched estimator results",
+    "kernel and driver versions in the captures"
   ],
   "does_not_establish": [
     "a ResourceEstimate",
