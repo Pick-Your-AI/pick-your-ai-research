@@ -13,11 +13,11 @@ pricebook, rule or schema files, and it changes no shared records.
 
 ## Scope and timing boundary
 
-- **Event window.** CES 2027 runs Jan. 6–9, 2027 ([S12](#evidence)), after this note's access date. The CES 2027
-  exhibitor directory loads, but its fetched text was a preview shell with no exhibitor listings ([S13](#evidence)).
-  No CES 2027 hardware announcement could be checked. This shortlist therefore uses the **CES 2026** (Jan. 5, 2026)
-  primary announcements, which are the most recent CES hardware evidence available. Re-run the shortlist against the
-  CES 2027 directory and press releases after the show.
+- **Event window.** CES 2027 runs Jan. 6–9, 2027 ([S12](#evidence)). The directory landing page
+  was a preview shell ([S13](#evidence)). Direct CES 2027 profiles confirm listings for AMD, Intel
+  and Qualcomm ([S14–S16](#evidence)). Their profiles do not specify the candidate hardware
+  below. NVIDIA's profile in search was for 2026, so its 2027 listing remains unverified.
+  The hardware shortlist starts from CES 2026 announcements and checks dated follow-ups.
 - **Hardware only.** Application evidence goes to Applications #77, and agent-runtime evidence goes to Cloud Agents,
   as #528 directs. Neither is covered here.
 - **Evidence grade.** Every fact below is a **vendor announcement or claim**: it was read against the cited
@@ -34,12 +34,12 @@ These are priority candidates for follow-up, not endorsements or user selections
 
 | # | Candidate (exact name as published) | Category / likely kind | Publisher claims (verbatim where quoted) | Availability as published | Price as published | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| C1 | NVIDIA DGX Spark (GB10), plus partner GB10 systems | Desktop system → `accelerator` (+ on-prem host example) | up to 2.6x performance gain on large models since launch; llama.cpp "35% performance uplift on average"; "100-billion-parameter models on DGX Spark" | "available now" from Acer, Amazon, ASUS, Dell, GIGABYTE, HP, Lenovo, Micro Center, MSI, PNY (Jan. 2026) | Not stated in CES source | S2 |
-| C2 | NVIDIA DGX Station (GB300 Grace Blackwell Ultra superchip) | Deskside system → `accelerator` | "775GB of coherent memory with FP4 precision"; "1-trillion-parameter models on DGX Station" | Partners ASUS, Boxx, Dell, GIGABYTE, HP, MSI, Supermicro "starting in spring 2026". The same page also says "later this year" | Not stated | S2 |
+| C1 | NVIDIA DGX Spark (GB10), plus partner GB10 systems | Desktop system with GB10 candidate → `accelerator` (chip) and on-prem host evidence | up to 2.6x performance gain on large models since launch; a 35% average improvement for llama.cpp; support claimed for 100-billion-parameter models | "available now" from Acer, Amazon, ASUS, Dell, GIGABYTE, HP, Lenovo, Micro Center, MSI, PNY (Jan. 2026) | Not stated in CES source | S2 |
+| C2 | NVIDIA DGX Station (GB300 Grace Blackwell Ultra superchip) | Deskside system with GB300 candidate → `accelerator` (chip) | 775 GB coherent memory and FP4 support. NVIDIA claims the system can run models with up to one trillion parameters. | Partners ASUS, Boxx, Dell, GIGABYTE, HP, MSI, Supermicro "starting in spring 2026". The same page also says "later this year" | Not stated | S2 |
 | C3 | NVIDIA Jetson T4000 module | Edge module → `accelerator` | "1,200 FP4 TFLOPS and 64GB of memory", "configurable 70-watt envelope" | "now available" (Jan. 5, 2026) | "$1,999 at 1,000-unit volume" (volume list price, not a retail or single-unit quote) | S3 |
 | C4 | NVIDIA Vera Rubin NVL72 / HGX Rubin NVL8 (Rubin GPU) | Datacenter rack/board → `accelerator`; cloud instances → `compute_profile` | Rubin GPU "50 petaflops of NVFP4 compute for AI inference"; "3.6TB/s" NVLink per GPU; HBM capacity not stated | "available from partners the second half of 2026" (Jan.). Later: "Production shipments … set to begin starting this fall" (May 31, 2026) | Not stated | S1, S4 |
 | C5 | AMD Ryzen AI Max+ 392 and 388 | APU (unified memory) → `accelerator` | 50 NPU TOPS each; Radeon 8060S; 45–120W cTDP; 392 = 12C/24T, 388 = 8C/16T. Release 1272 says the Max+ series "supports models of up to 128-billion-parameters with 128GB unified memory" | "beginning Q1 2026" from Acer and ASUS | Not stated | S5, S6 |
-| C6 | AMD Ryzen AI Halo (developer platform) | Developer mini-PC → `accelerator` | "up to 128GB of unified memory", "up to 60 TFLOPS" RDNA 3.5; "up to 200 billion parameter models"; Windows and Linux | "planned for introduction in the second quarter of 2026" | Not stated | S5, S6 |
+| C6 | AMD Ryzen AI Halo (developer platform) | Developer mini-PC → `accelerator` | up to 128 GB unified memory and 60 TFLOPS on RDNA 3.5. AMD claimed support for models with up to 200 billion parameters.; Windows and Linux | Q2 2026 initially planned. AMD announced shipments via Micro Center in July 2026 and specifies the Max+ 395 configuration for its original US developer platform. Current stock unverified | Not stated in the launch announcement | S5, S6, S9, S10 |
 | C7 | AMD Ryzen AI 400 / PRO 400 Series | Laptop APU NPU → `accelerator` | "up to 60 TOPS of NPU AI compute" (HX 475 / HX PRO 475); 55 TOPS (HX 470); 50 TOPS for other models; ROCm 7.2 announced as "upcoming" | Systems "beginning Q1 2026" (Acer, ASUS, Dell, HP, GIGABYTE, Lenovo); desktops "later in Q2 2026" | Not stated | S5, S6 |
 | C8 | Intel Core Ultra Series 3 (incl. Core Ultra X9 / X7; footnote SKU X9 388H) | Laptop/edge SoC NPU → `accelerator` | "up to 16 CPU cores, 12 Xe-cores and 50 NPU TOPS" (top SKUs); edge parts "certified for embedded and industrial use cases" | Pre-orders Jan. 6, 2026; "available globally starting Jan. 27, 2026"; edge systems "starting Q1 2026" | Not stated | S7 |
 | C9 | Qualcomm Snapdragon X2 Plus | Laptop SoC NPU → `accelerator` | Hexagon NPU "80 TOPS"; 3rd Gen Oryon CPU; core count not stated on the release | "select devices from leading OEMs available for purchase in 1H26" | Not stated | S8 |
@@ -58,8 +58,8 @@ until there are documented specifications.
 | C2 | Shipment date conflict on the same page ("spring 2026" vs "later this year"); whether shipments began; price |
 | C3 | Single-unit / dev-kit price; JetPack/CUDA version pairing; memory bandwidth |
 | C4 | HBM capacity and bandwidth per GPU; whether production shipments started after May 31, 2026; per-hour cloud rates |
-| C5 | Supported model claim conflict: "128-billion-parameters" (S6) vs Halo "200 billion" (S5); ROCm support status for these SKUs |
-| C6 | Shipped configuration and price. A later AMD retail page ([S9](#evidence)) timed out twice and was **not read**. Search snippets suggest later Halo revisions (Max+ 395, PRO 495), but none of this is recorded as fact |
+| C5 | Reproducible model support and ROCm compatibility for the 392/388 SKUs. The Halo platform claims describe a separate configuration |
+| C6 | Current stock and exact regional pricing. AMD announced Micro Center shipment in July ([S9](#evidence)) and identifies the Max+ 395 developer platform ([S10](#evidence)). Later PRO 495 variants are distinct configurations and require separate evidence. |
 | C7 | Which local-LLM runtimes use the NPU vs GPU; ROCm 7.2 release status after January |
 | C8 | Memory capacity/bandwidth; NPU runtime support for LLM engines in the catalog |
 | C9 | Core counts and memory type (not in the release body); runtime support for catalog engines on Windows on Arm |
@@ -83,8 +83,7 @@ records and notes it relates to. It does not edit, extend or supersede any of th
 
 ## Evidence
 
-All sources were accessed on 2026-12-03 and read with an automated page fetch. The quotes were checked against the
-fetched text. Grade: vendor announcement/claim (`unverified`).
+Sources accessed 2026-12-03. Product specifications and availability statements carry the vendor-claim grade (`unverified`). The CES directory establishes organizer listings for companies.
 
 | ID | Publisher and URL | Published | Notes / limitations |
 | --- | --- | --- | --- |
@@ -93,12 +92,16 @@ fetched text. Grade: vendor announcement/claim (`unverified`).
 | S3 | NVIDIA Investor Relations, [Physical AI models / Jetson T4000 release](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Releases-New-Physical-AI-Models-as-Global-Partners-Unveil-Next-Generation-Robots/default.aspx) | 2026-01-05 | Price is a 1,000-unit volume figure |
 | S4 | NVIDIA Investor Relations, [Vera Rubin ramps into full production](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Vera-Rubin-Ramps-Into-Full-Production-to-Power-Agentic-AI-Factories-Worldwide/default.aspx) | 2026-05-31 | Post-CES timing update; "this fall" only, no month |
 | S5 | AMD Investor Relations, [CES 2026 client/graphics/ROCm release (1270)](https://ir.amd.com/news-events/press-releases/detail/1270/amd-expands-ai-leadership-across-client-graphics-and-software-with-new-ryzen-ryzen-ai-and-amd-rocm-announcements-at-ces-2026) | 2026-01-05 | Forward-looking statements; ROCm 7.2 described as upcoming |
-| S6 | AMD Investor Relations, [CES 2026 keynote release (1272)](https://ir.amd.com/news-events/press-releases/detail/1272/amd-and-its-partners-share-their-vision-for-ai-everywhere-for-everyone-at-ces-2026) | 2026-01-05 | Model-size claim conflicts with S5; MI440X/Helios lack specs |
+| S6 | AMD Investor Relations, [CES 2026 keynote release (1272)](https://ir.amd.com/news-events/press-releases/detail/1272/amd-and-its-partners-share-their-vision-for-ai-everywhere-for-everyone-at-ces-2026) | 2026-01-05 | Model-size claim for the Max+ family. MI440X and Helios lack the complete candidate specs. |
 | S7 | Intel Newsroom, [Core Ultra Series 3 debut](https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/ces-2026-intel-core-ultra-series-3-debut-first-built-on-intel-18a.html) | 2026-01-05 | The `newsroom.intel.com` URL redirected to a 404 page on the access date, so the `intel.com` copy was used |
 | S8 | Qualcomm, [Snapdragon X2 Plus press note](https://www.qualcomm.com/news/releases/2026/01/empowering-professionals-and-aspiring-creators--snapdragon-x2-pl) | 2026-01-05 | No core count, memory or price in the release body |
-| S9 | AMD Blog, [Ryzen AI Halo at Micro Center](https://www.amd.com/en/blogs/2026/amd-ryzen-ai-halo-now-available-at-micro-center.html) | unknown | **Not read** (two timeouts). No claims taken from it |
+| S9 | AMD Blog, [Ryzen AI Halo at Micro Center](https://www.amd.com/en/blogs/2026/amd-ryzen-ai-halo-now-available-at-micro-center.html) | 2026-07-06 | AMD announced shipments via its launch partner. Current inventory and price are unverified. |
+| S10 | AMD, [Ryzen AI Halo for AI developers](https://www.amd.com/en/products/processors/desktops/ryzen/ryzen-ai-halo.html) | — | AMD identifies the Max+ 395 configuration for its US developer platform. |
 | S12 | CES, [ces.tech](https://www.ces.tech/) and [dates and hours](https://www.ces.tech/plan-your-visit/dates-and-hours/) | — | CES 2027: Jan. 6–9, 2027, Las Vegas |
-| S13 | CES, [exhibitor directory](https://exhibitors.ces.tech/8_0/index.cfm) | — | Loads for CES 2027; fetched text showed no exhibitor listings |
+| S13 | CES, [exhibitor directory](https://exhibitors.ces.tech/8_0/index.cfm) | — | CES 2027 landing page displayed a preview shell. |
+| S14 | CES, [AMD exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013000001KaM7tAAF) | — | CES 2027 listing. Products to be shown remain unverified. |
+| S15 | CES, [Intel exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013000001LXENOAA5) | — | CES 2027 listing. Products to be shown remain unverified. |
+| S16 | CES, [Qualcomm exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=00130000008Rq1wAAC) | — | CES 2027 listing. Products to be shown remain unverified. |
 
 ## Compatibility proposals
 
