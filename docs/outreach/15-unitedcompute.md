@@ -1,5 +1,5 @@
 <!-- Contact source: max@unitedcompute.ai — shown on https://unitedcompute.ai/ (checked 2026-12-03). -->
-<!-- Status: ready to send from {ORG_EMAIL} once the mailbox exists (internal-discussion#34). Fill {SENDER_NAME} and {ORG_EMAIL} first. -->
+<!-- Status: ready to send from lars@pickyour.ai. -->
 
 To: max@unitedcompute.ai
 Subject: Thanks for the GPU price data + a few questions
@@ -19,7 +19,7 @@ A few questions:
 Happy to do a short call and show you a demo of the builder, whatever suits you.
 
 Thanks,
-{SENDER_NAME}
+Lars van der Zande
 Pick Your AI (volunteer project; we are setting it up as a non-profit)
-{ORG_EMAIL}
+lars@pickyour.ai
 https://github.com/Pick-Your-AI

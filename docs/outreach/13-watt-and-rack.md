@@ -1,5 +1,5 @@
 <!-- Contact source: No email address found on https://wattandrack.com/ or /colocation/pricing (checked 2026-12-03); the site only has a quote/request form on the homepage. Use that form or check the Method page https://wattandrack.com/method. -->
-<!-- Status: ready to send from {ORG_EMAIL} once the mailbox exists (internal-discussion#34). Fill {SENDER_NAME} and {ORG_EMAIL} first. -->
+<!-- Status: ready to send from lars@pickyour.ai. -->
 
 To: (contact form, see comment)
 Subject: Thanks for the open colo data + attribution question
@@ -18,7 +18,7 @@ Two quick questions:
 Happy to do a short call and show you a demo of the builder, whatever suits you.
 
 Thanks,
-{SENDER_NAME}
+Lars van der Zande
 Pick Your AI (volunteer project; we are setting it up as a non-profit)
-{ORG_EMAIL}
+lars@pickyour.ai
 https://github.com/Pick-Your-AI
