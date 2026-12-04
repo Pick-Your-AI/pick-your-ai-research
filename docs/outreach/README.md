@@ -9,6 +9,16 @@ Emails asking data owners for permission, API access or price feeds, so that the
 3. **Silicon Mechanics** now redirects to Thinkmate. Send one email to Thinkmate and mention both names; don't send both drafts.
 4. **Don't promise anything the drafts don't promise.** That covers affiliate deals, payments, logos and launch dates. The drafts offer only attribution, a link back, and a short demo call.
 
+## Sending plan: slowly, one at a time
+
+The domain is new, and a burst of cold emails from a new address can get it flagged as spam and hurt every later email from `@pickyour.ai`. So:
+
+1. **Mail authentication first.** On 2026-12-04, `pickyour.ai` had MX and DMARC records (`p=quarantine`) but **no SPF record**, and no DKIM key was found on the common selector names. With DMARC set to quarantine, mail that fails SPF and DKIM lands in spam. Add SPF and DKIM for the mail server, then send a test to a Gmail and an Outlook address and check that the headers say `spf=pass` and `dkim=pass`.
+2. **Start with the warm contacts.** Send first to those who publish data under CC BY and gain from attribution: United Compute (15), Coloprice (14) and Watt & Rack (13). Then send to the API programmes: Geizhals (01) and eBay (02, a support ticket, not an email).
+3. **Then send to the system builders at 2–3 a day,** each written to that one company. Never BCC, never mail-merge, and never send the same text to several companies on the same day. Prefer contact forms where the vendor offers them.
+4. **Plain text,** with no tracking pixels, link shorteners or attachments. Use one link: the GitHub org.
+5. **Wait before following up.** Send at most one follow-up, after 10 working days. Stop if someone says no.
+
 ## After sending
 
 - Change the file's `Status` comment to `sent YYYY-MM-DD by <name>` and update the table below.
