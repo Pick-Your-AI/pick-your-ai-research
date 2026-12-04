@@ -21,6 +21,11 @@ on saved builds. An absent release pointer never substitutes a draft. Mark the
 pointer response non-cacheable and retain the active release across failed
 imports. Promotion, rollback and disclosure changes follow catalog publication policy.
 
+The digest identifies the exact bytes served by the immutable read. If storage
+normalizes JSON for querying, keep the original artifact bytes and their digest,
+or retain the exact deterministic serialization used to publish a generated
+artifact. Re-serializing equivalent JSON can change its byte digest.
+
 ## Retained resource estimates
 
 The required revision, scoped cursor and collection shape follow
