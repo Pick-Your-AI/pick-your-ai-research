@@ -277,3 +277,12 @@ Research completion requires the above actual review, receiving and delivery evi
 | Which source/transformation and intended training use have the needed rights/privacy and preparation/leakage disposition? | @PUSHINGSQUARES / @appletechie, #32/#36, coordinated with #60 for source-use scope. This research review supplies no permission, governance Boolean or execution |
 | Which actual ingestion/parser/embedding/storage quantities and scoped rates make a selected cost result complete? | @appletechie / @PUSHINGSQUARES, #39; exact event/byte/time/region/currency/date conventions and missing quantities remain explicit, without double charging metadata or generation work |
 | Which versioned declaration, path/evidence/lifecycle binding and terminal adapter implement this proposal while preserving frozen v1 and saved/shared boundaries? | @tynamite / @zwright8, #40, with #41/#42 and the affected consumers. Keep the current bound-pipeline limitation until its explicit replacement is adopted |
+
+## Coverage proposals and gaps, 2026-12-04
+
+Proposals added: `cat.knowledge_base.kilt-wikipedia-2019-08-01` and `cat.knowledge_base.msmarco-passage-v1`, with data sources `cat.data_source.wikimedia-enwiki-dumps` and `cat.data_source.msmarco-passage-collection`. Both are fixed public benchmark corpora. They are not customer knowledge and are not evidence for the managed paths above.
+
+Gaps kept here rather than forced into catalog JSON:
+- **Connector-type sources** (S3 for Bedrock Knowledge Bases, Blob for Azure AI Search indexers, SaaS connectors). v1 `data_source.spec.classification` is required, and the frozen enum has no `unknown`. A connector type's classification depends on the customer's content, so a catalog record would invent it. This is a vNext question for #40: optional or `unknown` classification for connector kinds, or a separate connector-type kind.
+- **DPR Wikipedia passages (`psgs_w100`)**. The DPR repository read on 2026-12-04 states neither the dump date nor the corpus size (it gives about 21 million passage vectors only), and its licence is CC-BY-NC 4.0. It is held until a primary source states both.
+- Wikimedia states the XML dumps sunset in January 2027. The `wikimedia-enwiki-dumps` record will need a MediaWiki Content File Exports successor.

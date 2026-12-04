@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.deployment_mode.managed",
+  "kind": "deployment_mode",
+  "tier": "T0",
+  "name": "Managed (provider-operated, reserved or dedicated capacity)",
+  "version": "t0-deployment-mode-r7",
+  "status": "preview",
+  "billing_class": "unknown",
+  "spec": {
+    "mode": "managed"
+  },
+  "description": "Project-authored definition of the v1 mode value \"managed\": the provider operates the serving runtime on reserved throughput or dedicated instances. Billing never decides the mode. This research definition does not classify any concrete offering, select allowed regions or establish adoption. The T0 note also defines \"unknown\", which v1 cannot express (vNext item for #40).",
+  "tags": [
+    "definition"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/deployment-mode.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Classification test in \"Definitions (Proposal)\": who operates the serving runtime (self or provider), then capacity (shared, reserved_throughput, dedicated_instances); mode is set per serving component. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/guides/configuration",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Dedicated Inference Endpoints configuration (min/max replicas per endpoint) is an example of provider-operated dedicated instances. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

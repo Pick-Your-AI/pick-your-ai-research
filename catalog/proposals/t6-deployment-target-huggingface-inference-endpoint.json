@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.deployment_target.huggingface-inference-endpoint",
+  "kind": "deployment_target",
+  "tier": "T6",
+  "name": "Hugging Face Inference Endpoint",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "target_type": "api_endpoint",
+    "hosting_ref": "huggingface-endpoints-aws",
+    "supports_autoscale": true
+  },
+  "description": "Dedicated model endpoint with min/max replicas, utilisation-based replica autoscaling and optional scale-to-zero (min 0). No request queue: cold-start requests return 502. The scale-to-zero idle default conflicts between pages (15 minutes vs 1 hour). A commit revision can be pinned at deploy time; rollback is not documented on the pages read, so supports_rollback is omitted. Region is chosen per endpoint.",
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/autoscaling",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Replica autoscaling at 80% utilisation; scale-to-zero; no queueing. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/guides/configuration",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Min/max replicas; commit revision; scale-to-zero default stated as 1 hour. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/deployment.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T6 deployment readiness steps. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}
