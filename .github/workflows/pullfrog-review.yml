@@ -1,0 +1,171 @@
+# Pullfrog PR review -- one self-triggered instance of the open-source
+# `pullfrog/pullfrog@v0` Action (github.com/pullfrog/pullfrog), run directly from this
+# workflow rather than through Pullfrog's hosted console/app dispatch.
+#
+# Model: deepseek-v4.1-flash-fast through Coral Bricks' gateway
+# (https://inference.coralbricks.ai/v1), an OpenAI-compatible endpoint, wired via the
+# OPENAI_COMPATIBLE_* env trio rather than the `model:` input. Context/output limits
+# below are the model's published figures. Effort `high`.
+#
+# This reviewer is ADVISORY: it posts findings and never blocks a merge. Nothing here
+# is a required check, and no branch protection needs to change for it to work.
+#
+# Needs two things outside this file:
+#   1. the Pullfrog GitHub App installed on this repo (it mints its own installation
+#      token via OIDC -- that is what `id-token: write` below is for), and
+#   2. a `CORALBRICKS_API_KEY` repo or org secret.
+
+name: Pullfrog review
+
+on:
+  pull_request:
+    # No `synchronize`, on purpose: this is capped to one round per PR, and re-reviewing
+    # on every fix push would break that cap. `labeled`/`unlabeled` are here only so
+    # adding `no-review` skips an open PR and removing it starts the review (the job's
+    # `if:` below further restricts this to the `no-review` label itself -- any other
+    # label change must not launch a full round either, same PR, same reason).
+    types: [opened, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+# One review per PR at a time, and a newer review-starting event (or adding `no-review`)
+# cancels the running one. A label edit that is not `no-review` gets a group of its own
+# (its run id): the job skips it anyway, and in the PR's shared group it would cancel a
+# review in progress and replace it with a run that reviews nothing.
+concurrency:
+  group: pullfrog-review-${{ github.event.pull_request.number }}${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && github.event.label.name != 'no-review' && format('-label-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  pullfrog-review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      !contains(github.event.pull_request.labels.*.name, 'no-review') &&
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled' ||
+       github.event.label.name == 'no-review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6; pinned like the agent step below
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Run Pullfrog
+        uses: pullfrog/pullfrog@5925b5b60b78ecc44c906da3128ba015806694a8 # v0; a moved tag cannot change code that holds our keys
+        with:
+          effort: high
+          push: disabled
+          shell: restricted
+          # Review body: synthesized from The-PR-Agent/pr-agent pr_reviewer_prompts.toml
+          # (MIT, do-not-flag list, concrete-trigger requirement) and dcouple/agent-farm's
+          # plugins/greenfield/skills/review CRITERIA.md (MIT, harm/reach/recovery
+          # severity grading, source/sink/missing-control for security findings, a
+          # verification tag per finding) -- adapted to one flat prompt string (this
+          # harness takes no bundled skill files or scripts) and to keep a
+          # `[HIGH]/[MEDIUM]/[LOW]` tag, which downstream tooling parses;
+          # CRITERIA.md's own Must-Fix/Should-Fix/Suggestion labels are not used.
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in this repository.
+
+            ## Repo conventions first
+
+            Read this repository's AGENTS.md (and CLAUDE.md if it has one), plus any AGENTS.md
+            in the directories the diff touches, before applying the general guidance below.
+            Where the repo states its own rule, a hot-path budget, or a severity ("any
+            misbilling blocks merge"), that rule wins -- say so in the finding when it does.
+
+            ## What counts as a bug
+
+            Something this PR introduces that makes the code do the wrong thing, under a trigger
+            you can name concretely. Report only that.
+
+            - Not style, naming, formatting, docstrings, type hints, unused imports, or "this
+              could be cleaner" -- unless it hides a real failure.
+            - Not a pre-existing defect the diff happens to touch, unless the diff makes it newly
+              reachable.
+            - Not a speculative "this might break something" -- name the specific affected code
+              path, or do not report it.
+            - A new or changed database query, scan or loop on a request path needs an estimated
+              cost at the largest real production input (not the test fixture), within the
+              repo's stated budget if it has one. An unmeasured or unbounded worst case on a hot
+              path is itself the bug -- report the missing measurement, not a guess at a number.
+
+            A false finding costs more than a missed one: a human has to read, argue with, and
+            close it. An empty review is a normal, expected result -- most PRs have no bug in
+            them.
+
+            ## How to work
+
+            1. Read the diff. That is the starting point, not the scope.
+            2. Trace callers and related code elsewhere in the repository for anything the diff
+               changes that other code depends on -- a public function, a shared invariant, a
+               config schema. Several real bugs here only show up once you check who calls the
+               changed code and what they assume about it.
+            3. For each suspicion, try to make it fail before reporting it: read the surrounding
+               code, run the relevant tests if any exist, or trace the exact input/state that
+               would trigger it. Report only what survives this check. Tag the finding with how
+               you checked it -- `Checked by: repro`, `test`, or `reading` (in that order of
+               strength) -- so a reader knows how hard you tried before reporting it.
+
+            A security or access-control finding additionally names the source (where the bad
+            value enters), the sink (where it is used unsafely), and the missing control (the
+            check that would have stopped it). "This looks exploitable" with no traced source and
+            sink is not a reported finding.
+
+            ## Severity
+
+            Grade every finding on three questions, then pick the bracket from the result --
+            don't pick the bracket directly:
+
+            - Harm: what goes wrong when it happens. High: a wrong answer, data lost or damaged,
+              a security hole, or something silently stuck. Medium: stale or misleading output,
+              or a working path now blocked. Low: cosmetic, a confusing message, or a clear,
+              immediate error.
+            - Reach: who hits it in practice, named with a real caller, config or input
+              (file:line) -- not an input you made up. High: the normal path, every user or
+              request. Medium: a common but non-default path, or a routine failure (a timeout, a
+              provider error) on a path every request takes. Low: a rare state, about 1 in
+              10,000, or an unusual combination you had to construct yourself.
+            - Recovery: silent (nobody notices, no workaround) or visible (the failure shows, an
+              obvious workaround exists).
+
+            Pick the bracket in this order -- the first rule that matches wins, so a rare
+            broken public contract is `[HIGH]`, never `[MEDIUM]`:
+
+            1. `[HIGH]`: any reach at all for a broken public contract (a field, exit code or
+               error code other programs parse), or high harm with medium-or-high reach.
+            2. `[MEDIUM]`: high harm (any remaining case, i.e. low reach), or medium harm on the
+               normal path.
+            3. `[LOW]`: everything else that still clears the bar in "What counts as a bug"
+               above.
+
+            Recovery does not move a finding to a different bracket on its own -- note it in the
+            finding anyway (silent vs. visible); a silent failure with no workaround is worth
+            flagging even next to a same-bracket visible one.
+
+            Tag each finding with a bracketed severity at the start of its heading, exactly
+            `[HIGH]`, `[MEDIUM]`, or `[LOW]` -- this is parsed by tooling, so the bracket and the
+            word must be exact.
+
+            Before anything else, the FIRST LINE of your review body must be exactly this
+            hidden HTML comment, with nothing before it: <!-- pullfrog-review -->
+
+            This marker is how downstream tooling tells this reviewer apart from any other
+            automated reviewer posting from the same app identity. Do not mention this or the
+            marker anywhere else in the review -- just the hidden line at the top, then review
+            normally.
+        env:
+          OPENAI_COMPATIBLE_BASE_URL: https://inference.coralbricks.ai/v1
+          OPENAI_COMPATIBLE_API_KEY: ${{ secrets.CORALBRICKS_API_KEY }}
+          OPENAI_COMPATIBLE_MODEL: deepseek-v4.1-flash-fast
+          OPENAI_COMPATIBLE_CONTEXT: "1048576"
+          OPENAI_COMPATIBLE_MAX_OUTPUT: "393216"
