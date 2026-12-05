@@ -163,7 +163,10 @@
       "subject": "Thanks for the GPU price data + a few questions",
       "order": 1,
       "earliest_send_day": "2026-12-05",
-      "status": "ready",
+      "status": "sent",
+      "sent": "2026-12-05",
+      "follow_up_earliest": "2026-12-18",
+      "follow_up_max": 1,
       "requires_dkim": false
     },
     {

@@ -51,7 +51,7 @@ The domain is new, and a burst of cold emails from a new address can get it flag
 | [12-servermonkey.md](12-servermonkey.md) | ServerMonkey | Contact form (see file) | Same as Puget | Ready |
 | [13-watt-and-rack.md](13-watt-and-rack.md) | Watt & Rack | Contact form (see file) | Thanks for the CC BY colocation data; confirm the attribution format; update cadence | Ready |
 | [14-coloprice.md](14-coloprice.md) | Coloprice | hello@coloprice.com | Same as Watt & Rack | Ready |
-| [15-unitedcompute.md](15-unitedcompute.md) | United Compute | max@unitedcompute.ai | Thanks; confirm attribution; ask whether Vast.ai-derived rows may be redistributed under CC BY; possible higher volume later | Ready |
+| [15-unitedcompute.md](15-unitedcompute.md) | United Compute | max@unitedcompute.ai | Thanks; confirm attribution; ask whether Vast.ai-derived rows may be redistributed under CC BY; possible higher volume later | **Sent** 2026-12-05 from `lars@pickyour.ai`; follow up no earlier than 2026-12-18 |
 | [16-openrouter.md](16-openrouter.md) | OpenRouter | support@openrouter.ai | Permission (Terms §12) to show endpoint prices, quantization and data-retention flags from the public API, with attribution | Ready. Do not use the data before a reply |
 | [17-artificial-analysis.md](17-artificial-analysis.md) | Artificial Analysis | hello@artificialanalysis.ai | Written consent under Data Platform Terms §5c for a non-commercial model-selection tool | Ready. Do not use the data before a reply |
 | [18-buildcores.md](18-buildcores.md) | BuildCores OpenDB | GitHub issue (see file) | Using OpenDB under CC BY-NC-SA for now; how to ask for a future commercial or attribution grant; offer corrections for 0-as-unknown fields | Ready |
