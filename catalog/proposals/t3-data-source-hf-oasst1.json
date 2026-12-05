@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.data_source.hf-oasst1",
+  "kind": "data_source",
+  "tier": "T3",
+  "name": "Hugging Face Hub dataset repository OpenAssistant/oasst1",
+  "version": "fdf72ae0827c",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "source_type": "file",
+    "modalities": [
+      "text"
+    ],
+    "classification": "public",
+    "refresh_supported": false,
+    "access_controlled": false
+  },
+  "description": "Crowd-sourced assistant conversations: 161,443 messages in 35 languages with 461,292 quality ratings (2023-04-12 export). Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://huggingface.co/api/datasets/OpenAssistant/oasst1",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Hub API: sha fdf72ae0827c1cda404aff25b6603abec9e3399b; cardData license apache-2.0. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "Apache-2.0"
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

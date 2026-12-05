@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.deployment_target.runpod-serverless-endpoint",
+  "kind": "deployment_target",
+  "tier": "T6",
+  "name": "RunPod Serverless endpoint",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "target_type": "api_endpoint",
+    "hosting_ref": "runpod-serverless",
+    "supports_autoscale": true
+  },
+  "description": "Queue-based (handler, retries) or load-balancing endpoint. Workers scale between active (default 0) and max workers (default 3) by queue delay or request count and scale to zero after an idle timeout. Versioned rollback is not documented on the pages read.",
+  "provenance": [
+    {
+      "source_uri": "https://docs.runpod.io/serverless/overview",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Queue-based and load-balancing endpoints; scale to zero after idle timeout. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://docs.runpod.io/serverless/endpoints/endpoint-configurations",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Active/max workers, autoscaling type, idle timeout. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

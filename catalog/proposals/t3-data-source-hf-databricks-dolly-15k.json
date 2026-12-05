@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.data_source.hf-databricks-dolly-15k",
+  "kind": "data_source",
+  "tier": "T3",
+  "name": "Hugging Face Hub dataset repository databricks/databricks-dolly-15k",
+  "version": "bdd27f4d94b9",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "source_type": "file",
+    "modalities": [
+      "text"
+    ],
+    "classification": "public",
+    "refresh_supported": false,
+    "access_controlled": false
+  },
+  "description": "Instruction/response records written by Databricks employees. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://huggingface.co/api/datasets/databricks/databricks-dolly-15k",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Hub API: sha bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a; cardData license cc-by-sa-3.0. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "CC-BY-SA-3.0"
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}
