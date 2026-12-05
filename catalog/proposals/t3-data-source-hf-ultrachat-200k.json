@@ -19,8 +19,8 @@
   "description": "Heavily filtered UltraChat (originally 1.4M ChatGPT-generated dialogues) used to train Zephyr-7B-beta. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
   "provenance": [
     {
-      "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k",
-      "checked_at": "2026-12-04T00:40:00Z",
+      "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
       "verification_status": "unverified",
       "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
     },
@@ -34,5 +34,5 @@
   "license": {
     "spdx_id": "MIT"
   },
-  "updated_at": "2026-12-04T00:40:00Z"
+  "updated_at": "2026-12-05T08:19:44Z"
 }

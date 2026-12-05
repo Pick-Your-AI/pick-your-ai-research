@@ -18,8 +18,8 @@
   "description": "Public training dataset. Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
   "provenance": [
     {
-      "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1",
-      "checked_at": "2026-12-04T00:40:00Z",
+      "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
       "verification_status": "unverified",
       "notes": "Dataset card: Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. Source checked on the access date; not independently reproduced."
     },
@@ -28,10 +28,16 @@
       "checked_at": "2026-12-04T00:40:00Z",
       "verification_status": "unverified",
       "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://datasets-server.huggingface.co/size?dataset=OpenAssistant/oasst1",
+      "checked_at": "2026-12-05T08:19:44Z",
+      "verification_status": "unverified",
+      "notes": "Viewer metadata; response X-Revision: fdf72ae0827c1cda404aff25b6603abec9e3399b. Default split row counts: train=84437, validation=4401. example_count refers to train, not the sum of splits. Not a count of unique examples or a local content audit."
     }
   ],
   "license": {
     "spdx_id": "Apache-2.0"
   },
-  "updated_at": "2026-12-04T00:40:00Z"
+  "updated_at": "2026-12-05T08:19:44Z"
 }

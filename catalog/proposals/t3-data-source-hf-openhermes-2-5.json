@@ -19,8 +19,8 @@
   "description": "Compilation of open datasets and synthetic, primarily GPT-4 generated data; single openhermes2_5.json file; no licence declared. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
   "provenance": [
     {
-      "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5",
-      "checked_at": "2026-12-04T00:40:00Z",
+      "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
       "verification_status": "unverified",
       "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
     },
@@ -31,5 +31,5 @@
       "notes": "Hub API: sha b82037821055c377bed0d495e72e46de3bc72e84; cardData license not declared. Source checked on the access date; not independently reproduced."
     }
   ],
-  "updated_at": "2026-12-04T00:40:00Z"
+  "updated_at": "2026-12-05T08:19:44Z"
 }
