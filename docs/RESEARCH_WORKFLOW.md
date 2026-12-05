@@ -120,6 +120,18 @@ Every non-Unknown feature cell also needs its existing claim-level fields: `basi
 
 The 21 original tests exercise the synthetic contract examples. They are not a substitute for the separate submission validator. Arbitrary resource/evaluation JSON files are not automatically ingested by this validator; add explicit validation coverage in their PR.
 
+The submission validator also pins the note-linked Strix Halo contributor record
+at `research/T2-infrastructure/measurements/ryzen-ai-max-395-llamacpp-2026-10-06.json`.
+It checks the three named repeats at all six recorded widths against the
+source-replayed values, preserves the recorded units and evidence-ID sets, and
+pins each of the seven evidence manifests' immutable source URI, version and
+SHA-256, and matches the record's SHA-256 values to those manifests. The
+companion research note makes the record required in this
+repository, so deleting the JSON cannot silently skip the check; unrelated
+minimal submission trees remain supported. This offline consistency check does
+not fetch or replay the sources, validate the contributor's execution, or
+establish a ResourceEstimate, calibration, compatibility, or performance claim.
+
 The submission validator also checks the existing T1 model research inventory
 and source register under `research/T1-model-selection`. When that notes directory
 is present, both `model-research-inventory.json` and `model-research-sources.json`
