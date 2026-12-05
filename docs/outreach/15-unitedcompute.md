@@ -6,9 +6,9 @@ Subject: Thanks for the GPU price data + a few questions
 
 Hi Max,
 
-I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
+I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
 
-We already use your GPU rental price data (CC BY 4.0) to compare renting against buying, so first of all: thank you.
+We already use your GPU rental price data (CC BY 4.0; 671 offers from 48 clouds today), with credit, to compare renting against buying, so first of all: thank you.
 
 A few questions:
 1. Is this attribution OK, or would you prefer another format?

@@ -6,9 +6,9 @@ Subject: Thanks for the open colo data + attribution question
 
 Hi Watt & Rack team,
 
-I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
+I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
 
-Thank you for publishing your colocation rate cards as open data under CC BY 4.0. We use them to estimate hosting costs for people who want to put their own AI servers in a data centre.
+Thank you for publishing your colocation rate cards as open data under CC BY 4.0. We use them, with credit, to estimate hosting costs for people who want to put their own AI servers in a data centre.
 
 Two quick questions:
 1. Is this attribution OK, or would you prefer another format?

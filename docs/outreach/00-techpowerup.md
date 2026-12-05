@@ -1,5 +1,6 @@
 <!-- Contact source: https://www.techpowerup.com/database-licensing/ (checked 2026-12-03). -->
 <!-- Status: sent 2026-12-03 by Lars from his personal address. Record only; do not resend. Send follow-ups from lars@pickyour.ai. -->
+<!-- Follow-up: one only, after 10 working days from 2026-12-03 (earliest 2026-12-17), from lars@pickyour.ai. Stop if they say no. -->
 
 To: w1zzard@techpowerup.com
 From: (Lars's personal address)

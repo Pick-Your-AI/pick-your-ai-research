@@ -6,12 +6,12 @@ Subject: API access for EU GPU prices – Pick Your AI
 
 Hi Geizhals team,
 
-I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
+I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
 
-Most of our users are in the EU, and Geizhals has the best coverage of GPU and component prices there. We'd like to ask about access to the Geizhals API (DE/AT/UK/PL) to show current lowest prices for GPUs and parts, linked back to Geizhals with attribution.
+Many people building in the EU rely on Geizhals for GPU and component prices. We'd like to ask about access to the Geizhals API (DE/AT/UK/PL) to show current lowest prices for GPUs and parts, linked back to Geizhals with attribution.
 
 Could you tell us:
-- whether a volunteer / soon-to-be non-profit project is eligible, and on what terms (we understand access is on request and click-based)
+- whether a free, non-commercial volunteer project is eligible, and on what terms (we understand access is on request and click-based)
 - what attribution and linking you require
 - any limits on request rate or caching
 
