@@ -15,6 +15,7 @@ The domain is new, and a burst of cold emails from a new address can get it flag
 
 1. **Mail authentication first.** On 2026-12-04, `pickyour.ai` had MX and DMARC records (`p=quarantine`) but **no SPF record**, and no DKIM key was found on the common selector names. With DMARC set to quarantine, mail that fails SPF and DKIM lands in spam. Add SPF and DKIM for the mail server, then send a test to a Gmail and an Outlook address and check that the headers say `spf=pass` and `dkim=pass`.
 2. **Start with the warm contacts.** Send first to those who publish data under CC BY and gain from attribution: United Compute (15), Coloprice (14) and Watt & Rack (13). Then send to the API programmes: Geizhals (01) and eBay (02, a support ticket, not an email).
+   Permission requests come after the mail authentication step above, one per day at most and after the CC BY contacts: LocalScore (19), then BuildCores (18, a GitHub issue), then OpenRouter (16) and Artificial Analysis (17), then the unlicensed repo issues (20, one repo at a time). Until each of 16 and 17 is answered in writing, don't use that data; for 19 and 20 keep using it only for private calibration.
 3. **Then send to the system builders at 2–3 a day,** each written to that one company. Never BCC, never mail-merge, and never send the same text to several companies on the same day. Prefer contact forms where the vendor offers them.
 4. **Plain text,** with no tracking pixels, link shorteners or attachments. Use one link: the GitHub org.
 5. **Wait before following up.** Send at most one follow-up, after 10 working days. Stop if someone says no.
@@ -45,5 +46,10 @@ The domain is new, and a burst of cold emails from a new address can get it flag
 | [13-watt-and-rack.md](13-watt-and-rack.md) | Watt & Rack | Contact form (see file) | Thanks for the CC BY colocation data; confirm the attribution format; update cadence | Ready |
 | [14-coloprice.md](14-coloprice.md) | Coloprice | hello@coloprice.com | Same as Watt & Rack | Ready |
 | [15-unitedcompute.md](15-unitedcompute.md) | United Compute | max@unitedcompute.ai | Thanks; confirm attribution; ask whether Vast.ai-derived rows may be redistributed under CC BY; possible higher volume later | Ready |
+| [16-openrouter.md](16-openrouter.md) | OpenRouter | support@openrouter.ai | Permission (Terms §12) to show endpoint prices, quantization and data-retention flags from the public API, with attribution | Ready. Do not use the data before a reply |
+| [17-artificial-analysis.md](17-artificial-analysis.md) | Artificial Analysis | hello@artificialanalysis.ai | Written consent under Data Platform Terms §5c for a non-commercial model-selection tool | Ready. Do not use the data before a reply |
+| [18-buildcores.md](18-buildcores.md) | BuildCores OpenDB | GitHub issue (see file) | Using OpenDB under CC BY-NC-SA for now; how to ask for a future commercial or attribution grant; offer corrections for 0-as-unknown fields | Ready |
+| [19-localscore.md](19-localscore.md) | LocalScore (Mozilla Builders) | contact@localscore.ai | Display rights for results, with attribution | Ready |
+| [20-unlicensed-benchmark-repos.md](20-unlicensed-benchmark-repos.md) | Unlicensed benchmark repo owners (kyuz0, BAEM1N, alesha-pro, bluepaun, oMLX, llamabench.ai, KTransformers board) | GitHub issue per repo (see file) | Add a licence (CC BY or CC0) or give permission to show results | Ready |
 
 Each file's contact address or form was checked on 2026-12-03, and its source is cited at the top of the file.
