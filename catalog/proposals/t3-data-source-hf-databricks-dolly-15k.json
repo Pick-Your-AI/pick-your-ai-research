@@ -19,8 +19,8 @@
   "description": "Instruction/response records written by Databricks employees. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
   "provenance": [
     {
-      "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
-      "checked_at": "2026-12-04T00:40:00Z",
+      "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
       "verification_status": "unverified",
       "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
     },
@@ -34,5 +34,5 @@
   "license": {
     "spdx_id": "CC-BY-SA-3.0"
   },
-  "updated_at": "2026-12-04T00:40:00Z"
+  "updated_at": "2026-12-05T08:19:44Z"
 }
