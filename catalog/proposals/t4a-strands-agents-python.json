@@ -40,19 +40,25 @@
       "notes": "supports_tool_execution (tools, model providers)"
     },
     {
-      "source_uri": "https://strandsagents.com/docs/user-guide/concepts/tools/mcp-tools/",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/tools/mcp/mcp_client.py",
+      "checked_at": "2026-12-04T00:47:45Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: stdio, Streamable HTTP and SSE in Python and TypeScript"
+      "notes": "Exact source blob 02c464280ee29836377fe9c779ba1ee309402123, SHA256 5d0f1ceb767a3fd7754fcc1780c66df5efa33c7aa07d90fb1de40ffa1f8735b5, read at tag python/v1.61.1 (commit 5cb880559e5ed88bd55de2779e72d060020f756b) without importing or executing the package; the same bytes are src/strands/tools/mcp/mcp_client.py in the PyPI sdist strands_agents-1.61.1.tar.gz (publisher SHA256 ccf14ac4b7a036f0460ca0a9e09407540910c0d2906729e8ceed097eb502e803). supports_mcp: MCPClient takes an MCP transport callable or a url (streamable HTTP); server configs select stdio via command and streamable-http or sse via url/transport. Python SDK only; the separately versioned TypeScript SDK is not covered by this record. Replaces the 2026-10-16 strandsagents.com MCP tools page, which returned HTTP 404 on 2026-12-04."
     },
     {
-      "source_uri": "https://strandsagents.com/docs/user-guide/concepts/agents/session-management/index.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/multiagent/graph.py",
+      "checked_at": "2026-12-04T00:47:45Z",
       "verification_status": "unverified",
-      "notes": "supports_multi_agent: Graph and Swarm multi-agent systems"
+      "notes": "Exact source blob 3926b089a2b5f1f8d324c6bd59c356543f983256, SHA256 63ddc2158308de19fa4639da7dae08e8645f5327ac0f141265c958a9ae005f9e, read at tag python/v1.61.1 (commit 5cb880559e5ed88bd55de2779e72d060020f756b) without importing or executing the package; identical bytes in the PyPI sdist strands_agents-1.61.1.tar.gz (publisher SHA256 ccf14ac4b7a036f0460ca0a9e09407540910c0d2906729e8ceed097eb502e803). supports_multi_agent: defines GraphBuilder and Graph(MultiAgentBase). Python SDK only. Replaces the 2026-10-16 strandsagents.com session-management page (HTTP 404 on 2026-12-04); session-manager behaviour is not re-established by this entry."
+    },
+    {
+      "source_uri": "https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/multiagent/swarm.py",
+      "checked_at": "2026-12-04T00:47:45Z",
+      "verification_status": "unverified",
+      "notes": "Exact source blob d25dfd2a18649c750a8fd316636c8a36bcaedec4, SHA256 0ad08e2f61aae01161270bc05b2a1cd70da096f36de98a71e02359ea76369ff4, read at tag python/v1.61.1 (commit 5cb880559e5ed88bd55de2779e72d060020f756b) without importing or executing the package; identical bytes in the PyPI sdist strands_agents-1.61.1.tar.gz (publisher SHA256 ccf14ac4b7a036f0460ca0a9e09407540910c0d2906729e8ceed097eb502e803). supports_multi_agent: defines Swarm(MultiAgentBase), described as self-organizing collaborative agent teams with shared working memory. Python SDK only."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-04T00:47:45Z",
   "license": {
     "spdx_id": "Apache-2.0",
     "commercial_use_allowed": true,
