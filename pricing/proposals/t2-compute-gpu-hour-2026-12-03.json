@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "id": "t2-compute-gpu-hour-2026-12-03",
+  "revision": 1,
+  "captured_at": "2026-12-03T03:15:00Z",
+  "rates": [
+    {
+      "id": "aws-ec2-g6e-xlarge-us-east-1-ondemand-2026-12-03",
+      "catalog_item_id": "aws-ec2-g6e-xlarge-us-east-1",
+      "catalog_item_version": "2026-10-16",
+      "meter": "gpu_hour",
+      "region": "us-east-1",
+      "unit_price": {
+        "amount": "1.861",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU HEU7PA78QPB8SDYY; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01."
+      },
+      "conditions": [
+        "On-demand, Linux, shared tenancy, no pre-installed software, us-east-1 (US East N. Virginia).",
+        "Instance g6e.xlarge has 1 GPU(s); instance on-demand price 1.861 USD per hour."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "aws-ec2-p4de-24xlarge-us-east-1-ondemand-2026-12-03",
+      "catalog_item_id": "aws-ec2-p4de-24xlarge-us-east-1",
+      "catalog_item_version": "2026-10-18",
+      "meter": "gpu_hour",
+      "region": "us-east-1",
+      "unit_price": {
+        "amount": "3.43088125",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU 9YGSXBKY3DFY79G8; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01."
+      },
+      "conditions": [
+        "On-demand, Linux, shared tenancy, no pre-installed software, us-east-1 (US East N. Virginia).",
+        "Instance p4de.24xlarge has 8 GPU(s); instance on-demand price 27.44705 USD per hour.",
+        "gpu_hour amount is the instance price divided by 8 GPUs; the contract has no instance_hour meter (raise on #40)."
+      ],
+      "price_type": "list"
+    }
+  ]
+}
