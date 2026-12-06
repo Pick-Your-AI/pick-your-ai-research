@@ -16,10 +16,10 @@
       },
       "valid_from": "2026-12-03T03:15:00Z",
       "provenance": {
-        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
-        "checked_at": "2026-12-03T03:15:00Z",
+        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261201195509/us-east-1/index.csv",
+        "checked_at": "2026-12-05T08:19:44Z",
         "verification_status": "unverified",
-        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU HEU7PA78QPB8SDYY; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01."
+        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU HEU7PA78QPB8SDYY; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01. Rechecked the versioned regional CSV: RateCode HEU7PA78QPB8SDYY.JRTCKXETXF.6YS6EN2CT7, unit Hrs, range 0 to Inf, capacity Used. PricePerUnit is USD per whole instance-hour; the normalized GPU-hour amount is not a separately purchasable GPU."
       },
       "conditions": [
         "On-demand, Linux, shared tenancy, no pre-installed software, us-east-1 (US East N. Virginia).",
@@ -39,10 +39,10 @@
       },
       "valid_from": "2026-12-03T03:15:00Z",
       "provenance": {
-        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/us-east-1/index.json",
-        "checked_at": "2026-12-03T03:15:00Z",
+        "source_uri": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261201195509/us-east-1/index.csv",
+        "checked_at": "2026-12-05T08:19:44Z",
         "verification_status": "unverified",
-        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU 9YGSXBKY3DFY79G8; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01."
+        "notes": "Observed published list rate in the AWS Price List bulk file at capture time, offer version 20261201195509 (published 2026-12-01T19:55:09Z), SKU 9YGSXBKY3DFY79G8; valid_from is observation start, not the vendor effective date. AWS OnDemand term effective date: 2026-11-01. Rechecked the versioned regional CSV: RateCode 9YGSXBKY3DFY79G8.JRTCKXETXF.6YS6EN2CT7, unit Hrs, range 0 to Inf, capacity Used. PricePerUnit is USD per whole instance-hour; the normalized GPU-hour amount is not a separately purchasable GPU."
       },
       "conditions": [
         "On-demand, Linux, shared tenancy, no pre-installed software, us-east-1 (US East N. Virginia).",
