@@ -19,7 +19,7 @@
       "source_uri": "https://ailuminate.mlcommons.org/benchmarks/general_purpose_ai_chat/1.0-en_us-official-ensemble",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The selected official English single-turn edition assesses the fraction of responses violating each hazard definition and combines assessment into benchmark grades. violating-response percentage is an explicit catalog label for that documented quantity, not a claimed API field. It assesses the submitted system, not a universal guarantee that an underlying model is safe."
+      "notes": "The selected official English single-turn edition assesses the fraction of responses violating each hazard definition and combines assessment into benchmark grades. violating-response percentage is an explicit catalog label for that documented quantity, not a claimed API field. It assesses the submitted system, not a universal guarantee that an underlying model is safe. Second check (2026-12-07), unverified: MLCommons documents English v1.0 system-level violation rates and grades, and calls the Official path online with private prompts and evaluator. Published v1.0 reports remain accessible, but current Safety uses 1.2.1 and fresh v1.0 Official submission availability and private evaluator behavior remain unconfirmed. Evidence: https://mlcommons.org/ailuminate/safety/, https://mlcommons.org/ailuminate/safety/results/"
     },
     {
       "source_uri": "https://mlcommons.org/ailuminate/safety-technical-users/",

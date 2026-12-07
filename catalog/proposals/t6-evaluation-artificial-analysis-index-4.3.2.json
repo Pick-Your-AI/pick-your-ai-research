@@ -19,7 +19,7 @@
       "source_uri": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The page names v4.3.2 and defines a weighted combination of ten evaluations across four categories. Offline denotes finite benchmark assessment, not network isolation. Private tasks, scoring access, data reuse and actual results are not obtained by reading this public method."
+      "notes": "The page names v4.3.2 and defines a weighted combination of ten evaluations across four categories. Offline denotes finite benchmark assessment, not network isolation. Private tasks, scoring access, data reuse and actual results are not obtained by reading this public method. Second check (2026-12-07), mismatch: The mutable top-level methodology now describes v5.0.2 with nine evaluations. The historical v4.3.2 ten-evaluation weighted method is corroborated separately, but the cited page is no longer a current v4.3.2 methodology and the historical scoring has not been independently reproduced. Evidence: https://itdoeswhatnow.com/benchmarks/artificial-analysis-intelligence-index/"
     }
   ],
   "updated_at": "2026-10-18T20:35:59.905411+00:00"
