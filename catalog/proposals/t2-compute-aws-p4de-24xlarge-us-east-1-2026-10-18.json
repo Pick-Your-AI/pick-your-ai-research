@@ -22,7 +22,7 @@
       "source_uri": "https://aws.amazon.com/ec2/instance-types/p4/",
       "checked_at": "2026-10-18T08:22:02Z",
       "verification_status": "unverified",
-      "notes": "P4DE-P1 in gpu-compute.md. Product-details p4de.24xlarge row and GPU-memory paragraph: 8 A100 devices with 80 GB each, 1152 GiB RAM and 8 x 1000 GB local NVMe storage. RAM conversion 1152 * 2^30 / 10^9 = 1236.950581248 GB; aggregate advertised local storage 8000 GB. Local storage is not a persistent-storage service. No performance or rate copied."
+      "notes": "P4DE-P1 in gpu-compute.md. Product-details p4de.24xlarge row and GPU-memory paragraph: 8 A100 devices with 80 GB each, 1152 GiB RAM and 8 x 1000 GB local NVMe storage. RAM conversion 1152 * 2^30 / 10^9 = 1236.950581248 GB; aggregate advertised local storage 8000 GB. Local storage is not a persistent-storage service. No performance or rate copied. Second check 2026-12-07: Independent confirmation of the stated instance configuration and regional availability was not established."
     },
     {
       "source_uri": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/cpu-options-supported-instances-values.html",
