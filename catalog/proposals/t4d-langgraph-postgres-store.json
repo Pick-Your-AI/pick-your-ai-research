@@ -25,7 +25,7 @@
       "source_uri": "https://pypi.org/pypi/langgraph-checkpoint-postgres/json",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version 3.2.0 (uploaded 2026-10-14). The 3.2.0 wheel's langgraph/store/postgres/base.py defines ttl_config, an expires_at column, sweep_ttl() and a docstring requiring start_ttl_sweeper() for expiry: supports_ttl true, conditional on the sweeper being started."
+      "notes": "Supports version 3.2.0 (uploaded 2026-10-14). The 3.2.0 wheel's langgraph/store/postgres/base.py defines ttl_config, an expires_at column, sweep_ttl() and a docstring requiring start_ttl_sweeper() for expiry: supports_ttl true, conditional on the sweeper being started. Second check (2026-12-07), unverified: The MIT 3.2.0 package stores cross-thread namespaced JSON in PostgreSQL. Its tagged code confirms optional pgvector, TTL fields and explicit sweeper startup for background removal. An independent 3.2.0 report reproduces TTL refresh behavior and documents sub-minute rounding. Independent pgvector operation on 3.2.0 remains unconfirmed. Evidence: https://raw.githubusercontent.com/langchain-ai/langgraph/d4149cc1f5384364d1a21092b4c2f582a6e7af8f/libs/checkpoint-postgres/langgraph/store/postgres/base.py, https://github.com/langchain-ai/langgraph/issues/9488"
     },
     {
       "source_uri": "https://docs.langchain.com/oss/python/langgraph/stores",

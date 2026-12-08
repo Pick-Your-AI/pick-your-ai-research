@@ -29,7 +29,7 @@
       "source_uri": "https://openai.github.io/openai-agents-python/sessions/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports memory_type session (history across runs keyed by session_id; clear_session and pop_item) and backing_type relational ('SQLAlchemySession: For production apps using any SQLAlchemy-supported database'). TTL and encryption are only documented for the EncryptedSession wrapper and DaprSession, so supports_ttl and encryption_at_rest are omitted."
+      "notes": "Supports memory_type session (history across runs keyed by session_id; clear_session and pop_item) and backing_type relational ('SQLAlchemySession: For production apps using any SQLAlchemy-supported database'). TTL and encryption are only documented for the EncryptedSession wrapper and DaprSession, so supports_ttl and encryption_at_rest are omitted. Second check (2026-12-07), mismatch: PyPI confirms the MIT 0.24.0 package, 15 October upload and sqlalchemy extra. The pinned implementation persists, pops and clears session_id-scoped history in relational tables. The description's 'any SQLAlchemy-supported database' overstates support: 0.24.0 requires AsyncEngine and an asyncio-compatible dialect/driver. TTL and encryption belong to optional layers/backends. Independent exact-release compatibility coverage remains incomplete. Evidence: https://pypi.org/project/openai-agents/0.24.0/, https://raw.githubusercontent.com/openai/openai-agents-python/v0.24.0/src/agents/extensions/memory/sqlalchemy_session.py#L149-L165"
     },
     {
       "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE",

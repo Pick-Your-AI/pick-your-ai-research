@@ -24,7 +24,7 @@
       "source_uri": "https://pypi.org/pypi/aiperf/0.13.0/json",
       "checked_at": "2026-10-18T20:02:36.341923+00:00",
       "verification_status": "unverified",
-      "notes": "Exact aiperf 0.13.0 metadata identifies an unyanked bdist_wheel uploaded 2026-09-24T01:21:49.468952Z. The original 6763175-byte archive was downloaded and matched publisher SHA256 a20100fd127f1d10ea45d4946b1658a186030e86770344c80dfd256a60192f34. Active records availability of this published artifact, not latest-version, active feature development, compatibility, performance or production fitness. No package/model was installed or executed."
+      "notes": "Exact aiperf 0.13.0 metadata identifies an unyanked bdist_wheel uploaded 2026-09-24T01:21:49.468952Z. The original 6763175-byte archive was downloaded and matched publisher SHA256 a20100fd127f1d10ea45d4946b1658a186030e86770344c80dfd256a60192f34. Active records availability of this published artifact, not latest-version, active feature development, compatibility, performance or production fitness. No package/model was installed or executed. Second check (2026-12-07), unverified: PyPI metadata and the exact Apache-2.0 wheel confirm TTFT at first content, TTFO at first non-reasoning output, ITL decode-window division with first-chunk fallback, ns/ms units and finite profiling. TensorMesh corroborates the main v0.13.0 metrics and workflow, but does not reproduce the recorded failure and token-count edge cases. Evidence: https://tensormesh.ai/learn/aiperf/"
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/37/13/1f4a02dfe54158ae99b8ae2c0d3d593d2ed4d37b04ea983ee764c2719561/aiperf-0.13.0-py3-none-any.whl",

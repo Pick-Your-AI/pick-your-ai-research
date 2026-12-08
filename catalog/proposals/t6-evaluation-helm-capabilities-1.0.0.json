@@ -22,7 +22,7 @@
       "source_uri": "https://crfm.stanford.edu/2025/03/20/helm-capabilities.html",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The published 1.0.0 suite uses multiple-choice scoring for MMLU-Pro and GPQA, strict IFEval scoring, a rescaled WildBench judge average, and Omni-MATH judge accuracy. These labels describe distinct policies; neither loose IFEval scoring nor one universal judge is implied. The fixed benchmark workflow supports offline mode, while configured judges can require external services."
+      "notes": "The published 1.0.0 suite uses multiple-choice scoring for MMLU-Pro and GPQA, strict IFEval scoring, a rescaled WildBench judge average, and Omni-MATH judge accuracy. These labels describe distinct policies; neither loose IFEval scoring nor one universal judge is implied. The fixed benchmark workflow supports offline mode, while configured judges can require external services. Second check (2026-12-07), unverified: Stanford's v1.0.0 methodology confirms MMLU-Pro and GPQA multiple-choice accuracy, strict IFEval accuracy, rescaled WildBench judge scores and Omni-MATH judge accuracy. The maintenance notice confirms continued availability. Independent execution of all four scoring policies for v1.0.0 is missing."
     },
     {
       "source_uri": "https://crfm-helm.readthedocs.io/en/latest/maintenance_mode/",

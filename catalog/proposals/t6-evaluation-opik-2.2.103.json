@@ -19,7 +19,7 @@
       "source_uri": "https://pypi.org/pypi/opik/2.2.103/json",
       "checked_at": "2026-10-18T19:50:41.658805+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published opik 2.2.103 metadata identifies the source artifact uploaded 2026-10-16T10:17:27.520697Z (yanked=false). Its 1407548-byte download matched publisher SHA256 8508e7a283b0adc0fc69afd9091ac700d97d0d1c7b15c7662e9fcb66d33f5036. The exact metadata classifies Pre-Alpha, mapped to preview, and declares Apache 2.0. No inference is made about hosted-service readiness or entitlement."
+      "notes": "Exact published opik 2.2.103 metadata identifies the source artifact uploaded 2026-10-16T10:17:27.520697Z (yanked=false). Its 1407548-byte download matched publisher SHA256 8508e7a283b0adc0fc69afd9091ac700d97d0d1c7b15c7662e9fcb66d33f5036. The exact metadata classifies Pre-Alpha, mapped to preview, and declares Apache 2.0. No inference is made about hosted-service readiness or entitlement. Second check (2026-12-07), unverified: Publisher metadata and source archive agree on the pre-alpha Apache-2.0 release. The archive implements equals_metric with str conversion, case-insensitive comparison by default and None rejection. Dataset evaluation records tolerated scoring failures separately and uses a configured client. Independent evidence for the exact equality and failure-handling workflow was missing."
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/86/3c/6c333820950da7bcad9aa63b80a1145da5ae5122d0bc0d8c0493a52dc682/opik-2.2.103.tar.gz",

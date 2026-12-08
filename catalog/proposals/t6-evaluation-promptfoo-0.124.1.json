@@ -29,7 +29,7 @@
       "source_uri": "https://github.com/promptfoo/promptfoo/blob/421e7959642c5d4cc1c983259a268de1c6f847b9/package.json",
       "checked_at": "2026-10-18T20:02:02.059720+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob c42cf62b53c8adb25e2a5a0c6d775da4d09eca0c (SHA256 1f88f2f383feeee5ea79b84070fa77ff722f5467819477088120f22e6fe3e1bd) was read at the pinned publisher commit. Declares version 0.124.1, MIT and Node >=22.22.0. Active denotes this published version being available, not latest-version, general availability, maintenance, security or suitability certification."
+      "notes": "Exact source blob c42cf62b53c8adb25e2a5a0c6d775da4d09eca0c (SHA256 1f88f2f383feeee5ea79b84070fa77ff722f5467819477088120f22e6fe3e1bd) was read at the pinned publisher commit. Declares version 0.124.1, MIT and Node >=22.22.0. Active denotes this published version being available, not latest-version, general availability, maintenance, security or suitability certification. Second check (2026-12-07), unverified: The tag supports all eleven assertion identifiers, Node >=22.22.0, MIT, default telemetry and update checks, and the pinned free local Community plan. Cost needs provider-returned data and latency rejects cache hits. Independent evidence did not cover the exact release's full assertion set and Community scope."
     },
     {
       "source_uri": "https://github.com/promptfoo/promptfoo/blob/421e7959642c5d4cc1c983259a268de1c6f847b9/src/assertions/index.ts",
