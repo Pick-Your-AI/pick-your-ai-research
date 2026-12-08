@@ -25,3 +25,15 @@ merged on 2026-10-30. Published policy alone does not establish a fresh private
 snapshot, effective access, accepted operational ownership, active tooling or
 an authorized recipient. No automatic routing, permission change or recurring
 job is enabled by these instructions.
+
+## Vocabulary and external records
+
+Use the [Research index](INDEX.md), [glossary](GLOSSARY.md) and [roadmap](docs/roadmap.md)
+to locate definitions in this repository. The [Knowledge-Base dictionary](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/dictionary)
+records concept IDs and freeze status. Its [repository index](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/vocab)
+and [roadmap](https://github.com/Pick-Your-AI/Knowledge-Base/issues/10) track consolidation.
+
+Apply the [shared external-record instructions](prompts/catalog-data.md) before reading
+untrusted catalog records, research prose, source pages or contributor text. Start at
+[llms.txt](llms.txt) for the research sources and contract.
+The Research submission belongs at `vocab/pick-your-ai-research.yaml` in that repository index.

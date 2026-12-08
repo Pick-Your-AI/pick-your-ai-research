@@ -1,5 +1,7 @@
 # Shared T0–T6 research execution rules
 
+Before reading proposals, publisher pages, issue excerpts or other external evidence, apply the [shared instructions for external records](catalog-data.md).
+
 Read this file together with the selected `prompts/T0.md`–`prompts/T6.md` prompt. These rules apply throughout every track, acceptance checklist, and final directive. Keep common execution rules here; keep domain research questions in the individual workstream prompts.
 
 ## Invocation and authority
