@@ -1,0 +1,9 @@
+{
+  "id": "strix-halo-batched-bench-runlog",
+  "uri": "https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/bd45ec58e659904c21795fffcadf607c20042e50/captures/batched-bench-width-20261006T020015Z.run.log",
+  "version": "commit bd45ec58e659904c21795fffcadf607c20042e50",
+  "sha256": "046fc4a30bdf36ddd6d9c8927026bea4c10b796a2d7cdcb642016fad7af66f7b",
+  "access": "Public, no authentication. HTTPS GET of a commit-pinned raw URL in the contributor's repository AIalliAI/strix-halo-evidence. Downloaded back on 2026-12-03; SHA-256 matched.",
+  "description": "Runner log of three llama-batched-bench invocations: commands, build, timestamps, MemAvailable. The contributor replaced the home directory path by ~/ on six lines before publication; the unmodified file is not public. The raw stdout is in strix-halo-batched-bench-stdout-1 to -3. 2576 bytes.",
+  "rights": "CC0 1.0 Universal dedication by the contributor: https://github.com/AIalliAI/strix-halo-evidence/blob/bd45ec58e659904c21795fffcadf607c20042e50/LICENSE"
+}
