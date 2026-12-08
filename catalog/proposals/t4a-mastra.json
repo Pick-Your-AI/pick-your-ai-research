@@ -42,7 +42,7 @@
       "source_uri": "https://mastra.ai/reference/tools/client/llms.txt",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: MCPClient uses stdio when command is set and Streamable HTTP when url is set"
+      "notes": "supports_mcp: MCPClient uses stdio when command is set and Streamable HTTP when url is set Second check: npm and the release license support the package metadata and separate enterprise terms. The redirected MCP guide supports both transports; independent pinned behavior evidence is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z"

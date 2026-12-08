@@ -43,13 +43,13 @@
       "source_uri": "https://strandsagents.com/docs/user-guide/concepts/tools/mcp-tools/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: stdio, Streamable HTTP and SSE in Python and TypeScript"
+      "notes": "supports_mcp: stdio, Streamable HTTP and SSE in Python and TypeScript Second check: cited path returned HTTP 404. Current transport reference documents stdio, Streamable HTTP and legacy SSE for Python and TypeScript: https://strandsagents.com/docs/user-guide/sdk/tools/mcp-transports/index"
     },
     {
       "source_uri": "https://strandsagents.com/docs/user-guide/concepts/agents/session-management/index.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_multi_agent: Graph and Swarm multi-agent systems"
+      "notes": "supports_multi_agent: Graph and Swarm multi-agent systems Second check: cited path returned HTTP 404. Current session docs cover Graph and Swarm support and file/S3/custom options: https://strandsagents.com/docs/user-guide/sdk/agents/session-management/index. Independent pinned runtime coverage is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",
