@@ -128,25 +128,23 @@ class GenericSizing(unittest.TestCase):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "quant"):
                 self.size(quant=value)
 
-    def test_full_moe_residency_never_substitutes_active_expert_count(self):
-        dense = self.size(total_size_bytes=50_000_000_000)
-        moe = self.size(total_size_bytes=50_000_000_000, is_moe=True)
-        self.assertEqual(moe["resident_weight_bytes"], 50_000_000_000)
-        self.assertEqual(dense["modeled_per_device_bytes"], moe["modeled_per_device_bytes"])
-        self.assertEqual(moe["offloaded_expert_bytes"], 0)
-
-    def test_explicit_offload_reduces_only_resident_weights_and_their_buffer(self):
-        common = dict(total_size_bytes=50_000_000_000, is_moe=True,
+    def test_moe_weights_stay_resident_until_explicit_offload(self):
+        common = dict(total_size_bytes=50_000_000_000,
                       transfer_buffer_ratio=Decimal("0.1"))
-        resident = self.size(**common)
-        offload = self.size(**common, offload_policy="experts_to_cpu",
-                            offloaded_expert_bytes=16_000_000_000)
-        self.assertEqual(offload["resident_weight_bytes"], 34_000_000_000)
-        self.assertEqual(offload["modeled_attention_kv_bytes"], resident["modeled_attention_kv_bytes"])
-        self.assertEqual(resident["modeled_pool_vram_gb"] - offload["modeled_pool_vram_gb"],
+        dense = self.size(**common)
+        resident = self.size(**common, is_moe=True)
+        offloaded = self.size(**common, is_moe=True, offload_policy="experts_to_cpu",
+                              offloaded_expert_bytes=16_000_000_000)
+
+        self.assertEqual(resident["resident_weight_bytes"], 50_000_000_000)
+        self.assertEqual(resident["offloaded_expert_bytes"], 0)
+        self.assertEqual(resident["modeled_per_device_bytes"], dense["modeled_per_device_bytes"])
+        self.assertEqual(offloaded["resident_weight_bytes"], 34_000_000_000)
+        self.assertEqual(offloaded["modeled_attention_kv_bytes"], resident["modeled_attention_kv_bytes"])
+        self.assertEqual(resident["modeled_pool_vram_gb"] - offloaded["modeled_pool_vram_gb"],
                          Fraction(88, 5))
-        self.assertIsNone(offload["host_ram_bytes"])
-        self.assertIsNone(offload["latency_ms"])
+        self.assertIsNone(offloaded["host_ram_bytes"])
+        self.assertIsNone(offloaded["latency_ms"])
 
     def test_offload_guards_do_not_silently_discard_or_overstate_experts(self):
         for value in (None, -1, -0.5, True, 1.0, Decimal(1), "1", 8_000_000_001):
