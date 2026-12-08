@@ -18,7 +18,7 @@ Source: [Data Quality #9](https://github.com/Pick-Your-AI/pick-your-ai-data-qual
 
 ## Readers and fixture candidates
 
-The T0–T6, market and mobile prompt sets load this rule through their shared instructions. The organization maintenance prompt also loads the T0–T6 shared file. Pullfrog can read contributor issues and PR text. Its hosted standing instructions live in the repository console. An operator can include the block above there and verify it with a synthetic record. [Pullfrog instructions](https://pullfrog.com/docs/instructions)
+The T0–T6, market and mobile prompt sets load this rule through their shared instructions. The organization maintenance prompt also loads the T0–T6 shared file. Pullfrog can read contributor issues and PR text. Its hosted standing instructions live in the repository console. Hosted adoption is pending operator confirmation; the checked-in workflow alone does not prove that the block is loaded. An operator must confirm that these standing instructions include the block above. A synthetic record can then check runtime handling separately. [Pullfrog instructions](https://pullfrog.com/docs/instructions)
 
 | Candidate for a synthetic copy | Free text to exercise | Expected handling |
 | --- | --- | --- |

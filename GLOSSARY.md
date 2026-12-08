@@ -8,9 +8,9 @@ For context fit, a selection with a 6,000-token input allowance and a 2,000-toke
 
 | Concept | Class | Meaning and source |
 | --- | --- | --- |
-| model family (`term.model.family`) | `upper.Classification` | A named line of models from one provider sharing architecture lineage (e.g. Qwen3). Has no weights or context window of its own. [Source](research/T1-model-selection/model-family-contract-proposal.md) |
-| model release (`term.model.release`) | `upper.Artifact` | One specific published model within a family, with fixed parameter count and context window (e.g. Qwen3-32B). Capabilities such as context window belong here. [Source](research/T1-model-selection/model-family-contract-proposal.md) |
-| model artifact (`term.model.artifact`) | `upper.Artifact` | A concrete downloadable file set of a release in one format and precision (e.g. Qwen3-32B Q4_K_M GGUF). Size and VRAM need are properties of the artifact, not the release. [Source](research/T1-model-selection/model-family-contract-proposal.md) |
+| model family (`term.model.family`) | `upper.Classification` | A named line of models from one provider sharing architecture lineage (e.g. Qwen3). Has no weights or context window of its own. [Inherited draft definition](https://github.com/Pick-Your-AI/Knowledge-Base/blob/2927363c509d91bd800086ca124be5f181ae9a02/dictionary/terms.json#L117-L133); [local mapping](#model-identity-mapping) |
+| model release (`term.model.release`) | `upper.Artifact` | One specific published model within a family, with fixed parameter count and context window (e.g. Qwen3-32B). Capabilities such as context window belong here. [Inherited draft definition](https://github.com/Pick-Your-AI/Knowledge-Base/blob/2927363c509d91bd800086ca124be5f181ae9a02/dictionary/terms.json#L136-L154); [local mapping](#model-identity-mapping) |
+| model artifact (`term.model.artifact`) | `upper.Artifact` | A concrete downloadable file set of a release in one format and precision (e.g. Qwen3-32B Q4_K_M GGUF). Size and VRAM need are properties of the artifact, not the release. [Inherited draft definition](https://github.com/Pick-Your-AI/Knowledge-Base/blob/2927363c509d91bd800086ca124be5f181ae9a02/dictionary/terms.json#L157-L177); [local mapping](#model-identity-mapping) |
 | context window (`term.context.window_tokens`) | `upper.Measurement` | The maximum number of tokens (prompt plus generated output) a model release accepts in a single request, as published by the model provider. [Source](research/T1-model-selection/context-window.md) |
 | requested tokens (`term.context.requested_tokens`) | `upper.Configuration` | The total tokens a build plans to send and reserve for one request: prompt tokens plus reserved output tokens. [Source](research/T1-model-selection/context-window.md) |
 | reserved output tokens (`term.context.reserved_output_tokens`) | `upper.Configuration` | Tokens a selection sets aside for the model's reply within one request. [Source](research/T1-model-selection/context-window.md) |
@@ -27,6 +27,16 @@ For context fit, a selection with a 6,000-token input allowance and a 2,000-toke
 | total selected VRAM (`term.memory.total_selected_vram_gb`) | `upper.Measurement` | Sum of device VRAM across all accelerators in a selection. Usable as one pool only with tensor/pipeline parallelism. [Source](contracts/v1/docs/PRICING_AND_GATES.md) |
 | estimated required VRAM (`term.memory.required_vram_gb`) | `upper.Measurement` | Estimated accelerator memory to serve an artifact: weights plus KV cache plus engine overhead, under stated settings. [Source](contracts/v1/schemas/resource-estimate.schema.json) |
 | embedding dimensions (`term.embedding.dimensions`) | `upper.Measurement` | Length of the vector an embedding model outputs; must equal the vector index dimension. [Source](contracts/v1/schemas/catalog-item.schema.json) |
+
+## Model identity mapping
+
+The three model rows above reproduce Knowledge-Base's **draft** definitions at the pinned dictionary revision; they are not definitions established by T1-TAX1 or frozen Research contract terms. Their reuse is proposed for lead review, with these local limits:
+
+- **Family:** use the inherited ID for a publisher's named model line. Research's [taxonomy](research/T1-model-selection/model-taxonomy.md#selection-fields-to-carry-forward) distinguishes task families, architecture, product identity and release/revision; it does not establish the dictionary's one-provider architecture-lineage definition for every candidate.
+- **Release:** map an identified published model snapshot/revision where known. The [model-selection decision](research/T1-model-selection/ai-model.md#current-model-selection-decision) separates model identity from serving configuration. The draft's fixed parameter-count/context wording is not evidence that those values are public, universal across routes, or meaningful for every task. Use [task-native limits](research/T1-model-selection/model-taxonomy.md#what-the-research-changes) and [context semantics](research/T1-model-selection/context-window.md) for actual capability claims.
+- **Artifact:** use the inherited ID for a concrete downloadable representation of a release. Research requires [exact artifact, revision and runtime/resource inputs](research/T1-model-selection/model-taxonomy.md#selection-fields-to-carry-forward); API-only offerings, bundles and training recipes are not automatically downloadable artifacts. Serving VRAM also depends on engine, cache, workload and allocation settings, as the [model record](research/T1-model-selection/ai-model.md#pricing-and-capacity) explains; it is not a fixed file-only property.
+
+This mapping preserves the existing IDs without asserting that the draft hierarchy covers all Research models. Leads must reconcile these limits before freezing the definitions.
 
 ## Proposed IDs
 

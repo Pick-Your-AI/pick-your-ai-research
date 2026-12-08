@@ -28,7 +28,7 @@ Use the registry to identify a component kind, then follow the mapping to its re
 | [docs/RESEARCH_WORKFLOW.md](docs/RESEARCH_WORKFLOW.md) | Distinguishes notes, proposals, source checks, independent verification and acceptance. |
 | [research/T1-model-selection/context-window.md](research/T1-model-selection/context-window.md) | Field-level semantics of model limits, configured input and output reservations. |
 | [contracts/v1/docs/PRICING_AND_GATES.md](contracts/v1/docs/PRICING_AND_GATES.md) | Conditions for quoting costs, estimating capacity and interpreting quality. |
-| [research/T1-model-selection/model-family-contract-proposal.md](research/T1-model-selection/model-family-contract-proposal.md) | Proposed identity and composition boundaries for models and their artifacts. |
+| [research/T1-model-selection/model-family-contract-proposal.md](research/T1-model-selection/model-family-contract-proposal.md) | T1-TAX1 proposal for task-specific limits and artifact composition; not model-family definitions. |
 | [docs/market-research/research-methodology.md](docs/market-research/research-methodology.md) | Definitions of market evidence grades, confidence, scoring and acceptance. |
 
 The glossary under review in [PR #544](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/544) is a proposal. Catalog and pricebook proposals are instances of the contract.
