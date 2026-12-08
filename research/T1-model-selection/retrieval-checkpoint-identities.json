@@ -1,0 +1,311 @@
+{
+  "accessed_on": "2026-12-08",
+  "evidence_basis": "Publisher repository metadata. Digests and sizes are LFS declarations. No weight files downloaded or hashed locally.",
+  "records": [
+    {
+      "inventory_row_index": 27,
+      "inventory_row_sha256": "e0ad93ac47e2c12276cc43355738c75742849c1b0fb8e531b29b2a4949e82925",
+      "source_ids": [
+        "P18"
+      ],
+      "candidate": "Qwen/Qwen3-Embedding-0.6B",
+      "repository_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Embedding-0.6B/revision/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1191586416,
+          "lfs_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 28,
+      "inventory_row_sha256": "883a8a9e7b85e84b7ca559c229eb2ae85c146fd6f928c7027022f54a34182b32",
+      "source_ids": [
+        "P19"
+      ],
+      "candidate": "Qwen/Qwen3-Reranker-0.6B",
+      "repository_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Reranker-0.6B/revision/e61197ed45024b0ed8a2d74b80b4d909f1255473?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1191588280,
+          "lfs_sha256": "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 29,
+      "inventory_row_sha256": "1666f2cf3cc5245f4c1376b1eb440a59524444802bf180081f5d4e891c70e561",
+      "source_ids": [
+        "P20"
+      ],
+      "candidate": "Qwen/Qwen3-VL-Embedding-2B",
+      "repository_revision": "9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-VL-Embedding-2B/revision/9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B/resolve/9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda/config.json",
+      "architectures": [
+        "Qwen3VLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 4255140312,
+          "lfs_sha256": "c73fa9caeddeb3ff831d46c085a7a5708343248ca777e90f2d486964464509c1"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 30,
+      "inventory_row_sha256": "233cb02a48ad53d5948f29c998570f91c130941f976b6fea9ffd38dfaea6202a",
+      "source_ids": [
+        "P21"
+      ],
+      "candidate": "Qwen/Qwen3-VL-Reranker-2B",
+      "repository_revision": "4bd860ac4f15ad1897a214615cccc700f8f71818",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-VL-Reranker-2B/revision/4bd860ac4f15ad1897a214615cccc700f8f71818?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-VL-Reranker-2B/resolve/4bd860ac4f15ad1897a214615cccc700f8f71818/config.json",
+      "architectures": [
+        "Qwen3VLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 4255140312,
+          "lfs_sha256": "466ec01961061e9d7f804b4fb1625fb6f406106cd1567e026096d4736fa9d5b9"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 62,
+      "inventory_row_sha256": "280ad390245d26dba950762abc5cb7290f3f57d320ac0332e32df37ac566977f",
+      "source_ids": [
+        "P49"
+      ],
+      "candidate": "Qwen/Qwen3-Embedding-4B",
+      "repository_revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Embedding-4B/revision/5cf2132abc99cad020ac570b19d031efec650f2b?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Embedding-4B/resolve/5cf2132abc99cad020ac570b19d031efec650f2b/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-Embedding-4B/resolve/5cf2132abc99cad020ac570b19d031efec650f2b/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4965826464,
+          "lfs_sha256": "e70bfe3c970523fb7ef4eddffed2254ce3f1e7150c3de2af4342de129dd756f8"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 3077765624,
+          "lfs_sha256": "ed1b87c8e9eb7e535a1a155e4fd00d9f4dba80e58a6db48a4c9f82cede7079c1"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 63,
+      "inventory_row_sha256": "8eeceb2723320cc3ae1bca111a7640b5f139249a4514450e539090cced05e5d5",
+      "source_ids": [
+        "P50"
+      ],
+      "candidate": "Qwen/Qwen3-Embedding-8B",
+      "repository_revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Embedding-8B/revision/1d8ad4ca9b3dd8059ad90a75d4983776a23d44af?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Embedding-8B/resolve/1d8ad4ca9b3dd8059ad90a75d4983776a23d44af/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-Embedding-8B/resolve/1d8ad4ca9b3dd8059ad90a75d4983776a23d44af/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 4900037024,
+          "lfs_sha256": "99b343597fe840706146144699a8b9188dd3387e43eb61faf0231b70b249d451"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 4915959512,
+          "lfs_sha256": "dff635b0f6dbbaad2a2d633ef037ec0a39bc165cc1806c712fbd6fcbcb4526c0"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4983067656,
+          "lfs_sha256": "30b1d4c53d84eb018f642cad7b373f0aabf79699872d8702c1f38577c0a59a2f"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 335570376,
+          "lfs_sha256": "36cbc9c60375693629f25743c1e77ebb1724af58e671b2376463193c7fd21ef6"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 64,
+      "inventory_row_sha256": "c3ad0e41995f6a38e3ccdbe869d16b90e5a5366c559c141d0da0f6463b058aa6",
+      "source_ids": [
+        "P51"
+      ],
+      "candidate": "Qwen/Qwen3-Reranker-4B",
+      "repository_revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Reranker-4B/revision/22e683669bc0f0bd69640a1354a6d0aebcfeede5?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/resolve/22e683669bc0f0bd69640a1354a6d0aebcfeede5/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-Reranker-4B/resolve/22e683669bc0f0bd69640a1354a6d0aebcfeede5/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4058781760,
+          "lfs_sha256": "cf2e87cbf71fa628961532232e04dd6c19702a0a057f5e2aff95ea1aca4fd488"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 3984833200,
+          "lfs_sha256": "78946d22b7f6456ea7a5358dbdf3982de36c5bac1f166a5fd58e18e31db8048a"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 65,
+      "inventory_row_sha256": "9ce346fb20382495b65dcc6217602d6124b1a4a0ac0536232c3f13ec08199b66",
+      "source_ids": [
+        "P52"
+      ],
+      "candidate": "Qwen/Qwen3-Reranker-8B",
+      "repository_revision": "77d193c791ed757ca307ee72715aa132723da912",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-Reranker-8B/revision/77d193c791ed757ca307ee72715aa132723da912?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-Reranker-8B/resolve/77d193c791ed757ca307ee72715aa132723da912/config.json",
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-Reranker-8B/resolve/77d193c791ed757ca307ee72715aa132723da912/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00005.safetensors",
+          "bytes": 4027618768,
+          "lfs_sha256": "22cdfea4a13b7b3e866573800eeeb638fc38962940adf631d06dc03befed047a"
+        },
+        {
+          "path": "model-00002-of-00005.safetensors",
+          "bytes": 4060268160,
+          "lfs_sha256": "d2163b74137e35b4614bd2aa5bf27bcb07de4ca61c6962495feb968385eb0df8"
+        },
+        {
+          "path": "model-00003-of-00005.safetensors",
+          "bytes": 4043508680,
+          "lfs_sha256": "a5038caa78c817e8acce6806104869675938a33fd4e60ed038e9931d390d6989"
+        },
+        {
+          "path": "model-00004-of-00005.safetensors",
+          "bytes": 3003274088,
+          "lfs_sha256": "247f85538c5996d4c296291b0e4004f618c9b17ca8cdc25d1fc726567eb15803"
+        },
+        {
+          "path": "model-00005-of-00005.safetensors",
+          "bytes": 1242472576,
+          "lfs_sha256": "8ba41b93c2e4ec8339ad16b000bc977fde196aeac054956cbfc8c0186ee6d4cf"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 66,
+      "inventory_row_sha256": "51af94f6c18a1d5597925a66d4ea2794e9469487eb10b032ba80cb5f1f91bd8e",
+      "source_ids": [
+        "P53"
+      ],
+      "candidate": "Qwen/Qwen3-VL-Embedding-8B",
+      "repository_revision": "2c4565515e0f265c6511776e7193b22c0968ddc7",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-VL-Embedding-8B/revision/2c4565515e0f265c6511776e7193b22c0968ddc7?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B/resolve/2c4565515e0f265c6511776e7193b22c0968ddc7/config.json",
+      "architectures": [
+        "Qwen3VLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B/resolve/2c4565515e0f265c6511776e7193b22c0968ddc7/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 4998056552,
+          "lfs_sha256": "79ef275ec5f751d5fb59357c00d473268f9fd74abf5e38aa30137d268e7733c4"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 4915962464,
+          "lfs_sha256": "a4da61f512e84fc0f0b80bcb7bcc5137eb3bf25b658a7d55f84f4056078545f0"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4915962496,
+          "lfs_sha256": "7fb17cf8f06d6fe5aaacf114e85c4e6d8318799f24b517f50d1ec154a8d47007"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 1459698112,
+          "lfs_sha256": "000213b6d1d03ed9023fac23716da51ec4c5be221a04526c2f732d31d8fed1f5"
+        }
+      ]
+    },
+    {
+      "inventory_row_index": 67,
+      "inventory_row_sha256": "56d4aa3790db08980c7f570a77410852cf1d8e61a108940da0274888fa8750f2",
+      "source_ids": [
+        "P54"
+      ],
+      "candidate": "Qwen/Qwen3-VL-Reranker-8B",
+      "repository_revision": "b212dc8c91a8164aef1ea2de9c1a867611e75c04",
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen3-VL-Reranker-8B/revision/b212dc8c91a8164aef1ea2de9c1a867611e75c04?blobs=true",
+      "config_url": "https://huggingface.co/Qwen/Qwen3-VL-Reranker-8B/resolve/b212dc8c91a8164aef1ea2de9c1a867611e75c04/config.json",
+      "architectures": [
+        "Qwen3VLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/Qwen/Qwen3-VL-Reranker-8B/resolve/b212dc8c91a8164aef1ea2de9c1a867611e75c04/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 4998056552,
+          "lfs_sha256": "00db2779f4c81c18a551b05ee617a4012af2601ec47181c15629ae756ef367d6"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 4915962464,
+          "lfs_sha256": "6ef4ccabf1f72c42eed016adca6d46528e66875171268e5ff603c1df2f97fa3d"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 4915962496,
+          "lfs_sha256": "f036e887d2b27b56a3b22fe200bbdd7e0c8f075100f87bd2b6653fa8fca02973"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 2704357976,
+          "lfs_sha256": "723d600bc3947051da769a35fb7bb62419d60d558bee7e9c9bb15919ccc79190"
+        }
+      ]
+    }
+  ]
+}
