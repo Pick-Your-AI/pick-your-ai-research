@@ -40,3 +40,8 @@
 /docs/roadmap.md                  @CompleteDotTech @Pick-Your-AI/lead-maintainers-research
 /llms.txt                         @Pick-Your-AI/lead-maintainers-research
 /prompts/catalog-data.md          @Pick-Your-AI/lead-maintainers-research
+
+# Brand-check exceptions need a review from this repository's lead maintainers
+# and the brand kit owners (pick-your-ai-brand-kit decision 0005). A kit owner without write
+# access here is added once they have it (brand-kit #18); until then GitHub would not assign them.
+/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01
