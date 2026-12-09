@@ -42,5 +42,6 @@
 /prompts/catalog-data.md          @Pick-Your-AI/lead-maintainers-research
 
 # Brand-check exceptions need a review from this repository's lead maintainers
-# and the brand kit owners (pick-your-ai-brand-kit decision 0005).
-/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01 @3x3xX3N0N
+# and the brand kit owners (pick-your-ai-brand-kit decision 0005). Owners
+# without write access here are added once they have it (brand-kit #18).
+/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01
