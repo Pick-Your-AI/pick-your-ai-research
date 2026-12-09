@@ -43,6 +43,5 @@
 
 # Brand-check exceptions need a review from this repository's lead maintainers
 # and the brand kit owners (pick-your-ai-brand-kit decision 0005). A kit owner without write
-# access here is left off until they have it (brand-kit #18): GitHub reports an owner it can't
-# resolve as an error on the line, which would also stop the lead maintainers' review request.
+# access here is added once they have it (brand-kit #18); until then GitHub would not assign them.
 /.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01
