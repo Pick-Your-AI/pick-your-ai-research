@@ -42,6 +42,7 @@
 /prompts/catalog-data.md          @Pick-Your-AI/lead-maintainers-research
 
 # Brand-check exceptions need a review from this repository's lead maintainers
-# and the brand kit owners (pick-your-ai-brand-kit decision 0005). As in the kit's own
-# CODEOWNERS, an owner listed here takes effect once they have write access (brand-kit #18).
-/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01 @3x3xX3N0N
+# and the brand kit owners (pick-your-ai-brand-kit decision 0005). A kit owner without write
+# access here is left off until they have it (brand-kit #18): GitHub reports an owner it can't
+# resolve as an error on the line, which would also stop the lead maintainers' review request.
+/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01
