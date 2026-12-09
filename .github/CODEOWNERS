@@ -40,3 +40,7 @@
 /docs/roadmap.md                  @CompleteDotTech @Pick-Your-AI/lead-maintainers-research
 /llms.txt                         @Pick-Your-AI/lead-maintainers-research
 /prompts/catalog-data.md          @Pick-Your-AI/lead-maintainers-research
+
+# Brand-check exceptions need a review from this repository's lead maintainers
+# and the brand kit owners (pick-your-ai-brand-kit decision 0005).
+/.brand-check.yml    @Pick-Your-AI/lead-maintainers-research @zabyxc01 @3x3xX3N0N
