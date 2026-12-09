@@ -1,0 +1,6 @@
+# brand-check configuration (Pick Your AI brand kit, decision 0005).
+# https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/main/decisions/0005-enforcement.md
+# This repository ships no Pick Your AI interfaces, pages or images, so only the AGENTS.md
+# check runs here: it keeps the "Brand and styling" section in place.
+
+checks: [agents]
