@@ -1,6 +1,9 @@
 # brand-check configuration (Pick Your AI brand kit, decision 0005).
 # https://github.com/Pick-Your-AI/pick-your-ai-brand-kit/blob/main/decisions/0005-enforcement.md
-# Only the AGENTS.md check runs here for now. The repository's README images (icon, banner,
-# card, social preview) are part of the audit in .github#55, which decides whether it needs every check.
+# All six checks run here (the default); the .github#55 audit moved this repository to full scope.
+# The colour and font checks read SVG, HTML, CSS and scripts (for example docs/images/card.svg).
+# PNG images are only checked as copies of the logo, and Markdown (README badges included) is
+# not scanned, so raster images and badges still need a manual check against imagery.md.
 
-checks: [agents]
+ignore: []
+allow: []
