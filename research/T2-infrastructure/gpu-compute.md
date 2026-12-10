@@ -236,6 +236,7 @@ Adopt separate physical and host-profile identities, exact unit conversions, byt
 - [A100 80GB CatalogItem](../../catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json) and [P4de profile](../../catalog/proposals/t2-compute-aws-p4de-24xlarge-us-east-1-2026-10-18.json), with the separate scoped native-precision assessment below
 - [H100 SXM and MI300X note-only candidates](#incomplete-precision-intake-correction-2026-10-18), with the original sourced facts and immutable prior proposal identities retained
 - [AWS regional compute profile](../../catalog/proposals/t2-compute-aws-g6e-xlarge-us-east-1-2026-10-16.json), resolving `aws-ec2` from #9's same submission
+- [AMD Radeon AI PRO R9700 CatalogItem](../../catalog/proposals/t2-compute-amd-radeon-ai-pro-r9700-2026-12-10.json) and [AMD Radeon RX 9070 XT CatalogItem](../../catalog/proposals/t2-compute-amd-radeon-rx-9070-xt-2026-12-10.json), with sources and precision disposition in the [AMD RDNA 4 supplement](amd-rdna4-accelerators.md)
 - [Sizing calculation script](compute/sizing_examples.py); [proposed rules](rules/compute-capacity.md)
 
 No model weights, source PDFs, raw benchmark datasets, large downloads or new external binary artifacts are committed, so no evidence manifest is needed for this package. There is no asserted right to mirror publisher material. #41 must review terms and factual reuse separately from source accuracy; a checked source does not settle licensing.
@@ -540,3 +541,13 @@ provide zero additional eligible whole-runtime peak pairs for #61. Existing
 accepted examples, empirical records, frozen schemas and issue dispositions
 remain unchanged. These supplements require their own source/receiving review
 and do not establish production publication, runtime fit or calibration.
+
+## AMD RDNA 4 contribution (2026-12-10)
+
+The [AMD RDNA 4 supplement](amd-rdna4-accelerators.md) adds two dated reference
+proposals, the Radeon AI PRO R9700 and Radeon RX 9070 XT. They come from the
+hardware catalog's vendor records, which marked them as the only v1-eligible
+non-NVIDIA accelerators. All seven v1 precision values are settled by published
+AMD statements. They do not establish runtime support, fit, throughput, stock
+or price.
+
