@@ -19,12 +19,12 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^<>\n]+)>|([^)\s]+))(?:\s+\"[^\"]*\")?\s*\)")
 HREF = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 LINE_ANCHOR = re.compile(r"^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE = re.compile(r"^ {0,3}(```|~~~)")
+FENCE = re.compile(r"^\s*(```|~~~)")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?: |$)")
 
 
@@ -75,9 +75,10 @@ def link_targets(text: str):
         if fenced:
             continue
         stripped = re.sub(r"`[^`]*`", "", line)
-        for pattern in (LINK, HREF):
-            for m in pattern.finditer(stripped):
-                yield number, m.group(1)
+        for m in LINK.finditer(stripped):
+            yield number, m.group(1) or m.group(2)
+        for m in HREF.finditer(stripped):
+            yield number, m.group(1)
 
 
 def check(root: Path, repo: str) -> list[str]:

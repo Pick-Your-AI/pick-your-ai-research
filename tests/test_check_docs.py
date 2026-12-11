@@ -84,6 +84,19 @@ class CheckDocsTests(unittest.TestCase):
         self.assertEqual(errors, ["README.md:1: trailing whitespace",
                                   "README.md:2: merge-conflict marker"])
 
+    def test_angle_bracket_target_with_space_is_checked(self):
+        errors = self.run_check({
+            "README.md": "[ok](<docs/my guide.md>) [bad](<docs/no such.md>)\n",
+            "docs/my guide.md": "# Guide\n",
+        })
+        self.assertEqual(errors, ["README.md:1: missing link target: docs/no such.md"])
+
+    def test_indented_fence_in_list_is_ignored(self):
+        errors = self.run_check({
+            "README.md": "- step\n\n    ```\n    [x](nope.md)\n    ```\n",
+        })
+        self.assertEqual(errors, [])
+
     def test_link_outside_repository_fails(self):
         errors = self.run_check({"README.md": "[up](../outside.md)\n"})
         self.assertEqual(errors, ["README.md:1: link leaves the repository: ../outside.md"])
