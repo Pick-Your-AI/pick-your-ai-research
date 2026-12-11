@@ -186,6 +186,35 @@ class Intake(unittest.TestCase):
                 item['provenance'][0]['source_uri'] = uri
             self.assertTrue(intake_errors([item], []))
 
+    def test_freshness_timestamps_rejected_when_not_rfc3339(self):
+        # The pinned jsonschema has no date-time format checker, so intake checks these.
+        rate = {'id': 'test.rate', 'catalog_item_id': self.item['id'],
+                'catalog_item_version': '1', 'meter': 'request',
+                'unit_price': {'amount': '0.1', 'currency': 'USD'},
+                'valid_from': '2026-10-16T09:00:00Z',
+                'provenance': copy.deepcopy(self.item['provenance'][0]), 'price_type': 'estimate'}
+        book = {'schema_version': '1.0.0', 'id': 'test.prices', 'revision': 1,
+                'captured_at': '2026-10-16T09:00:00Z', 'rates': [rate]}
+        self.assertEqual(intake_errors([self.item], [book]), [])
+        fields = (
+            ('catalog', ('updated_at',), 'test.provider: updated_at'),
+            ('catalog', ('provenance', 0, 'checked_at'), 'test.provider: provenance/0/checked_at'),
+            ('book', ('captured_at',), 'test.prices: captured_at'),
+            ('book', ('rates', 0, 'provenance', 'checked_at'), 'test.rate: provenance/checked_at'),
+        )
+        for target, path, prefix in fields:
+            for value in ('yesterday', '2026-13-45T00:00:00Z', '2026-10-16',
+                          '2026-10-16T09:00:00', '2026-02-30T25:61:61Z'):
+                item, priced = copy.deepcopy(self.item), copy.deepcopy(book)
+                node = item if target == 'catalog' else priced
+                for key in path[:-1]:
+                    node = node[key]
+                node[path[-1]] = value
+                with self.subTest(field=prefix, value=value):
+                    self.assertIn(f'{prefix} needs an ASCII timestamp with year 0001-9999, '
+                                  'seconds 00-59, and Z or a numeric offset',
+                                  intake_errors([item], [priced]))
+
     def test_unknown_field_and_duplicate_ids_rejected(self):
         self.assertTrue(intake_errors([self.item, self.item], []))
         self.item['spec']['unsupported_claim'] = True
