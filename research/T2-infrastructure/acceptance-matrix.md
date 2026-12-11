@@ -60,7 +60,7 @@ explicit headroom/note-only observations is recorded in the continuation below;
 Mattycodes69's disposition and future placement agreement remain open. For 10.9, the existing #31 scoped
 receipt is present; Mattycodes69's #9/#11 interface receipts are now linked in the ledger, while appletechie's #39 response and other co-owner decisions keep their own scope. The interface receipts do not accept headroom, calibration or estimate placement. #61's full
 empirical coverage, matching estimator errors and coordinator evidence acceptance
-remain open in its [current acceptance map](../market/mr09-acceptance.md#current-1061-continuation-map-2026-10-18).
+remain open in its [current acceptance map](../market/mr09-acceptance.md#earlier-1061-continuation-map-2026-10-18).
 No acceptance criterion, assignee, native relationship or Project value changes.
 
 ## Scoped interface reconciliation (2026-10-18)
