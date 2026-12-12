@@ -141,6 +141,13 @@ class NullSemantics(unittest.TestCase):
         # The known zero is kept in the successor document, not dropped as missing.
         self.assertEqual(successor['rates'][-1]['unit_price']['amount'], '0')
 
+    def test_projected_rates_do_not_share_nested_values_with_source(self):
+        source = json.loads((ROOT / 'contracts/v1/examples/pricebook.json').read_text())
+        original = copy.deepcopy(source)
+        projected, _ = p.project_v1_pricebook(source)
+        projected['rates'][0]['unit_price']['amount'] = '100'
+        self.assertEqual(source, original)
+
 
 class DigestBoundary(unittest.TestCase):
     def setUp(self):
