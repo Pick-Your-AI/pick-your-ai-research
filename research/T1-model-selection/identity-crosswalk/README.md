@@ -16,14 +16,6 @@ remain authoritative for the inherited observation. The manifest's `assessed_on`
 is only the date of this local derivation. No new vendor retrieval, source check,
 inference, API execution, rights decision or independent measurement is claimed.
 
-The checker independently pins the sorted, compact JSON digest of the manifest's
-`inputs` map. Three notes also exist with later checkpoint sections on
-`713d22060594552e6d541aa086af9079e22427d0` (perception #556, retrieval #554,
-audio #557). For those exact full-file SHA-256 values only, it verifies the
-original byte range against the historical manifest and reads claims solely
-from that range. The later sections remain separate evidence. Any other edit,
-including an unrecognized append, still requires review.
-
 Each row preserves the recorded artifact type and source IDs, adds exact local
 claim-note path/line pointers and qualifies its identity references. A source
 citation means the existing research claim was read; it does not mean the primary

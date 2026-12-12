@@ -14,14 +14,11 @@ DIRECTORY = T1 + 'identity-crosswalk/'
 NOTES = tuple(T1 + name + '-models.md' for name in (
     'language', 'perception', 'retrieval', 'generative-media', 'audio', 'specialized'))
 INPUTS = (T1 + 'model-research-inventory.json', T1 + 'model-research-sources.json', *NOTES)
-# Canonical digest of the eight input bindings at the declared v1 basis.
-V1_INPUTS_SHA256 = '5e1df2f10fa9ec02be3f56e490ba3423cd119f55cf7706cdc422e5749ed98921'
-# Original byte count and exact full-file SHA-256 after #556, #554 and #557.
-# Only the historical bytes can contribute claim pointers to this assessment.
-SUPPLEMENTED_NOTES = {
-    T1 + 'perception-models.md': (12069, '11ab0bbf24c74c3ca8c7091627a77b73631b8eeab6d0c891eb123a28f6aa2795'),
-    T1 + 'retrieval-models.md': (12521, '936e4efcd61a72896711b488396d16cc487f66c34d7d2efe9134d256d25cb147'),
-    T1 + 'audio-models.md': (23643, '501b4b5cf6fd2fc6d94fcabe547120faae1aac07c2551a20d3125378d1672fda'),
+# record_digest(manifest['inputs']) pins each complete eight-file set independently
+# of the editable manifest. Keep checking every file against its own entry below.
+V1_INPUT_DIGESTS = {
+    '5e1df2f10fa9ec02be3f56e490ba3423cd119f55cf7706cdc422e5749ed98921',  # #526 original
+    '2d038fa3334db509626324dfa7542d0f62ff93faacea11be117aaeb11f30011f',  # #578 checkpoint appendices
 }
 SHA = re.compile(r'[a-f0-9]{64}')
 HF = re.compile(r'https://huggingface.co/([^/]+/[^/]+)/blob/([a-f0-9]{40})/([^?#]+)')
@@ -133,7 +130,7 @@ def validate(root=ROOT):
             'version 1 cohort must retain all 248 rows')
     require(isinstance(manifest['inputs'], dict) and set(manifest['inputs']) == set(INPUTS),
             'manifest must bind exactly the eight declared inputs')
-    require(record_digest(manifest['inputs']) == V1_INPUTS_SHA256,
+    require(record_digest(manifest['inputs']) in V1_INPUT_DIGESTS,
             'historical input hashes differ from version 1')
     documents = {}
     for relative in INPUTS:
@@ -143,10 +140,6 @@ def validate(root=ROOT):
         require(not any(parent.is_symlink() for parent in (path, *path.parents)),
                 'input symlinks are not accepted')
         raw = path.read_bytes()
-        if relative in SUPPLEMENTED_NOTES:
-            length, full_hash = SUPPLEMENTED_NOTES[relative]
-            if digest(raw) == full_hash:
-                raw = raw[:length]
         require(digest(raw) == expected, 'input bytes changed: ' + relative)
         documents[relative] = raw.decode('utf-8')
     inventory = strict_json(documents[INPUTS[0]])['records']
