@@ -1,0 +1,224 @@
+{
+  "sender": "lars@pickyour.ai",
+  "day1": "2026-12-05",
+  "format": "subject = the Subject: line; body = all text after the Subject: line (blank line, then Hi ... signature); to = To: line only for email",
+  "drafts": [
+    {
+      "file": "00-techpowerup.md",
+      "channel": "email",
+      "to": "w1zzard@techpowerup.com",
+      "subject": "Licensing the GPU/CPU database for Pick Your AI (a volunteer \"PCPartPicker for AI\")",
+      "order": 0,
+      "earliest_send_day": null,
+      "status": "sent",
+      "sent": "2026-12-03",
+      "follow_up_earliest": "2026-12-17",
+      "follow_up_from": "lars@pickyour.ai",
+      "follow_up_max": 1
+    },
+    {
+      "file": "01-geizhals.md",
+      "channel": "email",
+      "to": "bd@geizhals.at",
+      "subject": "API access for EU GPU prices – Pick Your AI",
+      "order": 4,
+      "earliest_send_day": "2026-12-08",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "02-ebay.md",
+      "channel": "support-ticket",
+      "to": null,
+      "subject": "Marketplace Insights API access for a public pricing tool – Pick Your AI",
+      "order": 5,
+      "earliest_send_day": "2026-12-09",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "03-puget.md",
+      "channel": "contact-form",
+      "to": null,
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 11,
+      "earliest_send_day": "2026-12-15",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "04-bizon.md",
+      "channel": "email",
+      "to": "sales@bizon-tech.com",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 12,
+      "earliest_send_day": "2026-12-15",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "05-exxact.md",
+      "channel": "email",
+      "to": "sales@exxactcorp.com",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 13,
+      "earliest_send_day": "2026-12-15",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "06-thinkmate.md",
+      "channel": "email",
+      "to": "tmsales@thinkmate.com",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 14,
+      "earliest_send_day": "2026-12-16",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "07-silicon-mechanics.md",
+      "channel": "email",
+      "to": "tmsales@thinkmate.com",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": null,
+      "earliest_send_day": null,
+      "status": "merged",
+      "merged_into": "06-thinkmate.md"
+    },
+    {
+      "file": "08-lambda.md",
+      "channel": "contact-form",
+      "to": null,
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 15,
+      "earliest_send_day": "2026-12-16",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "09-broadberry.md",
+      "channel": "email",
+      "to": "sales@broadberry.co.uk",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 16,
+      "earliest_send_day": "2026-12-16",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "10-supermicro.md",
+      "channel": "contact-form",
+      "to": null,
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 17,
+      "earliest_send_day": "2026-12-17",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "11-it-creations.md",
+      "channel": "email",
+      "to": "sales@itcreations.com",
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 18,
+      "earliest_send_day": "2026-12-17",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "12-servermonkey.md",
+      "channel": "contact-form",
+      "to": null,
+      "subject": "Showing your system prices on Pick Your AI (with attribution)",
+      "order": 19,
+      "earliest_send_day": "2026-12-17",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "13-watt-and-rack.md",
+      "channel": "contact-form",
+      "to": null,
+      "subject": "Thanks for the open colo data + attribution question",
+      "order": 3,
+      "earliest_send_day": "2026-12-07",
+      "status": "ready",
+      "requires_dkim": false
+    },
+    {
+      "file": "14-coloprice.md",
+      "channel": "email",
+      "to": "hello@coloprice.com",
+      "subject": "Thanks for the open colo index + attribution question",
+      "order": 2,
+      "earliest_send_day": "2026-12-06",
+      "status": "ready",
+      "requires_dkim": false
+    },
+    {
+      "file": "15-unitedcompute.md",
+      "channel": "email",
+      "to": "max@unitedcompute.ai",
+      "subject": "Thanks for the GPU price data + a few questions",
+      "order": 1,
+      "earliest_send_day": "2026-12-05",
+      "status": "sent",
+      "sent": "2026-12-05",
+      "follow_up_earliest": "2026-12-18",
+      "follow_up_max": 1,
+      "requires_dkim": false
+    },
+    {
+      "file": "16-openrouter.md",
+      "channel": "email",
+      "to": "support@openrouter.ai",
+      "subject": "Permission request: showing OpenRouter prices in a free, non-commercial tool",
+      "order": 8,
+      "earliest_send_day": "2026-12-12",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "17-artificial-analysis.md",
+      "channel": "email",
+      "to": "hello@artificialanalysis.ai",
+      "subject": "Written consent request under Data Platform Terms §5c",
+      "order": 9,
+      "earliest_send_day": "2026-12-13",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "18-buildcores.md",
+      "channel": "github-issue",
+      "to": null,
+      "subject": "Licensing question: using OpenDB in a free non-commercial tool, and a future attribution grant",
+      "order": 7,
+      "earliest_send_day": "2026-12-11",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "19-localscore.md",
+      "channel": "email",
+      "to": "contact@localscore.ai",
+      "subject": "Display rights for LocalScore results",
+      "order": 6,
+      "earliest_send_day": "2026-12-10",
+      "status": "ready",
+      "requires_dkim": true
+    },
+    {
+      "file": "20-unlicensed-benchmark-repos.md",
+      "channel": "github-issue",
+      "to": null,
+      "subject": "Could you add a licence to the benchmark data? (CC BY or CC0)",
+      "order": 10,
+      "earliest_send_day": "2026-12-14",
+      "status": "ready",
+      "requires_dkim": true,
+      "note": "one issue per repo, one repo at a time; subject/body are a template with <owner>, <repo> placeholders"
+    }
+  ]
+}
