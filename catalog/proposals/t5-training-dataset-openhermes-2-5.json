@@ -13,10 +13,9 @@
     ],
     "example_count": 1001551,
     "data_classification": "public",
-    "license_verified": false,
     "held_out_test_set": false
   },
-  "description": "Public training dataset. Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "description": "Public training dataset. Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. The T5 rights review is pending, so license_verified is omitted. privacy_approved is a deployment decision and is omitted.",
   "provenance": [
     {
       "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md",
@@ -37,5 +36,5 @@
       "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
     }
   ],
-  "updated_at": "2026-12-05T08:19:44Z"
+  "updated_at": "2026-12-12T19:29:07Z"
 }

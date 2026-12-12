@@ -13,10 +13,9 @@
     ],
     "example_count": 207865,
     "data_classification": "public",
-    "license_verified": false,
     "held_out_test_set": true
   },
-  "description": "Public training dataset. Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "description": "Public training dataset. Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. The T5 rights review is pending, so license_verified is omitted. privacy_approved is a deployment decision and is omitted.",
   "provenance": [
     {
       "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md",
@@ -40,5 +39,5 @@
   "license": {
     "spdx_id": "MIT"
   },
-  "updated_at": "2026-12-05T08:19:44Z"
+  "updated_at": "2026-12-12T19:29:07Z"
 }
