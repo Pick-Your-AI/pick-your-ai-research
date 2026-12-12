@@ -35,14 +35,14 @@
       "notes": "Product page specification rows: Max Memory Size 16 GB GDDR6, Typical Board Power (Desktop) 304W, Bus Type PCIe 5.0 x16. Dense matrix rates: FP16 195 TFLOPs, FP8 (E5M2, E4M3) 389 TFLOPs, INT8 389 TOPs, INT4 779 TOPs; FP32 vector 48.7 TFLOPs. Partner boards can differ."
     },
     {
-      "source_uri": "https://rocm.docs.amd.com/en/latest/reference/precision-support.html",
-      "checked_at": "2026-12-10T14:00:06Z",
+      "source_uri": "https://rocm.docs.amd.com/en/docs-10.2.0/reference/precision-support.html",
+      "checked_at": "2026-12-12T18:44:57Z",
       "verification_status": "unverified",
       "notes": "ROCm 10.2.0 page. RDNA4 rows: bfloat16 supported on compute units and matrix cores; tensorfloat32 not supported on either. float8 E4M3/E5M2 supported on matrix cores. int8 supported on matrix cores. No int4 column; INT4 support comes from the product page rate."
     },
     {
-      "source_uri": "https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html",
-      "checked_at": "2026-12-10T14:00:06Z",
+      "source_uri": "https://rocm.docs.amd.com/en/docs-10.2.0/compatibility/compatibility-matrix.html",
+      "checked_at": "2026-12-12T18:44:57Z",
       "verification_status": "unverified",
       "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon RX 9070 XT (gfx1201), RDNA 4. Linux and Windows driver versions are listed there. The older install-on-linux system-requirements URL now redirects here."
     },
@@ -53,5 +53,5 @@
       "notes": "Hardware catalog vendor record (facts read 2026-12-03) with an eligible v1 projection. All values in this proposal agree with it."
     }
   ],
-  "updated_at": "2026-12-10T14:00:06Z"
+  "updated_at": "2026-12-12T18:44:57Z"
 }

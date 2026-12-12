@@ -30,10 +30,11 @@ bandwidth. Bandwidth is not a v1 field and is recorded here only.
 | --- | --- |
 | [R: Radeon AI PRO R9700](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html) | AMD product page, specification rows: memory, TBP, bus type and peak compute rows. |
 | [X: Radeon RX 9070 XT](https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html) | AMD product page, specification rows: memory, typical board power, bus type and peak compute rows. |
-| [P: ROCm data types and precision support](https://rocm.docs.amd.com/en/latest/reference/precision-support.html) | AMD, page labelled ROCm 10.2.0. RDNA4 rows of the compute-unit and matrix-core tables. |
-| [M: ROCm compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html) | AMD, ROCm 10.2.0. Lists both cards by name at LLVM target gfx1201 (RDNA 4). The older install-on-linux system-requirements URL, which the hardware record cites, now redirects here. |
+| [P: ROCm data types and precision support](https://rocm.docs.amd.com/en/docs-10.2.0/reference/precision-support.html) | AMD, page labelled ROCm 10.2.0. RDNA4 rows of the compute-unit and matrix-core tables. |
+| [M: ROCm compatibility matrix](https://rocm.docs.amd.com/en/docs-10.2.0/compatibility/compatibility-matrix.html) | AMD, ROCm 10.2.0. Lists both cards by name at LLVM target gfx1201 (RDNA 4). The older install-on-linux system-requirements URL, which the hardware record cites, now redirects here. |
 
-URLs are mutable and no immutable vendor-document hash is claimed.
+The ROCm 10.2.0 release-specific links were rechecked on 2026-12-12.
+Version-specific locators can still change; no immutable vendor-document hash is claimed.
 
 ## Complete frozen-v1 precision disposition
 
