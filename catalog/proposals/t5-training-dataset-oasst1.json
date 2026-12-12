@@ -12,10 +12,9 @@
       "cat.data_source.hf-oasst1"
     ],
     "example_count": 84437,
-    "data_classification": "public",
-    "license_verified": false
+    "data_classification": "public"
   },
-  "description": "Public training dataset. Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "description": "Public training dataset. Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. The T5 rights review is pending, so license_verified is omitted. privacy_approved is a deployment decision and is omitted.",
   "provenance": [
     {
       "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md",
@@ -39,5 +38,5 @@
   "license": {
     "spdx_id": "Apache-2.0"
   },
-  "updated_at": "2026-12-05T08:19:44Z"
+  "updated_at": "2026-12-12T19:29:07Z"
 }

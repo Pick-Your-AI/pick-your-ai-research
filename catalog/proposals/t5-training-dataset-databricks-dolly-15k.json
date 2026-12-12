@@ -13,10 +13,9 @@
     ],
     "example_count": 15011,
     "data_classification": "public",
-    "license_verified": false,
     "held_out_test_set": false
   },
-  "description": "Public training dataset. Single train split of 15,011 rows (Hub dataset viewer size API); human-written by Databricks employees. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "description": "Public training dataset. Single train split of 15,011 rows (Hub dataset viewer size API); human-written by Databricks employees. The T5 rights review is pending, so license_verified is omitted. privacy_approved is a deployment decision and is omitted.",
   "provenance": [
     {
       "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/README.md",
@@ -40,5 +39,5 @@
   "license": {
     "spdx_id": "CC-BY-SA-3.0"
   },
-  "updated_at": "2026-12-05T08:19:44Z"
+  "updated_at": "2026-12-12T19:29:07Z"
 }
