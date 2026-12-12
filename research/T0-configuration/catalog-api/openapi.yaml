@@ -155,6 +155,8 @@ components:
           type:
           - string
           - 'null'
+          minLength: 1
+          description: Return null at the end of traversal, otherwise a token usable as cursor.
     Error:
       type: object
       required:
