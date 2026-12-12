@@ -123,7 +123,7 @@ def main(argv=None):
     try:
         output = render(snapshot(ROOT))
         if args.check:
-            if args.check.read_text(encoding='utf-8') != output:
+            if args.check.read_bytes() != output.encode('utf-8'):
                 raise ValueError('coverage snapshot differs; regenerate and review input changes')
             print('Coverage snapshot matches local inputs; evidence acceptance is unmeasured.')
         else:

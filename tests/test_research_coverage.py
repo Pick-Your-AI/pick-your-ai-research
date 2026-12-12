@@ -172,10 +172,20 @@ class ResearchCoverageTests(unittest.TestCase):
                 coverage.main(['--check', str(path)])
         self.assertEqual(raised.exception.code, 1)
 
+    def test_check_rejects_newline_drift_without_rewriting_snapshot(self):
+        path = self.root / 'snapshot.json'
+        crlf = coverage.render(coverage.snapshot(self.root)).replace('\n', '\r\n').encode('utf-8')
+        path.write_bytes(crlf)
+        with patch.object(coverage, 'ROOT', self.root), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                coverage.main(['--check', str(path)])
+        self.assertEqual(raised.exception.code, 1)
+        self.assertEqual(path.read_bytes(), crlf)
+
     def test_committed_snapshot_matches_repository_inputs(self):
         path = coverage.ROOT / 'research/coverage/repository-snapshot.json'
-        self.assertEqual(path.read_text(encoding='utf-8'),
-                         coverage.render(coverage.snapshot(coverage.ROOT)))
+        self.assertEqual(path.read_bytes(),
+                         coverage.render(coverage.snapshot(coverage.ROOT)).encode('utf-8'))
 
 
 if __name__ == '__main__':
