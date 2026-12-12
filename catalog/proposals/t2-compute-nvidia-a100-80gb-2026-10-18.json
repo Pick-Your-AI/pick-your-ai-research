@@ -30,7 +30,7 @@
       "source_uri": "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-nvidia-us-2188504-web.pdf",
       "checked_at": "2026-10-18T08:22:02Z",
       "verification_status": "unverified",
-      "notes": "A100-P1 in gpu-compute.md. Publisher document 2188504, printed p1: 80 GB PCIe/SXM columns support vendor/model/GPU identity, 80 GB and FP32/TF32/BF16/FP16/INT8. Variant-specific power, bandwidth and fabric are omitted. Advertised capacity is not observed free memory. Source PDF text read; no local source copy or immutable content hash. Status active records a currently published product description, not lifecycle, stock or purchase eligibility."
+      "notes": "A100-P1 in gpu-compute.md. Publisher document 2188504, printed p1: 80 GB PCIe/SXM columns support vendor/model/GPU identity, 80 GB and FP32/TF32/BF16/FP16/INT8. Variant-specific power, bandwidth and fabric are omitted. Advertised capacity is not observed free memory. Source PDF text read; no local source copy or immutable content hash. Status active records a currently published product description, not lifecycle, stock or purchase eligibility. Second check 2026-12-07: Independent confirmation of the complete hardware and native precision claims was not established."
     },
     {
       "source_uri": "https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf",

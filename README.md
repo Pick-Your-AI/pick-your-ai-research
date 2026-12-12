@@ -124,6 +124,8 @@ Metric definitions and correction rules belong to the leaderboard repository. So
 | Shared schemas, generators, and synthetic fixtures | [`contracts/v1/`](contracts/v1/ADOPTION.md), preserved as the adopted baseline |
 | Proposed cross-component rules | Use the [rule template](templates/rule-proposal.md), then request #40 review |
 
+**Branded copies of the templates:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/templates/research)
+
 Store raw datasets, model weights, recordings, private documents, and credentials outside this public repository. Record stable locations, versions, rights, and checksums in evidence manifests where appropriate. Consult the issue and its PR for draft deliverables that have not yet reached `main`.
 
 ### Validate a contribution

@@ -27,7 +27,7 @@
       "source_uri": "https://github.com/microsoft/PyRIT/blob/d0524f0714840519b826eb770687ca1d4f46a761/pyproject.toml",
       "checked_at": "2026-10-18T20:08:36Z",
       "verification_status": "unverified",
-      "notes": "Exact source blob 5f2a8802b09da68e4289f3e43e20c6c8fbf55344 was read at publisher commit d0524f0714840519b826eb770687ca1d4f46a761; its retained bytes were rehashed before this proposal. Version 1.1.0 is classified Development Status 3 Alpha, mapped to preview; the non-prerelease release does not override maturity. Python >=3.10,<3.15 and MIT are publisher metadata, not a reproduced runtime environment."
+      "notes": "Exact source blob 5f2a8802b09da68e4289f3e43e20c6c8fbf55344 was read at publisher commit d0524f0714840519b826eb770687ca1d4f46a761; its retained bytes were rehashed before this proposal. Version 1.1.0 is classified Development Status 3 Alpha, mapped to preview; the non-prerelease release does not override maturity. Python >=3.10,<3.15 and MIT are publisher metadata, not a reproduced runtime environment. Second check (2026-12-07), unverified: The alpha-classified MIT release supports the offline batch profile, integer objective-achieved percentage, four human-label agreement metrics and harm-scorer mean absolute error. Undetermined scores carry no value. Independent evidence for these version-specific outcome and scoring semantics was missing. Evidence: https://github.com/microsoft/PyRIT/releases/tag/v1.1.0"
     },
     {
       "source_uri": "https://github.com/microsoft/PyRIT/blob/d0524f0714840519b826eb770687ca1d4f46a761/pyrit/models/results/scenario_result.py",

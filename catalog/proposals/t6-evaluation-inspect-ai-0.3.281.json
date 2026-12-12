@@ -22,7 +22,7 @@
       "source_uri": "https://pypi.org/project/inspect-ai/0.3.281/",
       "checked_at": "2026-10-18T19:40:33Z",
       "verification_status": "unverified",
-      "notes": "IS-S1: exact inspect-ai 0.3.281 release page reports the 2026-10-15 release, UK AI Security Institute authorship and Beta classifier. Its published artifact provenance names commit 44ff4188232418ead18467596909272850483951. Publisher metadata was read; no distribution was installed or independently reproduced."
+      "notes": "IS-S1: exact inspect-ai 0.3.281 release page reports the 2026-10-15 release, UK AI Security Institute authorship and Beta classifier. Its published artifact provenance names commit 44ff4188232418ead18467596909272850483951. Publisher metadata was read; no distribution was installed or independently reproduced. Second check (2026-12-07), unverified: PyPI's attestation, the tag and the pinned blobs agree on the Beta MIT release. Scorer source confirms end matching, case-insensitive text by default, accuracy and stderr, and zero aggregation for empty input. The independent OMEGA report tests a different version and behavior. An independent 0.3.281 offline match-scorer run is missing. Evidence: https://www.omegaprotocol.org/cases/inspect-ai/"
     },
     {
       "source_uri": "https://api.github.com/repos/UKGovernmentBEIS/inspect_ai/git/ref/tags/0.3.281",

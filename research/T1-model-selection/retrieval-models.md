@@ -45,3 +45,13 @@ A source group's public card may be readable while a raw gated card is unavailab
 ## Research boundaries
 
 No cross-model ranking, price quote, GPU-fit, latency, task accuracy or universal commercial permission is established by this table. Research-only classifications and proposed selection fields are explained in [model taxonomy and coverage](model-taxonomy.md). Current software/weights/API terms may differ; pin the exact serving route or artifact before intake. Earlier T1 findings retain their own historical dates and are indexed in [the retrospective audit](citation-audit-2026-10-17.md).
+
+## Checkpoint identities for the Qwen retrieval candidates
+
+On 2026-12-08, the ten existing Qwen embedding and reranking candidates in P18–P21 and P49–P54 resolved to ten distinct publisher repository revisions. The [checkpoint file inventory](retrieval-checkpoint-identities.json) binds each original row and its source IDs to that revision, its configuration, and its complete set of top-level model weight files. These observations supplement the October inventory and the [248-row identity review](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/526).
+
+Four candidates have a single `model.safetensors`. For the other six, the set of shard names in the pinned weight index matched the weight files in the revision metadata. The 25 files carry publisher-reported byte counts and LFS SHA-256 values. Both text retrieval tasks use the same architecture label, as do both vision-language tasks. Architecture alone therefore cannot distinguish an embedder from its corresponding reranker. Keep the published checkpoint identities and original task labels separate.
+
+To repeat a row check, open its `metadata_url`, match `id` and `sha`, and compare each recorded file's path, byte count and LFS digest to its entry in `siblings`. For sharded checkpoints, compare the distinct `weight_map` values in `weight_index_url` to the recorded paths. The publisher configuration at `config_url` supplies the architecture. The revision locates the surrounding configuration, tokenizer and any ancillary files. The file list covers top-level model weights only.
+
+These checks read public metadata and small JSON files. Independent file hashes, runtime compatibility, measured retrieval quality, permission for a particular reuse, and receiving-owner acceptance remain open. The model card license label records the publisher's declaration at that revision.

@@ -13,7 +13,7 @@ add entities, resolve model aliases or change the frozen builder contract.
 - SHA-256 hashes of the exact input bytes, including every counted proposal file.
 
 The current inputs yield 124 catalog proposals across 19 of 29 builder kinds,
-three pricebooks containing 14 rates, and 1,920 cells (40 products × 48 features):
+five pricebooks containing 30 rates, and 1,920 cells (40 products × 48 features):
 121 Documented and 1,799 Unknown. Exercised and Unsupported both have zero cells.
 A zero proposal count does not mean the kind lacks a research decision record;
 the [contract mapping](../../docs/CONTRACT_MAPPING.md) covers all 29 kinds.
@@ -31,15 +31,16 @@ python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
 The first command emits deterministic JSON without a wall-clock timestamp or
-network access. The check compares the complete rendered snapshot, including
-input hashes: even source-only or whitespace changes are visible. The ordinary
+network access. The check compares the exact UTF-8 bytes, including line endings and
+input hashes. It never rewrites the file. Even whitespace changes are visible. The ordinary
 repository test suite also checks this committed snapshot. After a deliberate
 input change, regenerate and review the new counts and hashes:
 
 ```bash
-python scripts/research_coverage.py > research/coverage/repository-snapshot.json
+python scripts/research_coverage.py --output research/coverage/repository-snapshot.json
 ```
 
+Use `--output` to avoid shell-specific encoding and newline conversions.
 Regenerate after intentional changes to `catalog/proposals/**/*.json`,
 `pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
 `research/market/competitors.json` or `research/market/features.json`, including

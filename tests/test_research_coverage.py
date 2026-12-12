@@ -164,7 +164,7 @@ class ResearchCoverageTests(unittest.TestCase):
 
     def test_check_command_detects_stale_input(self):
         path = self.root / 'snapshot.json'
-        path.write_text(coverage.render(coverage.snapshot(self.root)))
+        path.write_bytes(coverage.render(coverage.snapshot(self.root)).encode('utf-8'))
         with patch.object(coverage, 'ROOT', self.root), contextlib.redirect_stdout(io.StringIO()):
             coverage.main(['--check', str(path)])
             self.write('catalog/proposals/second-model.json', {'kind': 'model'})
@@ -172,10 +172,44 @@ class ResearchCoverageTests(unittest.TestCase):
                 coverage.main(['--check', str(path)])
         self.assertEqual(raised.exception.code, 1)
 
+    def test_generation_preserves_utf8_and_lf_with_text_mode_stdout(self):
+        self.write('catalog/proposals/café.json', {'kind': 'model'})
+        expected = coverage.render(coverage.snapshot(self.root))
+        with patch.object(coverage, 'ROOT', self.root):
+            raw = io.BytesIO()
+            with io.TextIOWrapper(raw, encoding='ascii', newline='\r\n') as stream:
+                with contextlib.redirect_stdout(stream):
+                    coverage.main([])
+                stream.flush()
+                self.assertEqual(raw.getvalue(), expected.encode('utf-8'))
+            with contextlib.redirect_stdout(io.StringIO()) as text:
+                coverage.main([])
+                self.assertEqual(text.getvalue(), expected)
+
+    def test_output_file_round_trips_without_shell_redirection(self):
+        path = self.root / 'snapshot.json'
+        with patch.object(coverage, 'ROOT', self.root), contextlib.redirect_stdout(io.StringIO()):
+            coverage.main(['--output', str(path)])
+            self.assertEqual(path.read_bytes(), coverage.render(coverage.snapshot(self.root)).encode('utf-8'))
+            coverage.main(['--check', str(path)])
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+                coverage.main(['--check', str(path), '--output', str(path)])
+            self.assertEqual(raised.exception.code, 2)
+
+    def test_check_rejects_newline_drift_without_rewriting_snapshot(self):
+        path = self.root / 'snapshot.json'
+        crlf = coverage.render(coverage.snapshot(self.root)).replace('\n', '\r\n').encode('utf-8')
+        path.write_bytes(crlf)
+        with patch.object(coverage, 'ROOT', self.root), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                coverage.main(['--check', str(path)])
+        self.assertEqual(raised.exception.code, 1)
+        self.assertEqual(path.read_bytes(), crlf)
+
     def test_committed_snapshot_matches_repository_inputs(self):
         path = coverage.ROOT / 'research/coverage/repository-snapshot.json'
-        self.assertEqual(path.read_text(encoding='utf-8'),
-                         coverage.render(coverage.snapshot(coverage.ROOT)))
+        self.assertEqual(path.read_bytes(),
+                         coverage.render(coverage.snapshot(coverage.ROOT)).encode('utf-8'))
 
 
 if __name__ == '__main__':

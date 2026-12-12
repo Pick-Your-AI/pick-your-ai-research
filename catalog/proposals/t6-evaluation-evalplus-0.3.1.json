@@ -33,14 +33,14 @@
     {
       "source_uri": "https://github.com/evalplus/evalplus/blob/e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2/evalplus/evaluate.py",
       "checked_at": "2026-10-18T20:22:02Z",
-      "verification_status": "unverified",
-      "notes": "Exact source blob 146c29bd11725d411600b89cbbd540b02f6b82bd, SHA256 6fcd78d262eae6eff8af4ef6eb00b22909d37beebd90dc37b84b756053e981dd, was read at e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2. evaluate.py computes literal pass@1 (and conditional pass@10/pass@100) separately for base tests and combined base-plus tests. Required sample counts gate the k outputs; pass@k is not a fixed task-success threshold."
+      "verification_status": "verified",
+      "notes": "Exact source blob 146c29bd11725d411600b89cbbd540b02f6b82bd, SHA256 6fcd78d262eae6eff8af4ef6eb00b22909d37beebd90dc37b84b756053e981dd, was read at e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2. evaluate.py computes literal pass@1 (and conditional pass@10/pass@100) separately for base tests and combined base-plus tests. Required sample counts gate the k outputs; pass@k is not a fixed task-success threshold. Second check (2026-12-07): Independent EvalPlus 0.3.1 runs report separate base and plus pass@1. Evidence: https://huggingface.co/Mochgolf/Qwen3.8-Flash-Next-Uncensored-W4A16-AutoRound-INT8PLE-MTP/blob/97e37898defea69077b8250a919182928558d299/BENCHMARK.md, https://huggingface.co/datasets/Feeng/base-m4-huihui-qwen36-abliterated-splash-benchmark/tree/bff06946a865a32bb47077e755e5c13228d100ef"
     },
     {
       "source_uri": "https://github.com/evalplus/evalplus/blob/e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2/README.md",
       "checked_at": "2026-10-18T20:22:02Z",
-      "verification_status": "unverified",
-      "notes": "Exact source blob 8d363b08155f6f50e4b046ebc29b9d5b2ab53733, SHA256 8bd03a0fac4d781cfa4e19d551af6ca9359af9f6f3d279cd35dbd9145b7a3b53, was read at e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2. evaluate accepts existing samples/JSONL, loads the selected dataset version, performs batched correctness checks, calculates pass@k and saves results. Optional model_kwargs separately start generation. This supports an offline/batch suite entry, not a network-isolation or executed-sandbox claim. Release 0.3.1 notes MBPP+ 0.2.1 maintenance; the note’s historical MBPP+ 0.2.0/378-task comparison does not select a dataset for this item."
+      "verification_status": "verified",
+      "notes": "Exact source blob 8d363b08155f6f50e4b046ebc29b9d5b2ab53733, SHA256 8bd03a0fac4d781cfa4e19d551af6ca9359af9f6f3d279cd35dbd9145b7a3b53, was read at e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2. evaluate accepts existing samples/JSONL, loads the selected dataset version, performs batched correctness checks, calculates pass@k and saves results. Optional model_kwargs separately start generation. This supports an offline/batch suite entry, not a network-isolation or executed-sandbox claim. Release 0.3.1 notes MBPP+ 0.2.1 maintenance; the note’s historical MBPP+ 0.2.0/378-task comparison does not select a dataset for this item. Second check (2026-12-07): Independent EvalPlus 0.3.1 scoring used supplied samples in a separate offline batch. Evidence: https://huggingface.co/Mochgolf/Qwen3.8-Flash-Next-Uncensored-W4A16-AutoRound-INT8PLE-MTP/blob/97e37898defea69077b8250a919182928558d299/BENCHMARK.md, https://huggingface.co/datasets/Feeng/base-m4-huihui-qwen36-abliterated-splash-benchmark/tree/bff06946a865a32bb47077e755e5c13228d100ef"
     },
     {
       "source_uri": "https://github.com/evalplus/evalplus/blob/e5d0ed0bab96280b60b637ec7f15b5e4841b0cb2/LICENSE",

@@ -23,7 +23,7 @@
       "source_uri": "https://www.nvidia.com/en-us/data-center/l40s/",
       "checked_at": "2026-10-16T12:39:54Z",
       "verification_status": "unverified",
-      "notes": "C01 in gpu-compute.md. Checked /name and /spec accelerator_type,vendor,model_name,vram_gb,precisions,rated_power_w,interconnect against full specifications. 48 advertised GB, maximum power350W, PCIeGen4x16; not free runtime bytes. Published specification, not independent measurement. Native precision does not assert quantization/kernel compatibility. Snapshot status active means vendor currently describes product; billing classification unknown. Source material reuse requires #41 review; no page copy redistributed."
+      "notes": "C01 in gpu-compute.md. Checked /name and /spec accelerator_type,vendor,model_name,vram_gb,precisions,rated_power_w,interconnect against full specifications. 48 advertised GB, maximum power350W, PCIeGen4x16; not free runtime bytes. Published specification, not independent measurement. Native precision does not assert quantization/kernel compatibility. Snapshot status active means vendor currently describes product; billing classification unknown. Source material reuse requires #41 review; no page copy redistributed. Second check 2026-12-07: Independent confirmation of the complete hardware and native precision claims was not established."
     },
     {
       "source_uri": "https://developer.nvidia.com/cuda/gpus",

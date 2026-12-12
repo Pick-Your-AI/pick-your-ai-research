@@ -18,26 +18,26 @@
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/benchmarks/benchmarks/rteb_benchmarks.py",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
-      "verification_status": "unverified",
-      "notes": "Exact source blob de1f7e9da5bff567fec429ba215e4ed6b6c2bcb7, SHA256 5bc45a27923d1b429ac3d499a83944bf107a81025e7999829b9b85d382cf8004, was read without importing or executing the package. RTEB(beta) is the literal named benchmark and includes AILAStatutes. Beta maps to preview. The definition combines open and closed tasks and notes the private-column removal; no access to closed tasks or their results is claimed."
+      "verification_status": "verified",
+      "notes": "Exact source blob de1f7e9da5bff567fec429ba215e4ed6b6c2bcb7, SHA256 5bc45a27923d1b429ac3d499a83944bf107a81025e7999829b9b85d382cf8004, was read without importing or executing the package. RTEB(beta) is the literal named benchmark and includes AILAStatutes. Beta maps to preview. The definition combines open and closed tasks and notes the private-column removal; no access to closed tasks or their results is claimed. Second check (2026-12-07): NVIDIA independently evaluates the named beta benchmark and reports the public AILAStatutes task in Table 9. Evidence: https://arxiv.org/html/2612.02850v1#S6.SS1, https://arxiv.org/html/2612.02850v1#A1.SS2"
     },
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/tasks/retrieval/eng/aila_statutes_retrieval.py",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
-      "verification_status": "unverified",
-      "notes": "Exact source blob 70358dfebd563bd12bcac8f33140cc981df6e276, SHA256 408eaad75b24043c62fa3c47e0ebda623d21d42779eaabe00f4ac1cd9b279942, was read without importing or executing the package. The included public task selects main_score ndcg_at_10. This establishes a concrete metric in the named benchmark without asserting an all-task score or admitting external data."
+      "verification_status": "verified",
+      "notes": "Exact source blob 70358dfebd563bd12bcac8f33140cc981df6e276, SHA256 408eaad75b24043c62fa3c47e0ebda623d21d42779eaabe00f4ac1cd9b279942, was read without importing or executing the package. The included public task selects main_score ndcg_at_10. This establishes a concrete metric in the named benchmark without asserting an all-task score or admitting external data. Second check (2026-12-07): NVIDIA independently reports the public AILAStatutes nDCG@10 result for the named beta edition. Evidence: https://arxiv.org/html/2612.02850v1#S6.SS1, https://arxiv.org/html/2612.02850v1#A1.SS2"
     },
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/_evaluators/retrieval_metrics.py",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
-      "verification_status": "unverified",
-      "notes": "Exact source blob b9801689aacb7a90dca103fcaee472b456641909, SHA256 e1438f788f846464f81c5a6317c37a43686bc881dff72c64af69f61e9efb3b1a, was read without importing or executing the package. The retrieval implementation emits ndcg_at_10 from NDCG cut at ten. Query, relevance, filtering and aggregation configuration remain part of any later result; this is not an aggregate score for every benchmark task."
+      "verification_status": "verified",
+      "notes": "Exact source blob b9801689aacb7a90dca103fcaee472b456641909, SHA256 e1438f788f846464f81c5a6317c37a43686bc881dff72c64af69f61e9efb3b1a, was read without importing or executing the package. The retrieval implementation emits ndcg_at_10 from NDCG cut at ten. Query, relevance, filtering and aggregation configuration remain part of any later result; this is not an aggregate score for every benchmark task. Second check (2026-12-07): NVIDIA independently corroborates the edition-level nDCG@10 metric on the public task. The publication does not establish its exact implementation commit. Evidence: https://arxiv.org/html/2612.02850v1#S6.SS1, https://arxiv.org/html/2612.02850v1#A1.SS2"
     },
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/_evaluators/retrieval_evaluator.py",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
-      "verification_status": "unverified",
-      "notes": "Exact source blob fd2020a68b1c3176464bdfcbf22ecbff75f71a76, SHA256 5bc77f02ec4a780b1be3abca455b5a5228beec949a65fe7a55f7d0ba79b5fe3d, was read without importing or executing the package. Finite corpus indexing, query search and relevance evaluation support the scoped offline batch interpretation. Optional identical-ID removal and model behavior must be retained in a measured run."
+      "verification_status": "verified",
+      "notes": "Exact source blob fd2020a68b1c3176464bdfcbf22ecbff75f71a76, SHA256 5bc77f02ec4a780b1be3abca455b5a5228beec949a65fe7a55f7d0ba79b5fe3d, was read without importing or executing the package. Finite corpus indexing, query search and relevance evaluation support the scoped offline batch interpretation. Optional identical-ID removal and model behavior must be retained in a measured run. Second check (2026-12-07): NVIDIA independently reports a finite retrieval evaluation of the public task in the same edition. Evidence: https://arxiv.org/html/2612.02850v1#S6.SS1, https://arxiv.org/html/2612.02850v1#A1.SS2"
     },
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/docs/get_started/usage/running_the_evaluation.md",
