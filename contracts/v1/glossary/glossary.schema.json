@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pickyour.ai/contracts/v1/glossary/glossary.schema.json",
+  "title": "Pick Your AI glossary",
+  "type": "object",
+  "required": ["glossary_version", "status", "license", "concepts"],
+  "additionalProperties": false,
+  "properties": {
+    "glossary_version": { "type": "string" },
+    "status": { "enum": ["draft", "published"] },
+    "license": { "type": "string" },
+    "notes": { "type": "string" },
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/concept" }
+    }
+  },
+  "$defs": {
+    "termId": { "type": "string", "pattern": "^term(\\.[a-z0-9_]+){2,}$" },
+    "concept": {
+      "type": "object",
+      "required": ["id", "pref_label", "alt_labels", "definition", "datatype", "unit", "measured_by", "example", "not_to_confuse_with", "contract_refs"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/termId" },
+        "pref_label": { "type": "string", "minLength": 1 },
+        "alt_labels": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "definition": { "type": "string", "minLength": 20 },
+        "datatype": { "enum": ["integer", "number", "boolean", "enum", "identifier", "money", "string"] },
+        "unit": { "type": ["string", "null"] },
+        "measured_by": { "type": "string", "minLength": 3 },
+        "example": {},
+        "broader": { "$ref": "#/$defs/termId" },
+        "not_to_confuse_with": { "type": "array", "items": { "$ref": "#/$defs/termId" }, "uniqueItems": true },
+        "contract_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^(catalog:[a-z_]+:/|selection:/|metric:[a-z_.]+$|rule\\.)" }
+        },
+        "open_question": { "type": "string" },
+        "deprecated_by": { "$ref": "#/$defs/termId" }
+      }
+    }
+  }
+}
