@@ -79,7 +79,7 @@ def fetch_url(uri: str) -> str:
 
 def collect(root: Path = ROOT) -> list[Record]:
     records = []
-    for path in sorted((root / PROPOSALS).glob('*.json')):
+    for path in sorted((root / PROPOSALS).rglob('*.json')):
         payload = json.loads(path.read_text(encoding='utf-8'))
         if not isinstance(payload, dict) or 'id' not in payload:
             continue
