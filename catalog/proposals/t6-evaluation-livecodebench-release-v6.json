@@ -20,7 +20,7 @@
       "source_uri": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/README.md",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob 10ab6020f51e3cc524860097737a9f84e33d97da, SHA256 ee0029cddc1d9051f35818f3348a4327819a3e35a9e597732519245605195cf6, was read without importing or executing the package. The documented release_v6 covers the named cumulative problem edition. It must be explicitly selected rather than silently using release_latest. The finite generation/evaluation workflow supports offline mode; network downloads or model APIs remain separate."
+      "notes": "Exact source blob 10ab6020f51e3cc524860097737a9f84e33d97da, SHA256 ee0029cddc1d9051f35818f3348a4327819a3e35a9e597732519245605195cf6, was read without importing or executing the package. The documented release_v6 covers the named cumulative problem edition. It must be explicitly selected rather than silently using release_latest. The finite generation/evaluation workflow supports offline mode; network downloads or model APIs remain separate. Second check (2026-12-07), unverified: The pinned MIT runner documents explicit release_v6 selection, optional date filters and pass@1/pass@5 when each represented task has enough samples. Eole exercised release_v6's pass@1 path at the exact checker revision. Independent reproduction of pass@5 at that pin is missing. Evidence: https://eole-nlp.github.io/eole/docs/recipes/livecodebench/#validation-status"
     },
     {
       "source_uri": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/benchmarks/code_generation.py",

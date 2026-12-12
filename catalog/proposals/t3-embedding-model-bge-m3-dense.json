@@ -26,7 +26,7 @@
       "source_uri": "https://huggingface.co/BAAI/bge-m3/raw/5617a9f61b028005a4858fdac845db406aefb181/README.md",
       "checked_at": "2026-10-18T01:20:00Z",
       "verification_status": "unverified",
-      "notes": "Source-checked card specifies dense width and sequence ceiling, demonstrates text encoding and dense dot-product scoring, and declares MIT. No benchmark reproduction or corpus/service rights are asserted."
+      "notes": "Source-checked card specifies dense width and sequence ceiling, demonstrates text encoding and dense dot-product scoring, and declares MIT. No benchmark reproduction or corpus/service rights are asserted. Second check: The pinned model card supports the recorded dense fields. Independent evidence does not establish the 8,192-token ceiling on this exact weight revision."
     },
     {
       "source_uri": "https://huggingface.co/BAAI/bge-m3/tree/5617a9f61b028005a4858fdac845db406aefb181",

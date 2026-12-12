@@ -1,5 +1,7 @@
 # Collaboration and governance
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/charters-and-governance/research-governance)
+
 Lightweight by design: normal research contributions need one reviewer and no ceremony. Heavier steps apply only to shared contracts.
 
 ## Ownership

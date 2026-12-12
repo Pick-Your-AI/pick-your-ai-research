@@ -1,0 +1,220 @@
+{
+  "accessed_on": "2026-12-08",
+  "evidence_basis": "Read-only publisher metadata and small text files at the existing registered source revisions. Whisper artifact sizes are HEAD header observations; its expected digests come from pinned publisher source. NVIDIA sizes/digests are LFS declarations. No weights/media downloaded, source code imported/executed, containers unpacked or speech inference performed.",
+  "verification": "source_checked_not_independently_verified",
+  "artifact_scope": "Two official Whisper PT checkpoint pointers and all six top-level checkpoint/container files at the three NVIDIA revisions. Tokenizers, configuration, plots and separately referenced dependencies are excluded; no standalone runtime completeness or artifact-equivalence claim.",
+  "row_hash_method": "SHA-256 of UTF-8 json.dumps(original row, sort_keys=True, separators=(',', ':'), ensure_ascii=False), no trailing newline; zero-based inventory_row_index.",
+  "records": [
+    {
+      "inventory_row_index": 147,
+      "inventory_row_sha256": "f0735d7f2d39c3be676f90660844221750d563f1723ac6ddb2f1c14fb4e5d711",
+      "source_ids": [
+        "W01"
+      ],
+      "candidate": "Whisper large-v3",
+      "documentation_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/README.md",
+      "selection_caveat": "Turbo not trained for translation; do not transfer hosted API retirement to weights.",
+      "documentation_revision": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "repository_revision": null,
+      "artifact_identity_basis": "Official download map URL plus expected SHA-256; the Git commit identifies source/documentation, not checkpoint bytes.",
+      "metadata_url": "https://api.github.com/repos/openai/whisper/contents/whisper/__init__.py?ref=86098128c0b4f24f0e2aa2994de830614b474227",
+      "publisher_manifest_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/whisper/__init__.py",
+      "manifest_key": "large-v3",
+      "same_manifest_artifact_aliases": [],
+      "config_url": null,
+      "architectures": null,
+      "configuration_caveat": "Checkpoint-internal configuration was not inspected because weights were not downloaded.",
+      "license_declaration": {
+        "label": "MIT",
+        "basis": "Publisher README statement about code and weights; no use-specific review."
+      },
+      "checkpoint_files": [
+        {
+          "path": "large-v3.pt",
+          "url": "https://openaipublic.azureedge.net/main/whisper/models/e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb/large-v3.pt",
+          "format": "pytorch_pt",
+          "bytes": 3087371615,
+          "size_basis": "HTTP HEAD Content-Length on 2026-12-08; no response body requested.",
+          "publisher_sha256": "e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb",
+          "digest_basis": "Expected SHA-256 declared by the pinned publisher download map and its checksum-checking code; not locally verified.",
+          "header_observation": {
+            "method": "HEAD",
+            "status": 200,
+            "content_length": 3087371615
+          }
+        }
+      ],
+      "metadata_caveat": "No latest alias, hosted API availability or retirement conclusion follows. The documented expected hash identifies intended bytes; HEAD does not prove the response body matches it."
+    },
+    {
+      "inventory_row_index": 148,
+      "inventory_row_sha256": "d5a24418eec2abd456f841e15909fac963cfff8dc442fdd7c63add3b274aa3cc",
+      "source_ids": [
+        "W01"
+      ],
+      "candidate": "Whisper turbo",
+      "documentation_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/README.md",
+      "selection_caveat": "Turbo not trained for translation; do not transfer hosted API retirement to weights.",
+      "documentation_revision": "86098128c0b4f24f0e2aa2994de830614b474227",
+      "repository_revision": null,
+      "artifact_identity_basis": "Official download map URL plus expected SHA-256; the Git commit identifies source/documentation, not checkpoint bytes.",
+      "metadata_url": "https://api.github.com/repos/openai/whisper/contents/whisper/__init__.py?ref=86098128c0b4f24f0e2aa2994de830614b474227",
+      "publisher_manifest_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/whisper/__init__.py",
+      "manifest_key": "turbo",
+      "same_manifest_artifact_aliases": [
+        "large-v3-turbo"
+      ],
+      "config_url": null,
+      "architectures": null,
+      "configuration_caveat": "Checkpoint-internal configuration was not inspected because weights were not downloaded.",
+      "license_declaration": {
+        "label": "MIT",
+        "basis": "Publisher README statement about code and weights; no use-specific review."
+      },
+      "checkpoint_files": [
+        {
+          "path": "large-v3-turbo.pt",
+          "url": "https://openaipublic.azureedge.net/main/whisper/models/aff26ae408abcba5fbf8813c21e62b0941638c5f6eebfb145be0c9839262a19a/large-v3-turbo.pt",
+          "format": "pytorch_pt",
+          "bytes": 1617941637,
+          "size_basis": "HTTP HEAD Content-Length on 2026-12-08; no response body requested.",
+          "publisher_sha256": "aff26ae408abcba5fbf8813c21e62b0941638c5f6eebfb145be0c9839262a19a",
+          "digest_basis": "Expected SHA-256 declared by the pinned publisher download map and its checksum-checking code; not locally verified.",
+          "header_observation": {
+            "method": "HEAD",
+            "status": 200,
+            "content_length": 1617941637
+          }
+        }
+      ],
+      "metadata_caveat": "No latest alias, hosted API availability or retirement conclusion follows. The documented expected hash identifies intended bytes; HEAD does not prove the response body matches it."
+    },
+    {
+      "inventory_row_index": 177,
+      "inventory_row_sha256": "a286c5c380fe85bfa65f9976c06abf0054f69f8365a7461469c6ed488a807c76",
+      "source_ids": [
+        "W06"
+      ],
+      "candidate": "nvidia/parakeet-tdt-0.6b-v3",
+      "documentation_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/blob/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/README.md",
+      "selection_caveat": "Duration depends on attention mode and named hardware; no universalfit.",
+      "documentation_revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+      "repository_revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+      "artifact_identity_basis": "Publisher repository revision and explicit top-level checkpoint files; alternate formats are distinct artifacts.",
+      "metadata_url": "https://huggingface.co/api/models/nvidia/parakeet-tdt-0.6b-v3/revision/541d1f99c6b0c3cd0b11a95167540bb8edefd82b?blobs=true",
+      "config_url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/config.json",
+      "architectures": [
+        "ParakeetForTDT"
+      ],
+      "license_declaration": {
+        "label": "cc-by-4.0",
+        "basis": "Publisher card frontmatter; no use-specific review."
+      },
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/model.safetensors",
+          "format": "safetensors",
+          "bytes": 2508311120,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "3a2026366188c8c68598edbbff92f8d11590a08e0ae2e6775544e7b07d6a5e11"
+        },
+        {
+          "path": "parakeet-tdt-0.6b-v3.nemo",
+          "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/parakeet-tdt-0.6b-v3.nemo",
+          "format": "nemo",
+          "bytes": 2509332480,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "3cbdc85877e668ca7b82d0d56770eb1fac76691f55d6b97545e8d61ca588d10d"
+        },
+        {
+          "path": "parakeet-tdt-0.6b-v3.q8_0.gguf",
+          "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/parakeet-tdt-0.6b-v3.q8_0.gguf",
+          "format": "gguf",
+          "bytes": 713975456,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "e3880d0aaaaf2c308ea2c35016b2b895c423eb3fda924c1b463d1c19b7f4d32e"
+        }
+      ],
+      "metadata_caveat": "Top-level file list only. Containers were not unpacked, formats were not compared for equivalence, and runtime dependency completeness is unverified."
+    },
+    {
+      "inventory_row_index": 178,
+      "inventory_row_sha256": "47cfe0e12c05af02e861a51bac18afe5a9da9fb6bf4a59d9f44c8e48251b2ab1",
+      "source_ids": [
+        "W07"
+      ],
+      "candidate": "nvidia/canary-1b-v2",
+      "documentation_url": "https://huggingface.co/nvidia/canary-1b-v2/blob/d455706339a6b32e1aa40f82c713a482a0c938e2/README.md",
+      "selection_caveat": "Translation directions are not arbitrary all-pairs.",
+      "documentation_revision": "d455706339a6b32e1aa40f82c713a482a0c938e2",
+      "repository_revision": "d455706339a6b32e1aa40f82c713a482a0c938e2",
+      "artifact_identity_basis": "Publisher repository revision and explicit top-level checkpoint files; alternate formats are distinct artifacts.",
+      "metadata_url": "https://huggingface.co/api/models/nvidia/canary-1b-v2/revision/d455706339a6b32e1aa40f82c713a482a0c938e2?blobs=true",
+      "config_url": "https://huggingface.co/nvidia/canary-1b-v2/resolve/d455706339a6b32e1aa40f82c713a482a0c938e2/config.json",
+      "architectures": [
+        "CanaryForConditionalGeneration"
+      ],
+      "license_declaration": {
+        "label": "cc-by-4.0",
+        "basis": "Publisher card frontmatter; no use-specific review."
+      },
+      "checkpoint_files": [
+        {
+          "path": "canary-1b-v2.nemo",
+          "url": "https://huggingface.co/nvidia/canary-1b-v2/resolve/d455706339a6b32e1aa40f82c713a482a0c938e2/canary-1b-v2.nemo",
+          "format": "nemo",
+          "bytes": 6358958080,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "ae5ef1bf06812a95a1594a8f5f0ee9c51f35418e5ba96939fa6b98ab00431094"
+        },
+        {
+          "path": "model.safetensors",
+          "url": "https://huggingface.co/nvidia/canary-1b-v2/resolve/d455706339a6b32e1aa40f82c713a482a0c938e2/model.safetensors",
+          "format": "safetensors",
+          "bytes": 3916173816,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "4f6d381f6a939b95e9f8516212148b701e9b3805d26462c4c3e9e34f3d89b6f8"
+        }
+      ],
+      "metadata_caveat": "Top-level file list only. Containers were not unpacked, formats were not compared for equivalence, and runtime dependency completeness is unverified."
+    },
+    {
+      "inventory_row_index": 179,
+      "inventory_row_sha256": "7c10ee325f810b503386de71f5817b0396e0e0ad9766d8e725f57a9258d87ce3",
+      "source_ids": [
+        "W08"
+      ],
+      "candidate": "nvidia/canary-qwen-2.5b",
+      "documentation_url": "https://huggingface.co/nvidia/canary-qwen-2.5b/blob/b1469e1bba1cfe140205529c79c434ca47180960/README.md",
+      "selection_caveat": "Training sequence limits are not inference maxima.",
+      "documentation_revision": "b1469e1bba1cfe140205529c79c434ca47180960",
+      "repository_revision": "b1469e1bba1cfe140205529c79c434ca47180960",
+      "artifact_identity_basis": "Publisher repository revision and explicit top-level checkpoint files; alternate formats are distinct artifacts.",
+      "metadata_url": "https://huggingface.co/api/models/nvidia/canary-qwen-2.5b/revision/b1469e1bba1cfe140205529c79c434ca47180960?blobs=true",
+      "config_url": "https://huggingface.co/nvidia/canary-qwen-2.5b/resolve/b1469e1bba1cfe140205529c79c434ca47180960/config.json",
+      "architectures": null,
+      "license_declaration": {
+        "label": "cc-by-4.0",
+        "basis": "Publisher card frontmatter; no use-specific review."
+      },
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "url": "https://huggingface.co/nvidia/canary-qwen-2.5b/resolve/b1469e1bba1cfe140205529c79c434ca47180960/model.safetensors",
+          "format": "safetensors",
+          "bytes": 5119120624,
+          "size_basis": "Publisher revision LFS metadata declaration.",
+          "lfs_sha256": "800cb0d099cf655a8887d8b741c3a4afa9891e2b2949870251c4d58c72b59175"
+        }
+      ],
+      "metadata_caveat": "Top-level file list only. Containers were not unpacked, formats were not compared for equivalence, and runtime dependency completeness is unverified.",
+      "configuration_caveat": "No architectures key is declared in this JSON configuration. Its pretrained model strings are not immutable dependency pins or evidence that a loader retrieves them.",
+      "declared_config_references": {
+        "pretrained_asr": "nvidia/canary-1b-flash",
+        "pretrained_llm": "Qwen/Qwen3-1.7B",
+        "pretrained_weights": false
+      }
+    }
+  ]
+}
