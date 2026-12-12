@@ -82,15 +82,36 @@ class T2HostingPrivateNetworking(unittest.TestCase):
         self.selection['settings'].pop('network_isolation', None)
         self.assertEqual(self.finding()['outcome'], 'unknown')
 
+    def assert_readable_host_capability(self, proposal):
+        if not isinstance(proposal, dict) or proposal.get('kind') != 'hosting_platform':
+            return False
+        spec = proposal['spec']
+        if 'supports_private_networking' in spec:
+            self.assertIs(type(spec['supports_private_networking']), bool)
+        return True
+
+    def test_host_capability_requires_an_actual_boolean_when_present(self):
+        key = 'supports_private_networking'
+        self.assertFalse(self.assert_readable_host_capability({'kind': 'storage_backend'}))
+        self.assertTrue(self.assert_readable_host_capability({'kind': 'hosting_platform', 'spec': {}}))
+        for value in (True, False):
+            with self.subTest(value=value):
+                self.assertTrue(self.assert_readable_host_capability(
+                    {'kind': 'hosting_platform', 'spec': {key: value}}))
+        for value in (0, 1, 1.0, None, 'true'):
+            with self.subTest(value=value), self.assertRaises(AssertionError):
+                self.assert_readable_host_capability(
+                    {'kind': 'hosting_platform', 'spec': {key: value}})
+
     def test_real_hosting_proposals_are_readable_by_the_rule(self):
-        # Every hosting_platform proposal must expose the boolean as true, false or absent;
-        # any other type would make the eq comparison silently unknown.
-        hosts = [json.loads(p.read_text()) for p in (ROOT / 'catalog/proposals').glob('*.json')]
-        hosts = [h for h in hosts if h.get('kind') == 'hosting_platform']
-        self.assertTrue(hosts)
-        for host in hosts:
-            with self.subTest(host=host['id']):
-                self.assertIn(host['spec'].get('supports_private_networking'), (True, False, None))
+        # Decode to identify proposal kind rather than relying on filename prefixes.
+        # The general intake validator owns JSON syntax and non-host schema validation.
+        host_count = 0
+        for path in sorted((ROOT / 'catalog/proposals').glob('*.json')):
+            with self.subTest(proposal=path.name):
+                proposal = json.loads(path.read_text(encoding='utf-8'))
+                host_count += self.assert_readable_host_capability(proposal)
+        self.assertGreater(host_count, 0)
 
 
 if __name__ == '__main__':
