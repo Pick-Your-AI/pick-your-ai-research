@@ -24,7 +24,7 @@ HREF = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 LINE_ANCHOR = re.compile(r"^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?: |$)")
 
 
@@ -43,16 +43,24 @@ def slug(text: str) -> str:
     return text.replace(" ", "-")
 
 
+def unfenced_lines(text: str):
+    """Yield source line numbers and text outside Markdown code fences."""
+    opener = None
+    for number, line in enumerate(text.splitlines(), 1):
+        fence = FENCE.match(line)
+        if opener is not None:
+            if fence and fence.group(1).startswith(opener) and not fence.group(2).strip():
+                opener = None
+        elif fence:
+            opener = fence.group(1)
+        else:
+            yield number, line
+
+
 def anchors(path: Path) -> set[str]:
     found: set[str] = set()
     seen: dict[str, int] = {}
-    fenced = False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if FENCE.match(line):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
+    for _, line in unfenced_lines(path.read_text(encoding="utf-8")):
         m = HEADING.match(line)
         if not m:
             continue
@@ -67,13 +75,7 @@ def anchors(path: Path) -> set[str]:
 
 
 def link_targets(text: str):
-    fenced = False
-    for number, line in enumerate(text.splitlines(), 1):
-        if FENCE.match(line):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
+    for number, line in unfenced_lines(text):
         stripped = re.sub(r"`[^`]*`", "", line)
         for m in LINK.finditer(stripped):
             yield number, m.group(1) or m.group(2)
