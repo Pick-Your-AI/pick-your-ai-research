@@ -51,6 +51,17 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
         source.write_bytes(source.read_bytes() + b'\n')
         self.reject('input bytes changed')
 
+    def test_rehashing_a_changed_input_does_not_redefine_the_cohort(self):
+        relative = CROSSWALK.T1 + 'language-models.md'
+        note = self.root / relative
+        note.write_bytes(note.read_bytes() + b'\n## Synthetic supplement\n')
+        self.reject('input bytes changed')
+        path = self.root / CROSSWALK.DIRECTORY / 'manifest.json'
+        manifest = json.loads(path.read_bytes())
+        manifest['inputs'][relative] = CROSSWALK.digest(note.read_bytes())
+        path.write_bytes(json.dumps(manifest).encode('utf-8'))
+        self.reject('historical input hashes')
+
     def test_missing_extra_and_reordered_rows_are_not_a_smaller_denominator(self):
         original = self.rows[:]
         for changed in (original[:-1], original + [original[0]], original[::-1]):

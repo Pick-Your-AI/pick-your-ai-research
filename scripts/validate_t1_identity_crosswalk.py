@@ -14,6 +14,12 @@ DIRECTORY = T1 + 'identity-crosswalk/'
 NOTES = tuple(T1 + name + '-models.md' for name in (
     'language', 'perception', 'retrieval', 'generative-media', 'audio', 'specialized'))
 INPUTS = (T1 + 'model-research-inventory.json', T1 + 'model-research-sources.json', *NOTES)
+# record_digest(manifest['inputs']) pins each complete eight-file set independently
+# of the editable manifest. Keep checking every file against its own entry below.
+V1_INPUT_DIGESTS = {
+    '5e1df2f10fa9ec02be3f56e490ba3423cd119f55cf7706cdc422e5749ed98921',  # #526 original
+    '2d038fa3334db509626324dfa7542d0f62ff93faacea11be117aaeb11f30011f',  # #578 checkpoint appendices
+}
 SHA = re.compile(r'[a-f0-9]{64}')
 HF = re.compile(r'https://huggingface.co/([^/]+/[^/]+)/blob/([a-f0-9]{40})/([^?#]+)')
 TYPE_ASSESSMENT = {
@@ -124,6 +130,8 @@ def validate(root=ROOT):
             'version 1 cohort must retain all 248 rows')
     require(isinstance(manifest['inputs'], dict) and set(manifest['inputs']) == set(INPUTS),
             'manifest must bind exactly the eight declared inputs')
+    require(record_digest(manifest['inputs']) in V1_INPUT_DIGESTS,
+            'historical input hashes differ from version 1')
     documents = {}
     for relative in INPUTS:
         expected = manifest['inputs'][relative]
