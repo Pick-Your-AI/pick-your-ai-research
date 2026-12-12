@@ -33,7 +33,7 @@
       "source_uri": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
       "checked_at": "2026-10-18T01:06:32Z",
       "verification_status": "unverified",
-      "notes": "Ada whitepaper v2.02, Appendix A, printed pp29-31: exact RTX4090 column supports name/vendor/type,24GB,450W TGP,PCIe and all seven v1 arithmetic precisions. No throughput values transcribed. This does not establish engine/artifact/kernel compatibility. Snapshot date is not product-release date; no immutable content hash obtained."
+      "notes": "Ada whitepaper v2.02, Appendix A, printed pp29-31: exact RTX4090 column supports name/vendor/type,24GB,450W TGP,PCIe and all seven v1 arithmetic precisions. No throughput values transcribed. This does not establish engine/artifact/kernel compatibility. Snapshot date is not product-release date; no immutable content hash obtained. Second check 2026-12-07: Independent confirmation of the complete hardware and native precision claims was not established."
     },
     {
       "source_uri": "https://developer.nvidia.com/cuda/gpus",

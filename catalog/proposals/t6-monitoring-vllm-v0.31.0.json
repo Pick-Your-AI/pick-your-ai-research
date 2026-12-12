@@ -23,7 +23,7 @@
       "source_uri": "https://api.github.com/repos/vllm-project/vllm/git/ref/tags/v0.31.0",
       "checked_at": "2026-10-18T15:53:41Z",
       "verification_status": "unverified",
-      "notes": "VM-S1: tag readback resolves v0.31.0 to db9527a46873454610df6dbedf79a36d6bf1a7f6. This identifies the researched release; no latest-release or deployed binary claim."
+      "notes": "VM-S1: tag readback resolves v0.31.0 to db9527a46873454610df6dbedf79a36d6bf1a7f6. This identifies the researched release; no latest-release or deployed binary claim. Second check (2026-12-07), unverified: The v0.31.0 tag resolves to the stated commit. Its Apache-2.0 source registers Prometheus latency histograms and prompt/generation counters. The pinned guide documents /metrics, example exposition and deprecation. Red Hat and Datadog corroborate the metric families, with no independent scrape established for v0.31.0. This profile has no deployment or billing claim. Evidence: https://docs.vllm.ai/en/v0.31.0/design/metrics/, https://docs.datadoghq.com/integrations/vllm/"
     },
     {
       "source_uri": "https://github.com/vllm-project/vllm/blob/db9527a46873454610df6dbedf79a36d6bf1a7f6/vllm/v1/metrics/loggers.py",

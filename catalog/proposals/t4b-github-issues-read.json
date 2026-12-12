@@ -28,13 +28,13 @@
       "source_uri": "https://docs.github.com/en/rest/issues/issues",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports API version 2026-03-10 (latest) and 'Issues' repository permissions (read) for List repository issues and Get an issue; public resources need no auth. required_scopes uses this project's notation '<fine-grained permission>:<access>' for the GitHub fine-grained token permission named on the endpoint page; auth_methods api_key represents a fine-grained personal access token (bearer token). OAuth app and GitHub App installation tokens were not verified today and are omitted."
+      "notes": "Supports API version 2026-03-10 (latest) and 'Issues' repository permissions (read) for List repository issues and Get an issue; public resources need no auth. required_scopes uses this project's notation '<fine-grained permission>:<access>' for the GitHub fine-grained token permission named on the endpoint page; auth_methods api_key represents a fine-grained personal access token (bearer token). OAuth app and GitHub App installation tokens were not verified today and are omitted. Second check: GitHub confirms the API version, list/get operations, token permission and anonymous public access. Private-repo token permission was not independently exercised."
     },
     {
       "source_uri": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Rate limits recorded in the note (5,000 req/h per user; 60 req/h unauthenticated; secondary 900 points/min, GET = 1 point)."
+      "notes": "Rate limits recorded in the note (5,000 req/h per user; 60 req/h unauthenticated; secondary 900 points/min, GET = 1 point). Second check: GitHub describes 900 REST points/min per endpoint and one point for most GETs. Exact endpoint accounting and practical limits were not independently tested."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

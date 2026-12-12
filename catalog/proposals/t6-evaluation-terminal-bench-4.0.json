@@ -19,7 +19,7 @@
       "source_uri": "https://www.tbench.ai/",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The publisher identifies Terminal-Bench 4.0 and names Resolution rate as its metric, with displayed uncertainty. No displayed model result is copied or independently reproduced."
+      "notes": "The publisher identifies Terminal-Bench 4.0 and names Resolution rate as its metric, with displayed uncertainty. No displayed model result is copied or independently reproduced. Second check (2026-12-07), mismatch: The cited homepage and run guide now default to 4.1 and the run command selects 4.1.0. The version-selected leaderboard still shows resolution rate for 4.0 and the v4.0.0 release preserves the correct Harbor selector. Evidence: https://www.tbench.ai/?version=4.0, https://github.com/harbor-framework/terminal-bench/releases/tag/v4.0.0"
     },
     {
       "source_uri": "https://www.tbench.ai/run",

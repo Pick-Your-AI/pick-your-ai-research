@@ -21,7 +21,7 @@
       "source_uri": "https://pypi.org/pypi/giskard/3.0.1/json",
       "checked_at": "2026-10-18T19:50:41.115021+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published giskard 3.0.1 metadata identifies the source artifact uploaded 2026-10-02T01:29:28.047191Z (yanked=false). Its 12193-byte download matched publisher SHA256 5f2d5901eb4a59e394ab93c9604acdf2a36a3e17e29ebc659f2e96a4b41dbab1. The exact metapackage metadata classifies Beta, mapped to preview, and declares Apache Software License 2.0. Describing split packages as stable does not override the bundle maturity; subpackage licenses are not generalized from this root SPDX label."
+      "notes": "Exact published giskard 3.0.1 metadata identifies the source artifact uploaded 2026-10-02T01:29:28.047191Z (yanked=false). Its 12193-byte download matched publisher SHA256 5f2d5901eb4a59e394ab93c9604acdf2a36a3e17e29ebc659f2e96a4b41dbab1. The exact metapackage metadata classifies Beta, mapped to preview, and declares Apache Software License 2.0. Describing split packages as stable does not override the bundle maturity; subpackage licenses are not generalized from this root SPDX label. Second check (2026-12-07), unverified: PyPI and the matching 3.0.1 archive confirm Beta, Apache-2.0, the ranged giskard-checks dependency, the three Scenario/Suite check names, and the README's OpenAI judge default. Independent batch execution with resolved checks, provider and judge versions is missing. Evidence: https://docs.giskard.ai/oss/checks/explanation/when-to-use-which-check"
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/b7/c0/93b1dcb7b47c142d9406234dd53718516887827f6a6c9b9e2aa9a8a1e4c3/giskard-3.0.1.tar.gz",

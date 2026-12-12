@@ -24,7 +24,7 @@
       "source_uri": "https://pypi.org/pypi/mem0ai/json",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.2.1 (uploaded 2026-09-25), license_expression Apache-2.0."
+      "notes": "Supports version 2.2.1 (uploaded 2026-09-25), license_expression Apache-2.0. Second check (2026-12-07), unverified: PyPI confirms 2.2.1, 25 September and Apache-2.0. Tagged code and the OSS docs support LLM extraction, configurable local Qdrant and SQLite history, user/agent/run identifiers, and OpenAI LLM/embedding defaults. The docs list 22 stores and the tagged registry has 25 keys. The expiration docs now cover both offerings and describe hiding items from search while retaining them in storage. No independent exact-release check of the defaults and scoping was found. Evidence: https://pypi.org/project/mem0ai/2.2.1/, https://raw.githubusercontent.com/mem0ai/mem0/v2.2.1/mem0/vector_stores/configs.py#L11-L37"
     },
     {
       "source_uri": "https://docs.mem0.ai/components/vectordbs/overview",
