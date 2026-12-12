@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('t1_crosswalk', ROOT / 'scripts/validate_t1_identity_crosswalk.py')
@@ -50,6 +51,33 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
         source = self.root / CROSSWALK.INPUTS[1]
         source.write_bytes(source.read_bytes() + b'\n')
         self.reject('input bytes changed')
+
+    def test_only_pinned_supplement_is_excluded_from_historical_claims(self):
+        relative = CROSSWALK.T1 + 'language-models.md'
+        note = self.root / relative
+        original = note.read_bytes()
+        extra = f"\n| {self.rows[0]['candidate']} (synthetic later claim) |\n".encode('utf-8')
+        note.write_bytes(original + extra)
+        pin = (len(original), CROSSWALK.digest(original + extra))
+        with patch.dict(CROSSWALK.SUPPLEMENTED_NOTES, {relative: pin}):
+            self.assertEqual(CROSSWALK.validate(self.root), 248)
+            note.write_bytes(original + extra + b'\n')
+            self.reject('input bytes changed')
+            changed = b'!' + original[1:] + extra
+            note.write_bytes(changed)
+            CROSSWALK.SUPPLEMENTED_NOTES[relative] = (len(original), CROSSWALK.digest(changed))
+            self.reject('input bytes changed')
+
+    def test_rehashing_a_changed_input_does_not_redefine_the_cohort(self):
+        relative = CROSSWALK.T1 + 'language-models.md'
+        note = self.root / relative
+        note.write_bytes(note.read_bytes() + b'\n## Synthetic supplement\n')
+        self.reject('input bytes changed')
+        path = self.root / CROSSWALK.DIRECTORY / 'manifest.json'
+        manifest = json.loads(path.read_bytes())
+        manifest['inputs'][relative] = CROSSWALK.digest(note.read_bytes())
+        path.write_bytes(json.dumps(manifest).encode('utf-8'))
+        self.reject('historical input hashes')
 
     def test_missing_extra_and_reordered_rows_are_not_a_smaller_denominator(self):
         original = self.rows[:]
