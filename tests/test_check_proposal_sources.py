@@ -45,6 +45,22 @@ class CheckProposalSources(unittest.TestCase):
         self.assertEqual([r.record_id for r in records], ['cat.example.a', 'cat.example.b', 'cat.example.c'])
         self.assertEqual([len(r.sources) for r in records], [2, 1, 0])
 
+    def test_offline_cli_includes_nested_catalog_proposals(self):
+        write(self.root, 'hardware/gpu/nested.json', {
+            'id': 'cat.example.nested', 'kind': 'gpu', 'provenance': [
+                {'source_uri': 'https://example.com/nested',
+                 'checked_at': '2026-10-16T00:00:00Z',
+                 'verification_status': 'unverified'}]})
+        output = self.root / 'worksheet.json'
+        self.assertEqual(cps.main(['--root', str(self.root), '--offline',
+                                   '--json', str(output)]), 0)
+        records = json.loads(output.read_text(encoding='utf-8'))['records']
+        nested = next((row for row in records if row['id'] == 'cat.example.nested'), None)
+        self.assertIsNotNone(nested)
+        self.assertEqual(nested['path'], 'catalog/proposals/hardware/gpu/nested.json')
+        self.assertEqual(nested['sources'][0]['source_uri'], 'https://example.com/nested')
+        self.assertEqual(nested['result'], 'not_checked')
+
     def test_fragments_share_one_request(self):
         checks = cps.check_all(cps.collect(self.root), self.fake)
         self.assertEqual(sorted(checks), ['https://example.com/a', 'https://example.com/gone'])
