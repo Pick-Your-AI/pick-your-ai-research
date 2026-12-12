@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.training_dataset.ultrachat-200k",
+  "kind": "training_dataset",
+  "tier": "T5",
+  "name": "HuggingFaceH4/ultrachat_200k (training dataset)",
+  "version": "8049631c405a",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "data_source_refs": [
+      "cat.data_source.hf-ultrachat-200k"
+    ],
+    "example_count": 207865,
+    "data_classification": "public",
+    "license_verified": false,
+    "held_out_test_set": true
+  },
+  "description": "Public training dataset. Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
+      "verification_status": "unverified",
+      "notes": "Dataset card: Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://datasets-server.huggingface.co/size?dataset=HuggingFaceH4/ultrachat_200k",
+      "checked_at": "2026-12-05T08:19:44Z",
+      "verification_status": "unverified",
+      "notes": "Viewer metadata; response X-Revision: 8049631c405ae6576f93f445c6b8166f76f5505a. Default split row counts: train_sft=207865, test_sft=23110, train_gen=256032, test_gen=28304. example_count refers to train_sft, not the sum of splits. Not a count of unique examples or a local content audit."
+    }
+  ],
+  "license": {
+    "spdx_id": "MIT"
+  },
+  "updated_at": "2026-12-05T08:19:44Z"
+}

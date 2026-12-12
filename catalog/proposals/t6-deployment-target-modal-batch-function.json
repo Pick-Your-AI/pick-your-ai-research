@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.deployment_target.modal-batch-function",
+  "kind": "deployment_target",
+  "tier": "T6",
+  "name": "Modal batch Function (map / spawn_map)",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "target_type": "batch_worker",
+    "hosting_ref": "modal-functions",
+    "supports_autoscale": true,
+    "supports_rollback": true
+  },
+  "description": "Batch execution of a Modal Function with .map / .starmap (ordered results) or .spawn_map (detached background jobs). Same autoscaling and app rollback as other deployed Modal apps. Result retention for spawned jobs is not stated.",
+  "provenance": [
+    {
+      "source_uri": "https://modal.com/docs/guide/batch-processing",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": ".map, .starmap, .spawn_map with modal run --detach. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://modal.com/docs/guide/scale",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Autoscaling and scale to zero. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://modal.com/docs/reference/cli/app",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "modal app rollback. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.training_compute.aws-ec2-g6e-xlarge-us-east-1-ebs-gp3",
+  "kind": "training_compute",
+  "tier": "T5",
+  "name": "AWS EC2 g6e.xlarge (us-east-1) single-GPU fine-tuning host with EBS gp3",
+  "version": "checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "compute_profile_ref": "aws-ec2-g6e-xlarge-us-east-1",
+    "storage_ref": "aws-ebs-gp3"
+  },
+  "description": "Training use of the existing aws-ec2-g6e-xlarge-us-east-1 compute profile with the existing EBS gp3 storage proposal. Hourly prices stay in pricebooks. max_gpu_hours is a user budget and ephemeral depends on how the instance is run, so both are omitted rather than guessed. Fit for a given model and method must use the T5 memory method (training-compute.md), not this record.",
+  "tags": [
+    "cloud"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://aws.amazon.com/ec2/instance-types/g6e/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "G6e (L40S, 48 GB per GPU): \"well suited for cost-efficient single-node fine-tuning or training of smaller models\". Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-compute.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T5 estimation method and K-series capacity proposals. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}
