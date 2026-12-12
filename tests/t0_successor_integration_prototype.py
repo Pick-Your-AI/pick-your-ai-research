@@ -143,7 +143,7 @@ def project_v1_pricebook(doc):
     cannot become a zero or default rate.
     """
     out = {k: copy.deepcopy(v) for k, v in doc.items() if k != 'x_availability'}
-    out['rates'] = [r for r in doc['rates'] if r['meter'] in V1_METERS]
+    out['rates'] = [r for r in out['rates'] if r['meter'] in V1_METERS]
     return out, [r['id'] for r in doc['rates'] if r['meter'] not in V1_METERS]
 
 
