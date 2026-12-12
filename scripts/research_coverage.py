@@ -31,6 +31,13 @@ def record_ids(rows, label, *, nonempty=False):
     return ids
 
 
+def proposal_paths(root, folder):
+    directory = root / folder
+    if not directory.is_dir():
+        raise ValueError(f'{folder}: expected an existing proposal directory')
+    return sorted(directory.rglob('*.json'))
+
+
 def snapshot(root):
     inputs = {}
 
@@ -50,14 +57,14 @@ def snapshot(root):
                     for field in ('tier', 'cardinality', 'activation', 'notes'))):
             raise ValueError(f'{kind}: kind definition requires nonblank tier, cardinality, activation and notes')
     counts = dict.fromkeys(kinds, 0)
-    for path in sorted((root / 'catalog/proposals').rglob('*.json')):
+    for path in proposal_paths(root, 'catalog/proposals'):
         item = read(path.relative_to(root).as_posix())
         if item['kind'] not in counts:
             raise ValueError(f'{path.name}: unknown catalog kind')
         counts[item['kind']] += 1
 
     pricebooks = rates = 0
-    for path in sorted((root / 'pricing/proposals').rglob('*.json')):
+    for path in proposal_paths(root, 'pricing/proposals'):
         book = read(path.relative_to(root).as_posix())
         record_ids(book['rates'], f'{path.name}: rate')
         pricebooks += 1
