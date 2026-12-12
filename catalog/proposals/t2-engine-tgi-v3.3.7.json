@@ -29,7 +29,7 @@
       "source_uri": "https://github.com/huggingface/text-generation-inference/blob/dfb3fbe78e0d1d69251bd33065591c61bafdfaa8/README.md",
       "checked_at": "2026-10-16T12:52:17Z",
       "verification_status": "unverified",
-      "notes": "E20: NVIDIA/AMD and Safetensors documented. Maintenance mode; deprecated is proposed research classification for new-build selection, not an upstream EOL or security verdict. Checked source field, not independently reproduced runtime compatibility."
+      "notes": "E20: NVIDIA/AMD and Safetensors documented. Maintenance mode; deprecated is proposed research classification for new-build selection, not an upstream EOL or security verdict. Checked source field, not independently reproduced runtime compatibility. Second check 2026-12-07: The pinned source was checked, but runtime compatibility was not independently reproduced."
     },
     {
       "source_uri": "https://github.com/huggingface/text-generation-inference/blob/dfb3fbe78e0d1d69251bd33065591c61bafdfaa8/launcher/src/main.rs",

@@ -16,7 +16,7 @@
       "source_uri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
       "checked_at": "2026-10-18T00:53:22Z",
       "verification_status": "unverified",
-      "notes": "S3 STANDARD is the default object storage class; supports storage_type=object and service identity. Date is this mutable-document capture, not a service release. No region or maximum capacity invented. billing_class remains unknown until an exact account/rate scope is selected; not a free-service assertion."
+      "notes": "S3 STANDARD is the default object storage class; supports storage_type=object and service identity. Date is this mutable-document capture, not a service release. No region or maximum capacity invented. billing_class remains unknown until an exact account/rate scope is selected; not a free-service assertion. Second check 2026-12-07: Independent corroboration of the storage-class claim was not established."
     }
   ],
   "updated_at": "2026-10-18T00:53:22Z"

@@ -25,25 +25,25 @@
       "source_uri": "https://pypi.org/pypi/e2b/json",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.56.0 of the e2b Python SDK (uploaded 2026-10-13). PyPI license_expression MIT; the repository root LICENSE is Apache-2.0, so no license block is asserted."
+      "notes": "Supports version 2.56.0 of the e2b Python SDK (uploaded 2026-10-13). PyPI license_expression MIT; the repository root LICENSE is Apache-2.0, so no license block is asserted. Second check: Version-pinned PyPI metadata confirms the upload date and MIT expression, while the SDK repository root contains Apache-2.0. The license applicable to the exact SDK artifacts remains unresolved."
     },
     {
       "source_uri": "https://e2b.dev/pricing",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports billing_class metered: per-second CPU and RAM pricing; plan concurrency and session-length caps recorded in the note."
+      "notes": "Supports billing_class metered: per-second CPU and RAM pricing; plan concurrency and session-length caps recorded in the note. Second check: E2B documents per-second use, CPU/RAM cost and tier caps. No independent invoice or tier-limit test was found."
     },
     {
       "source_uri": "https://docs.e2b.dev/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports E2B_API_KEY authentication and on-demand Linux VM sandbox description."
+      "notes": "Supports E2B_API_KEY authentication and on-demand Linux VM sandbox description. Second check: E2B's docs show API-key SDK access and its architecture docs confirm Linux VMs. Hosted SDK 2.56.0 access was not independently exercised."
     },
     {
       "source_uri": "https://raw.githubusercontent.com/e2b-dev/infra/main/README.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports Firecracker microVM isolation, per-sandbox egress firewall with domain allow/deny lists, and self-hosting (single host, Terraform for GCP/AWS/Azure). side_effect mutating is a project classification: executes arbitrary code, creates billable resources and may reach the network."
+      "notes": "Supports Firecracker microVM isolation, per-sandbox egress firewall with domain allow/deny lists, and self-hosting (single host, Terraform for GCP/AWS/Azure). side_effect mutating is a project classification: executes arbitrary code, creates billable resources and may reach the network. Second check: The runtime README and independent descriptions corroborate Firecracker and self-hosting. Hosted and self-hosted behavior with this exact SDK, including egress controls, was not independently reproduced."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

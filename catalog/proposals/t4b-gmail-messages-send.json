@@ -29,13 +29,13 @@
       "source_uri": "https://developers.google.com/workspace/gmail/api/auth/scopes",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports gmail.send scope ('Send email on your behalf', Sensitive) and OAuth scopes model; narrowest-scope advice."
+      "notes": "Supports gmail.send scope ('Send email on your behalf', Sensitive) and OAuth scopes model; narrowest-scope advice. Second check: Google documents the v1 POST endpoint and gmail.send as the narrow sending scope. No independent send/scope test was performed."
     },
     {
       "source_uri": "https://developers.google.com/workspace/gmail/api/reference/quota",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "messages.send costs 100 quota units; 6,000 units per user per minute; 1,200,000 per project per minute; truncated exponential backoff advised. Version v1 from the REST reference path."
+      "notes": "messages.send costs 100 quota units; 6,000 units per user per minute; 1,200,000 per project per minute; truncated exponential backoff advised. Version v1 from the REST reference path. Second check: This URL redirects to Google's current quota guide. The three numbers match, with the 6,000/min quota scoped per user per project. The guide schedules Scaled Tier billing for April 2027. Quota enforcement was not independently tested."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

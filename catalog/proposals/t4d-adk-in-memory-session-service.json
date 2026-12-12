@@ -22,7 +22,7 @@
       "source_uri": "https://pypi.org/pypi/google-adk/json",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.12.0 (uploaded 2026-10-13)."
+      "notes": "Supports version 2.12.0 (uploaded 2026-10-13). Second check (2026-12-07), unverified: PyPI confirms ADK 2.12.0 and the 13 October upload. The Apache-2.0 library and tagged code support self-hosted session/state in process memory. Google documents loss on restart and local development/testing. No independent restart check of this Python version was found. Evidence: https://pypi.org/project/google-adk/2.12.0/, https://raw.githubusercontent.com/google/adk-python/v2.12.0/src/google/adk/sessions/in_memory_session_service.py"
     },
     {
       "source_uri": "https://adk.dev/sessions/session/",

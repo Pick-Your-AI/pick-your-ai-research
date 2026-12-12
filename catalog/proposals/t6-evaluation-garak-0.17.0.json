@@ -23,7 +23,7 @@
       "source_uri": "https://pypi.org/pypi/garak/0.17.0/json",
       "checked_at": "2026-10-18T19:50:42.112985+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published garak 0.17.0 metadata identifies the source artifact uploaded 2026-09-09T18:55:44.093169Z (yanked=false). Its 1885319-byte download matched publisher SHA256 3d8ddf64964611bc0d46528287cd3c8b9d5d1cedf00116fcc032d66089265edb. pyproject.toml declares Alpha, mapped to preview, and Apache-2.0. No probe, attack, target request, calibration or evaluation was executed; software availability establishes no target-use authorization or safety result."
+      "notes": "Exact published garak 0.17.0 metadata identifies the source artifact uploaded 2026-09-09T18:55:44.093169Z (yanked=false). Its 1885319-byte download matched publisher SHA256 3d8ddf64964611bc0d46528287cd3c8b9d5d1cedf00116fcc032d66089265edb. pyproject.toml declares Alpha, mapped to preview, and Apache-2.0. No probe, attack, target request, calibration or evaluation was executed; software availability establishes no target-use authorization or safety result. Second check (2026-12-07), unverified: The unyanked sdist declares Alpha and Apache-2.0 and contains all five per-detector report keys. None results are excluded from evaluated and included in processed counts, and empty scores display as skipped. Exact-version independent JSONL evidence covering all count cases was not identified."
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/7e/6b/17a09e90eb5c92271e4fae34e31b46ec5bbf7f7fb106fcbd1e5a30330476/garak-0.17.0.tar.gz",

@@ -30,20 +30,20 @@
     {
       "source_uri": "https://github.com/pgvector/pgvector/tree/v0.8.7",
       "checked_at": "2026-10-18T00:41:21Z",
-      "verification_status": "unverified",
-      "notes": "Tag v0.8.7 resolves to f37c13f68b57d2c3472b2214fbcff699d6d34876. Source checked, no installation or runtime benchmark performed."
+      "verification_status": "verified",
+      "notes": "Tag v0.8.7 resolves to f37c13f68b57d2c3472b2214fbcff699d6d34876. Source checked, no installation or runtime benchmark performed. Second check: The published Git tag resolves to the recorded commit. Homebrew independently packages 0.8.7 at https://formulae.brew.sh/formula/pgvector."
     },
     {
       "source_uri": "https://github.com/pgvector/pgvector/blob/f37c13f68b57d2c3472b2214fbcff699d6d34876/README.md",
       "checked_at": "2026-10-18T00:41:21Z",
-      "verification_status": "unverified",
-      "notes": "Published PostgreSQL extension supports L2 (mapped to euclidean), inner product (dot), and cosine distance. SQL <#> returns negative inner product for ascending ordering; consumers must preserve that sign convention. Schema list is limited to its three supported vocabulary values, not an exhaustive product metric list. README requires PostgreSQL 13+."
+      "verification_status": "verified",
+      "notes": "Published PostgreSQL extension supports L2 (mapped to euclidean), inner product (dot), and cosine distance. SQL <#> returns negative inner product for ascending ordering; consumers must preserve that sign convention. Schema list is limited to its three supported vocabulary values, not an exhaustive product metric list. README requires PostgreSQL 13+. Second check: An independent pgvector 0.8.7 run reproduces the three operator outputs and the negative inner-product convention at https://pgvector.app/tools/distance-playground/. The pinned README is the source for the PostgreSQL 13+ minimum. PGDG packages 0.8.7 for PostgreSQL 13 at https://www.postgresql.org/message-id/E1xDjFg-000000013nf-0Np9%40atalia.postgresql.org."
     },
     {
       "source_uri": "https://github.com/pgvector/pgvector/blob/f37c13f68b57d2c3472b2214fbcff699d6d34876/LICENSE",
       "checked_at": "2026-10-18T00:41:21Z",
-      "verification_status": "unverified",
-      "notes": "PostgreSQL license grants use, copying, modification and distribution for any purpose without fee, conditional on preserving the required notices/disclaimers. This supports free extension-software billing and software-use flags only; it does not grant rights to hosted services, embeddings or customer data."
+      "verification_status": "verified",
+      "notes": "PostgreSQL license grants use, copying, modification and distribution for any purpose without fee, conditional on preserving the required notices/disclaimers. This supports free extension-software billing and software-use flags only; it does not grant rights to hosted services, embeddings or customer data. Second check: Homebrew independently identifies the PostgreSQL license at https://formulae.brew.sh/formula/pgvector. SPDX records its notice and free-use terms at https://spdx.org/licenses/PostgreSQL.html."
     }
   ],
   "updated_at": "2026-10-18T00:41:21Z"
