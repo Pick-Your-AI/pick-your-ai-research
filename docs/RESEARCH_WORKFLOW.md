@@ -1,5 +1,7 @@
 # Research submissions
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/research-methods/research-workflow)
+
 ## Start with your issue
 
 1. Read the issue's user decision and deliverable path. Use [the mapping](CONTRACT_MAPPING.md) to find your canonical kinds and schemas.
