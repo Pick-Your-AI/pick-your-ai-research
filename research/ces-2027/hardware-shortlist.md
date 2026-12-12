@@ -3,9 +3,9 @@
 Issue: Refs [#528](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/528) · Contract: 1.0.0 · Kinds: `accelerator`, `compute_profile` (mapping only; no records proposed)
 Status: draft for review · Last researched: 2026-12-03
 
-This note feeds the hardware part (GPUs, edge, hosting) of the #528 CES evidence intake. It does **not** replace
-#528's deliverable at `research/ces-2027/product-and-infrastructure-intake.md`, which hasn't been written yet. It also
-does not replace the canonical owners: [#10 GPU / Compute](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/10),
+This note supplies hardware leads for [#528's cross-domain intake](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c04ddfa46ab3760989856a5447ffddb874a9e591/research/ces-2027/product-and-infrastructure-intake.md).
+The December 8 synthesis (#553) narrows C8 to a processor SKU. The nine hardware leads remain a separate pool.
+The component decisions remain with [#10 GPU / Compute](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/10),
 [#9 Hosting](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/9),
 [#61 runtime measurement](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/61) and
 [#509 coverage audit](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/509). It adds no catalog,
@@ -20,9 +20,9 @@ pricebook, rule or schema files, and it changes no shared records.
   The hardware shortlist starts from CES 2026 announcements and checks dated follow-ups.
 - **Hardware only.** Application evidence goes to Applications #77, and agent-runtime evidence goes to Cloud Agents,
   as #528 directs. Neither is covered here.
-- **Evidence grade.** Every fact below is a **vendor announcement or claim**: it was read against the cited
-  publisher page on 2026-12-03 and is graded `unverified` under the repository convention. This note contains no
-  independent measurement, reproduced benchmark or retail observation.
+- **Evidence grade.** Product claims in the shortlist come from vendor pages checked on 2026-12-03
+  and remain `unverified`. Organizer listings establish exhibitor identity only. The December 12 mapping
+  below compares repository evidence and adds no new vendor checks or measurements.
 - **Model compatibility is `unknown`.** Some vendors make parameter-count claims, such as "up to 200B parameters".
   Those are recorded verbatim as vendor claims. They don't establish compatibility with any catalog model, quantization,
   context length or inference engine. Every candidate × model and candidate × engine pairing is `unknown` until a rule
@@ -39,7 +39,7 @@ These are priority candidates for follow-up, not endorsements or user selections
 | C3 | NVIDIA Jetson T4000 module | Edge module → `accelerator` | "1,200 FP4 TFLOPS and 64GB of memory", "configurable 70-watt envelope" | "now available" (Jan. 5, 2026) | "$1,999 at 1,000-unit volume" (volume list price, not a retail or single-unit quote) | S3 |
 | C4 | NVIDIA Vera Rubin NVL72 / HGX Rubin NVL8 (Rubin GPU) | Datacenter rack/board → `accelerator`; cloud instances → `compute_profile` | Rubin GPU "50 petaflops of NVFP4 compute for AI inference"; "3.6TB/s" NVLink per GPU; HBM capacity not stated | "available from partners the second half of 2026" (Jan.). Later: "Production shipments … set to begin starting this fall" (May 31, 2026) | Not stated | S1, S4 |
 | C5 | AMD Ryzen AI Max+ 392 and 388 | APU (unified memory) → `accelerator` | 50 NPU TOPS each; Radeon 8060S; 45–120W cTDP; 392 = 12C/24T, 388 = 8C/16T. Release 1272 says the Max+ series "supports models of up to 128-billion-parameters with 128GB unified memory" | "beginning Q1 2026" from Acer and ASUS | Not stated | S5, S6 |
-| C6 | AMD Ryzen AI Halo (developer platform) | Developer mini-PC → `accelerator` | up to 128 GB unified memory and 60 TFLOPS on RDNA 3.5. AMD claimed support for models with up to 200 billion parameters.; Windows and Linux | Q2 2026 initially planned. AMD announced shipments via Micro Center in July 2026 and specifies the Max+ 395 configuration for its original US developer platform. Current stock unverified | Not stated in the launch announcement | S5, S6, S9, S10 |
+| C6 | AMD Ryzen AI Halo (developer platform) | Developer mini-PC with Max+ 395 → `accelerator` candidate (processor) | up to 128 GB unified memory and 60 TFLOPS on RDNA 3.5. AMD claimed support for models with up to 200 billion parameters. Windows and Linux | Q2 2026 initially planned. AMD announced shipments via Micro Center in July 2026 and specifies the Max+ 395 configuration for its original US developer platform. Current stock unverified | Not stated in the launch announcement | S5, S6, S9, S10 |
 | C7 | AMD Ryzen AI 400 / PRO 400 Series | Laptop APU NPU → `accelerator` | "up to 60 TOPS of NPU AI compute" (HX 475 / HX PRO 475); 55 TOPS (HX 470); 50 TOPS for other models; ROCm 7.2 announced as "upcoming" | Systems "beginning Q1 2026" (Acer, ASUS, Dell, HP, GIGABYTE, Lenovo); desktops "later in Q2 2026" | Not stated | S5, S6 |
 | C8 | Intel Core Ultra Series 3 (incl. Core Ultra X9 / X7; footnote SKU X9 388H) | Laptop/edge SoC NPU → `accelerator` | "up to 16 CPU cores, 12 Xe-cores and 50 NPU TOPS" (top SKUs); edge parts "certified for embedded and industrial use cases" | Pre-orders Jan. 6, 2026; "available globally starting Jan. 27, 2026"; edge systems "starting Q1 2026" | Not stated | S7 |
 | C9 | Qualcomm Snapdragon X2 Plus | Laptop SoC NPU → `accelerator` | Hexagon NPU "80 TOPS"; 3rd Gen Oryon CPU; core count not stated on the release | "select devices from leading OEMs available for purchase in 1H26" | Not stated | S8 |
@@ -66,6 +66,8 @@ until there are documented specifications.
 
 ## Candidate-to-existing-record mapping (mapping only)
 
+Repository comparison on 2026-12-12 against [main at 713d220](https://github.com/Pick-Your-AI/pick-your-ai-research/tree/713d22060594552e6d541aa086af9079e22427d0).
+
 There is **no** existing `CatalogItem` for any of the nine candidates. The table links each candidate to existing
 records and notes it relates to. It does not edit, extend or supersede any of them.
 
@@ -75,15 +77,16 @@ records and notes it relates to. It does not edit, extend or supersede any of th
 | C2 DGX Station | none | New identity for #10 if pursued |
 | C3 Jetson T4000 | [`edge-attachable-accelerators.md`](../T2-infrastructure/edge-attachable-accelerators.md) (Hailo-10H, USB/M.2 scope); [`deployment.md`](../T6-deployment-operations/deployment.md) rule D-R46 (Jetson CUDA forward-compatibility class) | Edge note scope is USB/M.2 attachables, so a module would be an adjacent edge category. D-R46 names Jetson as a GPU class but doesn't cover T4000 specifically; applicability is `unknown` |
 | C4 Vera Rubin | Datacenter NVIDIA accelerator records, e.g. `catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json`, `t2-compute-nvidia-l40s-2026-10-16.json`; cloud `compute_profile` records (`t2-compute-aws-*`) | Successor-class datacenter accelerator. No Rubin `compute_profile` exists, and cloud rates are unknown |
-| C5/C6 Ryzen AI Max+ / Halo | Open PR [#533](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/533) (Ryzen AI Max+ 395 contributor observations, `Refs #61`) | Same platform family, but a different SKU (395 vs 392/388). PR #533's observations do not transfer to the CES SKUs. Don't duplicate #533 |
+| C5 Ryzen AI Max+ 392 and 388 | [Contributor report from #533](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/713d22060594552e6d541aa086af9079e22427d0/research/T2-infrastructure/measurements/ryzen-ai-max-395-llamacpp-2026-10-06.json) | The reported Max+ 395 differs from both C5 processors. Neither inherits the measurements. |
+| C6 Ryzen AI Halo | [#533](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/533) and S10 | The original US configuration shares the Max+ 395 with the contributor's Minisforum MS-S1 MAX. These are different systems. The unverified contributor observations remain specific to that Minisforum setup. Halo capacity and performance remain unknown. |
 | C7 Ryzen AI 400 | none | NPU-class client compute. The contract fit of NPU-only accelerators for LLM serving is an open #10/#40 question |
-| C8 Core Ultra Series 3 | none | Same NPU-class question as C7 |
+| C8 Core Ultra Series 3 | [December 8 intake (#553)](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/553) | SKU 245526 identifies the Core Ultra X9 388H and integrated Arc B390 GPU. The specific OEM system, NPU runtime support and measured model fit remain open. |
 | C9 Snapdragon X2 Plus | none | Same NPU-class question as C7 |
-| Pricing (all) | Open PR [#532](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/532) (accelerator retail pricebook, 2026-12-03) | #532 covers existing discrete-GPU records only, none of these candidates. Prices for these candidates belong in a future dated pricebook, not here |
+| Pricing (all) | [December 3 pricebooks (#532)](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/532) | The 14 accelerator retail observations and two AWS GPU-hour rates cover other catalog items. None supplies a rate for C1–C9. |
 
 ## Evidence
 
-Sources accessed 2026-12-03. Product specifications and availability statements carry the vendor-claim grade (`unverified`). The CES directory establishes organizer listings for companies.
+Shortlist sources accessed 2026-12-03. Product specifications and availability statements carry the vendor-claim grade (`unverified`). The CES directory establishes organizer listings for companies.
 
 | ID | Publisher and URL | Published | Notes / limitations |
 | --- | --- | --- | --- |
@@ -111,7 +114,7 @@ reviewed through [#40](https://github.com/Pick-Your-AI/pick-your-ai-research/iss
 
 ## Pricing and capacity
 
-Unpriced. The only published price is C3's 1,000-unit volume figure, which is not a single-unit pricebook rate. No
+Unpriced. The only price in the shortlist is C3's 1,000-unit volume figure. It cannot supply a single-unit rate. No
 capacity or throughput estimate is made.
 
 ## Structured artifacts
