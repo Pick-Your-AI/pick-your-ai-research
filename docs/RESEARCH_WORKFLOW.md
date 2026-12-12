@@ -59,7 +59,7 @@ After intentional changes to `catalog/proposals/**/*.json`,
 changes received from another branch, regenerate the snapshot:
 
 ```bash
-python scripts/research_coverage.py > research/coverage/repository-snapshot.json
+python scripts/research_coverage.py --output research/coverage/repository-snapshot.json
 python scripts/research_coverage.py --check research/coverage/repository-snapshot.json
 python -m unittest discover -s tests -p test_research_coverage.py -v
 ```

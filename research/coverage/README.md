@@ -37,9 +37,10 @@ repository test suite also checks this committed snapshot. After a deliberate
 input change, regenerate and review the new counts and hashes:
 
 ```bash
-python scripts/research_coverage.py > research/coverage/repository-snapshot.json
+python scripts/research_coverage.py --output research/coverage/repository-snapshot.json
 ```
 
+Use `--output` to avoid shell-specific encoding and newline conversions.
 Regenerate after intentional changes to `catalog/proposals/**/*.json`,
 `pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
 `research/market/competitors.json` or `research/market/features.json`, including

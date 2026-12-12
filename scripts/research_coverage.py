@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from validate_research import intake_json
@@ -118,16 +119,23 @@ def render(value):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', type=Path, help='fail if this snapshot differs from current inputs')
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument('--output', type=Path, help='write the snapshot as UTF-8 with LF line endings')
+    destination.add_argument('--check', type=Path, help='fail if this snapshot differs from current inputs')
     args = parser.parse_args(argv)
     try:
         output = render(snapshot(ROOT))
+        data = output.encode('utf-8')
         if args.check:
-            if args.check.read_bytes() != output.encode('utf-8'):
+            if args.check.read_bytes() != data:
                 raise ValueError('coverage snapshot differs; regenerate and review input changes')
             print('Coverage snapshot matches local inputs; evidence acceptance is unmeasured.')
+        elif args.output:
+            args.output.write_bytes(data)
+        elif hasattr(sys.stdout, 'buffer'):
+            sys.stdout.buffer.write(data)
         else:
-            print(output, end='')
+            sys.stdout.write(output)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f'Coverage error: {exc}\n')
 
