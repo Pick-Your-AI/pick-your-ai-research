@@ -4,7 +4,15 @@ Refs #509 and #524. **Partial research assessment; no catalog promotion.**
 This closed cohort contains every one of the 248 candidate rows already committed
 at `d58106750bb76f72c270653993edf808f29c49bb`. It adds no candidates, broader
 reference-directory scope, new contract, publication pilot or production data.
-It can be reviewed independently of the unmerged Stage 0 proposal in #513.
+The Stage 0 scope in #513 was merged separately.
+
+The original assessment date and cohort remain fixed. The input hashes now
+cover the files at `713d22060594552e6d541aa086af9079e22427d0`. The perception,
+retrieval and audio comparison notes gained appendices about checkpoint
+identities. Their original bytes remain intact at the start of each file.
+The inventory, source register, other three notes and all 248 assessment rows
+are unchanged. Read the appendices for later checkpoint evidence. This
+historical crosswalk does not evaluate those later findings.
 
 `manifest.json` binds the exact inventory, source register and six comparison
 notes by SHA-256. `rows.jsonl` has one UTF-8 JSON object per candidate in inventory
