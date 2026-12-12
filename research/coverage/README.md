@@ -49,6 +49,8 @@ the focused tests before the full research workflow. Commit the updated snapshot
 with its inputs; a changed hash alone still requires review even when counts stay
 the same. Keep this guard enabled rather than ignoring a stale snapshot.
 
+Missing proposal directories fail rather than being counted as empty; existing
+empty proposal directories are counted as empty.
 Missing, duplicate or unknown matrix cells fail instead of shrinking the
 denominator. Unknown status names, duplicate product identities, unknown catalog
 kinds and ambiguous JSON also fail. This report does not replace the schema,
