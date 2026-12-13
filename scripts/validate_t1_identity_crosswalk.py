@@ -11,10 +11,25 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 T1 = 'research/T1-model-selection/'
 DIRECTORY = T1 + 'identity-crosswalk/'
-NOTES = tuple(T1 + name + '-models.md' for name in (
-    'language', 'perception', 'retrieval', 'generative-media', 'audio', 'specialized'))
-INPUTS = (T1 + 'model-research-inventory.json', T1 + 'model-research-sources.json', *NOTES)
-SHA = re.compile(r'[a-f0-9]{64}')
+BASIS_COMMIT = 'd58106750bb76f72c270653993edf808f29c49bb'
+SCOPE = ('Closed cohort of the 248 already committed T1 candidate rows; '
+         'no new candidate discovery, vendor retrieval, rights grant or release qualification.')
+INVENTORY = T1 + 'model-research-inventory.json'
+SOURCE_REGISTER = T1 + 'model-research-sources.json'
+# Pins derived from BASIS_COMMIT. The two registers must match in full (-1).
+# Each note length includes the original final newline and excludes later appendices.
+INPUT_PINS = {
+    INVENTORY: ('9efd6e7f3684b9c2ef4ba444b2a8a3b64ace32d4147293f3aebde87f05ef524b', -1),
+    SOURCE_REGISTER: ('22edf4ee638fd0b6377fec56a8dac4376529c6a16454e7856a5f085edb700417', -1),
+    T1 + 'language-models.md': ('ad3fa6766f5359f48cdd502cbb359f17f93b63e50d082f4a4f21592302eb1ccc', 7590),
+    T1 + 'perception-models.md': ('bddbfe977e5db331224be203e68e485859e14971df6261f2d33be1358a061c84', 12069),
+    T1 + 'retrieval-models.md': ('72a59c29d0f00fb061e51de8ff0dae53653b69e5957747a5d84cef421b7ea7bf', 12521),
+    T1 + 'generative-media-models.md': ('35a915a1cd5031d4263b7c84cb487049038c83ac303cdc9e340892438af149d4', 24955),
+    T1 + 'audio-models.md': ('a1459919d9ce7b1219b52d5632aef28fd8796184268639b0b9baa21050e08fb4', 23643),
+    T1 + 'specialized-models.md': ('75a687bb04ebe000ad2e88c233bfbe8c7957d2eb5e206c45f797f0f1bb5d4401', 8438),
+}
+INPUTS = tuple(INPUT_PINS)
+NOTES = tuple(path for path, (_, size) in INPUT_PINS.items() if size > 0)
 HF = re.compile(r'https://huggingface.co/([^/]+/[^/]+)/blob/([a-f0-9]{40})/([^?#]+)')
 TYPE_ASSESSMENT = {
     'model_bundle': 'bundle_requires_constituents',
@@ -116,26 +131,27 @@ def validate(root=ROOT):
         'manifest keys differ from version 1')
     require(manifest['format'] == 't1-identity-crosswalk-v1', 'unsupported format')
     require(manifest['status'] == 'partial-research-not-catalog', 'research status changed')
-    require(manifest['basis_commit'] == 'd58106750bb76f72c270653993edf808f29c49bb',
+    require(manifest['basis_commit'] == BASIS_COMMIT,
             'different cohort baseline requires a reviewed successor')
-    require(manifest['assessed_on'] == '2026-11-19' and text(manifest['scope']),
+    require(manifest['assessed_on'] == '2026-11-19' and manifest['scope'] == SCOPE,
             'version 1 assessment metadata changed')
     require(type(manifest['row_count']) is int and manifest['row_count'] == 248,
             'version 1 cohort must retain all 248 rows')
     require(isinstance(manifest['inputs'], dict) and set(manifest['inputs']) == set(INPUTS),
             'manifest must bind exactly the eight declared inputs')
     documents = {}
-    for relative in INPUTS:
-        expected = manifest['inputs'][relative]
-        require(isinstance(expected, str) and SHA.fullmatch(expected), 'invalid input hash')
+    for relative, (expected, byte_count) in INPUT_PINS.items():
+        require(manifest['inputs'][relative] == expected,
+                'input hash differs from version 1 baseline: ' + relative)
         path = root / relative
         require(not any(parent.is_symlink() for parent in (path, *path.parents)),
                 'input symlinks are not accepted')
-        raw = path.read_bytes()
+        with path.open('rb') as source:
+            raw = source.read(byte_count)
         require(digest(raw) == expected, 'input bytes changed: ' + relative)
         documents[relative] = raw.decode('utf-8')
-    inventory = strict_json(documents[INPUTS[0]])['records']
-    source_rows = strict_json(documents[INPUTS[1]])['sources']
+    inventory = strict_json(documents[INVENTORY])['records']
+    source_rows = strict_json(documents[SOURCE_REGISTER])['sources']
     sources = {row['id']: row for row in source_rows}
     require(len(sources) == len(source_rows), 'source identifiers are not unique')
     raw_rows = (root / DIRECTORY / 'rows.jsonl').read_text(encoding='utf-8')
