@@ -1,4 +1,5 @@
 """Negative controls for the actual closed-cohort T1 research assessment."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -50,6 +51,48 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
         source = self.root / CROSSWALK.INPUTS[1]
         source.write_bytes(source.read_bytes() + b'\n')
         self.reject('input bytes changed')
+
+    def test_appended_claim_is_outside_the_historical_note_prefix(self):
+        row = self.rows[0]
+        note = self.root / row['note_refs'][0]['path']
+        with note.open('ab') as output:
+            output.write(f"\n| {row['candidate']} (later note) | Synthetic fixture |\n".encode('utf-8'))
+        self.assertEqual(CROSSWALK.validate(self.root), 248)
+
+    def test_edit_or_truncation_inside_a_historical_note_is_rejected(self):
+        relative = self.rows[0]['note_refs'][0]['path']
+        note = self.root / relative
+        original = note.read_bytes()
+        pinned_size = CROSSWALK.INPUT_PINS[relative][1]
+        for operation, content in [('edit', b'!' + original[1:]),
+                                   ('truncate', original[:pinned_size - 1])]:
+            with self.subTest(operation=operation):
+                note.write_bytes(content)
+                self.reject('input bytes changed')
+
+    def test_coordinated_inventory_and_manifest_rehash_is_rejected(self):
+        relative = CROSSWALK.INVENTORY
+        inventory = self.root / relative
+        records = json.loads(inventory.read_bytes())
+        record = records['records'][0]
+        record['selection_caveat'] = 'Synthetic replacement for testing.'
+        changed = json.dumps(records).encode('utf-8')
+        inventory.write_bytes(changed)
+
+        manifest_path = self.path.with_name('manifest.json')
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['inputs'][relative] = hashlib.sha256(changed).hexdigest()
+        manifest_path.write_text(json.dumps(manifest))
+        self.rows[0]['row_sha256'] = CROSSWALK.record_digest(record)
+        self.write_rows()
+        self.reject('input hash differs from version 1 baseline')
+
+    def test_manifest_scope_cannot_be_rewritten(self):
+        manifest_path = self.path.with_name('manifest.json')
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['scope'] = 'Synthetic alternate scope for testing.'
+        manifest_path.write_text(json.dumps(manifest))
+        self.reject('version 1 assessment metadata changed')
 
     def test_missing_extra_and_reordered_rows_are_not_a_smaller_denominator(self):
         original = self.rows[:]

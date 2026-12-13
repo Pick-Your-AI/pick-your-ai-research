@@ -6,10 +6,15 @@ at `d58106750bb76f72c270653993edf808f29c49bb`. It adds no candidates, broader
 reference-directory scope, new contract, publication pilot or production data.
 It can be reviewed independently of the unmerged Stage 0 proposal in #513.
 
-`manifest.json` binds the exact inventory, source register and six comparison
-notes by SHA-256. `rows.jsonl` has one UTF-8 JSON object per candidate in inventory
-order. `row_index` is zero based; `row_sha256` hashes the entire inventory record
-serialized with sorted keys, UTF-8, no ASCII escaping and compact separators.
+`manifest.json` records SHA-256 digests for the full inventory and source
+register and the six comparison notes as they stood at the basis commit.
+The validator pins those digests and the original Markdown byte lengths
+independently of the manifest. It reads only the historical note prefixes,
+so later appendices stay outside this assessment and existing line pointers
+retain their original meaning. `rows.jsonl` has one UTF-8 JSON object per
+candidate in inventory order. `row_index` is zero based. `row_sha256` hashes
+the entire inventory record serialized with sorted keys, UTF-8, no ASCII
+escaping and compact separators.
 These identify a historical research row, never a canonical model or checkpoint.
 The source register's existing `accessed_on`, evidence grade and verification text
 remain authoritative for the inherited observation. The manifest's `assessed_on`
@@ -86,10 +91,10 @@ python -m unittest discover -s tests -p test_t1_identity_crosswalk.py -v
 python -O -m unittest discover -s tests -p test_t1_identity_crosswalk.py -v
 ```
 
-Validation is offline and read-only. It rejects changed input bytes, missing or
-reordered rows, broken claim pointers, unsupported states and attempts to turn
-source-document revisions into artifact identities. It checks structural
-consistency, not the truth of manual interpretations or vendor claims. Review
-new inputs and dispositions through a successor version; do not merely replace
-hashes to clear a stale-input diagnostic. This version is deliberately closed to
-its dated cohort, without a freshness guarantee or recurring retrieval process.
+Validation is offline and read-only. It rejects edits or truncation within the
+pinned note prefixes, changes to either full register, regenerated manifest
+hashes, missing or reordered rows, broken claim pointers and unsupported states.
+It also rejects attempts to use source-document revisions as artifact identities.
+Reviewers still assess manual interpretations and vendor claims. Changes to the
+pinned inputs or their dispositions require a reviewed successor version.
+This assessment covers the dated cohort and carries no freshness guarantee.
