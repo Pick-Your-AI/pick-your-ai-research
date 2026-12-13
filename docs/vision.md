@@ -1,5 +1,7 @@
 # Vision
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/product-information/vision)
+
 **The website has a synthetic-data preview. Research-backed production capabilities
 and native applications remain subject to their delivery and evidence gates.**
 
