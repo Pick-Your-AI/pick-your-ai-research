@@ -12,9 +12,11 @@ This is the research-side half of one decision, shared with the Knowledge-Base i
 - only one of the two copies is kept, or
 - neither is kept, and the tip SHAs in `manifest.json` are the record.
 
-Until that decision is recorded, this folder is a proposal, not a default permanent copy. Disposition (processed, rejected, kept) is tracked per tip commit in the Knowledge-Base `intake-ledger/pick-your-ai-research.json`. Each `BRANCH.md` lists the commit authors, PR authors and license (MIT, this repo's LICENSE).
+Until that decision is recorded, this folder is a proposal, not a default permanent copy. Disposition (processed, rejected, kept) is tracked per tip commit in the Knowledge-Base `intake-ledger/pick-your-ai-research.json`. Each `BRANCH.md` lists the commit authors, PR authors and license. The branches came in under this repo's MIT license, except `preservation/20261024/pickyour.ai-a8e85c`, which has mixed third-party licenses and is metadata-only. Third-party findings: [RIGHTS-REVIEW.md](RIGHTS-REVIEW.md).
 
-Nothing here is live code: tests, scripts and workflows under `archive/` are not run by CI.
+Open-PR branches are a snapshot at the tip SHA shown; they keep moving on their own PRs, and this copy is not a review or acceptance of them.
+
+Nothing here is live code: tests, scripts and workflows under `archive/` are not run. `brand-check` does scan `archive/`; with the CompleteTech assets out it should report nothing from here. Agent config files are renamed to `*.archived`.
 
 ## Layout
 

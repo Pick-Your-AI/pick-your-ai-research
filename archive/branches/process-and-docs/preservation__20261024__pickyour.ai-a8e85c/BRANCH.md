@@ -7,17 +7,9 @@
 - Last commit: 2026-10-24T12:39:35-04:00 by Timothy Wayne Gregg: Preserve local workspace changes before GitHub archival (pickyour.ai) [skip ci]
 - Commit authors: Timothy Wayne Gregg
 - PR authors: no PR
-- License: MIT (source repo LICENSE, copyright Pick Your AI contributors)
+- License: mixed, NOT all MIT: CompleteTech LLC brand assets excluded from MIT by the branch's own `BRAND_ASSETS.md`; `ai-usage-ledger` sub-package MIT, copyright CompleteTech LLC; `integrations/muse-mesh/` Apache-2.0, copyright 2025 Muse Mesh
 - PRs: none
 - Against current main: conflict merge
 - Files: 103 added, 1 modified, 0 deleted
 
-`files/` holds the branch's version of every added or modified file, at the same path as in the repo.
-`changes.patch` is the full diff from the fork point (`git apply` it on that commit to rebuild the branch).
-
-Renamed so agent tools do not load them as instructions (original content unchanged; `changes.patch` keeps the real paths):
-
-- `.agents/skills/ai-usage-ledger/AGENTS.md` -> `.agents/skills/ai-usage-ledger/AGENTS.md.archived`
-- `.agents/skills/ai-usage-ledger/SKILL.md` -> `.agents/skills/ai-usage-ledger/SKILL.md.archived`
-- `.codex/` -> `.codex.archived`
-- `.mcp.json` -> `.mcp.json.archived`
+**Metadata only.** This branch is a local-workspace backup bundling the third-party CompleteTech `ai-usage-ledger-skill`, with non-MIT brand assets and Apache-2.0 code (see `../../RIGHTS-REVIEW.md`). Its files are not copied into `main` until the leads decide and CompleteTech gives permission for the brand assets. The content is preserved on the remote branch at the tip commit above, which this PR does not touch. Do not delete that branch before the decision.

@@ -2,7 +2,7 @@
 
 16 read-only reviewer agents (Claude Sonnet 5.5, no web, no write access), each covering one group of branch folders. They scanned every file for license and copyright notices, secrets, personal data, binaries and copied text, read the suspicious files and sampled the rest. Cost: $2.48. The HIGH findings were spot-checked by hand (`BRAND_ASSETS.md` line 3, the logo files, the CompleteTech `LICENSE`, the muse-mesh `NOTICE.md`).
 
-**Nothing has been removed.** These are findings for the leads' retention decision. 61 of the 68 branches had no HIGH or MEDIUM finding.
+**Update:** `preservation/20261024/pickyour.ai-a8e85c` is now metadata-only in both copies (see its `BRANCH.md`); its remote branch is untouched. Everything else is unchanged. These are findings for the leads' retention decision. 65 of the 68 branches had no HIGH or MEDIUM finding (findings sit in 3 branches).
 
 ## Summary
 
@@ -278,8 +278,6 @@ Notes:
 - The large files (monitoring.md at about 280–318 KB, guardrails.md and evaluation.md at about 100–240 KB) are structured as source ledgers. Each row has an ID, URL, access date and a short quote. I saw no long unattributed verbatim passages, but I only sampled them.
 - There is some risk in the files I did not read line by line. I could not rule out a few longer vendor-doc quotes in the monitoring, guardrails and evaluation ledgers. A targeted check of the longest quote cells is cheap if the leads want more certainty.
 - The snapshot branches and the followup-reconciliation branch repeat the same monitoring, guardrails and evaluation content as the feat branches, with revisions. A finding in one is likely a finding in all.
-
-I've finished sampling the branch and am writing up the report now.
 
 ### T6-deployment-operations-2
 Branches reviewed: 1 | Files: 9 (8 content files plus BRANCH.md) | Coverage: sampled. Grep signal scans covered all files. I opened the quoted-evidence table rows in deployment.md and monitoring.md. I did not read the rest line by line. Some long lines hit the grep limit, so I read only a few of them. The JSON catalog and the Python files were checked by signal scan only.
