@@ -24,7 +24,7 @@ Nothing here is live code: tests, scripts and workflows under `archive/` are not
 - `files/`: the branch's version of every added or modified file, at its repo path
 - `changes.patch`: full diff from the fork point; `git apply` on that commit rebuilds the branch tree exactly (checked for all 68)
 
-`manifest.json` has the same data for scripts. Branch cleanup is proposed in [CLEANUP-PROPOSAL.md](CLEANUP-PROPOSAL.md).
+`manifest.json` has the same data for scripts. This PR only preserves. It deletes no branches and changes no settings; any cleanup would be a separate decision.
 
 ## T0-configuration (13)
 
