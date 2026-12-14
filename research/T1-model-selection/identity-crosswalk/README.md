@@ -4,7 +4,7 @@ Refs #509 and #524. **Partial research assessment; no catalog promotion.**
 This closed cohort contains every one of the 248 candidate rows already committed
 at `d58106750bb76f72c270653993edf808f29c49bb`. It adds no candidates, broader
 reference-directory scope, new contract, publication pilot or production data.
-It can be reviewed independently of the unmerged Stage 0 proposal in #513.
+It can be reviewed independently of the Stage 0 proposal in #513.
 
 `manifest.json` records SHA-256 digests for the full inventory and source
 register and the six comparison notes as they stood at the basis commit.
@@ -98,3 +98,25 @@ It also rejects attempts to use source-document revisions as artifact identities
 Reviewers still assess manual interpretations and vendor claims. Changes to the
 pinned inputs or their dispositions require a reviewed successor version.
 This assessment covers the dated cohort and carries no freshness guarantee.
+
+## Checkpoint appendix snapshot
+
+The existing command selects the `historical` input set. It verifies the two
+full JSON registers and the six original note prefixes. This keeps the claim
+pointers and assessment date tied to the historical basis even when the notes
+have appendices.
+
+Run this command to select the independently pinned checkpoint appendix snapshot.
+
+```bash
+python scripts/validate_t1_identity_crosswalk.py --input-set checkpoint-appendices-713d2206
+```
+
+`checkpoint-appendices-inputs.json` records the eight whole-file hashes from
+#578 at `2e089f349933e96665f3a23bb5fe667a7ed90cdb` for input snapshot
+`713d22060594552e6d541aa086af9079e22427d0`. The validator checks the receipt's
+commit identifiers, the complete hash map using the canonical digest from
+#574, and every full file in that map. It then checks and interprets the same
+historical prefixes for all 248 assessments. The snapshot therefore records
+which bytes include the appendices while preserving the existing assessment
+date and claim references.

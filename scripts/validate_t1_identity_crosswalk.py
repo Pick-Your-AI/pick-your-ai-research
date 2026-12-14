@@ -12,6 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 T1 = 'research/T1-model-selection/'
 DIRECTORY = T1 + 'identity-crosswalk/'
 BASIS_COMMIT = 'd58106750bb76f72c270653993edf808f29c49bb'
+HISTORICAL_INPUT_SET = 'historical'
+CHECKPOINT_INPUT_SET = 'checkpoint-appendices-713d2206'
+CHECKPOINT_INPUTS_FILE = DIRECTORY + 'checkpoint-appendices-inputs.json'
+CHECKPOINT_PROVENANCE = {
+    'input_set': CHECKPOINT_INPUT_SET,
+    'assessment_basis_commit': BASIS_COMMIT,
+    'input_snapshot_commit': '713d22060594552e6d541aa086af9079e22427d0',
+    'manifest_source_commit': '2e089f349933e96665f3a23bb5fe667a7ed90cdb',
+}
+# #574 pins the canonical map of complete-file hashes recorded in #578.
+CHECKPOINT_INPUT_MAP_SHA256 = '2d038fa3334db509626324dfa7542d0f62ff93faacea11be117aaeb11f30011f'
 SCOPE = ('Closed cohort of the 248 already committed T1 candidate rows; '
          'no new candidate discovery, vendor retrieval, rights grant or release qualification.')
 INVENTORY = T1 + 'model-research-inventory.json'
@@ -92,6 +103,25 @@ def record_digest(record):
                              separators=(',', ':')).encode('utf-8'))
 
 
+def read_input(path, byte_count=-1):
+    require(not any(parent.is_symlink() for parent in (path, *path.parents)),
+            'input symlinks are not accepted')
+    with path.open('rb') as source:
+        return source.read(byte_count)
+
+
+def checkpoint_input_hashes(root):
+    receipt = strict_json(read_input(root / CHECKPOINT_INPUTS_FILE).decode('utf-8'))
+    require(isinstance(receipt, dict), 'checkpoint input receipt must be an object')
+    inputs = receipt.pop('inputs', None)
+    require(receipt == CHECKPOINT_PROVENANCE,
+            'checkpoint input receipt does not match pinned provenance')
+    require(isinstance(inputs, dict) and set(inputs) == set(INPUTS)
+            and record_digest(inputs) == CHECKPOINT_INPUT_MAP_SHA256,
+            'checkpoint input map differs from the pinned snapshot')
+    return inputs
+
+
 def text(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -123,8 +153,10 @@ def assessment(record, locators):
     return 'recorded_repository_locator' if locators else 'candidate_requires_identity_review'
 
 
-def validate(root=ROOT):
+def validate(root=ROOT, *, input_set=HISTORICAL_INPUT_SET):
     root = Path(root)
+    require(input_set in (HISTORICAL_INPUT_SET, CHECKPOINT_INPUT_SET),
+            'unsupported input set')
     manifest = strict_json((root / DIRECTORY / 'manifest.json').read_text(encoding='utf-8'))
     require(isinstance(manifest, dict) and set(manifest) == {
         'format', 'status', 'basis_commit', 'assessed_on', 'scope', 'row_count', 'inputs'},
@@ -139,15 +171,20 @@ def validate(root=ROOT):
             'version 1 cohort must retain all 248 rows')
     require(isinstance(manifest['inputs'], dict) and set(manifest['inputs']) == set(INPUTS),
             'manifest must bind exactly the eight declared inputs')
+    checkpoint_hashes = checkpoint_input_hashes(root) if input_set == CHECKPOINT_INPUT_SET else None
     documents = {}
     for relative, (expected, byte_count) in INPUT_PINS.items():
         require(manifest['inputs'][relative] == expected,
                 'input hash differs from version 1 baseline: ' + relative)
         path = root / relative
-        require(not any(parent.is_symlink() for parent in (path, *path.parents)),
-                'input symlinks are not accepted')
-        with path.open('rb') as source:
-            raw = source.read(byte_count)
+        if checkpoint_hashes is None:
+            raw = read_input(path, byte_count)
+        else:
+            raw = read_input(path)
+            require(digest(raw) == checkpoint_hashes[relative],
+                    'input bytes differ from the pinned checkpoint snapshot: ' + relative)
+            if byte_count > 0:
+                raw = raw[:byte_count]
         require(digest(raw) == expected, 'input bytes changed: ' + relative)
         documents[relative] = raw.decode('utf-8')
     inventory = strict_json(documents[INVENTORY])['records']
@@ -215,9 +252,12 @@ def validate(root=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--input-set', choices=(HISTORICAL_INPUT_SET, CHECKPOINT_INPUT_SET),
+                        default=HISTORICAL_INPUT_SET,
+                        help='historical assessment or exact checkpoint-appendix snapshot')
     args = parser.parse_args()
     try:
-        count = validate(args.root)
+        count = validate(args.root, input_set=args.input_set)
     except (ValueError, OSError, KeyError, TypeError, UnicodeError) as exc:
         print('T1 identity crosswalk invalid: ' + str(exc), file=sys.stderr)
         return 1
