@@ -14,3 +14,8 @@
 
 `files/` holds the branch's version of every added or modified file, at the same path as in the repo.
 `changes.patch` is the full diff from the fork point (`git apply` it on that commit to rebuild the branch).
+
+Renamed so agent tools do not load them as instructions (original content unchanged; `changes.patch` keeps the real paths):
+
+- `AGENTS.md` -> `AGENTS.md.archived`
+- `CLAUDE.md` -> `CLAUDE.md.archived`
