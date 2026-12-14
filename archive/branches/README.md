@@ -4,11 +4,15 @@ Full copies of every branch in this repo whose work is **not on `main`**, taken 
 
 68 branches: 26 with an open PR, 12 with a PR closed without merging, 27 that never had a PR, 3 with commits pushed after their PR merged.
 
-## How this fits the research flow
+## Status: waiting for the leads' retention decision
 
-1. Research is done on branches here.
-2. The same snapshot is taken into the Knowledge-Base under `research-intake/` (see the Knowledge-Base PR linked in this PR).
-3. As the Knowledge-Base processes a branch, it marks it processed there. This archive stays as the second copy, so the research repo keeps its own record after the branch itself is gone.
+This is the research-side half of one decision, shared with the Knowledge-Base intake (Pick-Your-AI/Knowledge-Base#61). The leads choose whether:
+
+- the Knowledge-Base takes the branches in, and the research repo keeps this copy as well,
+- only one of the two copies is kept, or
+- neither is kept, and the tip SHAs in `manifest.json` are the record.
+
+Until that decision is recorded, this folder is a proposal, not a default permanent copy. Disposition (processed, rejected, kept) is tracked per tip commit in the Knowledge-Base `intake-ledger/pick-your-ai-research.json`. Each `BRANCH.md` lists the commit authors, PR authors and license (MIT, this repo's LICENSE).
 
 Nothing here is live code: tests, scripts and workflows under `archive/` are not run by CI.
 

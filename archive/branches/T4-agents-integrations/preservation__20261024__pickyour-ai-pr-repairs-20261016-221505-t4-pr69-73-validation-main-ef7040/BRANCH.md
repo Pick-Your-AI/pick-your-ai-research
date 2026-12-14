@@ -1,10 +1,13 @@
 # `preservation/20261024/pickyour-ai-pr-repairs-20261016-221505-t4-pr69-73-validation-main-ef7040`
 
-- Status: archived: copy kept in research after Knowledge-Base intake
+- Status: pending the leads' retention decision (see the disposition ledger)
 - Branch: [preservation/20261024/pickyour-ai-pr-repairs-20261016-221505-t4-pr69-73-validation-main-ef7040](https://github.com/Pick-Your-AI/pick-your-ai-research/tree/preservation/20261024/pickyour-ai-pr-repairs-20261016-221505-t4-pr69-73-validation-main-ef7040) (may be deleted later, use the tip SHA)
 - Tip commit: [`380754c79b4c7a765f21e37968afabd473ee0813`](https://github.com/Pick-Your-AI/pick-your-ai-research/commit/380754c79b4c7a765f21e37968afabd473ee0813)
 - Forked from main at: `f8237774098f3f376d7b48b8e665a99fdff43e3c`
 - Last commit: 2026-10-24T12:39:27-04:00 by Timothy Wayne Gregg: Preserve local workspace changes before GitHub archival (pickyour-ai-pr-repairs\20261016-221505\t4-pr69-73\validation-main) [skip ci]
+- Commit authors: Timothy Wayne Gregg
+- PR authors: no PR
+- License: MIT (source repo LICENSE, copyright Pick Your AI contributors)
 - PRs: none
 - Against current main: conflict merge
 - Files: 41 added, 0 modified, 0 deleted

@@ -16,7 +16,7 @@ The repo had 525 branches besides `main` on 2026-12-13. Each one was checked aga
 1. **Check (now to one week after this PR is posted).** Authors look up their branches in `safe-to-delete.tsv` and the archive index. Anyone who wants a branch kept says so on the PR, and it moves to a keep list.
 2. **Delete group A (457)** after that week, by a maintainer. Every tip SHA is recorded in the TSV, and GitHub keeps commits referenced by PRs, so any branch can be restored:
    `git push origin <tip_sha>:refs/heads/<branch>`
-3. **Group B (68)** stays until both copies are merged (this archive here and the Knowledge-Base intake PR). Then:
+3. **Group B (68)** stays until the leads record the retention decision (see [README](README.md)) and the copies it calls for are merged. Then:
    - branches with an **open PR** stay until that PR is merged or closed, and are deleted afterwards
    - the others are deleted. The archive copy plus the tip SHA in `manifest.json` is the record.
 4. **Afterwards:** turn on "Automatically delete head branches" in repo settings, so merged PR branches stop piling up.
