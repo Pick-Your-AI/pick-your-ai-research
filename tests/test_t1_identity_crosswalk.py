@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('t1_crosswalk', ROOT / 'scripts/validate_t1_identity_crosswalk.py')
@@ -19,7 +20,7 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
         for relative in (*CROSSWALK.INPUTS, CROSSWALK.DIRECTORY + 'manifest.json',
-                         CROSSWALK.DIRECTORY + 'rows.jsonl'):
+                         CROSSWALK.DIRECTORY + 'rows.jsonl', CROSSWALK.CHECKPOINT_INPUTS_FILE):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
@@ -51,6 +52,50 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
         source = self.root / CROSSWALK.INPUTS[1]
         source.write_bytes(source.read_bytes() + b'\n')
         self.reject('input bytes changed')
+
+    def test_checkpoint_snapshot_accepts_pinned_inputs_and_rejects_appendix(self):
+        note_path = CROSSWALK.NOTES[0]
+        records = [{'model': f'synthetic-{i}', 'artifact_type': 'model', 'source_ids': ['S01']}
+                   for i in range(248)]
+        inputs = {CROSSWALK.INVENTORY: json.dumps({'records': records}).encode(),
+                  CROSSWALK.SOURCE_REGISTER: json.dumps({'sources': [{'id': 'S01', 'urls': []}]}).encode()}
+        for note in CROSSWALK.NOTES:
+            inputs[note] = (''.join(f'| synthetic-{i} (fixture) |\n' for i in range(248)).encode()
+                            if note == note_path else b'Synthetic note\n')
+        pins = {name: (hashlib.sha256(raw).hexdigest(), len(raw) if name in CROSSWALK.NOTES else -1)
+                for name, raw in inputs.items()}
+        for name, raw in inputs.items():
+            (self.root / name).write_bytes(raw)
+        manifest_path = self.root / CROSSWALK.DIRECTORY / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest['inputs'] = {name: value[0] for name, value in pins.items()}
+        manifest_path.write_text(json.dumps(manifest))
+        rows = []
+        for i, record in enumerate(records):
+            rows.append({'row_index': i, 'row_sha256': CROSSWALK.record_digest(record),
+                         'candidate': record['model'], 'recorded_type': 'model', 'source_ids': ['S01'],
+                         'note_refs': [{'path': note_path, 'line': i + 1}],
+                         'verification': 'local_derivation_only', 'assessment': 'candidate_requires_identity_review',
+                         'identity_refs': [], 'known_unknowns': 'identity_unresolved', 'next_action': 'review_identity'})
+        self.path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+        receipt_path = self.root / CROSSWALK.CHECKPOINT_INPUTS_FILE
+        receipt = {**CROSSWALK.CHECKPOINT_PROVENANCE, 'inputs': manifest['inputs']}
+        receipt_path.write_text(json.dumps(receipt))
+        with patch.object(CROSSWALK, 'INPUT_PINS', pins), patch.object(
+                CROSSWALK, 'CHECKPOINT_INPUT_MAP_SHA256', CROSSWALK.record_digest(receipt['inputs'])):
+            self.assertEqual(CROSSWALK.validate(self.root, input_set=CROSSWALK.CHECKPOINT_INPUT_SET), 248)
+            with (self.root / note_path).open('ab') as output:
+                output.write(b'\nSynthetic appendix\n')
+            with self.assertRaisesRegex(ValueError, 'pinned checkpoint snapshot'):
+                CROSSWALK.validate(self.root, input_set=CROSSWALK.CHECKPOINT_INPUT_SET)
+
+    def test_checkpoint_receipt_cannot_repin_an_input(self):
+        receipt_path = self.root / CROSSWALK.CHECKPOINT_INPUTS_FILE
+        receipt = json.loads(receipt_path.read_bytes())
+        receipt['inputs'][CROSSWALK.INVENTORY] = '0' * 64
+        receipt_path.write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, 'checkpoint input map differs'):
+            CROSSWALK.validate(self.root, input_set=CROSSWALK.CHECKPOINT_INPUT_SET)
 
     def test_appended_claim_is_outside_the_historical_note_prefix(self):
         row = self.rows[0]
