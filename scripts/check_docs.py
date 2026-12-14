@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Check the Markdown and llms.txt files of this repository.
+"""Check single-line inline Markdown links, heading anchors, and line hygiene.
 
-Checks:
-- every relative link resolves to a file or folder in the repository;
-- every link to this repository on github.com (blob/tree/main) resolves locally;
-- every #anchor to a Markdown heading exists in the target file;
-- no line has trailing whitespace and no merge-conflict marker is left.
+Checks tracked ``*.md`` and ``llms.txt`` files for:
+- single-line inline links (``[label](target)``, ``![alt](target)``, and
+  ``href``/``src`` attributes) whose relative or own-repo ``blob|tree/main``
+  targets resolve inside the repository;
+- ``#anchor`` fragments against ATX headings (``#``..``######``) and HTML
+  ``<a id/name>`` anchors in the target Markdown file;
+- trailing whitespace and merge-conflict markers on each line.
 
-Links to other hosts and other repositories are not fetched.
-Uses only the Python standard library. Exit 0 when clean, 1 when not.
+Supported-syntax limits: line-wrapped link labels or targets, linked-image
+destinations (``[![alt](img)](url)``), reference-style links, setext headings,
+and some GitHub slug forms (such as non-ASCII stripping or complex inline
+formatting) are not covered, and a Markdown hard break is flagged as trailing
+whitespace. Links to other hosts and other repositories are not fetched. Uses
+only the Python standard library. Exit 0 when clean, 1 when not.
 """
 from __future__ import annotations
 
