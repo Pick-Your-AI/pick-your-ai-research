@@ -35,11 +35,14 @@ From the repository root, with Python 3.12:
 python -m pip install -r requirements-research.txt
 python -m unittest discover -s contracts/v1/tests -v
 python -m unittest discover -s tests -v
+python scripts/check_docs.py --repo Pick-Your-AI/pick-your-ai-research
 python scripts/validate_research.py
 python scripts/validate_market_research.py
 python scripts/validate_handoff_audit.py
 python prompts/mobile/validate_prompts.py
 ```
+
+The docs checker scans tracked Markdown files and `llms.txt` for broken local links, missing heading anchors, trailing whitespace and merge-conflict markers. It resolves this repository's GitHub `blob/main` and `tree/main` links locally and makes no network requests.
 
 To inspect one payload separately:
 

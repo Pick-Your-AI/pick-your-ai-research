@@ -97,6 +97,27 @@ class CheckDocsTests(unittest.TestCase):
         })
         self.assertEqual(errors, [])
 
+    def test_only_matching_fences_end_code_blocks(self):
+        for opener, inner, closer in (
+            ("```", "~~~", "```"),
+            ("~~~", "```", "~~~"),
+            ("````", "```", "````"),
+            ("~~~~", "~~~", "~~~~~"),
+            ("```", "```python", "````"),
+        ):
+            with self.subTest(opener=opener, inner=inner, closer=closer):
+                errors = self.run_check({
+                    "README.md": ("[hidden](#hidden) [visible](#visible)\n"
+                                  f"{opener}markdown\n{inner}\n"
+                                  "## Hidden\n[example](example.md)\n"
+                                  f"{closer}\n"
+                                  "## Visible\n[broken](missing.md)\n"),
+                })
+                self.assertEqual(errors, [
+                    "README.md:1: missing heading anchor: #hidden",
+                    "README.md:8: missing link target: missing.md",
+                ])
+
     def test_link_outside_repository_fails(self):
         errors = self.run_check({"README.md": "[up](../outside.md)\n"})
         self.assertEqual(errors, ["README.md:1: link leaves the repository: ../outside.md"])
