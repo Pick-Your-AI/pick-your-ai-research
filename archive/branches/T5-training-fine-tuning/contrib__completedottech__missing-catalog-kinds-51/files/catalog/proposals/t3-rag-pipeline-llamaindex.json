@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.rag_pipeline.llamaindex",
+  "kind": "rag_pipeline",
+  "tier": "T3",
+  "name": "LlamaIndex (Python framework)",
+  "version": "v0.14.26",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "retrieval_mode": "hybrid",
+    "supports_rerank": true,
+    "supported_chunking": [
+      "fixed",
+      "semantic"
+    ]
+  },
+  "description": "Self-hosted RAG framework. Hybrid retrieval by fusing BM25Retriever with a vector retriever (QueryFusionRetriever); rerankers are node postprocessors (SentenceTransformerRerank, CohereRerank, LLMRerank). Chunking: TokenTextSplitter/SentenceSplitter (fixed) and SemanticSplitterNodeParser (semantic). Permission enforcement is delegated to the backend. The README says primary focus has shifted to LlamaParse.",
+  "tags": [
+    "self_hosted",
+    "open_source"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/run-llama/llama_index/releases/tag/v0.14.26",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Release v0.14.26 published 2026-11-13. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://developers.llamaindex.ai/python/framework/module_guides/loading/node_parsers/modules/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "SentenceSplitter, TokenTextSplitter, SemanticSplitterNodeParser. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://developers.llamaindex.ai/python/framework/module_guides/models/rerankers/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Rerankers as node postprocessors. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://developers.llamaindex.ai/python/framework/integrations/retrievers/bm25_retriever/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "BM25Retriever fused with vector retrieval via QueryFusionRetriever. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/run-llama/llama_index/blob/v0.14.26/LICENSE",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "MIT. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "MIT",
+    "commercial_use_allowed": true,
+    "self_hosting_allowed": true
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

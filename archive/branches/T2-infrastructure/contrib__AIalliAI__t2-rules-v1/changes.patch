@@ -1,0 +1,157 @@
+diff --git a/research/T2-infrastructure/rules/hosting-rules.md b/research/T2-infrastructure/rules/hosting-rules.md
+index c78bb6b..88d137a 100644
+--- a/research/T2-infrastructure/rules/hosting-rules.md
++++ b/research/T2-infrastructure/rules/hosting-rules.md
+@@ -24,6 +24,12 @@ Each group below separates a constraint, an evidence diagnostic and an applicabi
+ - Unknown / non-applicable example: private request with absent capability evidence gives constraint `unknown` and evidence diagnostic `unknown/warning`. A public host selection plus private-network workload still applies. Skip only when neither host nor workload requests private networking and both are known; missing workload scope is unknown. An air-gap request remains W-R8's separate assessment.
+ - Version and migration impact: existing v1 pointers suffice for this narrow assertion; retain evidence scope and service version, invalidate on changes; no schema edit or final rule publication.
+ 
++**Machine-readable constraint clause (v1 syntax, proposal only).** The JSON line below expresses only the constraint clause, with the host-side input that v1 has. It applies when the primary host selection sets `network_isolation` to `private`. A missing setting gives `unknown`, as the missing-data policy above requires, and `public` or `air_gapped` gives `skipped` (air-gap stays W-R8's assessment). The workload `network` input from #81 W-R8 is not a v1 field, so a public host with a private-network workload cannot be detected yet. The evidence and applicability clauses wait for CD-1. Publishing this line approves nothing: #40 still reviews it. Regression coverage: `tests/test_t2_hosting_private_networking_rule.py`. Crosswalk of all T2 rule groups to v1: [v1-expressibility.md](v1-expressibility.md).
++
++```json
++{"id":"rule.t2.hosting.private-networking","severity":"error","applies_when":{"op":"eq","left":{"ref":{"scope":"selection","kind":"hosting_platform","role":"primary","pointer":"/settings/network_isolation"}},"right":{"literal":"private"}},"assert":{"op":"eq","left":{"ref":{"scope":"catalog","kind":"hosting_platform","role":"primary","pointer":"/spec/supports_private_networking"}},"right":{"literal":true}},"on_unknown":"review","message":"Private network isolation is requested, but the selected hosting platform is not documented to support private networking for this service.","remediation":"Choose a hosting platform with documented private-networking capability for the selected service and region, or obtain a deployment and network review (#37). A documented capability does not prove a configured route.","affected_kinds":["hosting_platform"],"owner":"t2-research"}
++```
++
+ ## t2-hosting-mounted-storage-locality
+ 
+ - Participating kinds, roles, and JSON pointers: `storage` `/spec/storage_type`, `/spec/region`, `/spec/hosting_ref`; `compute_profile` `/spec/region`, `/spec/hosting_ref`; selected IDs and v1 `build.links` with `relation=stored_in`. v1 links carry `relation` and `required`; CD-6 proposes mount-versus-fetch detail, and CD-9 proposes provider-location mapping.
+diff --git a/research/T2-infrastructure/rules/v1-expressibility.md b/research/T2-infrastructure/rules/v1-expressibility.md
+new file mode 100644
+index 0000000..3a7d07f
+--- /dev/null
++++ b/research/T2-infrastructure/rules/v1-expressibility.md
+@@ -0,0 +1,31 @@
++# T2 rule groups: what frozen v1 can express
++
++Issue: Pick-Your-AI/internal-discussion#50 · Contract review: #40 · Status: research crosswalk, 2026-12-10
++
++This note maps each T2 prose rule group in [engine-compatibility.md](engine-compatibility.md), [compute-capacity.md](compute-capacity.md) and [hosting-rules.md](hosting-rules.md) to the v1 `Ruleset` syntax ([ruleset.schema.json](../../../contracts/v1/schemas/ruleset.schema.json)) and to the 45 starter rules in [core-ruleset.json](../../../contracts/v1/baseline/core-ruleset.json). It approves no rule and changes no contract. The "blocked by" column repeats each group's own "Version and migration impact" text; it adds no new decision.
++
++## Limits of v1 that apply to every group
++
++- One clause, one fixed severity. The constraint, evidence and applicability clauses must be three rules. Collapsing them into reason codes is CD-1 (#40).
++- The expression language compares JSON values. It has no evidence objects, so it cannot tell "absent from a source-complete list" (fail) from "absent from an unmarked list" (unknown). Every group that depends on that difference needs the CD-3 evidence-completeness work.
++- Array checks (`intersects`, `subset_of`, `contains`) compare independent lists. The prose says that a list intersection is necessary, not sufficient, for joint support.
++- Metrics are a fixed enum. Memory estimates come only from a version-pinned `ResourceEstimate`; the evaluator never guesses runtime memory.
++
++## Crosswalk
++
++| T2 group | Closest v1 starter rule(s) | What v1 can express now | Blocked by |
++| --- | --- | --- | --- |
++| ENGINE-01 artifact loader and architecture | `rule.engine.model.format`, `rule.training.artifact.engine` | A format-list intersection screen (already in the starter rules). Not the exact release, plugin or architecture path. | Exact support tuples and plugin revisions (#40 next-version design). |
++| ENGINE-02 / COMPUTE-02 joint backend and precision | `rule.engine.accelerator.backend`, `rule.precision.engine`, `rule.precision.accelerator` | Separate backend and precision intersections (already in the starter rules). Not one joint tuple. | CD-3 configuration key and CD-6 lineage; one shared family with #81 D-R3. |
++| ENGINE-03 adapter lineage | `rule.training.base.lineage`, `rule.training.artifact.engine` | Base reference and artifact format checks. Not loading mode (routing, batching, composition). | #40 review of lineage and conditional-support fields. |
++| ENGINE-04 API feature and request contract | none | Only `supports_tool_calling` on the engine. | #81 W-R1 workload `output_format` and build `output_enforcement` are not v1 fields. |
++| COMPUTE-01 per-device memory | `rule.vram.estimate.fit`, `rule.vram.per.device.fit` | Comparison with a version-pinned estimate (already in the starter rules). Not interval upper bounds or usable allocation. | #40 choice of interval representation; CD-2 per-pool co-residency. |
++| COMPUTE-03 KV memory demand | none directly; feeds `inference.*` estimates | Nothing beyond the estimate metrics. | Architecture, cache dtype and strategy metadata (#40). |
++| COMPUTE-04 multi-GPU allocation | `rule.compute.accelerator.count`, `rule.tensor.parallel.devices`, `rule.tensor.parallel.engine.support` | Device count and TP size checks (already in the starter rules). Not TP/PP/DP/EP placement. | #81 `placement` and per-pool semantics (#40). |
++| t2-hosting-private-networking | none | **The constraint clause, with the host-side input.** Proposed as a JSON line in [hosting-rules.md](hosting-rules.md#t2-hosting-private-networking) and tested in `tests/test_t2_hosting_private_networking_rule.py`. | The workload `network` input (#81 W-R8) for the "public host, private workload" case; CD-1 for the evidence and applicability clauses. |
++| t2-hosting-mounted-storage-locality | none | Region and `hosting_ref` equality between storage and compute. Not "this storage is directly mounted". | CD-6 mount-versus-fetch links and CD-9 provider-location mapping. |
++| t2-hosting-offering-membership | `rule.host.accelerator.catalog`, `rule.host.region` | Positive membership in `accelerator_refs` and `regions`. A negative result is not safe without completeness evidence. | CD-3 and CD-9 evidence completeness and location mapping. |
++
++## Result
++
++Of the eleven T2 groups, one constraint clause (private networking) can be written in v1 syntax without a contract change, and this note's companion change proposes it. Necessary-condition screens for seven other groups (ENGINE-01, ENGINE-02, ENGINE-03, COMPUTE-01, COMPUTE-02, COMPUTE-04 and offering membership) are already in the starter ruleset. The remaining work for internal-discussion#50 is contract work under #40 (CD-1, CD-2, CD-3, CD-6, CD-9 and #81), not rule conversion.
+diff --git a/tests/test_t2_hosting_private_networking_rule.py b/tests/test_t2_hosting_private_networking_rule.py
+new file mode 100644
+index 0000000..917ca44
+--- /dev/null
++++ b/tests/test_t2_hosting_private_networking_rule.py
+@@ -0,0 +1,97 @@
++"""Synthetic regression cases for the proposed T2 private-networking constraint clause.
++
++The rule is research awaiting #40 review. These tests use the frozen evaluator and
++schema-valid fictional fixtures; they do not certify any host's network isolation.
++"""
++import importlib.util
++import json
++from pathlib import Path
++import unittest
++
++from jsonschema import Draft202012Validator, FormatChecker
++from referencing import Registry, Resource
++
++
++ROOT = Path(__file__).resolve().parents[1]
++CONTRACT = ROOT / 'contracts/v1'
++SPEC = importlib.util.spec_from_file_location('t2_hosting_rule_evaluator', CONTRACT / 'reference/evaluate.py')
++EVALUATOR = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(EVALUATOR)
++SCHEMAS = {p.name: json.loads(p.read_text()) for p in (CONTRACT / 'schemas').glob('*.schema.json')}
++REGISTRY = Registry().with_resources((s['$id'], Resource.from_contents(s)) for s in SCHEMAS.values())
++RULE_ID = 'rule.t2.hosting.private-networking'
++NOTE = ROOT / 'research/T2-infrastructure/rules/hosting-rules.md'
++
++
++def proposed_rule():
++    lines = NOTE.read_text(encoding='utf-8').splitlines()
++    found = [json.loads(line) for line in lines if line.startswith('{"id":"%s"' % RULE_ID)]
++    if len(found) != 1:
++        raise AssertionError(f'expected exactly one {RULE_ID} line in {NOTE.name}, found {len(found)}')
++    return found[0]
++
++
++class T2HostingPrivateNetworking(unittest.TestCase):
++    def setUp(self):
++        self.build = json.loads((CONTRACT / 'examples/build.json').read_text())
++        self.catalog = json.loads((CONTRACT / 'examples/catalog.json').read_text())
++        self.rules = json.loads((CONTRACT / 'examples/ruleset.json').read_text())
++        self.rules['rules'] = [proposed_rule()]
++        self.host = next(x for x in self.catalog['items'] if x['kind'] == 'hosting_platform')
++        self.selection = next(x for x in self.build['selections']
++                              if x['kind'] == 'hosting_platform' and x['role'] == 'primary')
++
++    def finding(self):
++        for name, payload in [('build.schema.json', self.build),
++                              ('catalog-snapshot.schema.json', self.catalog),
++                              ('ruleset.schema.json', self.rules)]:
++            Draft202012Validator(SCHEMAS[name], registry=REGISTRY, format_checker=FormatChecker()).validate(payload)
++        return EVALUATOR.Evaluator(self.build, self.catalog, self.rules).evaluate()['findings'][0]
++
++    def set_capability(self, value):
++        if value is None:
++            self.host['spec'].pop('supports_private_networking', None)
++        else:
++            self.host['spec']['supports_private_networking'] = value
++
++    def test_rule_shape_follows_the_note(self):
++        rule = self.rules['rules'][0]
++        self.assertEqual(rule['severity'], 'error')
++        self.assertEqual(rule['on_unknown'], 'review')
++        self.assertEqual(rule['affected_kinds'], ['hosting_platform'])
++
++    def test_private_request_outcomes(self):
++        self.selection['settings']['network_isolation'] = 'private'
++        for capability, expected in [(True, 'pass'), (False, 'fail'), (None, 'unknown')]:
++            with self.subTest(capability=capability):
++                self.set_capability(capability)
++                finding = self.finding()
++                self.assertEqual(finding['outcome'], expected)
++                self.assertEqual(finding['severity'], 'error')
++                self.assertEqual(bool(finding['remediation']), expected != 'pass')
++
++    def test_other_isolation_values_skip(self):
++        self.set_capability(False)
++        for isolation in ['public', 'air_gapped']:
++            with self.subTest(isolation=isolation):
++                self.selection['settings']['network_isolation'] = isolation
++                self.assertEqual(self.finding()['outcome'], 'skipped')
++
++    def test_missing_request_is_unknown_not_skipped(self):
++        self.set_capability(True)
++        self.selection['settings'].pop('network_isolation', None)
++        self.assertEqual(self.finding()['outcome'], 'unknown')
++
++    def test_real_hosting_proposals_are_readable_by_the_rule(self):
++        # Every hosting_platform proposal must expose the boolean as true, false or absent;
++        # any other type would make the eq comparison silently unknown.
++        hosts = [json.loads(p.read_text()) for p in (ROOT / 'catalog/proposals').glob('*.json')]
++        hosts = [h for h in hosts if h.get('kind') == 'hosting_platform']
++        self.assertTrue(hosts)
++        for host in hosts:
++            with self.subTest(host=host['id']):
++                self.assertIn(host['spec'].get('supports_private_networking'), (True, False, None))
++
++
++if __name__ == '__main__':
++    unittest.main()

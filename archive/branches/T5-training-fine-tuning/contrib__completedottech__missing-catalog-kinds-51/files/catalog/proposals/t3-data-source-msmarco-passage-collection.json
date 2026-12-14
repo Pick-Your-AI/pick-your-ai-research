@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.data_source.msmarco-passage-collection",
+  "kind": "data_source",
+  "tier": "T3",
+  "name": "MS MARCO passage collection (collection.tar.gz)",
+  "version": "v1-2018-10-26",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "source_type": "file",
+    "modalities": [
+      "text"
+    ],
+    "classification": "public",
+    "refresh_supported": false,
+    "access_controlled": false
+  },
+  "description": "Microsoft MS MARCO passage ranking collection: 8,841,823 passages (TSV pid, passage) drawn from Bing web results. Publicly downloadable but restricted to non-commercial research. The passage leaderboard is retired; files remain hosted.",
+  "provenance": [
+    {
+      "source_uri": "https://microsoft.github.io/msmarco/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"There are 8.8 million passages\"; \"intended for non-commercial research purposes only\"; passage retrieval leaderboard retired 2023-01-01. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://microsoft.github.io/msmarco/Datasets.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "collection.tar.gz listed with 8,841,823 rows, tsv: pid, passage. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "commercial_use_allowed": false
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

@@ -1,0 +1,56 @@
+{
+  "description": "Identifiers and versions observed in public pinned drafts, used to check that the successor-contract and storage proposals fit together. Values are copied byte for byte; each entry names the commit and path that contain it. Not catalog evidence and not a migration of any record.",
+  "evidence_grade": "identifier spelling only; no field facts are asserted. Each entry says whether its source record is real research or an explicitly synthetic example.",
+  "sources": {
+    "research": {"repo": "Pick-Your-AI/pick-your-ai-research", "sha": "01608126652bd67bafd61763039a2e2d9ffaf8e1"},
+    "schema_ids": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 3, "sha": "cba29ba1e30cfcfc0d1259718f10a8ecba59d0a5"},
+    "schema_registries": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 2, "sha": "054311a1f27ea7b320bb7c4821b55182c9062e18"},
+    "schema_models": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 4, "sha": "d07135d16b38673a1b9bc24b2922b9998b867267"},
+    "schema_storage": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 5, "sha": "7590936ca565f3557b89e338d4e971bc1f6763fe"},
+    "hardware": {"repo": "Pick-Your-AI/pick-your-ai-hardware", "pr": 2, "sha": "27969803ab491435f59d1fb87a26ff5d9edea21d"},
+    "voice_builder": {"repo": "Pick-Your-AI/pick-your-ai-voice-builder", "pr": 2, "sha": "7e2307fce80f2ead2eac089894c8354458629d43"},
+    "catalog_pipeline": {"repo": "Pick-Your-AI/pick-your-ai-catalog-pipeline", "sha": "a568ef2ebe4035175c51f2fee521a630981cc39a"},
+    "datasets": {"repo": "Pick-Your-AI/pick-your-ai-datasets", "pr": 90, "sha": "a781e84cf3ec9de25de8cee010fd9926788b3486"}
+  },
+  "observed_ids": [
+    {"value": "cat.model.sonnet55_anthropic", "kind": "model", "source": "research", "path": "catalog/proposals/t1-model-sonnet55-anthropic.json",
+     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
+    {"value": "tool.anthropic.web-fetch", "kind": "tool", "source": "research", "path": "catalog/proposals/t4b-anthropic-web-fetch.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.tool.anthropic.web-fetch"}},
+    {"value": "nvidia-a100-80gb", "kind": "accelerator", "source": "research", "path": "catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.accelerator.nvidia-a100-80gb"}},
+    {"value": "org.anthropic", "kind": "organization", "source": "schema_registries", "path": "registries/seed/organizations.csv",
+     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
+    {"value": "region.amazon-web-services.us-east-1", "kind": "region", "source": "schema_registries", "path": "registries/seed/regions.csv",
+     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
+    {"value": "LicenseRef-pya-openai-services-agreement", "kind": "license", "source": "schema_registries", "path": "registries/seed/licenses.csv",
+     "expect": {"v1_valid": false, "canonical": false, "adoption": "external_key"}},
+    {"value": "USD", "kind": "currency", "source": "schema_registries", "path": "registries/seed/currencies.csv",
+     "expect": {"v1_valid": false, "canonical": false, "adoption": "external_key"}},
+    {"value": "rel.qwen.qwen3-8b.b968826", "kind": "model_release", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
+    {"value": "art.qwen.qwen3-8b.b968826.safetensors", "kind": "model_artifact", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
+    {"value": "off.anthropic.claude-sonnet-5-5.aws_bedrock", "kind": "provider_offering", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
+    {"value": "amd-epyc-4565p", "kind": "cpu", "source": "hardware", "path": "catalog/proposed/cpu/amd-epyc-4565p.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.cpu.amd-epyc-4565p"}},
+    {"value": "samsung-990-pro-2tb", "kind": "storage", "source": "hardware", "path": "catalog/proposed/storage/samsung-990-pro-2tb.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "kind_collision"}},
+    {"value": "voice-builder.model_provider.openai-hf", "kind": "model_provider", "source": "voice_builder", "path": "catalog_import/out/v1/catalog-snapshot.json",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
+    {"value": "urn:pya:synthetic:model_release:synthetic-model:1", "kind": "model_release", "source": "catalog_pipeline", "path": "examples/synthetic-release.json", "synthetic": true, "note": "fictional pipeline example; tests the URN grammar only",
+     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias_only"}},
+    {"value": "dataset.synthetic-example-corpus@1.0.0", "kind": "dataset", "source": "datasets", "path": "examples/synthetic-dataset-record.json", "synthetic": true, "note": "fictional datasets example; tests the reference grammar only",
+     "expect": {"v1_valid": false, "canonical": false, "adoption": "reference_text", "ref": ["dataset.synthetic-example-corpus", "1.0.0"]}}
+  ],
+  "observed_versions": [
+    {"id": "nvidia-geforce-rtx-5090", "version": "2026-10-18", "source": "research", "path": "catalog/proposals/t2-compute-nvidia-geforce-rtx-5090-2026-10-18.json"},
+    {"id": "nvidia-geforce-rtx-5090", "version": "2026-12-02", "source": "voice_builder", "path": "catalog_import/out/v1/catalog-snapshot.json"}
+  ],
+  "v1_kinds_from_hardware_with_v1_name": {
+    "note": "Hardware PR #2 uses kind `storage` for SSDs; v1 `storage` is a data-storage service kind (for example PostgreSQL). Hardware PR #3 lists this as a name collision to resolve before conversion.",
+    "kind": "storage",
+    "v1_example": {"id": "postgresql", "source": "research", "path": "catalog/proposals/t2-storage-postgresql.json"}
+  }
+}

@@ -1,0 +1,129 @@
+diff --git a/research/T5-training-fine-tuning/README.md b/research/T5-training-fine-tuning/README.md
+index fc781c9..d58d963 100644
+--- a/research/T5-training-fine-tuning/README.md
++++ b/research/T5-training-fine-tuning/README.md
+@@ -114,7 +114,7 @@ Contract-change proposals are consolidated in the #40 comment of 2026-10-16:
+ 
+ #33 adds: `base_model_revision`, adapter rank / target modules / PEFT variant / `modules_to_save`, `base_quantization`, `added_tokens`, `method`, `evaluation_report_ref`, `signature` and `base_notice_file_present` (needed by A-18c), plus revision-pinned catalog references.
+ 
+-## Outgoing handoffs (none confirmed)
++## Outgoing handoffs and receiving decisions
+ 
+ | Handoff | From | To | Owner |
+ | --- | --- | --- | --- |
+@@ -123,12 +123,15 @@ Contract-change proposals are consolidated in the #40 comment of 2026-10-16:
+ | Adapter and format support facts for `inference_engine` items | #33 | #11 | @Mattycodes69 |
+ | Training vs retrieval rights boundary; `data_source` for training sources | #32 | #13 | @zabyxc01 |
+ | Leakage method and eval-set freeze; pre-deployment evaluation gate | #32, #33 | #36 | @PUSHINGSQUARES |
++| Dataset/source identity, preparation/template lineage, governance evidence and evaluation linkage | #32 | #33 | @Mattycodes69, @appletechie; current delegated engineering disposition below |
+ | Training price normalisation; post-training hosting next to training cost | #31, #33 | #39 | @PUSHINGSQUARES |
+ | Fine-tune lifecycle at deployment (OpenAI shutdown with base; Foundry 15-day deletion) | #33 | #37 | @PUSHINGSQUARES |
+ | User attestations (EU market, revenue, MAU, residency, lawful basis) | #30, #32 | #2, #3 | @tynamite |
+ | Rule format and contract changes; "competing model" policy | all | #40 | @tynamite |
+ | Evidence grading (checked vs verified), price freshness | all | #41 | @tynamite |
+ 
++The [actual #36 owner response](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142) accepts D-20 with narrowing and A-20 as an input. #32's [dated reconciliation](training-dataset.md#receiving-reconciliation-2026-10-18) applies the frozen-set ownership split and records the [actual CompleteDotTech delegated engineering decision](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6251984559) on the [#32 → #33 artifact intake](fine-tuned-model.md#training-dataset-intake-32--33-2026-10-18). The latter receives identity, provenance and evidence requirements; it does not supply training/evaluation execution, legal approval or final contract adoption. Independent source review, merged delivery and whole-issue completion require their own evidence. Other directions in this table keep their own receiving gates.
++
+ Incoming T2 boundaries have separate receiving-owner receipts: [#9 → #31](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/9#issuecomment-6230482274), [#10 → #31](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/10#issuecomment-6230482484), and [#11 → #33](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6230482684). These accept reuse of existing records and narrow tokenizer/template ownership; they do not accept the reverse-direction requests in this table or supply missing catalog records. The receipts were read back on 2026-10-18.
+ 
+ Owners are the live GitHub assignees as of 2026-10-16 and are not duplicated elsewhere.
+diff --git a/research/T5-training-fine-tuning/fine-tuned-model.md b/research/T5-training-fine-tuning/fine-tuned-model.md
+index dc5cb3c..1fbec90 100644
+--- a/research/T5-training-fine-tuning/fine-tuned-model.md
++++ b/research/T5-training-fine-tuning/fine-tuned-model.md
+@@ -99,6 +99,22 @@ These cover the CatalogItem envelope plus `spec_fine_tuned_model`. The issue's c
+ | CycloneDX `machine-learning-model` component, `modelCard`, `pedigree.ancestors` | AI-BOM | G4 |
+ | OpenSSF `model_signing` (PyPI 1.1.1, 2025-10-10) | Signs a manifest of file digests as an in-toto statement in a Sigstore bundle; verification re-hashes files | G5 |
+ 
++### Training-dataset intake (#32 → #33, 2026-10-18)
++
++**Receiving disposition: [accepted with constraints as a research interface](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6251984559).** The CompleteDotTech coordinating engineering review, under the user's explicit project delegation and with an independent in-session read of the existing records, receives [#32's dataset requirements](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/research/T5-training-fine-tuning/training-dataset.md) for artifact provenance. The reviewed producer blob is `af0fc0772759410c6d63baf1b96e0dc1ff316674`; the reviewed consumer blob is `dc5cb3c7718aad4c49b2263ddd649bf7be575ec9`, both on `c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe`. This decision is attributable to the delegated project review; it does not impersonate the named assignees or broaden their historical replies.
++
++| Received boundary | Required meaning and retained limits |
++| --- | --- |
++| Dataset and source identity | `/spec/training_dataset_ref` identifies the actual training dataset used for the artifact; that dataset's nonempty `data_source_refs` identify its upstream sources. Resolve the existing ID references to the correct catalog kinds and record the applicable versions and preparation lineage in the evidence. A string match or a source URL alone does not prove which data produced the weights. The frozen reference strings have no per-reference version member; stronger revision binding remains a #40 proposal. |
++| Governance evidence | Carry #32's per-source training-use, privacy, collection/opt-out and generator-terms evidence with its conditions and unresolved applicability. The optional `license_verified` and `privacy_approved` booleans are separate from provenance grading; the frozen illustrative `rule.training.dataset.governance` requires them to be true and uses `on_unknown: block`, but does not inspect the underlying assessments. Neither the booleans nor this review grants rights, verifies a user's legal basis or proves privacy. Missing evidence must not be filled with a fabricated true, false or zero. |
++| Preparation and template lineage | Retain the dataset version, selected framework/method, format, splits, filter/dedup settings and resulting counts in the dataset's evidence record. #32 owns dataset preparation and the training-data side of the template. #33 records which template trained the artifact and whether tokens/tensors were added; #11 still decides the actual engine combination. Dataset format is not the output artifact's `artifact_format`, and a common label does not establish serving compatibility. |
++| Leakage and evaluation | Consume #36's frozen-set identity and the T5 method, hit counts and eval-set hashes under the recorded D-20 narrowing. `held_out_test_set` alone is not evidence that the checks ran or passed; a reported zero under one method does not prove absence of leakage. Artifact evaluation remains a separate #36 input, tied to the artifact/base and suite. This receipt does not adopt a regression threshold or satisfy A-20's deployment gate. |
++| Representation and publication | Use the frozen `training_dataset` and `fine_tuned_model` fields as defined; both `spec` variants reject undeclared properties. Format/split/method/lineage and evaluation-reference proposals remain in notes and evidence until #40 adopts an encoding. Public catalog intake requires public provenance URLs and complete, correct-kind references; private evidence remains in notes and sanitized manifests with access restrictions. No private data, model weights or user-specific CatalogItem is created here. |
++
++Basis: the [frozen catalog definitions](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/contracts/v1/schemas/catalog-item.schema.json), [provenance definition](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/contracts/v1/schemas/common.schema.json), [component relationships](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/contracts/v1/docs/COMPONENTS.md#enforced-structural-relationship-examples), [baseline training rules](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/contracts/v1/baseline/core-ruleset.json), [intake reference checks](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/scripts/validate_research.py), and #32's comparison fields, D-20 and preparation procedure. The template boundary preserves [appletechie's actual #11 → #33 narrowing](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6230482684); the leakage boundary preserves [PUSHINGSQUARES's actual #36 decision](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142). These project artifacts and receipts were read on 2026-10-18; their cited vendor/legal pages retain their original access dates.
++
++The actual receiving comment records the bounded technical assessment. Independent review and merged delivery of this source correction remain separate from that receipt. This assessment does not approve a particular dataset/artifact, establish measured training/evaluation results, change frozen v1 or complete #33's other serving, evaluation, deployment and cost handoffs.
++
+ ### Licence obligations on the fine-tuned artifact
+ 
+ | Base licence | Naming / attribution | Notice | Use restrictions carry? | Evidence |
+@@ -231,7 +247,7 @@ Not priced here:
+ 
+ ## Structured artifacts
+ 
+-No CatalogItem proposals. A `fine_tuned_model` is specific to the user and produced by a run. Its references must resolve to catalog items that do not exist yet: a `model` (#6), a `training_dataset` (#32), and `training_framework` items (proposed in #30 / PR #68). The reusable facts here belong to:
++This note proposes no user-specific `fine_tuned_model` or `training_dataset` CatalogItem. Model and training-framework proposals already exist in current intake, including [the T1 model proposals](../../catalog/proposals/t1-model-gpt54-openai.json) and [TRL](../../catalog/proposals/training_framework-trl.json); their presence does not establish training permission or a compatible, complete training tuple. Any future artifact proposal still needs its actual dataset and correctly resolved model/framework/dataset references, exact provenance and complete required facts. Missing eligible inputs stay in the note; this is not a claim that all model/framework records are absent. The reusable facts here belong to:
+ - `inference_engine` items, owned by #11. The engine facts above are a handoff, not proposals from this issue.
+ - the proposed `fine_tuned_model` fields, sent to #40.
+ 
+@@ -248,4 +264,4 @@ No CatalogItem proposals. A `fine_tuned_model` is specific to the user and produ
+ | Deployment-time handling of lifecycle (OpenAI shutdown with base; Foundry 15-day deletion) | #37 · @PUSHINGSQUARES |
+ | Unknowns: vLLM/SGLang LoRA on GGUF bases; SGLang on quantised bases; TGI and llama.cpp LoRA limits; Vertex PEFT_ADAPTER output form; Bedrock import of adapters; Fireworks retention; tuned-Gemini lifecycle on base deprecation | #33 · @appletechie |
+ 
+-None of the handoffs above is confirmed yet.
++The incoming #32 dataset/artifact receipt is recorded above. The outgoing questions in this table retain their own scope and required receiving decisions; an accepted dataset interface does not settle them. In particular, #36's [existing A-20 input acceptance](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142) does not supply an executed evaluation or select all suites and thresholds.
+diff --git a/research/T5-training-fine-tuning/training-dataset.md b/research/T5-training-fine-tuning/training-dataset.md
+index af0fc07..42fbebc 100644
+--- a/research/T5-training-fine-tuning/training-dataset.md
++++ b/research/T5-training-fine-tuning/training-dataset.md
+@@ -241,7 +241,7 @@ These rules are proposed for review by #40 using the [rule proposal template](..
+ | D-17 | personal data, no memorisation / re-identification test | Model presumed not anonymous; data subject rights reach weights | unknown / warning | R8, R10 | source checked (guidance) |
+ | D-18 | user-interaction data, GPAI provider | Must be disclosed in the training summary | pass / warning | R4 | source checked |
+ | D-19 | hosting-site licence label is the only licence evidence | Label alone is not sufficient | unknown / warning | R24 | source checked (2023 Hub snapshot) |
+-| D-20 | `held_out_test_set` = true, no recorded leakage check against #36's eval set | Leakage not established | unknown / warning | T11–T13 | policy proposal, needs agreement with #36 |
++| D-20 | `held_out_test_set` = true, no recorded leakage check against #36's eval set | Leakage not established | unknown / warning | T11–T13 | policy proposal; [#36 protocol accepted with narrowing](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142); versioned #40 field/rule adoption pending |
+ | D-21 | eval-only source (e.g. a benchmark) included in training data | Excluded | fail / error | T11, T12, T15 | source checked |
+ | D-22 | format ∉ the selected framework/service formats (table above) | Incompatible | fail / error | T30–T38 | source checked per row; v1 has no format field |
+ 
+@@ -262,7 +262,7 @@ Minimum procedure for a training dataset (rights first, then preparation):
+    - Run a PII scan with Presidio configured for the relevant countries, and add datatrove `PIIFormatter` for emails and IPs.
+    - Manually review a sample, because recall is not guaranteed.
+    - Set `privacy_approved` only after these steps.
+-3. **Freeze the eval set first** (agreed with #36). Hash every item and embed the canary GUID.
++3. **Receive the evaluation set frozen by #36 before tuning.** #36 owns freezing the set, hashing every item and embedding the canary GUID; T5 uses that identified set for step 6 and records the method, hit counts and eval-set hashes. This applies [PUSHINGSQUARES's actual narrowed D-20 receiving decision](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142), retained in [G1 and E-R44](../T6-deployment-operations/evaluation.md#handoffs).
+ 4. **Validate the format.** Check the schema for the selected target and render it through the target chat template with an EOS check (T35, T39).
+ 5. **Deduplicate within training data.** Exact hash, then MinHash (datatrove 5-gram 14×8, or threshold ≈0.7) (T2, T5, T6).
+ 6. **Check leakage against the frozen eval set**, in order:
+@@ -290,7 +290,7 @@ Before submitting `data_source` proposals from S1, agree with #13 and #40 on:
+ 
+ | Question | Follow-up issue / owner |
+ | --- | --- |
+-| Agree the leakage-check method (steps 3 and 6) and who freezes the eval set | #36 · @PUSHINGSQUARES |
++| Apply the recorded D-20 protocol: #36 freezes/hashes the evaluation set and embeds the canary; T5 records its leakage method, hit counts and eval-set hashes. The receiving decision is reconciled below; actual execution remains unestablished | #36 · @PUSHINGSQUARES; #32 · @appletechie |
+ | Training vs retrieval rights boundary (C1–C4, C8, C11, C13 differ); shared `data_source` kind or a separate one | #13 · @zabyxc01 |
+ | v1 fields: `format`, split counts and unit, dedup method, leakage method and hit counts, lineage URI; per-source licence and opt-out fields on `data_source`; replace the single `license_verified` / `privacy_approved` booleans with evidence references | #40 · @tynamite |
+ | Who records the user attestations D-01, D-16 and D-18 need (EU market, compute, lawful basis)? | #2 / #3 · @tynamite |
+@@ -299,4 +299,12 @@ Before submitting `data_source` proposals from S1, agree with #13 and #40 on:
+ | Format requirements consumed from #30 | #30 · @appletechie (PR #68) |
+ | Evidence grading for court rulings and secondary legal reporting | #41 · @tynamite |
+ 
+-None of the handoffs above is confirmed yet.
++### Receiving reconciliation (2026-10-18)
++
++The [actual #36 receiving decision by PUSHINGSQUARES](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142), reviewing `ef0e4af`, **accepts D-20 with narrowing**: #36 owns the frozen evaluation set, item hashes and canary; T5 owns the checks against it and the method/hit-count/hash record. The accepted [evaluation record](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe/research/T6-deployment-operations/evaluation.md#handoffs), blob `171a16b97f526160804f6261b6b1b7fb60b430aa`, implements that split in G1 and E-R44. This supersedes the earlier blanket statement that no handoff was confirmed. It does not imply that a check ran or that any dataset is free of leakage.
++
++The [recorded CompleteDotTech coordinating engineering decision](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6251984559), under the user's explicit project delegation and with an independent in-session read of the producer and consumers, confirms this protocol as sufficient for #32's documented leakage-method interface. It also **accepts the #32 → #33 dataset/artifact intake with constraints** recorded in [the artifact decision](fine-tuned-model.md#training-dataset-intake-32--33-2026-10-18). This is a new project engineering disposition, not a statement attributed to @appletechie, @PUSHINGSQUARES or @Mattycodes69. Their original reviews, assignees and remaining scopes are preserved.
++
++Reviewed inputs were this note at accepted main `c2bdd82ca727aefe14ca47aa50fb90c08a8ce2fe`, blob `af0fc0772759410c6d63baf1b96e0dc1ff316674`, and the artifact record at that same commit, blob `dc5cb3c7718aad4c49b2263ddd649bf7be575ec9`. The current reconciliation changes ownership/status explanations; it preserves the rights checklist, format and evidence tables, D-01–D-22 predicates/outcomes/severities and historical sources, source access dates and the leakage-check sequence. No source is promoted to independently verified evidence.
++
++For #32, these are the two declared downstream directions: #33 and #36, with the actual receiving decisions linked above. The receiving comments, independent source review, merged delivery and whole-issue criterion assessment are separate evidence; this reconciliation does not declare issue completion. The remaining questions above retain their named follow-up owners. No corpus, training run, legal approval, schema adoption or #33/#36 completion is supplied by this review.
+diff --git a/research/T6-deployment-operations/evaluation.md b/research/T6-deployment-operations/evaluation.md
+index 171a16b..2eba5bb 100644
+--- a/research/T6-deployment-operations/evaluation.md
++++ b/research/T6-deployment-operations/evaluation.md
+@@ -781,7 +781,7 @@ separates evaluator telemetry from target/judge settings for #35/#38 review.
+ | #40 Schema | 94 source-checked candidates in the shared format at candidate rule revision 0.2; the type enum and evaluator-placement field | pending |
+ | #39 Cost | judge-token and evaluation-service price lines; self-hosted GPU-hour as user-supplied | pending |
+ | #35 Guardrails | EV-14 and EV-16 as the measurement side of the control catalog; E-R74 cross-references the sandboxed-code-execution control; E-H1 depends on #35 data-boundary rules | pending |
+-| #32 Training dataset | `D-20` accepted, narrowed: #36 owns freezing the evaluation set, hashing its items and embedding the canary GUID (G1, E-R44); T5 runs the leakage check against those hashes and records method, hit counts and hashes; E-R44's outcome remains `unknown` with `missing_evidence` and `on_unknown: review` until both are recorded; its fixed severity remains `error` | pending #32 owner confirmation |
++| #32 Training dataset | `D-20` accepted, narrowed: #36 owns freezing the evaluation set, hashing its items and embedding the canary GUID (G1, E-R44); T5 runs the leakage check against those hashes and records method, hit counts and hashes; E-R44's outcome remains `unknown` with `missing_evidence` and `on_unknown: review` until both are recorded; its fixed severity remains `error` | Protocol reconciled by the [#32-side delegated engineering decision](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6251984559) and [producer note](../T5-training-fine-tuning/training-dataset.md#receiving-reconciliation-2026-10-18); actual execution remains unestablished |
+ | #33 Fine-tuned model | `A-20` accepted as an input to G5: a tuned model with no `evaluation_report_ref`, or one whose G5 run failed, is not deployable; G5 already re-runs after any T5 tuning, compares base and tuned weights on the same suite (EV-19, E-R43), and G2 covers capability retention against the base. No acceptable-regression threshold is published (E-H6), so the threshold stays builder-set | pending #33 owner confirmation |
+ | #2 T0 | evaluator-placement axis and region-at-provisioning as T0 inputs | pending |
+ 

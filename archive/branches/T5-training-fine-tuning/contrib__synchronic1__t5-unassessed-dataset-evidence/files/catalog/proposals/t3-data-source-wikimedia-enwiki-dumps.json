@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.data_source.wikimedia-enwiki-dumps",
+  "kind": "data_source",
+  "tier": "T3",
+  "name": "Wikimedia database dumps (English Wikipedia)",
+  "version": "checked-2026-12-04",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "source_type": "file",
+    "modalities": [
+      "text"
+    ],
+    "classification": "public",
+    "refresh_supported": true,
+    "access_controlled": false
+  },
+  "description": "Public Wikimedia XML database dumps; snapshots are published monthly. Wikimedia states the XML dumps \"will be sunset in January 2027\" in favour of MediaWiki Content File Exports, so a successor record will be needed. Downloads are capped at 3 connections per IP.",
+  "provenance": [
+    {
+      "source_uri": "https://dumps.wikimedia.org/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"These snapshots are provided monthly.\"; sunset of XML dumps in January 2027; connection cap. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://dumps.wikimedia.org/legal.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Original text under GFDL and CC BY-SA 4.0; Wikidata CC0; media licences vary. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "CC-BY-SA-4.0",
+    "commercial_use_allowed": true
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

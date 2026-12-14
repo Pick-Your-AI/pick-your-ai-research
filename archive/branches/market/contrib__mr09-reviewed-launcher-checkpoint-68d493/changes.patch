@@ -1,0 +1,2057 @@
+diff --git a/research/market/measurements/granite31-2026-10-18/mr09_granite31_measure.executed.py b/research/market/measurements/granite31-2026-10-18/mr09_granite31_measure.executed.py
+new file mode 100644
+index 0000000..e4e44b4
+--- /dev/null
++++ b/research/market/measurements/granite31-2026-10-18/mr09_granite31_measure.executed.py
+@@ -0,0 +1,358 @@
++"""Supplemental GM1 Granite3.1 measurement under the unchanged 2026-10-16 protocol.
++
++Import has no ML dependency. Runtime packages and model artifacts stay outside Git.
++See research/market/measurements/mr09-granite31-protocol-2026-10-16.md before execution.
++"""
++
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import importlib.metadata
++import json
++import math
++from pathlib import Path
++import subprocess
++import sys
++import time
++import traceback
++import urllib.request
++
++
++MODEL_ID = "ibm-granite/granite-3.1-1b-a400m-instruct"
++REVISION = "0da7a48b0276d500ce5922fd2b33944091fc6c09"
++MODEL_FILES = ("config.json", "generation_config.json", "tokenizer.json",
++               "tokenizer_config.json", "special_tokens_map.json", "model.safetensors")
++GIB = 2 ** 30
++
++
++def sha256_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with path.open("rb") as handle:
++        for block in iter(lambda: handle.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def errors(estimate: int | float, measured: int | float) -> dict:
++    """For already semantically comparable positive measurements only."""
++    if not math.isfinite(estimate) or not math.isfinite(measured):
++        raise ValueError("finite values required")
++    if estimate < 0 or measured <= 0:
++        raise ValueError("nonnegative estimate and positive measurement required")
++    signed = estimate - measured
++    return {"signed_bytes": signed, "absolute_bytes": abs(signed),
++            "signed_relative_percent": 100 * signed / measured}
++
++
++def kv_payload_bytes(layers: int, kv_heads: int, head_dim: int,
++                     cache_tokens: int, active_sequences: int, element_bytes: int) -> int:
++    values = (layers, kv_heads, head_dim, cache_tokens, active_sequences, element_bytes)
++    if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in values):
++        raise ValueError("positive integer geometry required")
++    return 2 * math.prod(values)
++
++
++def classify_failure(error: Exception, phase: str, is_oom: bool = False) -> str:
++    if is_oom:
++        return "OOM_" + phase
++    if isinstance(error, (ImportError, NotImplementedError)):
++        return "unsupported"
++    return "runtime_error"
++
++
++def write_json(path: Path, value: dict) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
++
++
++def sanitized(value, args):
++    """Retain executable/package pins while avoiding personal filesystem locators."""
++    replacements = [(str(args.model_dir.resolve()), "$MODEL_DIR"),
++                    (str(Path(__file__).resolve().parents[1]), "$REPO"),
++                    (str(Path(sys.executable).resolve()), "$CUDA_PYTHON"),
++                    (str(Path.home()), "$USER_HOME")]
++    if isinstance(value, str):
++        for old, new in replacements:
++            value = value.replace(old, new).replace(old.replace("\\", "/"), new)
++        return value
++    if isinstance(value, list):
++        return [sanitized(item, args) for item in value]
++    if isinstance(value, dict):
++        return {key: sanitized(item, args) for key, item in value.items()}
++    return value
++
++
++def prepare(model_dir: Path) -> dict:
++    """Download only the pinned protocol whitelist into a fresh external directory."""
++    repo = Path(__file__).resolve().parents[1]
++    resolved = model_dir.resolve()
++    if resolved == repo or repo in resolved.parents:
++        raise ValueError("model artifacts must remain outside the repository")
++    model_dir.mkdir(parents=True, exist_ok=True)
++    if any(model_dir.iterdir()):
++        raise ValueError("use a fresh artifact directory; existing files are never overwritten")
++    artifacts = []
++    expected_weight_size = 2_669_283_096
++    expected_weight_hash = "ac02591061f1344027a7e7b11dbb4143f75f166c47dc09b742f5de3ab1dde1d1"
++    for filename in MODEL_FILES:
++        url = f"https://huggingface.co/{MODEL_ID}/resolve/{REVISION}/{filename}"
++        path = model_dir / filename
++        partial = path.with_suffix(path.suffix + ".part")
++        limit = expected_weight_size if filename == "model.safetensors" else 10 * 1024**2
++        with urllib.request.urlopen(url, timeout=90) as response, partial.open("wb") as out:
++            size = 0
++            while block := response.read(1024**2):
++                size += len(block)
++                if size > limit:
++                    raise ValueError("artifact exceeds pinned weight size or small-file cap")
++                out.write(block)
++        checksum = sha256_file(partial)
++        if filename == "model.safetensors" and (
++                size != expected_weight_size or checksum != expected_weight_hash):
++            raise ValueError("weight size/hash differs from pinned publisher metadata")
++        partial.replace(path)
++        artifacts.append({"file": filename, "bytes": size, "sha256": checksum,
++                          "source_url": url})
++    manifest = {"model_id": MODEL_ID, "revision": REVISION, "license": "Apache-2.0",
++                "license_source_url": f"https://huggingface.co/{MODEL_ID}/blob/{REVISION}/README.md",
++                "reuse": "publisher labels Apache-2.0; weights not redistributed",
++                "publisher": "IBM Granite", "access_date": "2026-10-18",
++                "evidence_class": "pinned publisher metadata plus local hash/size checks",
++                "model_format": "safetensors", "artifacts": artifacts}
++    write_json(model_dir / "mr09-manifest.json", manifest)
++    return manifest
++
++
++def measurement(args: argparse.Namespace) -> dict:
++    result = {"classification": "independent project measurement; bounded configuration",
++              "cell": args.cell, "repetition": args.repetition,
++              "started_utc": datetime.now(timezone.utc).isoformat(),
++              "command_argv": [str(value) for value in sys.argv],
++              "model_id": MODEL_ID, "revision": REVISION, "status": "unexecuted",
++              "phases": [], "error_comparisons": [],
++              "configuration": {"weight_dtype": "bfloat16", "weight_quantization": "none",
++                                "kv_cache": args.cache, "prompt_tokens_per_sequence": args.prompt_tokens,
++                                "decode_forwards_per_sequence": args.decode_tokens,
++                                "active_sequences": args.active_sequences, "queued_requests": 0,
++                                "seed": 6109, "attention_backend": "sdpa", "graph_capture": False,
++                                "compile": False, "device_map": {"": "cuda:0"}, "offload": False,
++                                "tensor_parallel_size": 1, "pipeline_parallel_size": 1},
++              "script_sha256": sha256_file(Path(__file__))}
++    protocol = Path(__file__).resolve().parents[1] / "research/market/measurements/mr09-granite31-protocol-2026-10-16.md"
++    result["protocol_sha256"] = sha256_file(protocol)
++    phase = "discovery"
++    torch = None
++    try:
++        import torch
++        from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache, QuantizedCache
++
++        result["environment"] = {"python": sys.version, "torch": torch.__version__,
++                                 "cuda_build": torch.version.cuda,
++                                 "packages": {name: importlib.metadata.version(name) for name in
++                                              ("transformers", "accelerate", "safetensors", "numpy",
++                                               "huggingface-hub", "tokenizers")}}
++        if args.cache == "int4":
++            result["environment"]["packages"]["optimum-quanto"] = importlib.metadata.version("optimum-quanto")
++        if not torch.cuda.is_available():
++            raise NotImplementedError("CUDA unavailable; no CPU substitution")
++        if torch.cuda.device_count() != 1:
++            raise NotImplementedError("protocol requires exactly one visible device")
++        torch.cuda.init()
++        torch.cuda.synchronize()
++        free, total = torch.cuda.mem_get_info()
++        cap = 3 * GIB
++        result["hardware"] = {"gpu": torch.cuda.get_device_name(0), "count": 1,
++                               "properties": str(torch.cuda.get_device_properties(0)),
++                               "initial_driver_free_bytes": free, "driver_total_bytes": total,
++                               "process_allocator_limit_bytes": cap,
++                               "allocator_backend": torch.cuda.get_allocator_backend()}
++        smi = subprocess.run(["nvidia-smi", "--query-gpu=index,name,memory.total,memory.used,memory.free,driver_version,pci.bus_id",
++                              "--format=csv"], capture_output=True, text=True, timeout=30)
++        result["hardware"]["nvidia_smi_csv"] = smi.stdout.strip()
++        if free < 4 * GIB:
++            result["status"] = "unexecuted"
++            result["reason"] = "preflight requires at least 4 GiB device free; preserve unrelated workloads"
++            return result
++        torch.cuda.set_per_process_memory_fraction(cap / total, 0)
++        torch.manual_seed(6109)
++
++        def snapshot(name: str, started: float) -> None:
++            torch.cuda.synchronize()
++            mem_free, mem_total = torch.cuda.mem_get_info()
++            result["phases"].append({"phase": name, "elapsed_seconds": time.perf_counter() - started,
++                "current_allocated_bytes": torch.cuda.memory_allocated(),
++                "current_reserved_bytes": torch.cuda.memory_reserved(),
++                "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
++                "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
++                "driver_free_bytes": mem_free, "driver_total_bytes": mem_total})
++
++        def begin(name: str) -> float:
++            nonlocal phase
++            phase = name
++            torch.cuda.synchronize()
++            torch.cuda.reset_peak_memory_stats()
++            return time.perf_counter()
++
++        start = begin("baseline")
++        snapshot("baseline", start)
++        manifest_path = args.model_dir / "mr09-manifest.json"
++        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++        if manifest["model_id"] != MODEL_ID or manifest["revision"] != REVISION:
++            raise ValueError("artifact manifest model/revision mismatch")
++        for item in manifest["artifacts"]:
++            if sha256_file(args.model_dir / item["file"]) != item["sha256"]:
++                raise ValueError("artifact checksum mismatch: " + item["file"])
++        result["artifact_manifest"] = manifest
++        phase = "loading"
++        tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True)
++        model = AutoModelForCausalLM.from_pretrained(args.model_dir, local_files_only=True,
++                                                    dtype=torch.bfloat16, attn_implementation="sdpa",
++                                                    use_safetensors=True, trust_remote_code=False)
++        model.eval()
++        start = begin("loading")
++        model.to("cuda:0")
++        snapshot("loading", start)
++        result["model_geometry"] = {"layers": model.config.num_hidden_layers,
++                                     "kv_heads": model.config.num_key_value_heads,
++                                     "head_dim": model.config.hidden_size // model.config.num_attention_heads,
++                                     "max_position_embeddings": model.config.max_position_embeddings,
++                                     "actual_unique_parameter_elements": sum(p.numel() for p in model.parameters()),
++                                     "actual_parameter_payload_bytes": sum(p.numel() * p.element_size() for p in model.parameters())}
++        words = "The red bird rests near a quiet tree. Water flows past green fields. "
++        tokens = tokenizer.encode(words, add_special_tokens=False)
++        prompt = (tokens * ((args.prompt_tokens + len(tokens) - 1) // len(tokens)))[:args.prompt_tokens]
++        result["workload"] = {"text": words, "add_special_tokens": False,
++                              "prompt_token_ids_sha256": hashlib.sha256(json.dumps(prompt).encode()).hexdigest(),
++                              "generation": "greedy argmax, no EOS early stop; only counters retained"}
++        input_ids = torch.tensor([prompt] * args.active_sequences, dtype=torch.long, device="cuda")
++
++        def new_cache():
++            if args.cache == "int4":
++                return QuantizedCache(backend="quanto", config=model.config, nbits=4,
++                                      axis_key=0, axis_value=0, q_group_size=64, residual_length=128)
++            return DynamicCache(config=model.config)
++
++        def int4_cache_payload(cache):
++            seen = set()
++            categories = {"packed_bytes": 0, "scale_bytes": 0, "shift_bytes": 0, "residual_bytes": 0}
++
++            def add(tensor, category):
++                # Quanto wrapper tensors expose logical sizes, not physical packing.
++                # Descend into PackedTensor._data rather than counting its public numel.
++                if hasattr(tensor, "_data"):
++                    add(tensor._data, category)
++                    return
++                storage = tensor.untyped_storage()
++                key = (str(tensor.device), storage.data_ptr(), storage.nbytes())
++                if key not in seen:
++                    seen.add(key)
++                    categories[category] += storage.nbytes()
++
++            for layer in cache.layers:
++                for residual in (layer.keys, layer.values):
++                    add(residual, "residual_bytes")
++                for quantized in (layer._quantized_keys, layer._quantized_values):
++                    add(quantized._data, "packed_bytes")
++                    add(quantized._scale, "scale_bytes")
++                    add(quantized._shift, "shift_bytes")
++            return {**categories, "total_physical_storage_bytes": sum(categories.values()),
++                    "method": "unique physical backing storages of Quanto packed data/scales/shifts plus BF16 residual; no workspace/pool"}
++
++        with torch.inference_mode():
++            start = begin("warmup")
++            warm_cache = new_cache()
++            warm = model(input_ids=input_ids[:, :64], past_key_values=warm_cache,
++                         use_cache=True, logits_to_keep=1)
++            warm_next = warm.logits[:, -1].argmax(dim=-1, keepdim=True)
++            warm = model(input_ids=warm_next, past_key_values=warm_cache,
++                         use_cache=True, logits_to_keep=1)
++            snapshot("warmup", start)
++            del warm, warm_cache, warm_next
++            torch.cuda.synchronize()
++            torch.cuda.empty_cache()
++            result["warmup_reset"] = "released own outputs/cache, synchronize then empty_cache before prefill; weights preserved"
++            cache = new_cache()
++            start = begin("prefill")
++            output = model(input_ids=input_ids, past_key_values=cache, use_cache=True, logits_to_keep=1)
++            next_token = output.logits[:, -1].argmax(dim=-1, keepdim=True)
++            snapshot("prefill", start)
++            del output
++            if args.cache == "bf16":
++                observed = sum(layer.keys.numel() * layer.keys.element_size() +
++                               layer.values.numel() * layer.values.element_size() for layer in cache.layers)
++                geometry = result["model_geometry"]
++                estimate = kv_payload_bytes(geometry["layers"], geometry["kv_heads"], geometry["head_dim"],
++                                            args.prompt_tokens, args.active_sequences, 2)
++                result["native_kv_prefill_payload"] = {"measured_bytes": observed, "estimated_bytes": estimate,
++                    "target": "native KV tensor payload only; excludes workspace/allocator/runtime",
++                    "estimator": "model-config dense KV formula, not competitor calibration",
++                    "errors": errors(estimate, observed)}
++            else:
++                result["int4_kv_prefill_payload"] = int4_cache_payload(cache)
++            start = begin("decode")
++            for _ in range(args.decode_tokens):
++                output = model(input_ids=next_token, past_key_values=cache, use_cache=True, logits_to_keep=1)
++                next_token = output.logits[:, -1].argmax(dim=-1, keepdim=True)
++                del output
++            snapshot("decode", start)
++            start = begin("steady_state")
++            snapshot("steady_state", start)
++            result["actual_tokens"] = {"prompt_per_sequence": input_ids.shape[1],
++                                       "decode_forwards_per_sequence": args.decode_tokens,
++                                       "greedy_tokens_produced_per_sequence": args.decode_tokens + 1,
++                                       "cache_tokens_per_sequence": cache.get_seq_length(),
++                                       "active_sequences": input_ids.shape[0], "queued_requests": 0,
++                                       "note": "prefill predicts first token;32 decode forwards predict32 more;last prediction not in cache"}
++            if args.cache == "bf16":
++                result["native_kv_steady_payload_bytes"] = sum(layer.keys.numel() * layer.keys.element_size() +
++                    layer.values.numel() * layer.values.element_size() for layer in cache.layers)
++            else:
++                result["int4_kv_steady_payload"] = int4_cache_payload(cache)
++        result["status"] = "success"
++    except Exception as error:
++        is_oom = torch is not None and isinstance(error, torch.cuda.OutOfMemoryError)
++        result["status"] = classify_failure(error, phase, is_oom)
++        result["failure"] = {"phase": phase, "type": type(error).__name__, "message": str(error),
++                             "traceback": traceback.format_exc(limit=7)}
++    finally:
++        result["finished_utc"] = datetime.now(timezone.utc).isoformat()
++    return result
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--model-dir", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--prepare", action="store_true")
++    parser.add_argument("--cell", choices=("GM1",), default="GM1")
++    parser.add_argument("--repetition", type=int, default=1)
++    parser.add_argument("--prompt-tokens", type=int, default=256)
++    parser.add_argument("--decode-tokens", type=int, default=32)
++    parser.add_argument("--active-sequences", type=int, choices=(1,), default=1)
++    parser.add_argument("--cache", choices=("bf16",), default="bf16")
++    args = parser.parse_args()
++    if args.prompt_tokens != 256 or args.decode_tokens != 32 or args.repetition not in (1, 2, 3):
++        parser.error("supplemental protocol permits GM1 prompt256/active1/BF16,decode32,repetitions1..3")
++    if args.output.exists():
++        parser.error("output exists; preserve observations and choose a fresh directory")
++    preflight_path = args.model_dir.parent / f"granite31-preflight-{args.repetition}.json"
++    subprocess.run([sys.executable, str(Path(__file__).with_name("mr09_preflight.py")),
++                    "--profile", "granite31", "--temporary-dir", str(args.model_dir.parent),
++                    "--output", str(preflight_path)], check=True)
++    preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
++    if not all(preflight.get("guards", {}).values()) or not preflight.get("guards"):
++        raise RuntimeError("unchanged spare-capacity guards failed; no download/run")
++    result = prepare(args.model_dir) if args.prepare else measurement(args)
++    result["fresh_preflight"] = preflight
++    if not args.prepare:
++        result["dense_instrument_source_sha256"] = sha256_file(Path(__file__).with_name("mr09_measure.py"))
++    write_json(args.output, sanitized(result, args))
++    print(json.dumps({"output": str(args.output), "status": result.get("status", "prepared"),
++                      "failure": result.get("failure")}, indent=2))
++    return 0 if result.get("status", "prepared") in ("success", "prepared", "unsupported", "unexecuted") else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/research/market/measurements/mr09_measure.executed.py b/research/market/measurements/mr09_measure.executed.py
+new file mode 100644
+index 0000000..fe31644
+--- /dev/null
++++ b/research/market/measurements/mr09_measure.executed.py
+@@ -0,0 +1,351 @@
++"""Bounded MR-09 real-model CUDA research measurements, not fit certification.
++
++Import has no ML dependency. Runtime packages and model artifacts stay outside Git.
++See research/market/measurements/mr09-protocol-2026-10-16.md before execution.
++"""
++
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++import hashlib
++import importlib.metadata
++import json
++import math
++from pathlib import Path
++import subprocess
++import sys
++import time
++import traceback
++import urllib.request
++
++
++MODEL_ID = "HuggingFaceTB/SmolLM2-135M-Instruct"
++REVISION = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
++MODEL_FILES = ("config.json", "generation_config.json", "tokenizer.json",
++               "tokenizer_config.json", "special_tokens_map.json", "model.safetensors")
++GIB = 2 ** 30
++
++
++def sha256_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with path.open("rb") as handle:
++        for block in iter(lambda: handle.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def errors(estimate: int | float, measured: int | float) -> dict:
++    """For already semantically comparable positive measurements only."""
++    if not math.isfinite(estimate) or not math.isfinite(measured):
++        raise ValueError("finite values required")
++    if estimate < 0 or measured <= 0:
++        raise ValueError("nonnegative estimate and positive measurement required")
++    signed = estimate - measured
++    return {"signed_bytes": signed, "absolute_bytes": abs(signed),
++            "signed_relative_percent": 100 * signed / measured}
++
++
++def kv_payload_bytes(layers: int, kv_heads: int, head_dim: int,
++                     cache_tokens: int, active_sequences: int, element_bytes: int) -> int:
++    values = (layers, kv_heads, head_dim, cache_tokens, active_sequences, element_bytes)
++    if any(not isinstance(value, int) or isinstance(value, bool) or value <= 0 for value in values):
++        raise ValueError("positive integer geometry required")
++    return 2 * math.prod(values)
++
++
++def classify_failure(error: Exception, phase: str, is_oom: bool = False) -> str:
++    if is_oom:
++        return "OOM_" + phase
++    if isinstance(error, (ImportError, NotImplementedError)):
++        return "unsupported"
++    return "runtime_error"
++
++
++def write_json(path: Path, value: dict) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
++
++
++def sanitized(value, args):
++    """Retain executable/package pins while avoiding personal filesystem locators."""
++    replacements = [(str(args.model_dir.resolve()), "$MODEL_DIR"),
++                    (str(Path(__file__).resolve().parents[1]), "$REPO"),
++                    (str(Path(sys.executable).resolve()), "$CUDA_PYTHON"),
++                    (str(Path.home()), "$USER_HOME")]
++    if isinstance(value, str):
++        for old, new in replacements:
++            value = value.replace(old, new).replace(old.replace("\\", "/"), new)
++        return value
++    if isinstance(value, list):
++        return [sanitized(item, args) for item in value]
++    if isinstance(value, dict):
++        return {key: sanitized(item, args) for key, item in value.items()}
++    return value
++
++
++def prepare(model_dir: Path) -> dict:
++    repo = Path(__file__).resolve().parents[1]
++    resolved = model_dir.resolve()
++    if resolved == repo or repo in resolved.parents:
++        raise ValueError("model artifacts must remain outside the repository")
++    model_dir.mkdir(parents=True, exist_ok=True)
++    prior_manifest_path = model_dir / "mr09-manifest.json"
++    existing = [path for path in model_dir.iterdir() if path.is_file()]
++    prior_artifacts = {}
++    if existing:
++        if not prior_manifest_path.is_file():
++            raise ValueError("nonempty artifact directory requires its trusted pinned manifest; use a fresh directory")
++        prior = json.loads(prior_manifest_path.read_text(encoding="utf-8"))
++        if prior["model_id"] != MODEL_ID or prior["revision"] != REVISION:
++            raise ValueError("existing manifest has different model/revision")
++        prior_artifacts = {item["file"]: item for item in prior["artifacts"]}
++    artifacts = []
++    for filename in MODEL_FILES:
++        url = f"https://huggingface.co/{MODEL_ID}/resolve/{REVISION}/{filename}"
++        path = model_dir / filename
++        if path.exists():
++            prior_item = prior_artifacts.get(filename)
++            if prior_item is None or prior_item["source_url"] != url or sha256_file(path) != prior_item["sha256"]:
++                raise ValueError("existing artifact does not match trusted pinned manifest: " + filename)
++        if not path.exists():
++            request = urllib.request.Request(url, headers={"User-Agent": "MR09-research/1.0"})
++            partial = path.with_suffix(path.suffix + ".part")
++            with urllib.request.urlopen(request, timeout=90) as response, partial.open("wb") as output:
++                size = 0
++                while block := response.read(1024 * 1024):
++                    size += len(block)
++                    if size > 300 * 1024 * 1024:
++                        raise ValueError("single artifact exceeds bounded download")
++                    output.write(block)
++            partial.replace(path)
++        artifacts.append({"file": filename, "bytes": path.stat().st_size,
++                          "sha256": sha256_file(path), "source_url": url})
++    manifest = {"model_id": MODEL_ID, "revision": REVISION, "license": "Apache-2.0",
++                "license_source_url": f"https://huggingface.co/{MODEL_ID}/blob/{REVISION}/README.md",
++                "reuse": "publisher labels Apache-2.0; weights are not redistributed in Git",
++                "publisher": "HuggingFaceTB", "access_date": "2026-10-16",
++                "evidence_class": "primary documentation plus local checksum observation",
++                "model_format": "safetensors", "artifacts": artifacts}
++    write_json(model_dir / "mr09-manifest.json", manifest)
++    return manifest
++
++
++def measurement(args: argparse.Namespace) -> dict:
++    result = {"classification": "independent project measurement; bounded configuration",
++              "cell": args.cell, "repetition": args.repetition,
++              "started_utc": datetime.now(timezone.utc).isoformat(),
++              "command_argv": [str(value) for value in sys.argv],
++              "model_id": MODEL_ID, "revision": REVISION, "status": "unexecuted",
++              "phases": [], "error_comparisons": [],
++              "configuration": {"weight_dtype": "bfloat16", "weight_quantization": "none",
++                                "kv_cache": args.cache, "prompt_tokens_per_sequence": args.prompt_tokens,
++                                "decode_forwards_per_sequence": args.decode_tokens,
++                                "active_sequences": args.active_sequences, "queued_requests": 0,
++                                "seed": 6109, "attention_backend": "sdpa", "graph_capture": False,
++                                "compile": False, "device_map": {"": "cuda:0"}, "offload": False,
++                                "tensor_parallel_size": 1, "pipeline_parallel_size": 1},
++              "script_sha256": sha256_file(Path(__file__))}
++    protocol = Path(__file__).resolve().parents[1] / "research/market/measurements/mr09-protocol-2026-10-16.md"
++    result["protocol_sha256"] = sha256_file(protocol)
++    phase = "discovery"
++    torch = None
++    try:
++        import torch
++        from transformers import AutoModelForCausalLM, AutoTokenizer, DynamicCache, QuantizedCache
++
++        result["environment"] = {"python": sys.version, "torch": torch.__version__,
++                                 "cuda_build": torch.version.cuda,
++                                 "packages": {name: importlib.metadata.version(name) for name in
++                                              ("transformers", "accelerate", "safetensors", "numpy",
++                                               "huggingface-hub", "tokenizers")}}
++        if args.cache == "int4":
++            result["environment"]["packages"]["optimum-quanto"] = importlib.metadata.version("optimum-quanto")
++        if not torch.cuda.is_available():
++            raise NotImplementedError("CUDA unavailable; no CPU substitution")
++        if torch.cuda.device_count() != 1:
++            raise NotImplementedError("protocol requires exactly one visible device")
++        torch.cuda.init()
++        torch.cuda.synchronize()
++        free, total = torch.cuda.mem_get_info()
++        cap = min(2 * GIB, total // 8)
++        result["hardware"] = {"gpu": torch.cuda.get_device_name(0), "count": 1,
++                               "properties": str(torch.cuda.get_device_properties(0)),
++                               "initial_driver_free_bytes": free, "driver_total_bytes": total,
++                               "process_allocator_limit_bytes": cap,
++                               "allocator_backend": torch.cuda.get_allocator_backend()}
++        smi = subprocess.run(["nvidia-smi", "--query-gpu=index,name,memory.total,memory.used,memory.free,driver_version,pci.bus_id",
++                              "--format=csv"], capture_output=True, text=True, timeout=30)
++        result["hardware"]["nvidia_smi_csv"] = smi.stdout.strip()
++        if free < 2 * GIB:
++            result["status"] = "unexecuted"
++            result["reason"] = "preflight requires at least 2 GiB device free; preserve unrelated workloads"
++            return result
++        torch.cuda.set_per_process_memory_fraction(cap / total, 0)
++        torch.manual_seed(6109)
++
++        def snapshot(name: str, started: float) -> None:
++            torch.cuda.synchronize()
++            mem_free, mem_total = torch.cuda.mem_get_info()
++            result["phases"].append({"phase": name, "elapsed_seconds": time.perf_counter() - started,
++                "current_allocated_bytes": torch.cuda.memory_allocated(),
++                "current_reserved_bytes": torch.cuda.memory_reserved(),
++                "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
++                "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
++                "driver_free_bytes": mem_free, "driver_total_bytes": mem_total})
++
++        def begin(name: str) -> float:
++            nonlocal phase
++            phase = name
++            torch.cuda.synchronize()
++            torch.cuda.reset_peak_memory_stats()
++            return time.perf_counter()
++
++        start = begin("baseline")
++        snapshot("baseline", start)
++        manifest_path = args.model_dir / "mr09-manifest.json"
++        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++        if manifest["model_id"] != MODEL_ID or manifest["revision"] != REVISION:
++            raise ValueError("artifact manifest model/revision mismatch")
++        for item in manifest["artifacts"]:
++            if sha256_file(args.model_dir / item["file"]) != item["sha256"]:
++                raise ValueError("artifact checksum mismatch: " + item["file"])
++        result["artifact_manifest"] = manifest
++        phase = "loading"
++        tokenizer = AutoTokenizer.from_pretrained(args.model_dir, local_files_only=True)
++        model = AutoModelForCausalLM.from_pretrained(args.model_dir, local_files_only=True,
++                                                    dtype=torch.bfloat16, attn_implementation="sdpa")
++        model.eval()
++        start = begin("loading")
++        model.to("cuda:0")
++        snapshot("loading", start)
++        result["model_geometry"] = {"layers": model.config.num_hidden_layers,
++                                     "kv_heads": model.config.num_key_value_heads,
++                                     "head_dim": model.config.hidden_size // model.config.num_attention_heads,
++                                     "max_position_embeddings": model.config.max_position_embeddings,
++                                     "actual_unique_parameter_elements": sum(p.numel() for p in model.parameters()),
++                                     "actual_parameter_payload_bytes": sum(p.numel() * p.element_size() for p in model.parameters())}
++        words = "The red bird rests near a quiet tree. Water flows past green fields. "
++        tokens = tokenizer.encode(words, add_special_tokens=False)
++        prompt = (tokens * ((args.prompt_tokens + len(tokens) - 1) // len(tokens)))[:args.prompt_tokens]
++        result["workload"] = {"text": words, "add_special_tokens": False,
++                              "prompt_token_ids_sha256": hashlib.sha256(json.dumps(prompt).encode()).hexdigest(),
++                              "generation": "greedy argmax, no EOS early stop; only counters retained"}
++        input_ids = torch.tensor([prompt] * args.active_sequences, dtype=torch.long, device="cuda")
++
++        def new_cache():
++            if args.cache == "int4":
++                return QuantizedCache(backend="quanto", config=model.config, nbits=4,
++                                      axis_key=0, axis_value=0, q_group_size=64, residual_length=128)
++            return DynamicCache(config=model.config)
++
++        def int4_cache_payload(cache):
++            seen = set()
++            categories = {"packed_bytes": 0, "scale_bytes": 0, "shift_bytes": 0, "residual_bytes": 0}
++
++            def add(tensor, category):
++                # Quanto wrapper tensors expose logical sizes, not physical packing.
++                # Descend into PackedTensor._data rather than counting its public numel.
++                if hasattr(tensor, "_data"):
++                    add(tensor._data, category)
++                    return
++                storage = tensor.untyped_storage()
++                key = (str(tensor.device), storage.data_ptr(), storage.nbytes())
++                if key not in seen:
++                    seen.add(key)
++                    categories[category] += storage.nbytes()
++
++            for layer in cache.layers:
++                for residual in (layer.keys, layer.values):
++                    add(residual, "residual_bytes")
++                for quantized in (layer._quantized_keys, layer._quantized_values):
++                    add(quantized._data, "packed_bytes")
++                    add(quantized._scale, "scale_bytes")
++                    add(quantized._shift, "shift_bytes")
++            return {**categories, "total_physical_storage_bytes": sum(categories.values()),
++                    "method": "unique physical backing storages of Quanto packed data/scales/shifts plus BF16 residual; no workspace/pool"}
++
++        with torch.inference_mode():
++            start = begin("warmup")
++            warm_cache = new_cache()
++            warm = model(input_ids=input_ids[:, :64], past_key_values=warm_cache,
++                         use_cache=True, logits_to_keep=1)
++            warm_next = warm.logits[:, -1].argmax(dim=-1, keepdim=True)
++            warm = model(input_ids=warm_next, past_key_values=warm_cache,
++                         use_cache=True, logits_to_keep=1)
++            snapshot("warmup", start)
++            del warm, warm_cache, warm_next
++            torch.cuda.synchronize()
++            torch.cuda.empty_cache()
++            result["warmup_reset"] = "released own outputs/cache, synchronize then empty_cache before prefill; weights preserved"
++            cache = new_cache()
++            start = begin("prefill")
++            output = model(input_ids=input_ids, past_key_values=cache, use_cache=True, logits_to_keep=1)
++            next_token = output.logits[:, -1].argmax(dim=-1, keepdim=True)
++            snapshot("prefill", start)
++            del output
++            if args.cache == "bf16":
++                observed = sum(layer.keys.numel() * layer.keys.element_size() +
++                               layer.values.numel() * layer.values.element_size() for layer in cache.layers)
++                geometry = result["model_geometry"]
++                estimate = kv_payload_bytes(geometry["layers"], geometry["kv_heads"], geometry["head_dim"],
++                                            args.prompt_tokens, args.active_sequences, 2)
++                result["native_kv_prefill_payload"] = {"measured_bytes": observed, "estimated_bytes": estimate,
++                    "target": "native KV tensor payload only; excludes workspace/allocator/runtime",
++                    "estimator": "model-config dense KV formula, not competitor calibration",
++                    "errors": errors(estimate, observed)}
++            else:
++                result["int4_kv_prefill_payload"] = int4_cache_payload(cache)
++            start = begin("decode")
++            for _ in range(args.decode_tokens):
++                output = model(input_ids=next_token, past_key_values=cache, use_cache=True, logits_to_keep=1)
++                next_token = output.logits[:, -1].argmax(dim=-1, keepdim=True)
++                del output
++            snapshot("decode", start)
++            start = begin("steady_state")
++            snapshot("steady_state", start)
++            result["actual_tokens"] = {"prompt_per_sequence": input_ids.shape[1],
++                                       "decode_forwards_per_sequence": args.decode_tokens,
++                                       "greedy_tokens_produced_per_sequence": args.decode_tokens + 1,
++                                       "cache_tokens_per_sequence": cache.get_seq_length(),
++                                       "active_sequences": input_ids.shape[0], "queued_requests": 0,
++                                       "note": "prefill predicts first token;32 decode forwards predict32 more;last prediction not in cache"}
++            if args.cache == "bf16":
++                result["native_kv_steady_payload_bytes"] = sum(layer.keys.numel() * layer.keys.element_size() +
++                    layer.values.numel() * layer.values.element_size() for layer in cache.layers)
++            else:
++                result["int4_kv_steady_payload"] = int4_cache_payload(cache)
++        result["status"] = "success"
++    except Exception as error:
++        is_oom = torch is not None and isinstance(error, torch.cuda.OutOfMemoryError)
++        result["status"] = classify_failure(error, phase, is_oom)
++        result["failure"] = {"phase": phase, "type": type(error).__name__, "message": str(error),
++                             "traceback": traceback.format_exc(limit=7)}
++    finally:
++        result["finished_utc"] = datetime.now(timezone.utc).isoformat()
++    return result
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--model-dir", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--prepare", action="store_true")
++    parser.add_argument("--cell", default="D1")
++    parser.add_argument("--repetition", type=int, default=1)
++    parser.add_argument("--prompt-tokens", type=int, default=256)
++    parser.add_argument("--decode-tokens", type=int, default=32)
++    parser.add_argument("--active-sequences", type=int, choices=(1, 2), default=1)
++    parser.add_argument("--cache", choices=("bf16", "int4"), default="bf16")
++    args = parser.parse_args()
++    if args.prompt_tokens not in (256, 2048) or args.decode_tokens != 32 or args.repetition not in (1, 2, 3):
++        parser.error("protocol permits prompt256/2048,decode32,repetitions1..3")
++    result = prepare(args.model_dir) if args.prepare else measurement(args)
++    write_json(args.output, sanitized(result, args))
++    print(json.dumps({"output": str(args.output), "status": result.get("status", "prepared"),
++                      "failure": result.get("failure")}, indent=2))
++    return 0 if result.get("status", "prepared") in ("success", "prepared", "unsupported", "unexecuted") else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/research/market/sizing-validation.md b/research/market/sizing-validation.md
+index 3681d9c..f820040 100644
+--- a/research/market/sizing-validation.md
++++ b/research/market/sizing-validation.md
+@@ -132,7 +132,8 @@ The [regression tests](../../tests/test_mr09_measure.py) cover mismatched cohort
+ allowed availability variation, early failures and unchanged reproduction of the
+ committed summary. These checks do not establish physical-device UUID identity,
+ artifact truth, estimator comparability or empirical calibration. The original
+-measurement instrument, dated protocol, raw observations and summary are unchanged.
++[executed measurement instrument](measurements/mr09_measure.executed.py), dated
++protocol, raw observations and summary are preserved.
+ 
+ ### Counter and comparison intake boundary (2026-10-18)
+ 
+@@ -141,7 +142,7 @@ An offline review of the summarizer at
+ reproduced two input-validation failures using synthetic test records: arbitrary
+ `error_comparisons` lengths could be reported as comparable competitor pairs,
+ and a nonnumeric optional KV payload could become a byte statistic. The
+-[`current instrument`](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/09fc94e08075ce0180a77e62dfcda767abb74d48/scripts/mr09_measure.py)
++[`instrument inspected at that commit`](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/09fc94e08075ce0180a77e62dfcda767abb74d48/scripts/mr09_measure.py)
+ initializes an empty comparison list and implements no competitor intake.
+ Inspected 2026-10-18; these are code findings, not new empirical observations.
+ 
+@@ -300,6 +301,45 @@ readback, three captures, publication filtering and cleanup receipt are retained
+ Original preparation records, dense/GM1 evidence, v1 and receiving-owner gates
+ are unchanged; these observations do not provide acceptance or a scope waiver.
+ 
++### Prospective native output preservation
++
++The [maintained native launcher](../../scripts/mr09_native_qualify.py) now rejects
++an occupied result or preflight path, including a dangling symbolic link, before
++artifact admission or execution. It requests the shared capacity screen's new
++`--preserve-output` mode. That mode rejects an occupied path before capacity
++queries and exclusively creates its fully serialized result, so a path created
++during the queries is also preserved. The [shared screen](../../scripts/mr09_preflight.py)
++keeps its existing overwrite behavior when this option is absent; callers that
++intentionally refresh a capacity screen retain that behavior.
++
++After a child completes, fails or times out, the launcher serializes and fsyncs
++its pending-telemetry capture in a unique file beside the intended result. Its
++first publication uses a no-replace hard link. If the destination appeared while
++the child was running, or the filesystem refuses that publication, the original
++destination remains intact and the complete child capture remains in the unique
++`init-rN.json.unpublished-*.json` file named by the error. The launcher stops
++before driver telemetry or a retry. This unpublished record remains pending or
++failed and is rejected by the capture validator. Successful first publication
++removes the extra temporary name; the later telemetry update retains the existing
++fsynced temporary-file and atomic-replacement behavior, including preservation
++of the first capture if that update fails.
++
++Python 3.12 documents [`os.link`](https://docs.python.org/3.12/library/os.html#os.link)
++on Unix and Windows (checked 2026-10-18). Actual filesystem support remains a
++runtime requirement; a publication failure retains the unpublished capture and
++has no overwrite fallback. These changes were exercised using direct CLI calls
++with CPU-only artifact, child, Windows-memory and driver doubles, including early
++and late path collisions, unsupported linking, default-screen refresh and valid
++recovery. They do not record a Windows, native or accelerator execution.
++
++All historical observations, preflight JSON, source archives, artifact pins and
++numeric results are unchanged. The native cohort still binds the original
++archived launcher. The [preflight source inspected before this correction](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/36e774d5fdafcaf51af8139703bb52a57e629bb2/scripts/mr09_preflight.py)
++is pinned for source review; the records contain preflight-result hashes, without
++a preflight-script execution hash, so this link does not establish which producer
++source was executed. The maintained launcher's changed identities do not join the
++old cohort or supply new qualification, calibration or receiving-owner acceptance.
++
+ ## Output-reservation matching audit — 2026-10-18
+ 
+ The [pinned output audit](measurements/output-reservation-2026-10-18/matching.md)
+@@ -436,7 +476,7 @@ not 18 repetitions of one experiment. Full #61 acceptance remains open.
+ 
+ Evidence: [passing capacity screen](measurements/mr09-granite31-preflight-2026-10-18.json),
+ [unchanged pre-execution protocol](measurements/mr09-granite31-protocol-2026-10-16.md),
+-[separate instrument](../../scripts/mr09_granite31_measure.py),
++[executed instrument](measurements/granite31-2026-10-18/mr09_granite31_measure.executed.py),
+ [three result files and summary](measurements/granite31-2026-10-18/),
+ [artifact ledger](measurements/granite31-2026-10-18/mr09-granite31-artifacts.json)
+ and [external artifact manifest](../../evidence/mr09-granite31-1b-a400m-instruct.json).
+@@ -499,6 +539,16 @@ validated; the wrapper readback used `ConvertFrom-Json -AsHashtable` for
+ repetitions 2 and 3. No observation was rerun, instrument changed or limit
+ increased. The instrument and protocol hashes are recorded in each result.
+ 
++The linked executed instrument preserves the exact source used for these three
++observations, SHA-256
++`338ebb6a197712b655c5c2f69d6b1dbc0a51265455773b58c32ea2bc87c13974`.
++The [active launcher](../../scripts/mr09_granite31_measure.py) now requires the
++complete three-key capacity screen with literal Boolean `true` values before
++either preparation or measurement. This guard correction adds no observation
++and leaves the recorded source hashes and results unchanged. The commands below
++use the maintained launcher; any future execution needs its own source hash and
++execution evidence.
++
+ Reproduction requires the named authorized spare-capacity envelope and existing
+ pinned CUDA runtime; the following commands are a recipe, not fresh permission:
+ 
+@@ -624,9 +674,22 @@ All 15 dense runs record runner SHA-256
+ `d33c45c5d13a93816cb71175b73ec35938805c99b3e3969fe73eae86c83ccfe8`
+ and protocol SHA-256
+ `d0e64816de896d19d764ff5a1302e8ee7b9678e098f8929886fa6c239a4c0735`.
+-The unchanged runner and original dated protocol are retained in this submission.
++The [executed runner](measurements/mr09_measure.executed.py) retains those exact
++source bytes, alongside the original dated protocol.
+ The execution timestamp and package/hardware conditions are in each file.
+ 
++The [active dense launcher](../../scripts/mr09_measure.py) now rejects an occupied
++output path before either preparation or measurement. Its final result uses
++exclusive file creation, so an observation arriving during the action is also
++preserved; either collision returns the existing command-line error status 2
++without printing a success receipt. Serialization finishes before creating the
++new result file. The artifact-manifest writer and measurement computation remain
++unchanged. Offline direct-entry regressions cover both actions, existing files,
++directories and symlinks, a result arriving during execution, serialization
++failure and fresh-output recovery. These corrections add no measurements. The
++15 dense records and three Granite3.1 dense-source references remain bound to the
++archived hash above; future executions record the maintained launcher's own hash.
++
+ D1-r1 is a direct-run pilot retained in the three-repetition D1 cohort because
+ its model/configuration/instrument source matches the later repetitions. It
+ has a pre-inference runtime `nvidia-smi` sample 3,823 MiB and a small allocator
+@@ -694,8 +757,10 @@ The summary derives minima/medians/maxima and input checksums from individual
+ run records; it omits failed measurements from numerical aggregates and
+ preserves failure categories. Published outputs replace private filesystem
+ locators with named placeholders and omit hardware UUIDs; measurement counters,
+-conditions and hashes are unchanged. Existing completed result files are
+-preserved by the wrapper; use a fresh output directory for independent replication.
++conditions and hashes are unchanged. The wrapper skips existing completed result
++files, and direct launcher calls reject occupied output paths and preserve files
++that appear before final publication. Use a fresh output directory for independent
++replication.
+ 
+ | Evidence | Publisher / locator | Access / version | Class and confidence | Limits and reuse |
+ | --- | --- | --- | --- | --- |
+diff --git a/scripts/mr09_granite31_measure.py b/scripts/mr09_granite31_measure.py
+index e4e44b4..977ee1e 100644
+--- a/scripts/mr09_granite31_measure.py
++++ b/scripts/mr09_granite31_measure.py
+@@ -335,20 +335,30 @@ def main() -> int:
+     args = parser.parse_args()
+     if args.prompt_tokens != 256 or args.decode_tokens != 32 or args.repetition not in (1, 2, 3):
+         parser.error("supplemental protocol permits GM1 prompt256/active1/BF16,decode32,repetitions1..3")
+-    if args.output.exists():
+-        parser.error("output exists; preserve observations and choose a fresh directory")
++    if args.output.exists() or args.output.is_symlink():
++        parser.error("output exists; preserve observations and choose a fresh path")
+     preflight_path = args.model_dir.parent / f"granite31-preflight-{args.repetition}.json"
+     subprocess.run([sys.executable, str(Path(__file__).with_name("mr09_preflight.py")),
+                     "--profile", "granite31", "--temporary-dir", str(args.model_dir.parent),
+                     "--output", str(preflight_path)], check=True)
+     preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+-    if not all(preflight.get("guards", {}).values()) or not preflight.get("guards"):
++    guards = preflight.get("guards") if type(preflight) is dict else None
++    required_guards = {"nvidia_smi_free_mib", "available_host_ram_bytes",
++                       "temporary_volume_free_bytes"}
++    if (type(guards) is not dict or set(guards) != required_guards
++            or any(value is not True for value in guards.values())):
+         raise RuntimeError("unchanged spare-capacity guards failed; no download/run")
+     result = prepare(args.model_dir) if args.prepare else measurement(args)
+     result["fresh_preflight"] = preflight
+     if not args.prepare:
+         result["dense_instrument_source_sha256"] = sha256_file(Path(__file__).with_name("mr09_measure.py"))
+-    write_json(args.output, sanitized(result, args))
++    encoded = json.dumps(sanitized(result, args), indent=2, allow_nan=False) + "\n"
++    args.output.parent.mkdir(parents=True, exist_ok=True)
++    try:
++        with args.output.open("x", encoding="utf-8") as output:
++            output.write(encoded)
++    except FileExistsError:
++        parser.error("output exists; preserve observations and choose a fresh path")
+     print(json.dumps({"output": str(args.output), "status": result.get("status", "prepared"),
+                       "failure": result.get("failure")}, indent=2))
+     return 0 if result.get("status", "prepared") in ("success", "prepared", "unsupported", "unexecuted") else 1
+diff --git a/scripts/mr09_measure.py b/scripts/mr09_measure.py
+index fe31644..c29fd94 100644
+--- a/scripts/mr09_measure.py
++++ b/scripts/mr09_measure.py
+@@ -340,8 +340,16 @@ def main() -> int:
+     args = parser.parse_args()
+     if args.prompt_tokens not in (256, 2048) or args.decode_tokens != 32 or args.repetition not in (1, 2, 3):
+         parser.error("protocol permits prompt256/2048,decode32,repetitions1..3")
++    if args.output.exists() or args.output.is_symlink():
++        parser.error("output exists; preserve observations and choose a fresh path")
+     result = prepare(args.model_dir) if args.prepare else measurement(args)
+-    write_json(args.output, sanitized(result, args))
++    encoded = json.dumps(sanitized(result, args), indent=2, allow_nan=False) + "\n"
++    args.output.parent.mkdir(parents=True, exist_ok=True)
++    try:
++        with args.output.open("x", encoding="utf-8") as output:
++            output.write(encoded)
++    except FileExistsError:
++        parser.error("output exists; preserve observations and choose a fresh path")
+     print(json.dumps({"output": str(args.output), "status": result.get("status", "prepared"),
+                       "failure": result.get("failure")}, indent=2))
+     return 0 if result.get("status", "prepared") in ("success", "prepared", "unsupported", "unexecuted") else 1
+diff --git a/scripts/mr09_native_capture.py b/scripts/mr09_native_capture.py
+index e570193..14bcd46 100644
+--- a/scripts/mr09_native_capture.py
++++ b/scripts/mr09_native_capture.py
+@@ -11,6 +11,7 @@ import re
+ from mr09_total_memory_setup import managed_snapshot_interval, strict_json, require_bindings
+ 
+ DIRECTORY=Path("research/market/measurements/native-qualification-2026-10-18")
++RUNTIME_ARTIFACT_LEDGER_SHA256="d788e18ba59ab6f210c1ceb61599f39269440a774664c8f515ffca9a7041cfcd"
+ 
+ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+ 
+@@ -165,7 +166,7 @@ def summarize(directory):
+             "harness_git_ref":"7805816b3b59f973ec9e87a03b8c807511641700",
+             "launcher_sha256":"6a645f212c3b947789345dc739d88d554f3e083021db3cc0f7abfebc8ff1f8b8",
+             "model_sha256":"f535f83ec568d040f88ddc04a199fa6da90923bbb41d4dcaed02caa924d6ef57",
+-            "runtime_artifact_ledger_sha256":"d788e18ba59ab6f210c1ceb61599f39269440a774664c8f515ffca9a7041cfcd",
++            "runtime_artifact_ledger_sha256":RUNTIME_ARTIFACT_LEDGER_SHA256,
+             "preflight_file":f"init-r{rep}-preflight.json",
+         }, "native capture pins")
+         if type(record["repetition"]) is not int or record["repetition"]!=rep: raise ValueError("wrong repetition")
+diff --git a/scripts/mr09_native_qualify.py b/scripts/mr09_native_qualify.py
+index a04c1e8..65f12f4 100644
+--- a/scripts/mr09_native_qualify.py
++++ b/scripts/mr09_native_qualify.py
+@@ -13,7 +13,9 @@ import subprocess
+ import sys
+ import tempfile
+ 
+-from mr09_native_capture import driver_readback
++from mr09_native_capture import (
++    driver_readback, PREFLIGHT_THRESHOLDS, RUNTIME_ARTIFACT_LEDGER_SHA256,
++)
+ 
+ MODEL = "SmolLM2-135M-Instruct-f16.gguf"
+ MODEL_SHA = "f535f83ec568d040f88ddc04a199fa6da90923bbb41d4dcaed02caa924d6ef57"
+@@ -39,6 +41,28 @@ def write(path,value):
+     finally:
+         Path(temporary).unlink(missing_ok=True)
+ 
++def write_initial(path,value):
++    # Publish a complete child once; never replace a result that arrived during it.
++    serialized=json.dumps(value,indent=2,allow_nan=False)+"\n"
++    descriptor,temporary=tempfile.mkstemp(prefix=path.name+".unpublished-",suffix=".json",dir=path.parent)
++    preserve_temporary=False
++    try:
++        with os.fdopen(descriptor,"w",encoding="utf-8",newline="\n") as stream:
++            stream.write(serialized)
++            stream.flush()
++            os.fsync(stream.fileno())
++        preserve_temporary=True
++        try:
++            os.link(temporary,path)
++        except OSError as error:
++            retained=path.with_name(Path(temporary).name)
++            raise RuntimeError("initial result publication failed; complete unpublished child capture retained at "
++                               +str(retained)+"; no telemetry or retry") from error
++        preserve_temporary=False
++    finally:
++        if not preserve_temporary:
++            Path(temporary).unlink(missing_ok=True)
++
+ def main():
+     parser=argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--temporary-dir",type=Path,required=True)
+@@ -46,7 +70,8 @@ def main():
+     args=parser.parse_args()
+     output=DIRECTORY/f"init-r{args.repetition}.json"
+     preflight=DIRECTORY/f"init-r{args.repetition}-preflight.json"
+-    if output.exists() or preflight.exists(): parser.error("preserve observations; existing repetition cannot be overwritten")
++    if output.exists() or output.is_symlink() or preflight.exists() or preflight.is_symlink():
++        parser.error("preserve observations; existing repetition cannot be overwritten")
+     build=json.loads((DIRECTORY/"build-loader-v2.json").read_text())
+     exe=args.temporary_dir/"native-init.exe"
+     runtime=args.temporary_dir/"runtime"
+@@ -54,17 +79,24 @@ def main():
+     harness_sha=checksum(exe)
+     if harness_sha!=build["executables"]["native-init.exe"]: parser.error("native executable hash mismatch")
+     if model.stat().st_size!=270885952 or checksum(model)!=MODEL_SHA: parser.error("model size/hash mismatch")
+-    manifest=json.loads((DIRECTORY/"runtime-artifacts.json").read_text())
++    runtime_ledger_bytes=(DIRECTORY/"runtime-artifacts.json").read_bytes()
++    runtime_ledger_sha=hashlib.sha256(runtime_ledger_bytes).hexdigest()
++    if runtime_ledger_sha!=RUNTIME_ARTIFACT_LEDGER_SHA256:
++        parser.error("pinned runtime artifact ledger mismatch; no launch")
++    manifest=json.loads(runtime_ledger_bytes)
+     for item in manifest["files"]:
+         if checksum(runtime/item["file"])!=item["sha256"]: parser.error("runtime artifact drift: "+item["file"])
+-    subprocess.run([sys.executable,"scripts/mr09_preflight.py","--profile","granite31","--temporary-dir",str(args.temporary_dir),"--output",str(preflight)],check=True,capture_output=True,text=True)
++    subprocess.run([sys.executable,"scripts/mr09_preflight.py","--profile","granite31","--temporary-dir",str(args.temporary_dir),"--output",str(preflight),"--preserve-output"],check=True,capture_output=True,text=True)
+     screen=json.loads(preflight.read_text())
+-    if not all(screen["guards"].values()): raise RuntimeError("fresh spare-capacity guard failed; no launch")
++    guards=screen.get("guards") if type(screen) is dict else None
++    if (type(guards) is not dict or set(guards)!=set(PREFLIGHT_THRESHOLDS)
++            or any(value is not True for value in guards.values())):
++        raise RuntimeError("fresh spare-capacity guard failed; no launch")
+     # Freeze the admitted identities before execution, so later file/telemetry
+     # errors cannot prevent retention of a completed or timed-out child.
+     identities={"harness_sha256":harness_sha,"harness_git_ref":build["harness_git_ref"],
+                 "launcher_sha256":checksum(Path(__file__)),"model_sha256":MODEL_SHA,
+-                "runtime_artifact_ledger_sha256":checksum(DIRECTORY/"runtime-artifacts.json"),
++                "runtime_artifact_ledger_sha256":runtime_ledger_sha,
+                 "preflight_file":preflight.name,"preflight_sha256":checksum(preflight)}
+     started=datetime.now(timezone.utc).isoformat()
+     argv=[str(exe),str(runtime),"2136809472",str(model)]
+@@ -94,7 +126,7 @@ def main():
+             "status":"post_run_telemetry_pending" if code==0 else "qualification_failure"}
+     # Retain the child outcome before optional post-run telemetry. Pending or
+     # failed telemetry never has the capture validator's successful status.
+-    write(output,record)
++    write_initial(output,record)
+     def telemetry_text(value):
+         if isinstance(value,bytes): value=value.decode("utf-8",errors="replace")
+         return sanitized(value or "")
+diff --git a/scripts/mr09_preflight.py b/scripts/mr09_preflight.py
+index db9529f..b757fbb 100644
+--- a/scripts/mr09_preflight.py
++++ b/scripts/mr09_preflight.py
+@@ -14,7 +14,10 @@ def main():
+     parser.add_argument("--temporary-dir", type=Path, required=True)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--profile", choices=("granite30", "granite31"), default="granite30")
++    parser.add_argument("--preserve-output", action="store_true", help="require a fresh output path and preserve existing observations")
+     args = parser.parse_args()
++    if args.preserve_output and (args.output.exists() or args.output.is_symlink()):
++        parser.error("output exists; preserve observations and choose a fresh path")
+     disk_threshold = 12 * 2**30 if args.profile == "granite30" else 2 * 2_669_283_096 + 2**30
+     result = {"classification": "read-only capacity screen; not inference or a fit guarantee",
+               "profile": args.profile,
+@@ -48,7 +51,15 @@ def main():
+     except Exception as error:
+         result["status"] = "unexecuted"
+         result["reason"] = type(error).__name__ + ": " + str(error)
+-    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
++    serialized = json.dumps(result, indent=2) + "\n"
++    if args.preserve_output:
++        try:
++            with args.output.open("x", encoding="utf-8") as output:
++                output.write(serialized)
++        except FileExistsError:
++            parser.error("output exists; preserve observations and choose a fresh path")
++    else:
++        args.output.write_text(serialized, encoding="utf-8")
+     print(json.dumps(result, indent=2))
+ 
+ 
+diff --git a/tests/test_mr09_granite31.py b/tests/test_mr09_granite31.py
+index c24628f..4dbd366 100644
+--- a/tests/test_mr09_granite31.py
++++ b/tests/test_mr09_granite31.py
+@@ -1,11 +1,14 @@
+ """Synthetic guard tests and real committed-record integrity; no GPU or downloads."""
++import contextlib
+ import hashlib
++import io
+ import json
+ import importlib.util
+ from pathlib import Path
+ import subprocess
+ import sys
+ import tempfile
++from types import SimpleNamespace
+ import unittest
+ from unittest.mock import patch
+ 
+@@ -16,6 +19,63 @@ SPEC.loader.exec_module(MODULE)
+ 
+ 
+ class SupplementalProtocolGuards(unittest.TestCase):
++    def exercise_capacity_screen(self, screen, *, prepare, reject):
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary)
++            model, output = root / "model", root / "result.json"
++            preflight = root / "granite31-preflight-1.json"
++            raw = json.dumps(screen)
++
++            def run(argv, **kwargs):
++                self.assertEqual(Path(argv[1]).name, "mr09_preflight.py")
++                self.assertTrue(kwargs["check"])
++                preflight.write_text(raw, encoding="utf-8")
++                return subprocess.CompletedProcess(argv, 0)
++
++            argv = [str(SCRIPT), "--model-dir", str(model), "--output", str(output)]
++            if prepare:
++                argv.append("--prepare")
++            with (patch.object(sys, "argv", argv),
++                  patch.object(MODULE.subprocess, "run", side_effect=run) as screen_call,
++                  patch.object(MODULE, "prepare", return_value={"classification": "synthetic fixture"}) as download,
++                  patch.object(MODULE, "measurement", return_value={"status": "success", "classification": "synthetic fixture"}) as measurement,
++                  contextlib.redirect_stdout(io.StringIO())):
++                if reject:
++                    with self.assertRaisesRegex(RuntimeError, "unchanged spare-capacity guards failed; no download/run"):
++                        MODULE.main()
++                    download.assert_not_called()
++                    measurement.assert_not_called()
++                    self.assertFalse(output.exists())
++                else:
++                    self.assertEqual(MODULE.main(), 0)
++                    self.assertEqual(download.call_count, int(prepare))
++                    self.assertEqual(measurement.call_count, int(not prepare))
++                    self.assertEqual(json.loads(output.read_text())["fresh_preflight"], screen)
++            self.assertEqual(screen_call.call_count, 1)
++            self.assertEqual(preflight.read_text(), raw)
++            self.assertFalse(model.exists(), "no real download or model execution is part of this test")
++
++    def test_capacity_guards_reject_malformed_shapes_and_truthy_aliases_before_either_action(self):
++        good = {"nvidia_smi_free_mib": True, "available_host_ram_bytes": True,
++                "temporary_volume_free_bytes": True}
++        invalid = [{}, {"guards": {}}, {"guards": {"unrelated": True}},
++                   {"guards": {**good, "unexpected": True}}, None, [], True, "true", 1]
++        invalid.extend({"guards": value} for value in (None, [], True, "true"))
++        for key in good:
++            invalid.append({"guards": {name: value for name, value in good.items() if name != key}})
++            invalid.extend({"guards": {**good, key: value}} for value in (1, 1.0, "false", [True], False, None))
++        for prepare in (False, True):
++            for screen in invalid:
++                with self.subTest(prepare=prepare, screen=screen):
++                    self.exercise_capacity_screen(screen, prepare=prepare, reject=True)
++
++    def test_complete_boolean_capacity_screen_preserves_prepare_and_measurement_recovery(self):
++        screen = {"guards": {"nvidia_smi_free_mib": True, "available_host_ram_bytes": True,
++                             "temporary_volume_free_bytes": True}}
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare):
++                self.exercise_capacity_screen(screen, prepare=prepare, reject=False)
++
+     def test_existing_artifacts_cannot_be_overwritten(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root = Path(temp)
+@@ -57,6 +117,166 @@ class SupplementalProtocolGuards(unittest.TestCase):
+             self.assertEqual(output.read_text(), "synthetic existing observation")
+ 
+ 
++class SupplementalOutputPreservation(unittest.TestCase):
++    """Exercise the actual final-result boundary with offline actions only."""
++
++    @contextlib.contextmanager
++    def boundary(self, root, output, *, prepare, preflight_hook=None,
++                 action_hook=None, invalid_result=False):
++        model = root / "model"
++        preflight = root / "granite31-preflight-1.json"
++        screen = {"guards": {"nvidia_smi_free_mib": True,
++                             "available_host_ram_bytes": True,
++                             "temporary_volume_free_bytes": True}}
++        result = {"classification": "synthetic result fixture",
++                  "recorded_path": str(model), "literal": "retained\nvalue"}
++        if not prepare:
++            result["status"] = "success"
++        if invalid_result:
++            result["invalid"] = float("nan")
++
++        def run(argv, **kwargs):
++            self.assertEqual(Path(argv[1]).name, "mr09_preflight.py")
++            self.assertTrue(kwargs["check"])
++            preflight.write_text(json.dumps(screen), encoding="utf-8")
++            if preflight_hook:
++                preflight_hook()
++            return subprocess.CompletedProcess(argv, 0)
++
++        def action(*args):
++            if action_hook:
++                action_hook()
++            return result
++
++        argv = [str(SCRIPT), "--model-dir", str(model), "--output", str(output)]
++        if prepare:
++            argv.append("--prepare")
++        stdout, stderr = io.StringIO(), io.StringIO()
++        with (patch.object(sys, "argv", argv),
++              patch.object(MODULE.subprocess, "run", side_effect=run) as capacity,
++              patch.object(MODULE, "prepare", side_effect=action) as download,
++              patch.object(MODULE, "measurement", side_effect=action) as measurement,
++              patch.object(MODULE.urllib.request, "urlopen") as network,
++              contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr)):
++            yield SimpleNamespace(capacity=capacity, download=download,
++                                  measurement=measurement, stdout=stdout,
++                                  stderr=stderr, preflight=preflight, screen=screen)
++            network.assert_not_called()
++        self.assertFalse(model.exists(), "no actual model or download is part of this test")
++
++    def create_entry(self, output, kind):
++        retained = output.with_name("retained.json")
++        original = b"synthetic immutable Granite observation\n"
++        if kind == "file":
++            output.write_bytes(original)
++        elif kind == "directory":
++            output.mkdir()
++            (output / "retained.json").write_bytes(original)
++        else:
++            if kind == "symlink":
++                retained.write_bytes(original)
++            output.symlink_to(retained)
++
++        def unchanged():
++            if kind == "file":
++                self.assertEqual(output.read_bytes(), original)
++            elif kind == "directory":
++                self.assertTrue(output.is_dir())
++                self.assertEqual(list(output.iterdir()), [output / "retained.json"])
++                self.assertEqual((output / "retained.json").read_bytes(), original)
++            else:
++                self.assertTrue(output.is_symlink())
++                self.assertEqual(output.readlink(), retained)
++                if kind == "symlink":
++                    self.assertEqual(retained.read_bytes(), original)
++                else:
++                    self.assertFalse(retained.exists())
++        return unchanged
++
++    def assert_rejected(self, boundary):
++        with self.assertRaises(SystemExit) as stopped:
++            MODULE.main()
++        self.assertEqual(stopped.exception.code, 2)
++        self.assertIn("output exists; preserve observations", boundary.stderr.getvalue())
++        self.assertNotIn("Traceback", boundary.stderr.getvalue())
++        self.assertEqual(boundary.stdout.getvalue(), "")
++
++    def test_existing_result_entries_stop_preflight_and_both_actions_without_mutation(self):
++        for prepare in (False, True):
++            for kind in ("file", "directory", "symlink", "dangling_symlink"):
++                with self.subTest(prepare=prepare, kind=kind), tempfile.TemporaryDirectory() as temporary:
++                    root = Path(temporary)
++                    output = root / "result.json"
++                    unchanged = self.create_entry(output, kind)
++                    with self.boundary(root, output, prepare=prepare) as boundary:
++                        self.assert_rejected(boundary)
++                        boundary.capacity.assert_not_called()
++                        boundary.download.assert_not_called()
++                        boundary.measurement.assert_not_called()
++                        self.assertFalse(boundary.preflight.exists())
++                    unchanged()
++
++    def test_result_arriving_during_preflight_or_either_action_is_preserved(self):
++        for prepare in (False, True):
++            for stage in ("preflight", "action"):
++                for kind in ("file", "directory", "symlink", "dangling_symlink"):
++                    with self.subTest(prepare=prepare, stage=stage, kind=kind), tempfile.TemporaryDirectory() as temporary:
++                        root = Path(temporary)
++                        output = root / "result.json"
++                        checks = []
++
++                        def arrival():
++                            checks.append(self.create_entry(output, kind))
++
++                        hook = {"preflight_hook" if stage == "preflight" else "action_hook": arrival}
++                        with self.boundary(root, output, prepare=prepare, **hook) as boundary:
++                            self.assert_rejected(boundary)
++                            self.assertEqual(boundary.capacity.call_count, 1)
++                            self.assertEqual(boundary.download.call_count, int(prepare))
++                            self.assertEqual(boundary.measurement.call_count, int(not prepare))
++                            self.assertEqual(json.loads(boundary.preflight.read_text()), boundary.screen)
++                        self.assertEqual(len(checks), 1)
++                        checks[0]()
++
++    def test_invalid_result_serialization_does_not_reserve_a_result_path(self):
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory() as temporary:
++                root = Path(temporary)
++                output = root / "fresh" / "result.json"
++                with self.boundary(root, output, prepare=prepare, invalid_result=True) as boundary:
++                    with self.assertRaises(ValueError):
++                        MODULE.main()
++                    self.assertEqual(boundary.capacity.call_count, 1)
++                    self.assertEqual(boundary.download.call_count, int(prepare))
++                    self.assertEqual(boundary.measurement.call_count, int(not prepare))
++                    self.assertEqual(boundary.stdout.getvalue(), "")
++                self.assertFalse(output.exists())
++                self.assertFalse(output.parent.exists())
++
++    def test_fresh_result_keeps_both_actions_sanitization_preflight_and_source_binding(self):
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory() as temporary:
++                root = Path(temporary)
++                output = root / "fresh" / "result.json"
++                with self.boundary(root, output, prepare=prepare) as boundary:
++                    self.assertEqual(MODULE.main(), 0)
++                    self.assertEqual(boundary.capacity.call_count, 1)
++                    self.assertEqual(boundary.download.call_count, int(prepare))
++                    self.assertEqual(boundary.measurement.call_count, int(not prepare))
++                    expected = {"classification": "synthetic result fixture",
++                                "recorded_path": "$MODEL_DIR", "literal": "retained\nvalue",
++                                "fresh_preflight": boundary.screen}
++                    if not prepare:
++                        expected["status"] = "success"
++                        expected["dense_instrument_source_sha256"] = hashlib.sha256(
++                            SCRIPT.with_name("mr09_measure.py").read_bytes()).hexdigest()
++                    self.assertEqual(json.loads(output.read_text()), expected)
++                    self.assertTrue(output.read_bytes().endswith(b"\n"))
++                    self.assertEqual(json.loads(boundary.stdout.getvalue()), {
++                        "output": str(output), "status": "prepared" if prepare else "success", "failure": None})
++                    self.assertEqual(boundary.stderr.getvalue(), "")
++
++
+ class CommittedGM1Integrity(unittest.TestCase):
+     """Validate recorded evidence without executing or manufacturing observations."""
+     def test_real_cohort_pins_guards_artifacts_and_summary(self):
+@@ -77,11 +297,18 @@ class CommittedGM1Integrity(unittest.TestCase):
+         weight = next(a for a in artifact_ledger["artifacts"] if a["file"] == "model.safetensors")
+         self.assertEqual(weight["bytes"], 2669283096)
+         self.assertEqual(weight["sha256"], "ac02591061f1344027a7e7b11dbb4143f75f166c47dc09b742f5de3ab1dde1d1")
++        executed = directory / "mr09_granite31_measure.executed.py"
++        executed_sha = hashlib.sha256(executed.read_bytes()).hexdigest()
++        self.assertEqual(executed_sha, "338ebb6a197712b655c5c2f69d6b1dbc0a51265455773b58c32ea2bc87c13974")
++        self.assertNotEqual(hashlib.sha256(SCRIPT.read_bytes()).hexdigest(), executed_sha)
++        dense_executed = repo / "research/market/measurements/mr09_measure.executed.py"
++        dense_executed_sha = hashlib.sha256(dense_executed.read_bytes()).hexdigest()
++        self.assertEqual(dense_executed_sha, "d33c45c5d13a93816cb71175b73ec35938805c99b3e3969fe73eae86c83ccfe8")
+         for rep in (1, 2, 3):
+             run = json.loads((directory / f"mr09-GM1-r{rep}.json").read_text())
+-            self.assertEqual(run["script_sha256"], hashlib.sha256(SCRIPT.read_bytes()).hexdigest())
++            self.assertEqual(run["script_sha256"], executed_sha)
+             self.assertEqual(run["protocol_sha256"], hashlib.sha256(protocol.read_bytes()).hexdigest())
+-            self.assertEqual(run["dense_instrument_source_sha256"], hashlib.sha256((repo / "scripts/mr09_measure.py").read_bytes()).hexdigest())
++            self.assertEqual(run["dense_instrument_source_sha256"], dense_executed_sha)
+             self.assertEqual(run["model_id"], MODULE.MODEL_ID)
+             self.assertEqual(run["revision"], MODULE.REVISION)
+             self.assertEqual(run["cell"], "GM1")
+diff --git a/tests/test_mr09_measure.py b/tests/test_mr09_measure.py
+index 031873f..15244f1 100644
+--- a/tests/test_mr09_measure.py
++++ b/tests/test_mr09_measure.py
+@@ -68,6 +68,141 @@ def write_synthetic_run(root, run, suffix=None):
+     return path
+ 
+ 
++class MeasurementOutputPreservationTests(unittest.TestCase):
++    """Exercise the real CLI boundary using offline actions, never model execution."""
++
++    def test_existing_output_rejects_both_actions_without_changing_observations(self):
++        for prepare in (False, True):
++            for kind in ("file", "directory", "symlink", "dangling_symlink"):
++                with self.subTest(prepare=prepare, kind=kind), tempfile.TemporaryDirectory() as directory:
++                    root = Path(directory)
++                    output, model = root / "result.json", root / "model"
++                    retained = root / "retained.json"
++                    original = b"synthetic prior dense observation\n"
++                    if kind == "file":
++                        output.write_bytes(original)
++                    elif kind == "directory":
++                        output.mkdir()
++                        (output / "retained.json").write_bytes(original)
++                    else:
++                        if kind == "symlink":
++                            retained.write_bytes(original)
++                        output.symlink_to(retained)
++                    before = {str(path.relative_to(root)): path.read_bytes()
++                              for path in root.rglob("*") if path.is_file() and not path.is_symlink()}
++                    argv = ["mr09_measure.py", "--model-dir", str(model), "--output", str(output)]
++                    if prepare:
++                        argv.append("--prepare")
++                    error = io.StringIO()
++                    with (patch.object(sys, "argv", argv),
++                          patch.object(MODULE, "prepare", return_value={"classification": "synthetic fixture"}) as download,
++                          patch.object(MODULE, "measurement", return_value={"status": "success", "classification": "synthetic fixture"}) as measure,
++                          patch.object(MODULE.subprocess, "run") as child,
++                          patch.object(MODULE.urllib.request, "urlopen") as network,
++                          contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error)):
++                        with self.assertRaises(SystemExit) as stopped:
++                            MODULE.main()
++                        self.assertEqual(stopped.exception.code, 2)
++                        download.assert_not_called()
++                        measure.assert_not_called()
++                        child.assert_not_called()
++                        network.assert_not_called()
++                    self.assertIn("output exists; preserve observations and choose a fresh path", error.getvalue())
++                    self.assertNotIn("Traceback", error.getvalue())
++                    self.assertFalse(model.exists())
++                    self.assertEqual({str(path.relative_to(root)): path.read_bytes()
++                                      for path in root.rglob("*") if path.is_file() and not path.is_symlink()}, before)
++                    if kind in ("symlink", "dangling_symlink"):
++                        self.assertTrue(output.is_symlink())
++                        self.assertEqual(output.readlink(), retained)
++                    elif kind == "directory":
++                        self.assertTrue(output.is_dir())
++                    else:
++                        self.assertEqual(output.read_bytes(), original)
++
++    def test_output_arriving_during_either_action_is_preserved_without_success_output(self):
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory() as directory:
++                root = Path(directory)
++                output, model = root / "result.json", root / "model"
++                original = b"synthetic observation arriving during the action\n"
++
++                def action(*args):
++                    output.write_bytes(original)
++                    return {"status": "success", "classification": "synthetic action fixture"}
++
++                argv = ["mr09_measure.py", "--model-dir", str(model), "--output", str(output)]
++                if prepare:
++                    argv.append("--prepare")
++                stdout, stderr = io.StringIO(), io.StringIO()
++                with (patch.object(sys, "argv", argv),
++                      patch.object(MODULE, "prepare", side_effect=action) as download,
++                      patch.object(MODULE, "measurement", side_effect=action) as measure,
++                      patch.object(MODULE.subprocess, "run") as child,
++                      patch.object(MODULE.urllib.request, "urlopen") as network,
++                      contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr)):
++                    with self.assertRaises(SystemExit) as stopped:
++                        MODULE.main()
++                    self.assertEqual(stopped.exception.code, 2)
++                    self.assertEqual(download.call_count, int(prepare))
++                    self.assertEqual(measure.call_count, int(not prepare))
++                    child.assert_not_called()
++                    network.assert_not_called()
++                self.assertEqual(output.read_bytes(), original)
++                self.assertEqual(stdout.getvalue(), "")
++                self.assertIn("output exists; preserve observations and choose a fresh path", stderr.getvalue())
++                self.assertNotIn("Traceback", stderr.getvalue())
++                self.assertFalse(model.exists())
++
++    def test_failed_output_serialization_does_not_create_a_result(self):
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory() as directory:
++                root = Path(directory)
++                output, model = root / "fresh" / "result.json", root / "model"
++                invalid = {"classification": "synthetic serialization failure", "invalid": float("nan")}
++                argv = ["mr09_measure.py", "--model-dir", str(model), "--output", str(output)]
++                if prepare:
++                    argv.append("--prepare")
++                stdout = io.StringIO()
++                with (patch.object(sys, "argv", argv),
++                      patch.object(MODULE, "prepare", return_value=invalid),
++                      patch.object(MODULE, "measurement", return_value=invalid),
++                      patch.object(MODULE.subprocess, "run") as child,
++                      patch.object(MODULE.urllib.request, "urlopen") as network,
++                      contextlib.redirect_stdout(stdout)):
++                    with self.assertRaises(ValueError):
++                        MODULE.main()
++                    child.assert_not_called()
++                    network.assert_not_called()
++                self.assertFalse(output.exists())
++                self.assertEqual(stdout.getvalue(), "")
++                self.assertFalse(model.exists())
++
++    def test_fresh_output_preserves_prepare_and_measurement_recovery(self):
++        for prepare in (False, True):
++            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory() as directory:
++                root = Path(directory)
++                output, model = root / "fresh" / "result.json", root / "model"
++                prepared = {"classification": "synthetic preparation fixture"}
++                measured = {"status": "success", "classification": "synthetic measurement fixture"}
++                argv = ["mr09_measure.py", "--model-dir", str(model), "--output", str(output)]
++                if prepare:
++                    argv.append("--prepare")
++                with (patch.object(sys, "argv", argv),
++                      patch.object(MODULE, "prepare", return_value=prepared) as download,
++                      patch.object(MODULE, "measurement", return_value=measured) as measure,
++                      patch.object(MODULE.subprocess, "run") as child,
++                      patch.object(MODULE.urllib.request, "urlopen") as network,
++                      contextlib.redirect_stdout(io.StringIO())):
++                    self.assertEqual(MODULE.main(), 0)
++                    self.assertEqual(download.call_count, int(prepare))
++                    self.assertEqual(measure.call_count, int(not prepare))
++                    child.assert_not_called()
++                    network.assert_not_called()
++                self.assertEqual(json.loads(output.read_text()), prepared if prepare else measured)
++                self.assertFalse(model.exists(), "offline actions create no model artifacts")
++
++
+ class MeasurementArithmeticTests(unittest.TestCase):
+     def test_kv_units_and_scaling(self):
+         self.assertEqual(MODULE.GIB, 1_073_741_824)
+@@ -280,6 +415,13 @@ class MeasurementArithmeticTests(unittest.TestCase):
+         root = Path(__file__).resolve().parents[1] / "research/market/measurements"
+         expected = json.loads(
+             (root / "mr09-results-summary.json").read_text(encoding="utf-8"))
++        executed_sha = hashlib.sha256((root / "mr09_measure.executed.py").read_bytes()).hexdigest()
++        self.assertEqual(executed_sha, "d33c45c5d13a93816cb71175b73ec35938805c99b3e3969fe73eae86c83ccfe8")
++        self.assertEqual(expected["measured_script_hashes"], [executed_sha])
++        self.assertEqual(expected["run_count"], 15)
++        for item in expected["input_checksums"]:
++            run = json.loads((root / item["file"]).read_text(encoding="utf-8"))
++            self.assertEqual(run["script_sha256"], executed_sha)
+         before = {
+             item["file"]: hashlib.sha256((root / item["file"]).read_bytes()).hexdigest()
+             for item in expected["input_checksums"]}
+diff --git a/tests/test_mr09_native_qualify.py b/tests/test_mr09_native_qualify.py
+index 23da2f2..995a175 100644
+--- a/tests/test_mr09_native_qualify.py
++++ b/tests/test_mr09_native_qualify.py
+@@ -1,5 +1,6 @@
+ """Synthetic launcher failures; no native child, driver query or model is run."""
+ import contextlib
++import copy
+ import hashlib
+ import io
+ import json
+@@ -16,11 +17,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
+ try:
+     import mr09_native_qualify as launcher
+     import mr09_native_capture as capture
++    import mr09_preflight as preflight_cli
+ finally:
+     sys.path.pop(0)
+ 
+ DRIVER_CSV = ('name,driver_version,memory.total [MiB],memory.free [MiB]\n'
+               'Synthetic GPU,synthetic-driver,16303 MiB,10134 MiB\n')
++DEFAULT_PREFLIGHT = object()
+ 
+ 
+ class NativeLauncherTests(unittest.TestCase):
+@@ -39,20 +42,31 @@ class NativeLauncherTests(unittest.TestCase):
+             "executables": {"native-init.exe": "a" * 64},
+             "harness_git_ref": "b" * 40,
+         }))
+-        (self.directory / "runtime-artifacts.json").write_text(json.dumps({
+-            "files": [{"file": "synthetic.dll", "sha256": "c" * 64}],
+-        }))
++        self.runtime_ledger_bytes = (ROOT / launcher.DIRECTORY / "runtime-artifacts.json").read_bytes()
++        self.runtime_artifacts = json.loads(self.runtime_ledger_bytes)["files"]
++        (self.directory / "runtime-artifacts.json").write_bytes(self.runtime_ledger_bytes)
+         self.child_stdout = f"synthetic child stdout {self.model}\n"
+         self.child_stderr = f"synthetic child stderr {self.runtime}\n"
+ 
+-    def exercise(self, *, code=0, child_timeout=False, driver=DRIVER_CSV):
++    def exercise(self, *, code=0, child_timeout=False, driver=DRIVER_CSV,
++                 preflight_screen=DEFAULT_PREFLIGHT, reject_preflight=False,
++                 reject_runtime_ledger=False, mutate_ledger_after_checks=False):
+         original_checksum, original_stat = launcher.checksum, Path.stat
++        runtime_pins = {self.runtime / item["file"]: item["sha256"] for item in self.runtime_artifacts}
++        checked_runtime = []
++        screen = preflight_screen if preflight_screen is not DEFAULT_PREFLIGHT else {"guards": {
++            "nvidia_smi_free_mib": True,
++            "available_host_ram_bytes": True,
++            "temporary_volume_free_bytes": True,
++        }}
+ 
+         def checksum(path):
++            if path.parent == self.runtime:
++                checked_runtime.append(path.name)
+             return {
+                 self.base / "native-init.exe": "a" * 64,
+                 self.model: launcher.MODEL_SHA,
+-                self.runtime / "synthetic.dll": "c" * 64,
++                **runtime_pins,
+             }.get(path) or original_checksum(path)
+ 
+         def stat(path, *args, **kwargs):
+@@ -61,11 +75,9 @@ class NativeLauncherTests(unittest.TestCase):
+ 
+         def run(argv, **kwargs):
+             if argv[1] == "scripts/mr09_preflight.py":
+-                self.preflight.write_text(json.dumps({"guards": {
+-                    "nvidia_smi_free_mib": True,
+-                    "available_host_ram_bytes": True,
+-                    "temporary_volume_free_bytes": True,
+-                }}))
++                self.preflight.write_text(json.dumps(screen))
++                if mutate_ledger_after_checks:
++                    (self.directory / "runtime-artifacts.json").write_text('{"files": []}')
+                 return subprocess.CompletedProcess(argv, 0, "", "")
+             self.assertEqual(argv, [str(self.base / "native-init.exe"), str(self.runtime), "2136809472", str(self.model)])
+             self.assertEqual(kwargs["timeout"], 90)
+@@ -95,8 +107,32 @@ class NativeLauncherTests(unittest.TestCase):
+               mock.patch.object(launcher.subprocess, "run", side_effect=run) as native,
+               mock.patch.object(launcher.subprocess, "check_output", side_effect=query) as telemetry,
+               mock.patch.object(sys, "argv", ["synthetic-launcher", "--temporary-dir", str(self.base), "--repetition", "1"]),
+-              contextlib.redirect_stdout(io.StringIO())):
+-            returned = launcher.main()
++              contextlib.redirect_stdout(io.StringIO()),
++              contextlib.redirect_stderr(io.StringIO()) as diagnostics):
++            if reject_runtime_ledger:
++                with self.assertRaises(SystemExit) as rejected:
++                    launcher.main()
++                self.assertEqual(rejected.exception.code, 2)
++                self.assertIn("pinned runtime artifact ledger mismatch; no launch", diagnostics.getvalue())
++            elif reject_preflight:
++                with self.assertRaisesRegex(RuntimeError, "fresh spare-capacity guard failed; no launch"):
++                    launcher.main()
++            else:
++                returned = launcher.main()
++        if reject_runtime_ledger:
++            native.assert_not_called()
++            telemetry.assert_not_called()
++            self.assertEqual(checked_runtime, [], "reject the ledger before trusting any listed runtime identity")
++            self.assertFalse(self.preflight.exists())
++            self.assertFalse(self.output.exists())
++            return
++        self.assertEqual(checked_runtime, [item["file"] for item in self.runtime_artifacts])
++        if reject_preflight:
++            self.assertEqual(native.call_count, 1, "only the capacity screen may run")
++            telemetry.assert_not_called()
++            self.assertFalse(self.output.exists(), "no child observation may be manufactured")
++            self.assertEqual(json.loads(self.preflight.read_text()), screen)
++            return
+         self.assertEqual(native.call_count, 2, "one preflight and one child, with no retry")
+         self.assertEqual(telemetry.call_count, 1)
+         result = json.loads(self.output.read_text())
+@@ -118,6 +154,53 @@ class NativeLauncherTests(unittest.TestCase):
+         with self.assertRaisesRegex(ValueError, "successful initialization-only"):
+             capture.validate_capture(record)
+ 
++    def test_runtime_ledger_rejects_every_unpinned_shape_inventory_and_identity_before_launch(self):
++        ledger = json.loads(self.runtime_ledger_bytes)
++        invalid = [None, [], True, 1, "synthetic", {},
++                   *({"files": value} for value in ([], {}, "", None))]
++        for index in range(len(ledger["files"])):
++            changed = copy.deepcopy(ledger)
++            changed["files"].pop(index)
++            invalid.append(changed)
++        for change in ("duplicate", "extra", "bytes", "hash", "archive", "metadata"):
++            changed = copy.deepcopy(ledger)
++            if change == "duplicate":
++                changed["files"].append(copy.deepcopy(changed["files"][0]))
++            elif change == "extra":
++                changed["files"].append({"file": "synthetic-unexpected.dll", "bytes": 1, "sha256": "f" * 64})
++            elif change == "bytes":
++                changed["files"][0]["bytes"] += 1
++            elif change == "hash":
++                changed["files"][0]["sha256"] = "f" * 64
++            elif change == "archive":
++                changed["archives"][0]["source_url"] = "https://example.invalid/synthetic-fixture"
++            else:
++                changed["synthetic-unreviewed-metadata"] = True
++            invalid.append(changed)
++        raw_cases = [json.dumps(value).encode() for value in invalid]
++        raw_cases.extend((json.dumps(ledger).encode(), b'{"files": [], "files": []}', b'not JSON'))
++        manifest = self.directory / "runtime-artifacts.json"
++        for index, raw in enumerate(raw_cases):
++            with self.subTest(case=index):
++                self.reset_observation()
++                manifest.write_bytes(raw)
++                self.exercise(reject_runtime_ledger=True)
++                self.assertEqual(manifest.read_bytes(), raw)
++
++    def test_exact_retained_runtime_ledger_checks_the_complete_inventory_before_launch(self):
++        self.assertEqual(hashlib.sha256(self.runtime_ledger_bytes).hexdigest(),
++                         "d788e18ba59ab6f210c1ceb61599f39269440a774664c8f515ffca9a7041cfcd")
++        returned, record = self.exercise()
++        self.assertEqual(returned, 0)
++        self.assertEqual(record["runtime_artifact_ledger_sha256"], hashlib.sha256(self.runtime_ledger_bytes).hexdigest())
++        self.assertEqual((self.directory / "runtime-artifacts.json").read_bytes(), self.runtime_ledger_bytes)
++
++    def test_admitted_runtime_ledger_identity_survives_later_ledger_file_change(self):
++        returned, record = self.exercise(mutate_ledger_after_checks=True)
++        self.assertEqual(returned, 0)
++        self.assertEqual(record["runtime_artifact_ledger_sha256"], hashlib.sha256(self.runtime_ledger_bytes).hexdigest())
++        self.assertNotEqual((self.directory / "runtime-artifacts.json").read_bytes(), self.runtime_ledger_bytes)
++
+     def test_completed_and_failed_children_survive_driver_command_failure(self):
+         for code in (0, 7):
+             with self.subTest(child_exit=code):
+@@ -187,6 +270,29 @@ class NativeLauncherTests(unittest.TestCase):
+         run.assert_not_called()
+         self.assertEqual(self.output.read_bytes(), original)
+ 
++    def test_preflight_requires_every_named_guard_and_literal_true_before_launch(self):
++        good = {
++            "nvidia_smi_free_mib": True,
++            "available_host_ram_bytes": True,
++            "temporary_volume_free_bytes": True,
++        }
++        invalid = [{}, {"guards": {}}, {"guards": {"unrelated": True}},
++                   {"guards": {**good, "unexpected": True}}]
++        invalid.extend((None, [], True, "true", 1))
++        invalid.extend({"guards": value} for value in (None, [], True, "true"))
++        for key in good:
++            invalid.append({"guards": {name: value for name, value in good.items() if name != key}})
++            for value in (1, 1.0, "false", [True], False, None):
++                invalid.append({"guards": {**good, key: value}})
++        for screen in invalid:
++            with self.subTest(screen=screen):
++                self.reset_observation()
++                self.exercise(preflight_screen=screen, reject_preflight=True)
++        self.reset_observation()
++        returned, record = self.exercise(preflight_screen={"guards": good})
++        self.assertEqual(returned, 0)
++        self.assertEqual(record["native_status"], "completed")
++
+     def test_executed_launcher_remains_bound_to_all_historical_captures(self):
+         directory = ROOT / capture.DIRECTORY
+         historical = directory / "mr09_native_qualify.executed.py"
+@@ -197,5 +303,221 @@ class NativeLauncherTests(unittest.TestCase):
+         self.assertNotEqual(hashlib.sha256((ROOT / "scripts/mr09_native_qualify.py").read_bytes()).hexdigest(), digest)
+ 
+ 
++class NativeOutputPublicationTests(unittest.TestCase):
++    def exercise(self, *, arrival=None, kind="file", code=0, child_timeout=False,
++                 link_failure=False):
++        with tempfile.TemporaryDirectory() as temporary:
++            base = Path(temporary)
++            directory, runtime = base / "records", base / "runtime"
++            directory.mkdir()
++            runtime.mkdir()
++            output, preflight = directory / "init-r1.json", directory / "init-r1-preflight.json"
++            target = directory / "synthetic-link-target.json"
++            model = base / launcher.MODEL
++            (directory / "build-loader-v2.json").write_text(json.dumps({
++                "executables": {"native-init.exe": "a" * 64}, "harness_git_ref": "b" * 40,
++            }))
++            ledger = (ROOT / launcher.DIRECTORY / "runtime-artifacts.json").read_bytes()
++            (directory / "runtime-artifacts.json").write_bytes(ledger)
++            runtime_files = json.loads(ledger)["files"]
++            hashes = {base / "native-init.exe": "a" * 64, model: launcher.MODEL_SHA,
++                      **{runtime / item["file"]: item["sha256"] for item in runtime_files}}
++            original = b'{"synthetic":"retained original observation"}\n'
++            occupied_path = preflight if arrival in ("early_preflight", "before_preflight", "during_preflight") else output
++
++            def occupy():
++                if kind == "file":
++                    occupied_path.write_bytes(original)
++                elif kind == "directory":
++                    occupied_path.mkdir()
++                    (occupied_path / "retained.json").write_bytes(original)
++                else:
++                    if kind == "live_symlink":
++                        target.write_bytes(original)
++                    occupied_path.symlink_to(target)
++
++            if arrival in ("early_output", "early_preflight"):
++                occupy()
++            calls = {"preflight": 0, "capacity": 0, "child": 0, "driver": 0}
++            checked_runtime = []
++            original_checksum, original_stat = launcher.checksum, Path.stat
++            original_link, original_fsync, original_replace = launcher.os.link, launcher.os.fsync, launcher.os.replace
++
++            def checksum(path):
++                if path.parent == runtime:
++                    checked_runtime.append(path.name)
++                return hashes[path] if path in hashes else original_checksum(path)
++
++            def stat(path, *args, **kwargs):
++                return SimpleNamespace(st_size=270885952) if path == model else original_stat(path, *args, **kwargs)
++
++            def memory(pointer):
++                pointer._obj.ullAvailPhys = 64 * 2**30
++                return 1
++
++            def run(argv, **kwargs):
++                if argv[0] == "nvidia-smi":
++                    calls["capacity"] += 1
++                    self.assertEqual(kwargs["timeout"], 30)
++                    if arrival == "during_preflight":
++                        occupy()
++                    return subprocess.CompletedProcess(argv, 0, "8192\n", "")
++                if argv[1] == "scripts/mr09_preflight.py":
++                    calls["preflight"] += 1
++                    if arrival == "before_preflight":
++                        occupy()
++                    screen_stdout, screen_stderr = io.StringIO(), io.StringIO()
++                    with (mock.patch.object(sys, "argv", [argv[1], *argv[2:]]),
++                          contextlib.redirect_stdout(screen_stdout), contextlib.redirect_stderr(screen_stderr)):
++                        try:
++                            preflight_cli.main()
++                        except SystemExit as error:
++                            raise subprocess.CalledProcessError(error.code, argv, screen_stdout.getvalue(), screen_stderr.getvalue()) from error
++                    return subprocess.CompletedProcess(argv, 0, screen_stdout.getvalue(), screen_stderr.getvalue())
++                calls["child"] += 1
++                self.assertEqual(argv, [str(base / "native-init.exe"), str(runtime), "2136809472", str(model)])
++                self.assertEqual(kwargs["timeout"], 90)
++                if arrival == "during_child":
++                    occupy()
++                if child_timeout:
++                    raise subprocess.TimeoutExpired(argv, 90, output=b"synthetic child stdout", stderr=b"synthetic child stderr")
++                return subprocess.CompletedProcess(argv, code, "synthetic child stdout", "synthetic child stderr")
++
++            def link(source, destination):
++                retained = json.loads(Path(source).read_text())
++                self.assertEqual(destination, output)
++                self.assertEqual(synced.call_count, 1, "fully flush the first child capture before publishing")
++                self.assertEqual(retained["driver_readback"]["status"], "pending")
++                self.assertEqual(retained["exit_code"], -1 if child_timeout else code)
++                self.assertEqual(calls["driver"], 0)
++                if link_failure:
++                    raise OSError("synthetic filesystem does not support hard links")
++                return original_link(source, destination)
++
++            def driver(argv, **kwargs):
++                calls["driver"] += 1
++                self.assertEqual(kwargs["timeout"], 10)
++                self.assertEqual(json.loads(output.read_text())["driver_readback"]["status"], "pending")
++                return DRIVER_CSV
++
++            stdout, stderr = io.StringIO(), io.StringIO()
++            returned, failure = None, None
++            with (mock.patch.object(launcher, "DIRECTORY", directory),
++                  mock.patch.object(launcher, "checksum", side_effect=checksum),
++                  mock.patch.object(Path, "stat", new=stat),
++                  mock.patch.object(launcher.subprocess, "run", side_effect=run),
++                  mock.patch.object(launcher.subprocess, "check_output", side_effect=driver),
++                  mock.patch.object(preflight_cli.ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(GlobalMemoryStatusEx=memory)), create=True),
++                  mock.patch.object(preflight_cli.shutil, "disk_usage", return_value=SimpleNamespace(free=128 * 2**30)),
++                  mock.patch.object(launcher.os, "link", side_effect=link) as linked,
++                  mock.patch.object(launcher.os, "fsync", wraps=original_fsync) as synced,
++                  mock.patch.object(launcher.os, "replace", wraps=original_replace) as replaced,
++                  mock.patch.object(sys, "argv", ["synthetic-launcher", "--temporary-dir", str(base), "--repetition", "1"]),
++                  contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr)):
++                try:
++                    returned = launcher.main()
++                except (SystemExit, RuntimeError, OSError, subprocess.CalledProcessError) as error:
++                    failure = error
++            preserved = False
++            if arrival:
++                if kind == "directory":
++                    preserved = occupied_path.is_dir() and (occupied_path / "retained.json").read_bytes() == original
++                elif kind in ("live_symlink", "dangling_symlink"):
++                    preserved = (occupied_path.is_symlink() and occupied_path.readlink() == target
++                                 and (target.read_bytes() == original if kind == "live_symlink" else not target.exists()))
++                else:
++                    preserved = occupied_path.is_file() and occupied_path.read_bytes() == original
++            unpublished = {path.name: json.loads(path.read_text()) for path in directory.glob("init-r1.json.unpublished-*.json")}
++            return {"returned": returned, "failure": failure, "calls": calls,
++                    "preserved": preserved, "unpublished": unpublished,
++                    "output_exists": output.exists() or output.is_symlink(),
++                    "output": json.loads(output.read_text()) if output.is_file() else None,
++                    "stdout": stdout.getvalue(), "stderr": stderr.getvalue(),
++                    "link_calls": linked.call_count, "replace_calls": replaced.call_count,
++                    "fsync_calls": synced.call_count, "checked_runtime": checked_runtime,
++                    "expected_runtime": [item["file"] for item in runtime_files],
++                    "temporary_files": list(directory.glob("*.tmp")), "model_exists": model.exists()}
++
++    def test_existing_result_or_preflight_paths_reject_before_any_launch(self):
++        for arrival in ("early_output", "early_preflight"):
++            for kind in ("file", "directory", "live_symlink", "dangling_symlink"):
++                with self.subTest(arrival=arrival, kind=kind):
++                    result = self.exercise(arrival=arrival, kind=kind)
++                    self.assertIsInstance(result["failure"], SystemExit)
++                    self.assertEqual(result["failure"].code, 2)
++                    self.assertTrue(result["preserved"])
++                    self.assertEqual(result["calls"], {"preflight": 0, "capacity": 0, "child": 0, "driver": 0})
++                    self.assertEqual(result["checked_runtime"], [])
++                    self.assertEqual(result["unpublished"], {})
++                    self.assertEqual(result["stdout"], "")
++
++    def test_preflight_paths_arriving_after_launcher_admission_stop_before_child(self):
++        for arrival in ("before_preflight", "during_preflight"):
++            for kind in ("file", "directory", "live_symlink", "dangling_symlink"):
++                with self.subTest(arrival=arrival, kind=kind):
++                    result = self.exercise(arrival=arrival, kind=kind)
++                    self.assertIsInstance(result["failure"], subprocess.CalledProcessError)
++                    self.assertEqual(result["failure"].returncode, 2)
++                    self.assertIn("output exists; preserve observations and choose a fresh path", result["failure"].stderr)
++                    self.assertTrue(result["preserved"])
++                    self.assertEqual(result["calls"], {"preflight": 1, "capacity": int(arrival == "during_preflight"), "child": 0, "driver": 0})
++                    self.assertEqual(result["checked_runtime"], result["expected_runtime"])
++                    self.assertFalse(result["output_exists"])
++                    self.assertEqual(result["unpublished"], {})
++                    self.assertEqual(result["stdout"], "")
++
++    def assert_unpublished(self, result, code, child_timeout):
++        self.assertIsInstance(result["failure"], RuntimeError)
++        self.assertIn("complete unpublished child capture retained", str(result["failure"]))
++        self.assertIn("no telemetry or retry", str(result["failure"]))
++        self.assertEqual(result["calls"], {"preflight": 1, "capacity": 1, "child": 1, "driver": 0})
++        self.assertEqual(len(result["unpublished"]), 1)
++        name, record = next(iter(result["unpublished"].items()))
++        self.assertIn(name, str(result["failure"]))
++        self.assertEqual(record["stdout"], "synthetic child stdout")
++        self.assertIn("synthetic child stderr", record["stderr"])
++        self.assertEqual(record["exit_code"], -1 if child_timeout else code)
++        self.assertEqual(record["driver_readback"]["status"], "pending")
++        self.assertEqual(record["native_status"], "timed_out" if child_timeout else ("completed" if code == 0 else "failed"))
++        self.assertNotEqual(record["status"], "native_initialization_completed")
++        with self.assertRaisesRegex(ValueError, "successful initialization-only"):
++            capture.validate_capture(record)
++        self.assertEqual(record["runtime_artifact_ledger_sha256"], launcher.RUNTIME_ARTIFACT_LEDGER_SHA256)
++        self.assertEqual(result["checked_runtime"], result["expected_runtime"])
++        self.assertEqual((result["link_calls"], result["replace_calls"], result["fsync_calls"]), (1, 0, 1))
++        self.assertEqual(result["stdout"], "")
++        self.assertEqual(result["temporary_files"], [])
++        self.assertFalse(result["model_exists"])
++
++    def test_result_arriving_during_child_preserves_both_observations_and_stops_telemetry(self):
++        for kind in ("file", "directory", "live_symlink", "dangling_symlink"):
++            for code, timeout in ((0, False), (7, False), (0, True)):
++                with self.subTest(kind=kind, code=code, timeout=timeout):
++                    result = self.exercise(arrival="during_child", kind=kind, code=code, child_timeout=timeout)
++                    self.assert_unpublished(result, code, timeout)
++                    self.assertTrue(result["preserved"])
++
++    def test_unsupported_first_publication_retains_the_complete_child_without_fallback(self):
++        for code, timeout in ((0, False), (7, False), (0, True)):
++            with self.subTest(code=code, timeout=timeout):
++                result = self.exercise(code=code, child_timeout=timeout, link_failure=True)
++                self.assert_unpublished(result, code, timeout)
++                self.assertFalse(result["output_exists"])
++
++    def test_fresh_paths_recover_with_one_exclusive_publication_and_one_atomic_update(self):
++        for code, timeout in ((0, False), (7, False), (0, True)):
++            with self.subTest(code=code, timeout=timeout):
++                result = self.exercise(code=code, child_timeout=timeout)
++                self.assertIsNone(result["failure"])
++                self.assertEqual(result["returned"], 0 if code == 0 and not timeout else 1)
++                self.assertEqual(result["calls"], {"preflight": 1, "capacity": 1, "child": 1, "driver": 1})
++                self.assertEqual((result["link_calls"], result["replace_calls"], result["fsync_calls"]), (1, 1, 2))
++                self.assertEqual(result["output"]["driver_readback"]["status"], "completed")
++                self.assertEqual(result["checked_runtime"], result["expected_runtime"])
++                self.assertEqual(result["unpublished"], {})
++                self.assertEqual(result["temporary_files"], [])
++                self.assertFalse(result["model_exists"])
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_mr09_preflight.py b/tests/test_mr09_preflight.py
+new file mode 100644
+index 0000000..a2c3b7b
+--- /dev/null
++++ b/tests/test_mr09_preflight.py
+@@ -0,0 +1,143 @@
++"""Direct capacity-screen CLI tests with CPU-only operating-system doubles."""
++import contextlib
++import io
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++from types import SimpleNamespace
++import unittest
++from unittest import mock
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / "scripts"))
++try:
++    import mr09_preflight as screen
++finally:
++    sys.path.pop(0)
++
++
++class PreflightOutputPreservationTests(unittest.TestCase):
++    def exercise(self, *, preserve=True, occupied=None, arrival=False,
++                 profile="granite31", smi="8192\n", serialization_failure=False):
++        with tempfile.TemporaryDirectory() as temporary:
++            directory = Path(temporary)
++            output = directory / "synthetic-screen.json"
++            target = directory / "synthetic-link-target.json"
++            original = b'{"synthetic":"retained original screen"}\n'
++
++            def occupy():
++                if occupied == "file":
++                    output.write_bytes(original)
++                elif occupied == "directory":
++                    output.mkdir()
++                    (output / "retained.json").write_bytes(original)
++                else:
++                    if occupied == "live_symlink":
++                        target.write_bytes(original)
++                    output.symlink_to(target)
++
++            if occupied and not arrival:
++                occupy()
++
++            def run(argv, **kwargs):
++                self.assertEqual(argv, ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"])
++                self.assertEqual(kwargs["timeout"], 30)
++                if occupied and arrival:
++                    occupy()
++                return subprocess.CompletedProcess(argv, 0, smi, "")
++
++            def memory(pointer):
++                pointer._obj.ullAvailPhys = 64 * 2**30
++                return 1
++
++            argv = ["synthetic-preflight", "--temporary-dir", str(directory),
++                    "--output", str(output), "--profile", profile]
++            if preserve:
++                argv.append("--preserve-output")
++            stdout, stderr = io.StringIO(), io.StringIO()
++            returned, failure = None, None
++            with (mock.patch.object(sys, "argv", argv),
++                  mock.patch.object(screen.subprocess, "run", side_effect=run) as gpu,
++                  mock.patch.object(screen.ctypes, "windll", SimpleNamespace(kernel32=SimpleNamespace(
++                      GlobalMemoryStatusEx=mock.Mock(side_effect=memory))), create=True) as windows,
++                  mock.patch.object(screen.shutil, "disk_usage", return_value=SimpleNamespace(free=128 * 2**30)) as disk,
++                  contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr),
++                  contextlib.ExitStack() as stack):
++                if serialization_failure:
++                    stack.enter_context(mock.patch.object(screen.json, "dumps", side_effect=ValueError("synthetic serialization failure")))
++                try:
++                    returned = screen.main()
++                except (SystemExit, ValueError) as error:
++                    failure = error
++            preserved = False
++            if occupied == "directory":
++                preserved = output.is_dir() and (output / "retained.json").read_bytes() == original
++            elif occupied in ("live_symlink", "dangling_symlink"):
++                preserved = (output.is_symlink() and output.readlink() == target
++                             and (target.read_bytes() == original if occupied == "live_symlink" else not target.exists()))
++            elif occupied == "file":
++                preserved = output.is_file() and output.read_bytes() == original
++            raw = output.read_bytes() if output.is_file() else None
++            return {"returned": returned, "failure": failure, "stdout": stdout.getvalue(),
++                    "stderr": stderr.getvalue(), "gpu_calls": gpu.call_count,
++                    "memory_calls": windows.kernel32.GlobalMemoryStatusEx.call_count,
++                    "disk_calls": disk.call_count, "preserved": preserved,
++                    "output_exists": output.exists() or output.is_symlink(), "raw": raw}
++
++    def assert_rejected(self, result):
++        self.assertIsInstance(result["failure"], SystemExit)
++        self.assertEqual(result["failure"].code, 2)
++        self.assertIn("output exists; preserve observations and choose a fresh path", result["stderr"])
++        self.assertEqual(result["stdout"], "")
++        self.assertTrue(result["preserved"])
++
++    def test_preserve_mode_rejects_every_occupied_path_before_capacity_queries(self):
++        for kind in ("file", "directory", "live_symlink", "dangling_symlink"):
++            with self.subTest(kind=kind):
++                result = self.exercise(occupied=kind)
++                self.assert_rejected(result)
++                self.assertEqual((result["gpu_calls"], result["memory_calls"], result["disk_calls"]), (0, 0, 0))
++
++    def test_preserve_mode_rejects_paths_arriving_during_capacity_queries(self):
++        for kind in ("file", "directory", "live_symlink", "dangling_symlink"):
++            with self.subTest(kind=kind):
++                result = self.exercise(occupied=kind, arrival=True)
++                self.assert_rejected(result)
++                self.assertEqual((result["gpu_calls"], result["memory_calls"], result["disk_calls"]), (1, 1, 1))
++
++    def test_preserve_mode_serializes_before_creating_a_result(self):
++        result = self.exercise(serialization_failure=True)
++        self.assertIsInstance(result["failure"], ValueError)
++        self.assertEqual(str(result["failure"]), "synthetic serialization failure")
++        self.assertFalse(result["output_exists"])
++        self.assertEqual(result["stdout"], "")
++
++    def test_fresh_preserve_mode_keeps_both_profiles_and_failed_screen_semantics(self):
++        for profile in ("granite30", "granite31"):
++            for smi in ("8192\n", "1024\n"):
++                with self.subTest(profile=profile, smi=smi):
++                    result = self.exercise(profile=profile, smi=smi)
++                    self.assertIsNone(result["failure"])
++                    screen_value = json.loads(result["raw"])
++                    self.assertEqual(json.loads(result["stdout"]), screen_value)
++                    self.assertEqual(screen_value["profile"], profile)
++                    self.assertEqual(screen_value["thresholds"]["temporary_volume_free_bytes"],
++                                     12 * 2**30 if profile == "granite30" else 2 * 2_669_283_096 + 2**30)
++                    self.assertEqual(screen_value["guards"]["nvidia_smi_free_mib"], smi == "8192\n")
++                    self.assertEqual(screen_value["status"],
++                                     "admitted_to_download_screen_only" if smi == "8192\n" else "unexecuted")
++
++    def test_default_refresh_still_replaces_the_old_or_arriving_screen(self):
++        for arrival in (False, True):
++            with self.subTest(arrival=arrival):
++                result = self.exercise(preserve=False, occupied="file", arrival=arrival)
++                self.assertIsNone(result["failure"])
++                self.assertFalse(result["preserved"])
++                self.assertEqual(json.loads(result["raw"])["status"], "admitted_to_download_screen_only")
++                self.assertEqual((result["gpu_calls"], result["memory_calls"], result["disk_calls"]), (1, 1, 1))
++
++
++if __name__ == "__main__":
++    unittest.main()

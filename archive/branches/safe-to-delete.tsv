@@ -1,0 +1,458 @@
+reason	branch	tip_sha	prs
+content already identical in main	contrib/CompleteDotTech/mr09-olmoe-metadata-c986-20261020	6dd5335f152e4721340cb513ba266db1702364e4	#498:CLOSED
+content already identical in main	contrib/CompleteDotTech/mr09-plan-reader-dea525-baseline	86dc7abcfcf14c69207fb99a4163da7f16b77f90	#506:CLOSED
+content already identical in main	fix/market-status-values-36f5	0f92032f59e579beae3cb57a2200b2da034bdb4f	
+content already identical in main	fix/market-status-vocabulary-7e9bab-20261018	a00bda00bd85493b140e18cbc66821df0cbe77d9	#417:CLOSED
+content already identical in main	proposal/market-status-completion-36f5	efc932c0139996f6c1cf7101892d3e1d6b1672df	
+content already identical in main	pya/research-mr-program-status-20261101	182f3c96092cd4764ac892c007ddde8963cf22f2	#520:CLOSED
+content already identical in main	research/cd3-source-evidence-44a55	8b499d540acbdfa8a4137a509d9926df6026ff70	#373:CLOSED
+fully merged into main	KOPS-550-kops-550-pricebook-pr	68fa601daf6b7b366738c1f0c2e190161ecf1bbd	
+fully merged into main	codex/10-61-sizing-measurement-decisions	b578ec801c2fb4896cebe7a9236b543aca8e9380	
+fully merged into main	codex/61-full-scope-hardware-requirements	26b05284b51a6a02e4177e19f8f1156bb2654020	
+fully merged into main	codex/competitor-profile-reconciliation	486eb5ef2f022b21c62e3d61bc0d2b8a53c1616b	
+fully merged into main	codex/consolidate-memory-estimator-tests	665d117c7843b32d0c615d341bbb6270f5c24a43	
+fully merged into main	codex/context-budget-cases	e68fee364230146786766c5ec7336a3336a2c6b5	
+fully merged into main	codex/credential-binding-cases	39e7d424ce709b1b1587f8cb8587d39b9dd93c91	
+fully merged into main	codex/issue-48-landscape-extension	c3ca81f33f62106ad41e982b7926c02f05b98c5b	
+fully merged into main	codex/issue10-compute-continuation	1a119227bf22a19bd0603b64d011f45ef0e67b99	
+fully merged into main	codex/issue11-engine-lifecycle	4ad2eab96e96d4be7aaface6545e53df55608f95	
+fully merged into main	codex/issue48-receipt-reconciliation	3cbb8413f3548d0737d9c7f0bdf8cbfe537e1070	
+fully merged into main	codex/issue61-estimator-comparisons	91dceb3c6a3802c988d35ad3d5f5c52cf41adb23	
+fully merged into main	codex/issue61-native-memory-qualification	8fe09969b0e93f9aa765b8b16617711dcd3922ee	
+fully merged into main	codex/issue61-sizing-validation	e4abf4b8ee1881a5289cdc83766f1fac57cd956c	
+fully merged into main	codex/issue61-total-memory-setup	c5af1fd9f132791b05f45b5fab5a14f9dcea37f4	
+fully merged into main	codex/issue9-hosting-continuation	1f67808eab36e1f3fa79b9adcdb96bac4c1e960c	
+fully merged into main	codex/market-acceptance-snapshot	9b23f58f11b595a5362f0b59195786cec60406bc	
+fully merged into main	codex/market-capability-integrity	5a0c66089c1991a669063f0effbe3cffe622abef	
+fully merged into main	codex/market-synthesis-status	80630b4a2c5dc5b21a7ba1477b1ef9ad607d2b66	
+fully merged into main	codex/mr02-feature-audit	870d6d87c555112fb782147589487e2c8421e4cf	
+fully merged into main	codex/mr02-handoff-reconciliation	6b4ad90daf73d7e37d11abe9d68c6e1ebcaf4ac4	
+fully merged into main	codex/mr09-acceptance-readback	ef075df4a7525f66222239a3240efeb63feeffaa	
+fully merged into main	codex/mr09-feasibility-validation	380c2955210c82a455b8d367def995fa307cd524	
+fully merged into main	codex/mr09-local-comparison-2026-10-19	ba0faa4c697fb596adc9d9e79490dc54f7034646	
+fully merged into main	codex/research-integration-review	3f9aaf6cfc0a7787cdd845bc5c009d8fbe8c312d	
+fully merged into main	codex/resource-service-proposal	3f7078ce1c3ccfd76168883a02dda1f3f42855a1	
+fully merged into main	codex/review-t0-migration	f2f2ac9af101742faef3c5f3f4e80114e3fda35f	
+fully merged into main	codex/t0-acceptance-audit	f7ddde5276a17457fe1e52fef4906246c9b71918	
+fully merged into main	codex/t1-all-models-cited	33515d1d27230c88ab53b84e2b2778b9ff4dde6a	
+fully merged into main	codex/t1-checkpoint-notice-evidence	11f964741a9588f85c0b098bdad6561c2d918f02	
+fully merged into main	codex/t1-model-selection	dbfa7dd13a7f732bff0653ae6ab45f55b2782f20	
+fully merged into main	codex/t1-model-selection-limit-evidence	19c14e49d8b4e36870d4a6d6a93a715d38244f0c	
+fully merged into main	codex/t1-token-estimation-evidence	b53092c7eb4ff336873cd52ff053de909a416c8d	
+fully merged into main	codex/t2-infrastructure-research	9e66622a4b2698a9305274f05da9c15ae5d90b8c	
+fully merged into main	codex/t2-pinned-engine-support	39ddc2bad7bc154e345f169bec479a4e2c2ae87a	
+fully merged into main	codex/t2-reciprocal-handoffs	2198030768b618c253f661946eae7a227a65f1ae	
+fully merged into main	codex/t3t4-acceptance-audit	a258660dc10ae6193656023dce6e97f3a3bfdfba	
+fully merged into main	codex/t6-calculator-review	4c02b11d048c29fe94a258ef4be8f79ca031b35a	
+fully merged into main	contrib/AIalliAI/strix-halo-captures	04a889931e82abccc686e8393757097e6e4a5ec8	
+fully merged into main	contrib/CompleteDotTech/coverage-ledger-proposal	2f94c31955c3e59770a751a3e0fbaeccb6f95e2f	
+fully merged into main	contrib/CompleteDotTech/h1-admission-15dd	960a2adf9c0b6a4d7ddd465caae0ef0fffa88fcc	
+fully merged into main	contrib/CompleteDotTech/h1-alias-regression-44a55	54ef39ac9d2ad105dcc8002f58576fc8b8fc8027	
+fully merged into main	contrib/CompleteDotTech/h1-fixture-path-alias-a8f368	85ca9b7c3745aeea79b83dd2682a77d9c209d744	
+fully merged into main	contrib/CompleteDotTech/market-reconciliation-20261119	a4aec7ebdc4ab0f9df09263d6fb8f40f75acc695	
+fully merged into main	contrib/CompleteDotTech/mr09-plan-reader-bb771-main	90ccaeca648e9bf3ef53f18f0e1dc8408f19d021	
+fully merged into main	contrib/CompleteDotTech/mr09-plan-reader-dea525-base	41a8401908350ad4677e518befd4ccd856cb0c1c	
+fully merged into main	contrib/CompleteDotTech/mr09-plan-reader-dea525-stage-base	2696c8cf8b1bbb921b81ca48254dc1e58fe17e8d	
+fully merged into main	contrib/Mattycodes69/mr09-local-h1-20261019	ad70da8423b72a7afc5c1c1769a4f12567750831	
+fully merged into main	contrib/zwright8/ces-intake	e85681f8b2820c5881c1eceed456edf631ca47ae	
+fully merged into main	contrib/zwright8/model-identity-evidence	17d428f26942e5bdd2c355447b1f2fd825d6ca3c	
+fully merged into main	contrib/zwright8/ocr-artifact-evidence	5d80634049bc84c4dc9bf56645b72b717cfce710	
+fully merged into main	contrib/zwright8/research-vocabulary	496dc033a3cc62fb83b5fb8ffefe792b4e16cf1b	
+fully merged into main	contrib/zwright8/saved-build-review-followups-20261128	de61d812be589583bc321cb8f788e5e50b9cb74c	
+fully merged into main	contrib/zwright8/speech-checkpoint-metadata	dcd95969c96282c95bdeb5a44ef95871c0d4664d	
+fully merged into main	contrib/zwright8/uma-study-boundaries	20c6e1c6d99a24904efc94e937305790a4669fb0	
+fully merged into main	docs/align-organization-naming	d6c473167bed0a1473f6b7b3ee5a55955c76c3e5	
+fully merged into main	docs/contributing-live-project-fields	7c1aa813bea161ae86c8a286bf9ca1e014b27c95	
+fully merged into main	docs/maintainer-research-prompts	69cdd7d7f96a0b7f25c997ab6970109a7d144eec	
+fully merged into main	docs/mobile-issue-migration	1a8e738f19385a80c169a04ab52879d5f81ed009	
+fully merged into main	docs/mobile-maintainer-prompts	12a604fa0e1fd7305349f7b889a8ed80fdb6d24d	
+fully merged into main	docs/mr09-planner-receipt-20261018	d170d00a6cdd86b60a428393c34f3d7891878edc	
+fully merged into main	docs/publication-eligibility-handoff	b0ba32090186fa580c7138a52bc17b376a61d4b7	
+fully merged into main	docs/reconcile-training-handoffs	2dbc50622ecbbb95c8f5e2b9aac2dbe7708bb4ad	
+fully merged into main	docs/research-entry-points	dfb420fb35315db52a2a8678f60ae4a4849b6b42	
+fully merged into main	docs/routing-entrypoints-20261029	a4d02def2fe6e14f0d360badccc44e5c52c21ab1	
+fully merged into main	docs/t0-prompt-current-state	f409f2f8cdcd63ec13289640494a16dc9f290fd9	
+fully merged into main	docs/t2-workload-memory-need	a6c683a0737e626f418b2810f68e004d93b07468	
+fully merged into main	docs/t4-handoff-reconciliation-20261017	01b2754d64ee75c7de43fcb1f3cbb98e0f4adc1b	
+fully merged into main	docs/t6-acceptance-inventory	b6d319c94e86c253c75eef108699b09a629e8723	
+fully merged into main	feat/mr-01-canirun-followup	823139215a05ff7ef27233bf32e9f3c021cdc2a5	
+fully merged into main	feat/mr-01-landscape	1ba153557790c819cb106539b89a608889d4c883	
+fully merged into main	feat/mr-03-deep-dives	337dccd280ac7d35c12417ca823bdbec4762b665	
+fully merged into main	feat/mr-04-pcpartpicker	cb851f5d40320c5bf72f13aee56de8462972abed	
+fully merged into main	feat/mr-05-customers	eabfc6b447c7d1ac530cb3e7c552090b33cbacdb	
+fully merged into main	feat/mr-06-market-sizing	d4f535277aaa9eb01e6962baec5d46942a37ad9f	
+fully merged into main	feat/mr-07-monetization	6c8ecb24590e636ea7ee7ae494b09dedb77199f5	
+fully merged into main	feat/mr-07-price-freshness	fc9c3259b9437ab1d7a2b67778fa475c83218db6	
+fully merged into main	feat/mr-10-differentiation	fdc9a0b6898d1f0e963fc2ba4ab6f8ec29b8f89c	
+fully merged into main	feat/mr-11-mvp	ec1c5fe72a0897894463d01d4e4fe9d8613bfc42	
+fully merged into main	feat/mr-program-synthesis	819964eef7c370ab2090d7d10401e328d3e44022	
+fully merged into main	feat/t3-rag-retrieval	22f397110621d829bc1a12051bf80e83baa04287	
+fully merged into main	feat/t5-fine-tuned-model	ac5f8c11e46744393874e1143e343772cc391bac	
+fully merged into main	feat/t5-mode-vocabulary	dc315485080873622543e5ee027a17f68c8cf66a	
+fully merged into main	feat/t5-training-compute	200a89fa1402a6c123c7b15a3fec6890c24cd357	
+fully merged into main	feat/t5-training-dataset	56d3d54bdee4e0c0a8ebdc9b5c35eac5f22ef81f	
+fully merged into main	feat/t5-training-framework	1b6759425309fb0eea4472007d70b845779e74ba	
+fully merged into main	feat/t5-workstream-summary	57d502e32e41505c64e63e585062cfd533cd6a1f	
+fully merged into main	fix/benchmark-pinning-criterion-20261018	1079522f907f3a2e984b02074cac0ea81a721ac0	
+fully merged into main	fix/e5-task-prefix-scope	3e5f5ccf88f4c03cf0e923e4d6393c90ddaecb43	
+fully merged into main	fix/market-completion-evidence-c986	812359ea11104d332b9fcd5037364257ddebb8df	
+fully merged into main	fix/market-parent-completion-7e9bab-20261018	c4ba4249c4fa34922d7085c80cbf6b14f13971b2	
+fully merged into main	fix/market-validator-optimized	43b954533243d64b8ff057d38e4484b3a71c9ae1	
+fully merged into main	fix/mcp-synthesis-receipt	2f3e7a6d8a09506dca907851a4a0d02423dea58c	
+fully merged into main	fix/mobile-migration-reference-chains	6422a39fb53388e225f9891c1647f6c69b616185	
+fully merged into main	fix/mr09-ambiguous-json-20261018	4058065a9e8b45f5774ec8258038ef336db9fab1	
+fully merged into main	fix/mr09-comparator-intake-c3fa0109	6abec1932412eec0abd886e4ff2c366a12059db1	
+fully merged into main	fix/mr09-driver-csv-headers-20261018	884a2aeed9baf8f76e408d5cea737918399a00b0	
+fully merged into main	fix/mr09-retained-run-bindings-20261018	3a9d8abe8ae0898044f399e57d062e820efeb879	
+fully merged into main	fix/replay-reader-retention-07afe	d54f10c6e0db389356fe847a72673522750c0601	
+fully merged into main	fix/research-intake-boundaries	97539407c0ec480642beb372df08e89750c886ae	
+fully merged into main	fix/research-json-intake-20261018	92d17af644bbdb9f248b0d388c44507463f2d767	
+fully merged into main	fix/research-review-boundaries	3a3d311ba5b73ca5a99b62ade33d986c0ab4f146	
+fully merged into main	fix/t0-context-cap-evidence	7f6e22721b20649d4da5cc857e73969c8ed084c2	
+fully merged into main	fix/t6-intermediate-overflow	6c4feda5294bcf8ef3e673037feaacdb42046214	
+fully merged into main	fix/t6-review-consistency	1c494e391f68526f15d9d19429864b343a3ac16f	
+fully merged into main	issue-10-gpu-rule-review	c9856edf640da7f688fe518c332d638bf796f73f	
+fully merged into main	issue-11-engine-support-review	043f7f65a0712a183f59262efa16384313663e4c	
+fully merged into main	issue-4-model-selection-review	6b4c2ae818fa525a8f5ff351475dfc5f1f6a3d62	
+fully merged into main	issue-56-feasibility-reconciliation	59f95e883c391d1fe99013e8d5d3a6f320615f95	
+fully merged into main	issue-59-handoff-audit	d28b929cec078ad474b507bddeb60f8e4fafe179	
+fully merged into main	issue-59-handoff-reconciliation	9afd47a02c12a1f4fa9d0fb3c4b0e93dbee6b277	
+fully merged into main	issue-9-hosting-rule-review	71f7fd80595e097a44dfbc6b7eb79ab82fea072d	
+fully merged into main	reconcile/mobile-migration-main-20261018	ce38d520cf830bcfc33d119e74fa5006861b648d	
+fully merged into main	research-contract-v1	a222013c1f0106159132564d05e5d24666ad6342	
+fully merged into main	research/accelerator-precision-evidence	7324b2248bba29e01af9ad200de5465dad419624	
+fully merged into main	research/audit-canonical-schema-record	96a8a277208041843d2e2806881a9ccf871664bb	
+fully merged into main	research/benchmark-release-recheck	7f1c42806143f7494a75d17e3f2ac24be5a0caf6	
+fully merged into main	research/bge-dense-intake	ef17b93245328934c5d7d344962f22385771fd83	
+fully merged into main	research/blackwell-reviewed-intake-29a3	912162d3743f6d1ce6085d6c813da2d2929dd541	
+fully merged into main	research/canirun-intake	fba00842cfcfee06d4f9925bab46e1d1db9cd8a3	
+fully merged into main	research/cd1-answer-state-encoding-20261018	98e6430dba50abaab4315fbf008329d361b7a243	
+fully merged into main	research/cd13-selection-quantifier	bc79619ee23c48cb27c68dc600af610d507613e5	
+fully merged into main	research/cd3-support-completeness	a19357cd1bd6d876b8dfd5e57ebe545d5c007947	
+fully merged into main	research/closure-code-context	d21a6eca37343640c263bc719176d1c628ffa90f	
+fully merged into main	research/component-display-labels	ee67bf9e29b3b1703ebcf01100634e46fbf138e8	
+fully merged into main	research/configured-key-evidence	5b166591970594d6eac749af43aeb641b555e82b	
+fully merged into main	research/context-known-input-cap	fec2cb8dbe4d7129bc53679624783d3489605ba8	
+fully merged into main	research/cost-source-use-reconciliation-20261018	1c6f19d24976ac8f3dc88bdd43788bcfee3111c4	
+fully merged into main	research/deployment-hosting-rule-links	e2ebc71387600739ee9c416629f1e259a4bb967d	
+fully merged into main	research/e5-artifact-intake	5be6416761ebe9c52f3f26618dc869cb7911cf47	
+fully merged into main	research/embedding-e5-evidence	3c55cb077313ea799b94f315af13ee156129bd21	
+fully merged into main	research/engine-criteria-caca4407	53b25c7b8f3fcee9d6a410e120ca437d4db0ece0	
+fully merged into main	research/engine-t6-source-integration-20261018	3af43fd83cec376cb4503f65324643c1e49c021c	
+fully merged into main	research/flocci-guest-constraint-test	ef685e30af7c1c3a447f4732e1647075b23a3b2b	
+fully merged into main	research/foundry-screen-precision-native	a3a34474af57ce7af89bbb0831a5cc7e48197114	
+fully merged into main	research/framework-telemetry-boundaries	d3dc00f1b565dfe4570adae69e8e97cc6a258c87	
+fully merged into main	research/handoff-json-integrity-20261018	40cd25f9dcae8dbffd1a4b2d419df67c120c2965	
+fully merged into main	research/handoff-snapshot-identities-20261018	c80284b7289e24536a9da59cf6c2e5aa6a4a5c17	
+fully merged into main	research/hosting-delivery-6de8b2f3	fd5c6051b8d9404bde6552069151b2c7a03cdf77	
+fully merged into main	research/intake-url-validation-20261018	12ee2d2edd792ab0297bc9dfecf096f7eb6ad9d2	
+fully merged into main	research/kb-deletion-lineage-cases	525003da5941c7f31535c1a8cfbecf7d22bd1ead	
+fully merged into main	research/managed-agent-readiness	f9dcbf39fd884a2fe77413aecd07a367f4acb7f8	
+fully merged into main	research/market-boundary-reconciliation	cc342bf07ee56ed3b8e4d2c22aa1c824b9a2b5c7	
+fully merged into main	research/market-evidence-port-validation-20261018	81b37a36671c089b26bc783d97f0adf4888dc7fd	
+fully merged into main	research/market-intelligence	aed4e7d6fd63d1f8a3e765295fa0a23ab8af3ce2	
+fully merged into main	research/market-json-integrity	e91d1aa69bf589244718f043b7ac92ac88315223	
+fully merged into main	research/market-review-corrections	489bed5543344992131b682aee7616117d1122c1	
+fully merged into main	research/mcp-description-change-policy	69e6b2de2ae3755d2c50b26ef81b56e494b0927f	
+fully merged into main	research/mcp-isolation-binding-20261018	18e6ddd60675f516e1eab52968a12487b319debc	
+fully merged into main	research/mcp-protocol-evidence-0416	5faa554a6f9ecebdba17186d07fe053f99ca6e94	
+fully merged into main	research/mcp-timeout-cleanup-0416	fd9b669a894cf5a2d7692b496cc2c19e03dcdbc3	
+fully merged into main	research/memory-bank-retention-reviewed-20261018	60a490e394872af6c8680a3bdc56cc7b9fec0915	
+fully merged into main	research/memory-deletion-depth-control	1724de905faaf08343e49ec200e440debb165843	
+fully merged into main	research/memory-persistence-boundary-a79f	0c953399703b0551d898929637a04650c2bc41a0	
+fully merged into main	research/merged-artifact-boundaries-native	f66f2c77d3dd61ff081a836e5280d17eb8bc9ef0	
+fully merged into main	research/mr03-substitute-tests	3d2a786bf7081aa4d45a51470274575d91db1268	
+fully merged into main	research/mr08-integrations-rights	6ddbc8dda845c2e2cb9bf2081749191b49badef8	
+fully merged into main	research/onnx-export-boundary	2879f1c23208d288c5bcb020059e6a5a4b8a6a0a	
+fully merged into main	research/preserve-mr09-regressions-native	7603b686783af990046fddc3bf1a3464f24bcafd	
+fully merged into main	research/price-evidence-policy	0994b056a9ef92752e62e4a583a8d783aef09e66	
+fully merged into main	research/price-policy-cases	67002efb9dba22baf34e56da895da6a40a0da003	
+fully merged into main	research/pricing-validation-acceptance	2994bc50003aae93008338e7a79cc94b819c8258	
+fully merged into main	research/prospective-market-protocol	660dbacb735a47f8a148e6a49a0a9498c05fe234	
+fully merged into main	research/rag-bge-qdrant-comparison	797924deb22545fdd3e9be3494582f20d8c99857	
+fully merged into main	research/rag-source-boundaries	4379c5d920200c0de4de84d0c16637e6f4189a4d	
+fully merged into main	research/rights-benchmark-acceptance	e6d6cbb8a40497393da0197839e2acd397c0eb15	
+fully merged into main	research/t0-40-schema-compat	b589c20cbad1a049c5dfea172fdb4ff99713cd2f	
+fully merged into main	research/t0-41-catalog-sources	954a48c0c0f23e6c45d4cb6368350120ed1694c9	
+fully merged into main	research/t0-field-dictionary	319602ff6581826f97612e0c426cd45c713de0fb	
+fully merged into main	research/t0-migration-fixtures	1bb1d65c6ae68ab05dc2e4833edf0471fae13bac	
+fully merged into main	research/t0-policy-receipts	7ee0117058601f9c6e726c3ad1ce25759020bab5	
+fully merged into main	research/t0-workload-deployment-mode	028a116f0cbd631833481ed27556e710a053dabb	
+fully merged into main	research/t0-workstream-summary	47af5f135e3048ff8b2f34f055bd12f9a73162e3	
+fully merged into main	research/t1-t2-receipt-audit	b993086cc6e320ca07415926a457241fea0b0706	
+fully merged into main	research/t2-hardware-evidence	43e8011f01802e7a1d9928732e1484d87aef6231	
+fully merged into main	research/t3-embedding-revision	520fe08003b1f972bf9aff7be71dbf20acd33438	
+fully merged into main	research/t3-hosted-pricing-units	7a508b703c655a844d0303f479a4cf87541e46b2	
+fully merged into main	research/t3-index-release-evidence	c2a3f3dcaa644f1488a8de8b56327d9661ada4fc	
+fully merged into main	research/t3-ingestion-evidence	397d0ed748ad46dfc9d40cf4801ea8c3ecec9f38	
+fully merged into main	research/t3-pinned-artifacts	78eec21e0b8ced7ea8cb6d492e402ef21441eac4	
+fully merged into main	research/t3-source-boundaries	3aac48f887dae67dfa57fbc091db337a55d7cac6	
+fully merged into main	research/t3-t4-receiving-reviewed-20261018	d107f5907021f6f89211f36d39617179d9765567	
+fully merged into main	research/t4-consent-claim-scope	8c846c0d3b23a688576f6be8eeba02b5a6ba9e03	
+fully merged into main	research/t4-disposition-owner-scope	9fd9cbf36d1d1fbcfef75a8737741d2a1526ad3e	
+fully merged into main	research/t4-drive-quota-evidence	288f6ecff513e65e2f3c234f1a837781abecfb3c	
+fully merged into main	research/t4-pinned-framework-sources-20261018	a4ab1e181e02c6de39d5645697af512789c8d720	
+fully merged into main	research/t4-remaining-source-gaps	c1e2e09605acc2a88fbfb9ea0c988c2f03493ff3	
+fully merged into main	research/t4-source-gaps	bcf2710466ff79cde718fea8471bbc4b3f53210c	
+fully merged into main	research/t5-criterion-audit	05ccc1d7f35d742951ea94d2860b2977f040771b	
+fully merged into main	research/t5-online-cost-accounting	3cf1ff10f36eaab18df90f0fed10f8aae75f2560	
+fully merged into main	research/t6-agent-budget-evidence	8963711f73a7db7182d7fcd58870f8c9e48728c9	
+fully merged into main	research/t6-cost-handoff-coverage	0a08e2a5b2d2846f00b3646a1ea8e826233ad13f	
+fully merged into main	research/t6-guardrail-source-reconciliation	5d81c8dfd6c071cf4b1f1f280f0cdf5ff47ccf55	
+fully merged into main	research/t6-memory-observability	42cf2be01dc778b930f0b0e86bb707eb1bfb7694	
+fully merged into main	research/t6-readiness-followup	d47aa04a8792372c507024de21df7169332d4788	
+fully merged into main	research/t6-reconcile-comparison-drafts	5e3b1a1d3922ad62515c4c4d347e602321536553	
+fully merged into main	research/t6-reconciliation-cleanup	a75eb9f5bfdd8a24dd4979bff0e1b54aeee6b557	
+fully merged into main	research/t6-reproducibility-alignment	17df4499a8f6a89f63ac549383e9634696a43ec3	
+fully merged into main	research/t6-unique-findings	3f5acad2cf1917c7cb20cc8bf7ff6368ceab1ca0	
+fully merged into main	research/tool-rate-observability	f438fbad486b0b446b2f5730bbc29d21e9708177	
+fully merged into main	review/research-benchmark-integration	7010989a81206388bc06d4938ceb9668b577cd5c	
+fully merged into main	showcase/ct-std-v1	54d69573dcae5364ed9693404fe790af3a0faab3	
+fully merged into main	test/nontext-evidence-fields	fb11b8d9a682d9684d586347f2addd079de722c3	
+fully merged into main	test/t6-cost-validation	47396ca88b0f23a8c1b96bba08437accca002657	
+fully merged into main	tooling/closure-directive-preflight	58dbcd53949f3341e1743a10146fd3831cfd8cf4	
+fully merged into main	triage/apple-delivery	556db8efd5b937550d0e7a0acf261b5acfb49bec	
+fully merged into main	verify/catalog-batch-1	3b260d16efce88f40654ac9a8e2d39327a36732a	
+fully merged into main	work/customer-instrument-625869	20a2f8cb16420f8f0fa34029761ed0e1d9e4e5bf	
+merged PR head == branch tip	CompleteDotTech-patch-1	2c5c9014dfbc9ae06f502e60ac73d91ce3fd4bc9	#490:MERGED
+merged PR head == branch tip	codex/cd1-withheld-parent-visibility	3588e0e5953de9ebbc6f1b785a5d413c43fcde7c	#356:MERGED
+merged PR head == branch tip	codex/issue61-comparison-review-readback	7c70da2ef1d9fb7859ccf59c90c0b108597d06fd	#466:MERGED
+merged PR head == branch tip	codex/issue61-comparison-spec	e46963794f51704b19b2ede0d2780d8edbc72dc3	#321:MERGED
+merged PR head == branch tip	codex/issue9-region-billing	d4218a182255b15974b5ab805e10f0703aa4ba95	#320:MERGED
+merged PR head == branch tip	codex/mr01-acceptance-20261018	aeed7786ddfc15ebc9280e2359caefe08cba971d	#305:MERGED
+merged PR head == branch tip	codex/mr07-offer-readback	d1a27c39dd63542eb4cb4450e750f584073753af	#312:MERGED
+merged PR head == branch tip	codex/t2-reconcile-t6-receipt	6120dcebd2ae92365b52cadc8d41137226a7272d	#285:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/artifact-accepted-policy-44a55	3d69d452718b1097f95495a6f117109d037b6280	#459:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/artifact-completion-0416211	09d309e8e17ab453e325f494d9ffa8f0699bf27b	#449:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/benchmark-desk-status-a94-20261019	bfc0328eeae69047e204edde3540443485af8fd5	#489:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/branded-copies	71ce0742f9d0ce27a7be653ae0780ff5b167e3f0	#564:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/branded-copies-2	e80c86410facbf1397f505fabd5b8679e233796b	#580:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/customer-pilot-denominators-3521827	9921d6f7df652802c5f230a5018bf3f9756afd2c	#460:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/customer-pilot-threshold-dea5256	a879b083a0cec7c575eb6ff09a29f6dc87f55961	#457:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/customer-validation-delivery-status	a87ad21e17febaab470c193ad7fb701e53490a1b	#494:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/dataset-fields-receipts-44a55	202323033e0586c2cc9e73394276176f96ca9193	#451:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/dataset-outcomes-44a55	383ca179e062e54df58522fe0b35e5bbacffe0de	#444:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/dataset-rule-companion-44a55	de61d3a10fb1129bf101059729d646f4e2701328	#456:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/deployment-rule-common-format-f692-20261019	b1522c91ff56105025b625b8054305869283bd39	#463:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/display-labels-v1-c2a536	3f32008dad0a73712785f1b5373887dcaf6c8dfe	#487:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/excluded-row-declaration-precision-a8f368	bb39cbf501ca8d0232447ceb936dc2324aa51c9f	#461:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/h1-receipt-numeric-types	96f85f2f7dae22718683a99a1f7e7d3581d97361	#514:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/handoff-reviewed-commit-b0b2	8919c82cc98bb1fdbf7d3739ce9677532a4b4880	#441:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/intake-numeric-precision-20261020-root89e9	6a651f187a640b86c40a625ff027b6634f898d45	#496:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/market-path-components-0416211	7d77acd68ec7dab02d99d5c72c0bf4bb8f981013	#470:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/market-terminal-path-44a55	fbc58f113c648c09d0521b6eaf954e0d708fc817	#475:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/model-inventory-integrity	83a8043ca5d43428ce0385892b2664a2d5724795	#512:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-acceptance-eccc026-20261019	bb3cb6668ff902579458e4cc4b1c9b61f3d170be	#486:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-artifact-fixture-capability-44a55	f7e5899771412da10dfeb12f9c1c4940cbef7e67	#505:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-driver-indices-3979	e0a90c25c6f580f4f82c7850e1a1f4b8a40cb72b	#497:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-fixture-privilege-9f8382	ff86594fbdad9a4f95d63432d0b57e1a6fa3fc32	#482:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-model-path-aliases-96be	9fed1c6a74aae0b372d88fa930dd365edef97329	#495:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-olmoe-artifact-copy-plan-dea525	88766ddcded3e44c61b0e4fc0c71bb794bb34412	#499:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-plan-reader-dea525-stage	6d9b808a00ea5728738b32c23adeb735731dd8f3	#507:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-report-raw-operands-b0b2	35e774c304bfd32795d5f3770a05f1c3585e29bf	#492:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-retain-completed-observations-3979	161419df155190df5da794cc15d5efacecde5754	#484:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-split-allocation-4b644	3bc55e58203dd36d71efbf82600e593bbaf8d7fa	#483:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/mr09-strict-driver-csv-dea525	2f6cc65dacf347743d702f8ad492e39acca22a2f	#500:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/native-alias-winerror-20261019-a94	7fc2fa54e42eceff87591780000aa6281e9e180b	#473:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/native-capture-regular-inputs-20261019-a94	a3b18364172c27ad4d967dca00f7696d43bced2c	#468:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/olmoe-artifact-fixture-root-3979	815ea98bf6960432191437b848cfb2fcbf274e09	#504:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/olmoe-int4-preparation-59f2-20261020	52b0abc0e2bd0127c07abc89dbe2471ca9b8593a	#503:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/olmoe-offline-preparation-59f2-20261020	f466955e75fe220c50a3012db83bc4a4c5e3ad52	#502:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/preinterview-retention-4b644	e937d138f2c822963522e308ab28ab14841a52f4	#477:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/research-admin-grant-3a0c5d77	65c1e7d01fdcaae1a6ea8022efb20772e75bffa3	#491:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/research-followups-4b644	3ed63dc645b3a1610bbb2c5a1b1ad67c2262aebd	#471:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/research42-receiving-be4ba44d	5a1ac14d9d2de052f86d8765ba81a9b7170d24a1	#464:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/research63-interviewer-7e9-20261020	3e53f4d019954ecdcbbf8b5f2cbc73c287edbc5d	#501:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/retention-readiness-3a0c	c05ba8075c65e6c620dd8d5d5620c3140d1c8a6d	#447:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/saved-build-receipt-reconciliation-a94	cb6686c9c02f3b4a58c1474fa3c3d4f48e627bca	#445:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/saved-builds-t5-disclosure-5e7b	735fa2d0705e5c68bc42be3ab28891f2054c0e14	#479:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/saved-mode-classification-citation-01d	9cd8e4b51e82a0f4511d37adc86d0d9fce52eac2	#443:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/sff-finite-output-f6556	6a5958fb36ccbd9b1bdc40692e64553ef2b98c4a	#462:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/t5-artifact-summary-0416211	dc0f7e1f9cbbd0c725196dd7ef20fdc8467cea59	#454:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/t5-dataset-summary-0416211	db8ad59fedcd8690a817d5dd750b0951804d4c60	#458:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/t5-parent-closeout-4afbf	af10d4e720b04baa796520cb814f89da5f5a9b5d	#465:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/typed-comparison-e4f34	d00dc83626cdb841f3a412475e08bb0331bedef9	#493:MERGED
+merged PR head == branch tip	contrib/CompleteDotTech/worker-bundle-limit-3a0c	386ec48a28779558ce8b02f02453ad03639cd068	#440:MERGED
+merged PR head == branch tip	contrib/MrTrenchTrucker/sff-power-per-card	aa5755f874a1edf77d31bd780f3e2107f3da795d	#439:MERGED
+merged PR head == branch tip	contrib/PossumXI/edge-attachable-accelerators	2c8341125b07c30e2fdc00d0a86c1e13a3fd13ea	#519:MERGED
+merged PR head == branch tip	contrib/aialliai/replay-ec2-rate-dimensions	6e6ae1263e9762fa0bc011666469be612b1bdff3	#541:MERGED
+merged PR head == branch tip	contrib/inspect-beta-evidence-3a0c	fddedf61db20abc7a66aa43f478694ab20d46001	#427:MERGED
+merged PR head == branch tip	contrib/paseo-worktree-lifecycle-20261107	4b9c62a0e1548d8ceb7747644f050d028451db58	#523:MERGED
+merged PR head == branch tip	contrib/power-artifact-reader-f6556	ee74ce2ab4e14cb90eaa2500a5d6e21cf7c6ee1a	#481:MERGED
+merged PR head == branch tip	contrib/research-artifact-rule-outcomes-0416211	efa97c8a0d26cd439c4246da9569434fd0996a8e	#418:MERGED
+merged PR head == branch tip	contrib/research-artifact-scope-0416211	3d1edac9bcee1405717442eea1353ac84f021fa6	#424:MERGED
+merged PR head == branch tip	contrib/research-cd2-decision-44a55	a5d20835b4b05ba51971d370b83fda7effd815a4	#429:MERGED
+merged PR head == branch tip	contrib/zwright8/513-scope-fix	44257930e854d1a28253052f68d9a2ad51916a03	#515:MERGED
+merged PR head == branch tip	contrib/zwright8/t1-fixture-physical-root-20261119	1460d6e331881d23711027342b507994a0176e8b	#527:MERGED
+merged PR head == branch tip	docs/accepted-evidence-policy-7e9bab-20261019	5edb3a92b5ae3de2db4a2702d6d2d33df4ff09ee	#450:MERGED
+merged PR head == branch tip	docs/accepted-evidence-policy-tracks-7e9bab-20261019	91189d299a14f58046fc1e9482e534773e79c80d	#453:MERGED
+merged PR head == branch tip	docs/agent-framework-delivery-status-89e9	5a39c6f85c7c27dcb8b5aca3b1910994b8fa4927	#290:MERGED
+merged PR head == branch tip	docs/android-accepted-placements-b029-20261018	48ec7b3d6ceb8839f98ff3494ca888c5b98bb3f5	#370:MERGED
+merged PR head == branch tip	docs/azure-cost-mode-89e9-20261018	54f776ac1b160afb06df5f7cb9a62371b94837b1	#347:MERGED
+merged PR head == branch tip	docs/benchmark-overlap-e2303	54ddd456ac496600b4c5dd53ecaf6c38ebdd6a1e	#435:MERGED
+merged PR head == branch tip	docs/contributor-access-policy	dde07fa4ca75348142c3053e976832b524ca377b	#430:MERGED
+merged PR head == branch tip	docs/contributor-leaderboard-navigation	c831b8269aabac591ce5727aabc3e94f26ad8289	#107:MERGED
+merged PR head == branch tip	docs/customer-handoff-reconciliation-89e9-20261018	88344da8bd2b8ecb703783c74b398a0548da1c8b	#344:MERGED
+merged PR head == branch tip	docs/customers-parent-gate-5e7b	dd84c20321b6c8d678dc4f7cecb7129288b2f21b	#433:MERGED
+merged PR head == branch tip	docs/engine-research-acceptance-29a3	9375cd0bbbf166aaa6ac8d63e59b2dd776a1cc00	#291:MERGED
+merged PR head == branch tip	docs/engine-status-reconciliation-4afbf	4a3ecdbb48b846b5ab00edf6094c028d27cf83e1	#295:MERGED
+merged PR head == branch tip	docs/evaluation-summary-after-402-4afbf	8a4c22d7e2f3278a4970bdb11f96f79ec6ee0a6d	#416:MERGED
+merged PR head == branch tip	docs/governance-routing-failclosed-20261106	4eca77234479bab15926e2f59f24a993769ecd41	#522:MERGED
+merged PR head == branch tip	docs/hosting-receiving-5f332df	f007736206697f58c0d28cf24dae94598f3e8a07	#355:MERGED
+merged PR head == branch tip	docs/hosting-t6-receiving-4afbf-20261018	da6faf56f6099ba996f107fdc5a7e797729b9f60	#314:MERGED
+merged PR head == branch tip	docs/memory-observation-receipt-0ac9-20261018	db1e943c9da0bbf1e1e029216f7548cd8b3f5275	#425:MERGED
+merged PR head == branch tip	docs/memory-persistence-field-89e9-20261018	3f22418b2e889307a86396b5925a2cb68f9e2c5b	#315:MERGED
+merged PR head == branch tip	docs/mr10-acceptance-reconciliation-62fb94	16e1460fa17e6c06e88f47e85e2619b650b766a0	#274:MERGED
+merged PR head == branch tip	docs/mr63-unpaid-pilot-3979	97af5944634ae90a6fa6b7c3c2fdc1834ed8b536	#467:MERGED
+merged PR head == branch tip	docs/project2-orchestration-prompts	ba2b132c487a83d22a5cf7f9dfbd6e359cb05533	#86:MERGED
+merged PR head == branch tip	docs/reconcile-delivered-guidance-b16	73847eee54032b892ff5cb8e9b411b373b312065	#286:MERGED
+merged PR head == branch tip	docs/research-receiving-state-8df56f1	2c8e536c1e88f21ff157d6683238f858e86bfa48	#350:MERGED
+merged PR head == branch tip	docs/research40-41-receiving-44a55	255cbde699b8d83d6cb9e30545da423fa7da5919	#403:MERGED
+merged PR head == branch tip	docs/research59-project-qa-e2303	0a29759784084960c45c89824367fd4d632e6647	#419:MERGED
+merged PR head == branch tip	docs/saved-build-delivery-reconciliation-20261018	5694f4d2d6b13226d5af29fae03f98a3ada1535e	#278:MERGED
+merged PR head == branch tip	docs/saved-share-disclosure-a94	fd1e0a8012766f4d55bdccd7653cd95b815e50ea	#396:MERGED
+merged PR head == branch tip	docs/t0-accepted-records-7e9bab-20261018	b75e140fde8539c8977546f29c3f36c4d33b1d63	#422:MERGED
+merged PR head == branch tip	docs/t2-completed-status-20261018-4b644	94fd22b814c4b57598b80cd112774766c6da18e6	#374:MERGED
+merged PR head == branch tip	docs/t3-completion-status-c41a802e	e18d944152a19f2f4f2dfd4838c975b61839c30f	#426:MERGED
+merged PR head == branch tip	docs/t3-received-rag-summary-20261018-2244	f2e68e3a609799fe8e5ba52e4405ac5fe7d052d8	#421:MERGED
+merged PR head == branch tip	docs/t4-tools-final-acceptance-08bd145	d0ee5ee0ca9be0511e4951c6daea0692fa0da4b1	#318:MERGED
+merged PR head == branch tip	docs/t6-accepted-policy-summary-c41a802e-20261019	f77554d01a24e616ae2634ca0c7e6a2eb0463e7d	#438:MERGED
+merged PR head == branch tip	docs/training-cost-handoff-c3fa-20261018	601214328926cb0c86d48887bbc2dd76cbc9a8ee	#361:MERGED
+merged PR head == branch tip	docs/vision-governance-roadmap	277d6218a40b15a479190ea692ee4cacb114a45f	#45:MERGED
+merged PR head == branch tip	feat/mr-01-community-resources	8c95306b94e7e6cbddd1bdf0fdf59efb208f59d4	#386:MERGED
+merged PR head == branch tip	feat/t0-saved-builds	f56b0fcdb34d91e1751edc3b4cd44dba9bc04960	#114:MERGED
+merged PR head == branch tip	fix/cd1-state-outcomes-29a3	f0567f688c2dfa904e98a0bdbd281068b72eda73	#343:MERGED
+merged PR head == branch tip	fix/cd3-evidence-label-07afe	35b56d46f8e99b7d5bdd985c8958e51154691e0b	#362:MERGED
+merged PR head == branch tip	fix/cd3-requested-completeness-29a3	e673fe8397dbb81990b1c016d53ab5597b32ce8d	#349:MERGED
+merged PR head == branch tip	fix/cd7-strict-field-guards-b39	a02e666f6bef8d150cfd017e6a033b4fb4ea1820	#338:MERGED
+merged PR head == branch tip	fix/community-resource-consistency-cca1fadb	3f1da2d8319da6d7120c331328373f251296a3c9	#405:MERGED
+merged PR head == branch tip	fix/compute-cost-receiving-38cda613	94ea2422d11d1c3f5bc8fb22d75a05503565ed16	#339:MERGED
+merged PR head == branch tip	fix/cost-history-input-reconciliation-cca1fadb	36e448add466584dd8dc9cb07bbabed7823ab663	#414:MERGED
+merged PR head == branch tip	fix/current-source-use-guidance-20261018-1123	2c94913424341dfa09b7e76974e779af880af0b7	#319:MERGED
+merged PR head == branch tip	fix/customer-protocol-neutrality-89e9-20261018	e77ced5ac96b2ae4eb02ec78a10d72d556333a75	#337:MERGED
+merged PR head == branch tip	fix/deployment-applicability-89e9	9c95edb12f1a584a5c0faea556afe0862f114367	#392:MERGED
+merged PR head == branch tip	fix/deployment-dh20-provisioning-170f-4b644	319a18ad8c5ba333dde112ff951b3ae40cf9712e	#434:MERGED
+merged PR head == branch tip	fix/deployment-intake-receipts-cca1fadb	83d426350225a5079636f191fc023586209d59d8	#411:MERGED
+merged PR head == branch tip	fix/evaluation-placement-and-cost-scope-4afbf	4116ce339adb9d3fe81ed858b58e10cf0f798f91	#382:MERGED
+merged PR head == branch tip	fix/handoff-classification-membership-4afbf	d5293a2ecbffe1f2be7ef29be3568b98a788d59e	#282:MERGED
+merged PR head == branch tip	fix/handoff-distinct-responses-5dcf	d3532ecf775d89592355d3fd02b9fd5c3e67ce4c	#310:MERGED
+merged PR head == branch tip	fix/handoff-hierarchy-integrity-098fea	a8fdb354db7b8f19d1176e877dc1f455ba4db8a1	#354:MERGED
+merged PR head == branch tip	fix/handoff-receipt-instants-5dcf	b1c2f2ba2173ca4ed3bad2c178186a4246fc028b	#302:MERGED
+merged PR head == branch tip	fix/handoff-required-text-b21	4c1cac49abc598ae327401eff392d5627b5814d2	#298:MERGED
+merged PR head == branch tip	fix/market-backlog-types-89e9	6d4df63c90f09bc8274b0fad5a8e2af482b6d7f1	#306:MERGED
+merged PR head == branch tip	fix/market-claim-url-shape-20261018	eef987defdcea2347f4985a937a9bf98a5a3451c	#248:MERGED
+merged PR head == branch tip	fix/market-deliverable-files-36f5	287b2854c0fb5c0bc964d35b1f47966a21f98834	#399:MERGED
+merged PR head == branch tip	fix/market-source-access-metadata-reviewed-b29	838054cca4ff7fc4fe636f073a3901bcd66724d7	#327:MERGED
+merged PR head == branch tip	fix/market-source-recheck-metadata-20261018-f692	ca6c91e567aef977bf70971dc1aa90eb107654e8	#366:MERGED
+merged PR head == branch tip	fix/market-status-follow-up-36f5	0497dd288f0fff3bf7346833cad41e4f91dd2dbc	#415:MERGED
+merged PR head == branch tip	fix/mcp-cleanup-fixture-readiness-0416211	ecf643471ae3608b476e753fee9c7f4698ea65ae	#390:MERGED
+merged PR head == branch tip	fix/mr09-complete-capacity-guards-68d493	fd6b83a48984802b5ebbce9c4c06fd7a7939c331	#478:MERGED
+merged PR head == branch tip	fix/mr09-observed-inputs-final	08b5ed6aa69e37387fa40d1846d086ddd867ebae	#217:MERGED
+merged PR head == branch tip	fix/mr09-payload-precision-5dcf-20261018	915da6fc462b4220e76a5f95925f19b4248645a1	#379:MERGED
+merged PR head == branch tip	fix/mr09-publication-transaction-3979	8766fa9ea81693e8e1a87210d66a2e31c1489275	#428:MERGED
+merged PR head == branch tip	fix/native-trial-consistency-20261018	7929e30c8b016c77516a217830b4169ab8224de7	#280:MERGED
+merged PR head == branch tip	fix/price-validity-ordering-8c99ead	c250cef01c50d8ae788a9e4dc956dbd18d316f20	#296:MERGED
+merged PR head == branch tip	fix/provenance-uts46-752e4d24	ff876f638682367ad29a1bc35a658661b90b11e3	#288:MERGED
+merged PR head == branch tip	fix/public-provenance-addresses-44a55	1bf5ec3041f7e8e5b3ed85f45db3c9d20c4b643b	#268:MERGED
+merged PR head == branch tip	fix/research-cd1-numeric-precision-20261018-9f8382	912e5e743472574dd34b50c4fc6a5a37de232518	#359:MERGED
+merged PR head == branch tip	fix/research-exact-priority-total-20261018-9f8382	f53546d529212244bd086a83c0d9d107a95b6623	#358:MERGED
+merged PR head == branch tip	fix/saved-build-readiness-a94	473995df3e95f551a9b573d068ef1c9c441136ec	#431:MERGED
+merged PR head == branch tip	fix/saved-input-associations-b0b2-20261018	6bbd2f7ec92557fedd04a66e72e06f404aac1d41	#397:MERGED
+merged PR head == branch tip	fix/saved-selection-diagnostics-b0b2	41166b0fdb7f4d496732e0f6cbd8ac964ef77e41	#432:MERGED
+merged PR head == branch tip	fix/t2-incomplete-precision-44a55	5a900c6cef922e1309abb2f2efcfc574e67b9894	#301:MERGED
+merged PR head == branch tip	fix/t3-summary-status-cca1fadb	cbfba37bfb72f45b19e31de1f54092b400b8c7e5	#407:MERGED
+merged PR head == branch tip	fix/t4-framework-rule-scopes-08bd145	00160aec4d47cdc44c4ee94e2bd994884ec0447a	#311:MERGED
+merged PR head == branch tip	fix/t4-tool-permission-boundaries-08bd145	dd3f300289ff6c692785b09badd527796a16b1a7	#307:MERGED
+merged PR head == branch tip	fix/t5-summary-evidence-scope-0416211	77b21dd623834be52854ad7fe83de27a41ba3295	#388:MERGED
+merged PR head == branch tip	fix/tools-selected-executor-scope-b36	198ddb42867c27f557338c9f74418f757f9021c5	#333:MERGED
+merged PR head == branch tip	fix/training-compute-evidence-785b-20261018	d69e9e48d2174527ee76f0acf28083bd29f2aac4	#400:MERGED
+merged PR head == branch tip	fix/training-framework-route-scope-58a168	adaff65b36777c09a0218dbe4ead9499074a3803	#380:MERGED
+merged PR head == branch tip	fix/workload-owner-followups-20261018-ef4380b	ef4380b6285f3f22f0234e0ef41c3fcb142f8e59	#401:MERGED
+merged PR head == branch tip	fix/workload-saved-applicability-current-20261018	d1d6bde21c74a45509e6c9142635680740c700a0	#412:MERGED
+merged PR head == branch tip	research/a100-p4de-source-20261018-2fd90c17	729d69622099f7dc41605e01dd1783c58e622140	#293:MERGED
+merged PR head == branch tip	research/anthropic-memory-availability-58a168	f3bbdbfb6ff140916e39258197b746123c1b5475	#335:MERGED
+merged PR head == branch tip	research/azure-sla-review-details	dd820bb5372ad2cc60aef2591372027fd5537c26	#215:MERGED
+merged PR head == branch tip	research/cd1-known-value-profile-20261018	3c267e65c48d4fc075f99fab870ce14d63d36916	#363:MERGED
+merged PR head == branch tip	research/cd1-predicate-44a55	a00e0b1192dd1a6c20f3697af5c19bba827aba9f	#331:MERGED
+merged PR head == branch tip	research/cd1-preset-attribution-e804	d23f416997ae5cb13f5aa3cd7caaf1eee5426459	#364:MERGED
+merged PR head == branch tip	research/cd11-typed-context-binding-20261018	fee0d6eafbaae40b021309de24b3f9bf54092457	#283:MERGED
+merged PR head == branch tip	research/cd13-required-presence-44a55	0591ce1de1af0de38be46fae5f5f0d43be4b222a	#342:MERGED
+merged PR head == branch tip	research/cd13-typed-selection-binding-20261018	0066adc3e7ad095ef84f2d29a4269fee2f8a8c71	#292:MERGED
+merged PR head == branch tip	research/cd3-frozen-support-rules-44a55	88f320550cee62e6234b3554ba1e516638011b6d	#372:MERGED
+merged PR head == branch tip	research/cd3-typed-support-query-20261018-f692	3c0fd7be1baefcb8a4e4b0c202011e17c176d0a8	#303:MERGED
+merged PR head == branch tip	research/cd4-isolation-binding-20261018-58a168	f96cba3143009f9650502d9408da0be50dcb919a	#300:MERGED
+merged PR head == branch tip	research/cd5-owner-constraints	8720b4fad55fea10956eea8f6dd318fb094e94cb	#346:MERGED
+merged PR head == branch tip	research/cd5-stage-workload-44a55	6b4f0ff53511b2b872321bb469efd3b1aab95384	#329:MERGED
+merged PR head == branch tip	research/cd6-credential-bindings-b029-20261018	a240efced5ee6105b4c07f06ded999c296292628	#289:MERGED
+merged PR head == branch tip	research/cd7-association-projection-b0b2-20261018	b2582118ee8653d12c364bab20ea8bb102536948	#383:MERGED
+merged PR head == branch tip	research/cd7-historical-replay-receiving-f6	9354421ed2e82de6ddba0ec6cec45ba5a6f99681	#325:MERGED
+merged PR head == branch tip	research/cd7-native-consumer-e2303	eeadc07c814352043a8964dc9dcc43aa80b47b55	#287:MERGED
+merged PR head == branch tip	research/cd7-revision-lock-resolution-20261018	12280c1c2e5ca086ad9895e3e54c85a2df630b20	#273:MERGED
+merged PR head == branch tip	research/cd9-jurisdiction-resolution-44a55	ef77b3d1e367d14794d3018f753b480deb4cb1ab	#323:MERGED
+merged PR head == branch tip	research/cloudflare-docs-mcp-0416	a6d5f681115cd6f483507a29872f856a6fc0721b	#281:MERGED
+merged PR head == branch tip	research/context-acceptance-3a0c	9a0d0428ee840587142ab7478c8b0f4f06791c1d	#378:MERGED
+merged PR head == branch tip	research/cost-acceptance-6889-20261019	1d34e869288fcdb68ea141fd2c87044616254213	#436:MERGED
+merged PR head == branch tip	research/deployment-acceptance-6889	623ca969be32b5b0dfaa4391edb425e46041bc4c	#409:MERGED
+merged PR head == branch tip	research/deployment-single-host-readiness-20261019	8951eddc24e610fa6bc4b09539502dcbe54199ce	#437:MERGED
+merged PR head == branch tip	research/deployment-training-residency-6889	ece521ea36d9cb1ca7502116ad08d61f2e4d74da	#398:MERGED
+merged PR head == branch tip	research/differentiation-disposition-625869	66ff912c97327355990f836a8d68b34291004bf4	#313:MERGED
+merged PR head == branch tip	research/dub-io-intake	1662cb8a9c87ca3c9d5e7eea03567421193f4353	#521:MERGED
+merged PR head == branch tip	research/e2b-wheel-artifact-58a168	4fc2069c19797b5bdc7f87e98b1eb07914def70d	#316:MERGED
+merged PR head == branch tip	research/evaluation-completion-4afbf	a152a99f49981a620749637cc73d0d52f166d8d4	#402:MERGED
+merged PR head == branch tip	research/framework-completion-58a168	15c20428c07ed0e49d680cd2ae03c9c05de626a9	#369:MERGED
+merged PR head == branch tip	research/framework-eval-telemetry-eccc026	093aae3ca1c242eef44e759e4832adf0e01faf92	#275:MERGED
+merged PR head == branch tip	research/graphiti-group-scope-58a168	ea3c4a78d87eed947e6b855c8b29656ae8b592f9	#328:MERGED
+merged PR head == branch tip	research/guardrails-completion-58a168	66ef1cf57e386f24436ac2df9a224113b663fd60	#413:MERGED
+merged PR head == branch tip	research/handoff-identity-validation-20261018	478b511a3eef16bc57cd5ae45a5531bc927a1e97	#270:MERGED
+merged PR head == branch tip	research/knowledge-base-completion-58a168	9d8fcaa68fb4f39ae586a74cca3226641728b270	#395:MERGED
+merged PR head == branch tip	research/market-state-followup	85adf3d084dcc443e96d7fef1899ffd3b36d80b8	#143:MERGED
+merged PR head == branch tip	research/mcp-capability-evidence-a94a	fe4c0ca7e30fd126ca58889facd2e9d878a3b43e	#352:MERGED
+merged PR head == branch tip	research/mcp-completion-a94a	150bcf7bea42c9cdfb243b3313f461dc2634cdcb	#360:MERGED
+merged PR head == branch tip	research/memory-acceptance-58a168	c5e1d684aad53a987c33435e56c158ef0bd3ee1b	#345:MERGED
+merged PR head == branch tip	research/memory-implementation-58a168	bfed066922b0af5bc48aca7744dedbed607f5e5f	#351:MERGED
+merged PR head == branch tip	research/model-acceptance-3a0c	7eca348cf444f1e82fceff870145558609e535d1	#385:MERGED
+merged PR head == branch tip	research/monitoring-completion-58a	6baea0c4eb7e1420d9ee74d3aaccdae7d077d53a	#442:MERGED
+merged PR head == branch tip	research/monitoring-received-inputs-c3fa-20261018	83dc5e65bf952663fcbed95f573ca008886b30f4	#410:MERGED
+merged PR head == branch tip	research/monitoring-vllm-receiving-f6	a9cef253ac220a840eab0401e88a6ae06b832a81	#365:MERGED
+merged PR head == branch tip	research/mr01-landscape-reconciliation-20261018	9854f56d41927c7a13867fb652e235487dbc871a	#284:MERGED
+merged PR head == branch tip	research/mr09-experimental-estimator-dea525	7e97353beffaad7945189a1b953ad4b4f5a3aa56	#474:MERGED
+merged PR head == branch tip	research/mr09-validated-summary-inputs-20261018	b7c9f07e7ef82ac9ee80c974df86aee02575d2a2	#250:MERGED
+merged PR head == branch tip	research/mr49-capacity-e2303	fdd9ee579de085cfa018e6046cc4bc0dcaf6331c	#340:MERGED
+merged PR head == branch tip	research/mr49-documentary-acceptance-e2303	dab391001002c269a1eb0a51a618ebd8a353a11a	#357:MERGED
+merged PR head == branch tip	research/mr53-cohort-e2303	4b9146c18a62c03262872cc82106d59fb3c48093	#334:MERGED
+merged PR head == branch tip	research/mr54-neutrality-e2303	3a3a81e8156ad4494b1aabd0daf0a7c18a2aac79	#326:MERGED
+merged PR head == branch tip	research/mr55-integration-intake-e2303	86fa60c445dbd29197ca576af6ae633a7943ca74	#294:MERGED
+merged PR head == branch tip	research/mr59-audit-receipts-e2303	593e0d5567085f296a1cedb21127a8151e462131	#371:MERGED
+merged PR head == branch tip	research/mr60-rights-acceptance-e2303	a052407ba16755fa50e6a4ea319b3d4bd87ab8ee	#299:MERGED
+merged PR head == branch tip	research/mr64-source-e2303	c28a5fe763deb2099febb6d2d730cd53407e23b0	#317:MERGED
+merged PR head == branch tip	research/mr66-receiving-acceptance-3a0c	f912822987a9cc64b42068c4b38fc870dfdeaddd	#304:MERGED
+merged PR head == branch tip	research/mvp-accepted-receipts-3a0c	7f3a9833b29d6c36918ccc27e6e9665e2c83c22b	#322:MERGED
+merged PR head == branch tip	research/mvp-disposition-625869	34496be1a6acc389ba456f6daf209b7554d56dcf	#324:MERGED
+merged PR head == branch tip	research/pcpartpicker-hypothesis-acceptance-e2303	7455f1a21478c41f3c702eac8fad1e68e2511156	#404:MERGED
+merged PR head == branch tip	research/producer-intakes-e2303f1	0daa0717647a4bd04f62ddd41905659552ef4582	#381:MERGED
+merged PR head == branch tip	research/profile-acceptance-625869	ae3fb0cb53d145d955f6012704fb6177cc4f0cc1	#336:MERGED
+merged PR head == branch tip	research/program-synthesis-e2303f1	50bab69131a3bf5862a894a8ae7a8b193131e0fb	#389:MERGED
+merged PR head == branch tip	research/provider-evidence-3a0c	197af1a64ca34b4553d571bc60daec9b0f939105	#348:MERGED
+merged PR head == branch tip	research/rag-context-receiving-6889	acd60f07583c1c08407f911f7f5c940324cef2fb	#391:MERGED
+merged PR head == branch tip	research/rag-desk-receipts-3a0c	231b731eebdae29548f54db5c6c9400abed3b78a	#332:MERGED
+merged PR head == branch tip	research/rag-retrieval-3a0c	b80e14b89aa65a973831288f54975eef48c33661	#406:MERGED
+merged PR head == branch tip	research/seed-current-scope-625869	b3ecf0b54aecc9464dc323631fc822c833874fb6	#330:MERGED
+merged PR head == branch tip	research/storage-software-identities-20261018-a79f	10c192cdafd1db751a4430746237cebd6d26c7e4	#261:MERGED
+merged PR head == branch tip	research/t1-parent-reconciliation-6889	9ec2d87971c61ebf3a068b0812f318e4382d92f9	#394:MERGED
+merged PR head == branch tip	research/t4-isolation-summary-58a168	c7b088ba29a339102d58bc592da9059d73be4ed5	#308:MERGED
+merged PR head == branch tip	research/t4-parent-completion-58a168	065f62fb5092287eee4dbc1516a451990ed46cde	#376:MERGED
+merged PR head == branch tip	research/t4-receipt-reconciliation-20261018-df8d8f2	009c6bf4f797292d9337abf3f38130115d0cb0c6	#279:MERGED
+merged PR head == branch tip	research/t4-receiving-dispositions-20261018	bcce02240b9131ebe15f59361c38b2d0c6eb95f4	#219:MERGED
+merged PR head == branch tip	research/t6-parent-completion-e2303	cd039ea4053d51399c296f500c9b7dacc3f62817	#452:MERGED
+merged PR head == branch tip	research/training-framework-acceptance-785babb	2ea8fef9e0755cfede2cdad7db9403a58c7e77fc	#375:MERGED
+merged PR head == branch tip	research/usd-cost-policy-preview-45c089e6	2869b938151a452c81d5a93eccec55eaaa41ff55	#309:MERGED
+merged PR head == branch tip	research/vector-database-completion-58a168	3f3d6f40eb2859a64edad3f4ce53ce0b7b91ae7d	#387:MERGED
+merged PR head == branch tip	research/workload-acceptance-6889	6301565130fdd06f55691191d10c0278b5ea4bee	#420:MERGED
+merged PR head == branch tip	review/research-policy-references-7e9-20261019	f1e38070e0e54ff3f6d04022000983808b66a28d	#469:MERGED
+merged PR head == branch tip	review/research-t6-integration	ba1f1fe585792eefcafc58f600e72d475d006742	#190:MERGED
+merged PR head == branch tip	t6/t0-disposition-followups	1a1dc9565c34b3a73ebcbfcb10e743fb38007dbe	#297:MERGED
+merged PR head == branch tip	work/embedding-profile-c3fa-20261018	8b65c9654b15342ddeef4cb1854a64568fb629b3	#384:MERGED
+merged PR head == branch tip	work/monitoring-receiving-c3fa-20261018	806a74f6fd4c422a581fa0abc651c4c79b8bea9c	#393:MERGED
+merged PR head == branch tip	work/publication-alias-625869	c864fb35ef89efcfe176d1c56ec2ec3a9824941c	#446:MERGED
+merged PR head == branch tip	work/research-cd13-rejection-625869	06e2262096ea6faa536d6dae1a62a4392cef8305	#368:MERGED
+merged PR head == branch tip	work/research-cd7-diagnostics-625869	ad9c5dbaac0200f031122206402eea71fb1c47a6	#377:MERGED

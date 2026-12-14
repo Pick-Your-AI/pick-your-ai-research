@@ -1,0 +1,1077 @@
+diff --git a/research/T0-configuration/component-schema-compatibility.md b/research/T0-configuration/component-schema-compatibility.md
+index 76a9ecd..d8188aa 100644
+--- a/research/T0-configuration/component-schema-compatibility.md
++++ b/research/T0-configuration/component-schema-compatibility.md
+@@ -477,12 +477,14 @@ This format can name canonical API, managed or self-hosted component scopes,
+ but a kind, digest or matching label proves no joint tuple support, activation,
+ rights, currency, residency, runtime fit or independent verification.
+ 
+-**Remaining evidence-label constraint:** completeness constraint 5 in the
++**Historical `cd3-0.2` evidence-label constraint:** completeness constraint 5 in the
+ owner disposition is not resolved by this correction. The prototype's existing
+ constant `unverified` label remains even where no check has run; that behavior
+ must not be claimed as accepted evidence grading. Source/date/rank admission,
+ real rule adapters (including `rule.precision.engine` and
+ `rule.engine.model.format`) and frozen-rule adoption remain separate work.
++The explicitly selected `cd3-0.3` experiment below addresses the conditional
++label mechanics without reinterpreting these historical results.
+ 
+ This bounded correction changes the existing test-only CD-3 reducer, binding,
+ fixtures and regression cases. It leaves the accepted CD-1 normalizer,
+@@ -491,6 +493,86 @@ receiving receipts unchanged. #40's tynamite/zwright8
+ review owns successor adoption; #41 owns actual evidence qualification with
+ the affected component owner. Real source adapters, final ruleset dispatch,
+ migration and the remaining listed handoffs retain their own concrete work.
++
++### CD-3 conditional evidence-label successor (2026-10-18)
++
++The [constraint-5 reservation](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/40#issuecomment-6251890574)
++addresses the owner's requirement that `unverified` apply only where a result
++rests on checked-only evidence. The
++[successor annotator and reader](../../tests/support_membership_evidence_prototype.py)
++select proposal version `cd3-0.3` explicitly. The original reducer, `cd3-0.2`
++schema, query, answers and result remain intact for historical replay. The
++shared binding extracts its existing admission/reduction and result assembly
++without changing that older reader's decisions or serialized result shape.
++This is a bounded test-only mechanics candidate, not adoption of a field,
++encoding, evidence-grade resolver, migration or executable frozen rule.
++
++**Qualification is separate from eligibility.** The caller supplies
++`cohort_checked_only: true`, `false` or unresolved `null` independently of the
++four existing eligibility inputs. Only `true` says that the entire normalized
++cohort has been established as source-checked without independent support.
++An omitted marker is unresolved for that invocation. `false` or `null` gives
++no label and does not imply `verified`, `estimated`, `user_supplied`, successful
++retrieval, or absence of a source check. Source strings, catalog hashes,
++matching scope, list presence and a prior call cannot establish this marker.
++The caller must withhold a cohort-wide qualification when its source grades
++are mixed or unresolved. This prototype neither splits such a cohort into
++graded sources nor resolves actual sources under #41.
++
++| Evaluated support fact with caller-qualified checked-only cohort | Member label | Aggregate label |
++| --- | --- | --- |
++| Documented positive, explicit unsupported claim, or eligible exhaustive absence | `unverified` | `unverified` only when a matching positive witness or negative counterexample supplies a definitive membership verdict |
++| Equal-rank opposite claims | `unverified`, with the disputed `unknown` finding retained | An unknown aggregate has `null`; a separate qualifying witness/counterexample can still determine ANY/ALL |
++| Missing positive inventory or unmarked omission | `null` | These unknown findings cannot earn an aggregate label |
++| Unknown requested completeness blocks an otherwise definitive reduction | Existing member claims retain their individual labels | `null`, with the original incomplete/unresolved reason |
++| Disabled, inapplicable, missing/mismatched scope, unknown/empty request, ineligible cohort, or unresolved negative-claim inventory | No asserted member findings | `null` |
++| Checked-only qualification is `false`, unresolved or omitted | `null` on every member | `null`, including a membership `pass` or `fail` |
++
++Here `null` means this experiment makes **no grade assertion**. Aggregate
++unknown/skipped verdicts are deliberately unlabeled; their retained member
++claims carry any narrower checked-only qualification. A definitive aggregate's
++label concerns the support claims used by that verdict, not the independent
++grades of the request, applicability, selected configuration or other support
++dimensions. The experiment never emits `verified` and never turns evidence
++qualification into source eligibility. Outcome, reason, sorted findings,
++source identity, dispute, completeness mechanics and fixed query severity stay
++unchanged. In particular, ANY can pass from one positive witness while other
++members remain unknown; ALL can fail from one explicit counterexample under
++the same condition. All member findings remain visible.
++
++The closed [query/result schema](../../tests/fixtures/support-membership-evidence.schema.json),
++[query](../../tests/fixtures/support-membership-evidence-binding.json),
++[CD-1 answers](../../tests/fixtures/support-membership-evidence-answers.json),
++[result](../../tests/fixtures/support-membership-evidence-result.json) and
++[dedicated regression cases](../../tests/test_support_membership_evidence.py)
++make the candidate reproducible. The synthetic query version is `0.3.0`, with
++new answer paths; the unchanged synthetic claim cohort keeps `0.1.0`. The two
++readers reject each other's proposal versions. Neither upgrades old bytes nor
++falls back to old query-version paths. The example simulates a checked-only
++cohort; it supplies no actual vendor or independent verification evidence.
++
++Every result records the caller's marker, even when disabled or unknown, and
++requires a nullable label on the aggregate and each member. `verify_result`
++recomputes all those fields from the retained original query/answer bytes and
++the caller's current scope, activation, four qualifications and checked-only
++marker. A stored marker cannot supply missing caller qualification; schema-
++valid edits to a member label, aggregate label or marker fail recomputation
++even when the membership outcome stays unchanged. Exact Boolean validation
++precedes early returns; `1`, `1.0`, strings and containers are input errors.
++The shared strict JSON, operand, literal-pointer and original-byte guards
++remain in force. Consistency verification is not source authentication.
++
++The seven original counterexamples were executed before the change at main
++`26a82d0aba1fa9f382b143089434f65fdd4c1f83`. Disabled/unknown applicability,
++unknown/empty request, ineligible evidence, a missing support list and an
++unmarked omission all carried the older constant `unverified`. The retained
++original probe has SHA-256
++`b1d3220202f0f0e1e230d003eff5c55263e1f95688b0a413068e34680f2c3e8f`.
++The successor regressions exercise those cases alongside explicit positive,
++negative, exhaustive, disputed and mixed-result controls; they also compare
++membership semantics against the unchanged reducer. This receipt is synthetic
++mechanics evidence only. Constraint 4's real rule adapters, actual evidence
++admission, successor owner adoption and #40/#41's broader criteria remain open.
+ #40 remains open and #42/#114's substantive prerequisite is preserved.
+ 
+ ### CD-4 typed isolation-boundary and inventory candidate (2026-10-18)
+diff --git a/tests/fixtures/support-membership-evidence-answers.json b/tests/fixtures/support-membership-evidence-answers.json
+new file mode 100644
+index 0000000..ad2e07a
+--- /dev/null
++++ b/tests/fixtures/support-membership-evidence-answers.json
+@@ -0,0 +1,46 @@
++{
++  "x_t0_answer_states": {
++    "proposal_version": "cd1-0.1",
++    "answers": {
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/applies_when": {
++        "state": "provided",
++        "value": true,
++        "source": "synthetic:normalized-request"
++      },
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/requested": {
++        "state": "provided",
++        "value": [
++          "safetensors",
++          "gguf",
++          "future-format"
++        ],
++        "source": "synthetic:normalized-request"
++      },
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/requested_complete": {
++        "state": "provided",
++        "value": true,
++        "source": "synthetic:complete-request-inventory"
++      },
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/supported": {
++        "state": "provided",
++        "value": [
++          "safetensors",
++          "gguf"
++        ],
++        "source": "synthetic:reviewed-cohort"
++      },
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/unsupported": {
++        "state": "provided",
++        "value": [
++          "gguf"
++        ],
++        "source": "synthetic:reviewed-cohort"
++      },
++      "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/exhaustive": {
++        "state": "provided",
++        "value": false,
++        "source": "synthetic:reviewed-cohort"
++      }
++    }
++  }
++}
+diff --git a/tests/fixtures/support-membership-evidence-binding.json b/tests/fixtures/support-membership-evidence-binding.json
+new file mode 100644
+index 0000000..92c1ce9
+--- /dev/null
++++ b/tests/fixtures/support-membership-evidence-binding.json
+@@ -0,0 +1,27 @@
++{
++  "x_t0_support_query": {
++    "proposal_version": "cd3-0.3",
++    "query": {
++      "id": "rule.fixture.engine.formats",
++      "version": "0.3.0",
++      "requirement": "any",
++      "severity": "error"
++    },
++    "scope": {
++      "selection_id": "sel_inference_engine",
++      "catalog_sha256": "2e9120db823faef3e1e330a7d2e8067b3ab064328e2faed699d15cf41880fbf8",
++      "item": {
++        "id": "cat.inference_engine.fixture",
++        "version": "2026.10-demo",
++        "kind": "inference_engine"
++      },
++      "property": "/spec/model_formats",
++      "conditions_sha256": "26762208769a8cf1012b4f33b1c1608556d275187ce21117d0b9632cdf951864"
++    },
++    "cohort": {
++      "id": "cohort.fixture.engine.formats",
++      "version": "0.1.0"
++    },
++    "answer_states_sha256": "fb118167ec6f19c73aee0d5195ca659b51a14116827b79fd28f6efa867284dce"
++  }
++}
+diff --git a/tests/fixtures/support-membership-evidence-result.json b/tests/fixtures/support-membership-evidence-result.json
+new file mode 100644
+index 0000000..ba3241a
+--- /dev/null
++++ b/tests/fixtures/support-membership-evidence-result.json
+@@ -0,0 +1,126 @@
++{
++  "x_t0_support_result": {
++    "proposal_version": "cd3-0.3",
++    "binding_sha256": "048d155833e519bc9ea64d87c96d226edd47e7964fb40cdf4ef6368a42a43680",
++    "answer_states_sha256": "fb118167ec6f19c73aee0d5195ca659b51a14116827b79fd28f6efa867284dce",
++    "query": {
++      "id": "rule.fixture.engine.formats",
++      "version": "0.3.0",
++      "requirement": "any",
++      "severity": "error"
++    },
++    "scope": {
++      "selection_id": "sel_inference_engine",
++      "catalog_sha256": "2e9120db823faef3e1e330a7d2e8067b3ab064328e2faed699d15cf41880fbf8",
++      "item": {
++        "id": "cat.inference_engine.fixture",
++        "version": "2026.10-demo",
++        "kind": "inference_engine"
++      },
++      "property": "/spec/model_formats",
++      "conditions_sha256": "26762208769a8cf1012b4f33b1c1608556d275187ce21117d0b9632cdf951864"
++    },
++    "cohort": {
++      "id": "cohort.fixture.engine.formats",
++      "version": "0.1.0"
++    },
++    "evaluation": {
++      "enabled": true,
++      "selected_scope": {
++        "selection_id": "sel_inference_engine",
++        "catalog_sha256": "2e9120db823faef3e1e330a7d2e8067b3ab064328e2faed699d15cf41880fbf8",
++        "item": {
++          "id": "cat.inference_engine.fixture",
++          "version": "2026.10-demo",
++          "kind": "inference_engine"
++        },
++        "property": "/spec/model_formats",
++        "conditions_sha256": "26762208769a8cf1012b4f33b1c1608556d275187ce21117d0b9632cdf951864"
++      },
++      "eligible_inputs": {
++        "applies_when": true,
++        "requested": true,
++        "requested_complete": true,
++        "cohort": true
++      },
++      "cohort_checked_only": true
++    },
++    "inputs": {
++      "applies_when": {
++        "state": "provided",
++        "value": true,
++        "source": "synthetic:normalized-request",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/applies_when"
++      },
++      "requested": {
++        "state": "provided",
++        "value": [
++          "safetensors",
++          "gguf",
++          "future-format"
++        ],
++        "source": "synthetic:normalized-request",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/requested"
++      },
++      "requested_complete": {
++        "state": "provided",
++        "value": true,
++        "source": "synthetic:complete-request-inventory",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/requested_complete"
++      },
++      "supported": {
++        "state": "provided",
++        "value": [
++          "safetensors",
++          "gguf"
++        ],
++        "source": "synthetic:reviewed-cohort",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/supported"
++      },
++      "unsupported": {
++        "state": "provided",
++        "value": [
++          "gguf"
++        ],
++        "source": "synthetic:reviewed-cohort",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/unsupported"
++      },
++      "exhaustive": {
++        "state": "provided",
++        "value": false,
++        "source": "synthetic:reviewed-cohort",
++        "source_path": "/support_checks/sel_inference_engine/rule.fixture.engine.formats/0.3.0/cohort.fixture.engine.formats/0.1.0/exhaustive"
++      }
++    },
++    "decision": {
++      "outcome": "pass",
++      "reason": "any_membership",
++      "source_id": "cohort.fixture.engine.formats",
++      "findings": [
++        {
++          "value": "future-format",
++          "outcome": "unknown",
++          "reason": "unmarked_absence",
++          "disputed": false,
++          "evidence_label": null
++        },
++        {
++          "value": "gguf",
++          "outcome": "unknown",
++          "reason": "opposite_equal_rank_claims",
++          "disputed": true,
++          "evidence_label": "unverified"
++        },
++        {
++          "value": "safetensors",
++          "outcome": "pass",
++          "reason": "documented_member",
++          "disputed": false,
++          "evidence_label": "unverified"
++        }
++      ],
++      "disputed": true,
++      "evidence_label": "unverified"
++    }
++  }
++}
+diff --git a/tests/fixtures/support-membership-evidence.schema.json b/tests/fixtures/support-membership-evidence.schema.json
+new file mode 100644
+index 0000000..13e9ff5
+--- /dev/null
++++ b/tests/fixtures/support-membership-evidence.schema.json
+@@ -0,0 +1,139 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "Synthetic CD-3 membership query with conditional evidence labels",
++  "description": "Research candidate cd3-0.3: independently qualified checked-only cohort labels. Null asserts no grade; never independent verification. Historical cd3-0.2 is not silently migrated.",
++  "type": "object",
++  "required": ["x_t0_support_query"],
++  "additionalProperties": false,
++  "properties": {
++    "x_t0_support_query": {
++      "type": "object",
++      "required": ["proposal_version", "query", "scope", "cohort", "answer_states_sha256"],
++      "additionalProperties": false,
++      "properties": {
++        "proposal_version": {"const": "cd3-0.3"},
++        "query": {"$ref": "#/$defs/query"},
++        "scope": {"$ref": "#/$defs/scope"},
++        "cohort": {"$ref": "#/$defs/reference"},
++        "answer_states_sha256": {"$ref": "#/$defs/digest"}
++      }
++    }
++  },
++  "$defs": {
++    "id": {
++      "type": "string", "minLength": 3, "maxLength": 120,
++      "pattern": "^[a-z0-9]", "not": {"pattern": "[^a-z0-9._:-]"}
++    },
++    "text": {
++      "type": "string", "minLength": 1, "maxLength": 200,
++      "pattern": "\\S", "not": {"pattern": "[\u0000-\u001f\u007f]"}
++    },
++    "pointer": {
++      "type": "string", "minLength": 1, "pattern": "^/(?:[^~]|~[01])*$",
++      "not": {"pattern": "[\u0000-\u001f\u007f]"}
++    },
++    "digest": {
++      "type": "string", "minLength": 64, "maxLength": 64,
++      "not": {"pattern": "[^a-f0-9]"}
++    },
++    "kind": {
++      "enum": ["workload", "deployment_mode", "model_provider", "model", "context_policy", "hosting_platform", "accelerator", "compute_profile", "inference_engine", "storage", "data_source", "knowledge_base", "embedding_model", "vector_database", "rag_pipeline", "agent_framework", "tool", "mcp_server", "memory_store", "integration", "training_framework", "training_compute", "training_dataset", "fine_tuned_model", "guardrail", "evaluation_suite", "deployment_target", "monitoring_stack", "cost_policy"]
++    },
++    "reference": {
++      "type": "object", "required": ["id", "version"], "additionalProperties": false,
++      "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/text"}}
++    },
++    "item": {
++      "type": "object", "required": ["id", "version", "kind"], "additionalProperties": false,
++      "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/text"}, "kind": {"$ref": "#/$defs/kind"}}
++    },
++    "scope": {
++      "type": "object", "required": ["selection_id", "catalog_sha256", "item", "property", "conditions_sha256"],
++      "additionalProperties": false,
++      "properties": {
++        "selection_id": {"$ref": "#/$defs/id"}, "catalog_sha256": {"$ref": "#/$defs/digest"},
++        "item": {"$ref": "#/$defs/item"}, "property": {"$ref": "#/$defs/pointer"},
++        "conditions_sha256": {"$ref": "#/$defs/digest"}
++      }
++    },
++    "query": {
++      "type": "object", "required": ["id", "version", "requirement", "severity"], "additionalProperties": false,
++      "properties": {
++        "id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/text"},
++        "requirement": {"enum": ["any", "all"]}, "severity": {"enum": ["info", "warning", "error"]}
++      }
++    },
++    "values": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
++    "requirement_values": {"allOf": [{"$ref": "#/$defs/values"}]},
++    "eligibility": {"type": ["boolean", "null"]},
++    "input": {
++      "type": "object", "required": ["state"], "additionalProperties": false,
++      "properties": {
++        "state": {"enum": ["provided", "unknown", "missing", "withheld", "not_applicable"]},
++        "value": {}, "source": {"type": "string", "minLength": 1, "pattern": "\\S"},
++        "source_path": {"$ref": "#/$defs/pointer"}
++      },
++      "if": {"properties": {"state": {"const": "provided"}}},
++      "then": {"required": ["value", "source_path"]},
++      "else": {"not": {"anyOf": [{"required": ["value"]}, {"required": ["source"]}]}}
++    },
++    "boolean_input": {"allOf": [{"$ref": "#/$defs/input"}], "properties": {"value": {"type": "boolean"}}},
++    "values_input": {"allOf": [{"$ref": "#/$defs/input"}], "properties": {"value": {"$ref": "#/$defs/values"}}},
++    "requirement_input": {"allOf": [{"$ref": "#/$defs/input"}], "properties": {"value": {"$ref": "#/$defs/requirement_values"}}},
++    "outcome": {"enum": ["pass", "fail", "unknown", "skipped"]},
++    "finding": {
++      "type": "object", "required": ["value", "outcome", "reason", "disputed", "evidence_label"], "additionalProperties": false,
++      "properties": {
++        "value": {"$ref": "#/$defs/text"}, "outcome": {"enum": ["pass", "fail", "unknown"]},
++        "reason": {"enum": ["documented_member", "explicit_unsupported", "exhaustive_absence", "support_list_missing", "unmarked_absence", "opposite_equal_rank_claims"]},
++        "disputed": {"type": "boolean"}, "evidence_label": {"enum": [null, "unverified"]}
++      }
++    },
++    "decision": {
++      "type": "object", "required": ["outcome", "reason", "source_id", "findings", "disputed", "evidence_label"],
++      "additionalProperties": false,
++      "properties": {
++        "outcome": {"$ref": "#/$defs/outcome"},
++        "reason": {"enum": ["selection_not_enabled", "selection_activation_unknown", "selection_scope_missing", "support_scope_mismatch", "applies_when_evidence_unresolved", "applies_when_evidence_ineligible", "applicability_unknown", "not_applicable", "requested_evidence_unresolved", "requested_evidence_ineligible", "requirement_unknown", "cohort_evidence_unresolved", "cohort_evidence_ineligible", "unsupported_claims_unresolved", "any_membership", "all_membership", "requirement_empty", "requested_set_incomplete", "requested_completeness_unknown"]},
++        "source_id": {"$ref": "#/$defs/id"}, "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
++        "disputed": {"type": "boolean"}, "evidence_label": {"enum": [null, "unverified"]}
++      }
++    },
++    "result": {
++      "type": "object", "required": ["x_t0_support_result"], "additionalProperties": false,
++      "properties": {
++        "x_t0_support_result": {
++          "type": "object", "additionalProperties": false,
++          "required": ["proposal_version", "binding_sha256", "answer_states_sha256", "query", "scope", "cohort", "evaluation", "inputs", "decision"],
++          "properties": {
++            "proposal_version": {"const": "cd3-0.3"}, "binding_sha256": {"$ref": "#/$defs/digest"},
++            "answer_states_sha256": {"$ref": "#/$defs/digest"}, "query": {"$ref": "#/$defs/query"},
++            "scope": {"$ref": "#/$defs/scope"}, "cohort": {"$ref": "#/$defs/reference"},
++            "evaluation": {
++              "type": "object", "required": ["enabled", "selected_scope", "eligible_inputs", "cohort_checked_only"], "additionalProperties": false,
++              "properties": {
++                "enabled": {"$ref": "#/$defs/eligibility"},
++                "cohort_checked_only": {"type": ["boolean", "null"]},
++                "selected_scope": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/scope"}]},
++                "eligible_inputs": {
++                  "type": "object", "required": ["applies_when", "requested", "requested_complete", "cohort"], "additionalProperties": false,
++                  "properties": {"applies_when": {"$ref": "#/$defs/eligibility"}, "requested": {"$ref": "#/$defs/eligibility"}, "requested_complete": {"$ref": "#/$defs/eligibility"}, "cohort": {"$ref": "#/$defs/eligibility"}}
++                }
++              }
++            },
++            "inputs": {
++              "type": "object", "required": ["applies_when", "requested", "requested_complete", "supported", "unsupported", "exhaustive"], "additionalProperties": false,
++              "properties": {
++                "applies_when": {"$ref": "#/$defs/boolean_input"}, "requested": {"$ref": "#/$defs/requirement_input"},
++                "requested_complete": {"$ref": "#/$defs/boolean_input"},
++                "supported": {"$ref": "#/$defs/values_input"}, "unsupported": {"$ref": "#/$defs/values_input"},
++                "exhaustive": {"$ref": "#/$defs/boolean_input"}
++              }
++            },
++            "decision": {"$ref": "#/$defs/decision"}
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/tests/support_membership_binding_prototype.py b/tests/support_membership_binding_prototype.py
+index e301df8..3da8007 100644
+--- a/tests/support_membership_binding_prototype.py
++++ b/tests/support_membership_binding_prototype.py
+@@ -91,9 +91,13 @@ class SupportQueryRecord:
+     vendor inventory exhaustiveness and the caller's evidence eligibility.
+     """
+ 
++    _wire_validator = WIRE
++    _result_validator = RESULT
++    _proposal_version = "cd3-0.2"
++
+     def __init__(self, binding_raw, answers_raw):
+         binding = decode(binding_raw)
+-        validate(WIRE, binding, "CD-3 query")
++        validate(self._wire_validator, binding, "CD-3 query")
+         proposal = binding["x_t0_support_query"]
+         pointer_tokens(proposal["scope"]["property"])
+         if type(answers_raw) is not bytes or digest(answers_raw) != proposal["answer_states_sha256"]:
+@@ -123,6 +127,15 @@ class SupportQueryRecord:
+         call supply eligibility; each input group is qualified independently.
+         A false applicability value can skip only when its eligibility is true.
+         """
++        eligible, decision = self._evaluate_decision(
++            selected_scope, enabled=enabled, eligible_inputs=eligible_inputs)
++        return self._result_for(decision, {
++            "enabled": enabled, "selected_scope": selected_scope,
++            "eligible_inputs": eligible,
++        })
++
++    def _evaluate_decision(self, selected_scope, *, enabled, eligible_inputs):
++        """Shared admission and membership mechanics, before versioned labels."""
+         if enabled is not None and type(enabled) is not bool:
+             raise ValueError("enabled must be an exact Boolean or unresolved")
+         if selected_scope is not None:
+@@ -184,22 +197,25 @@ class SupportQueryRecord:
+                 requested_complete=(known("requested_complete")
+                                     if eligible["requested_complete"] is True else None),
+             )
++        return eligible, decision
++
++    def _result_for(self, decision, evaluation):
++        proposal = self._proposal
+         result = {"x_t0_support_result": {
+-            "proposal_version": "cd3-0.2",
++            "proposal_version": self._proposal_version,
+             "binding_sha256": digest(self._binding_bytes),
+             "answer_states_sha256": digest(self._answer_bytes),
+             "query": deepcopy(proposal["query"]),
+             "scope": deepcopy(proposal["scope"]),
+             "cohort": deepcopy(proposal["cohort"]),
+-            "evaluation": {"enabled": enabled, "selected_scope": deepcopy(selected_scope),
+-                           "eligible_inputs": eligible},
++            "evaluation": deepcopy(evaluation),
+             "inputs": {field: answer_wire(answer) for field, answer in self._answers.items()},
+             "decision": asdict(decision),
+         }}
+         # Use JSON's list/string vocabulary; dataclass tuples and StrEnums do
+         # not escape into the transport object. This is not input canonicalization.
+         result = json.loads(json.dumps(result, ensure_ascii=False, allow_nan=False))
+-        validate(RESULT, result, "CD-3 result")
++        validate(self._result_validator, result, "CD-3 result")
+         return result
+ 
+     def verify_result(self, raw, selected_scope, *, enabled, eligible_inputs=None):
+@@ -210,7 +226,7 @@ class SupportQueryRecord:
+         consistency only, not a signature, source truth or caller authority.
+         """
+         result = decode(raw)
+-        validate(RESULT, result, "CD-3 result")
++        validate(self._result_validator, result, "CD-3 result")
+         expected = self.evaluate(selected_scope, enabled=enabled, eligible_inputs=eligible_inputs)
+         if result != expected:
+             raise ValueError("support result does not match retained inputs and caller context")
+diff --git a/tests/support_membership_evidence_prototype.py b/tests/support_membership_evidence_prototype.py
+new file mode 100644
+index 0000000..177d3ea
+--- /dev/null
++++ b/tests/support_membership_evidence_prototype.py
+@@ -0,0 +1,126 @@
++"""Synthetic CD-3 evidence labels; source qualification is supplied by the caller.
++
++The unchanged membership reducer decides outcomes. This successor annotates only
++actual member claims from an eligible cohort explicitly qualified as checked-only.
++No label means this experiment makes no grade assertion; it never means verified.
++Historical cd3-0.2 results remain readable through their original reader.
++"""
++
++from dataclasses import dataclass
++import json
++from pathlib import Path
++
++from jsonschema import Draft202012Validator
++
++from tests.support_membership_binding_prototype import (
++    SupportQueryRecord, decode, validate,
++)
++from tests.support_membership_prototype import (
++    Decision, Evidence, Outcome, Requirement, evaluate as reduce_membership,
++    normalized_fact,
++)
++
++
++@dataclass(frozen=True, slots=True)
++class EvidenceFinding:
++    value: str
++    outcome: Outcome
++    reason: str
++    disputed: bool
++    evidence_label: str | None
++
++
++@dataclass(frozen=True, slots=True)
++class EvidenceDecision:
++    outcome: Outcome
++    reason: str
++    source_id: str
++    findings: tuple[EvidenceFinding, ...]
++    disputed: bool
++    evidence_label: str | None
++
++
++CLAIM_REASONS = frozenset((
++    "documented_member", "explicit_unsupported", "exhaustive_absence",
++    "opposite_equal_rank_claims",
++))
++
++
++def label_decision(decision: Decision, *, cohort_checked_only: bool | None) -> EvidenceDecision:
++    """Qualify retained claims without turning missing evidence into a grade.
++
++    True qualifies the entire normalized cohort as source-checked only. False
++    or unresolved does not identify another grade. Unknown aggregate verdicts
++    have no label; any checked-only member claims remain labeled individually.
++    """
++    normalized_fact(cohort_checked_only)
++    findings = tuple(EvidenceFinding(
++        finding.value, finding.outcome, finding.reason, finding.disputed,
++        "unverified" if cohort_checked_only is True and finding.reason in CLAIM_REASONS else None,
++    ) for finding in decision.findings)
++    # A definitive verdict must actually rest on a qualified member witness or
++    # counterexample. The label never comes from the legacy aggregate default.
++    label = ("unverified" if decision.outcome in (Outcome.PASS, Outcome.FAIL)
++             and any(finding.outcome == decision.outcome and
++                     finding.evidence_label == "unverified" for finding in findings)
++             else None)
++    return EvidenceDecision(decision.outcome, decision.reason, decision.source_id,
++                            findings, decision.disputed, label)
++
++
++def evaluate(
++    requested: frozenset[str] | None,
++    evidence: Evidence,
++    requirement: Requirement = Requirement.ANY,
++    *,
++    applicable: bool | None = True,
++    requested_complete: bool | None = None,
++    cohort_checked_only: bool | None = None,
++) -> EvidenceDecision:
++    """Explicit successor profile; eligibility alone never supplies a grade."""
++    normalized_fact(cohort_checked_only)
++    decision = reduce_membership(requested, evidence, requirement,
++                                 applicable=applicable, requested_complete=requested_complete)
++    return label_decision(decision, cohort_checked_only=cohort_checked_only)
++
++
++SCHEMA = json.loads((Path(__file__).with_name("fixtures") /
++                     "support-membership-evidence.schema.json").read_text(encoding="utf-8"))
++WIRE = Draft202012Validator(SCHEMA)
++RESULT = Draft202012Validator({"$ref": "#/$defs/result", "$defs": SCHEMA["$defs"]})
++
++
++class SupportEvidenceQueryRecord(SupportQueryRecord):
++    """Opt-in cd3-0.3 binding with a separate caller-established cohort grade.
++
++    The caller's checked-only qualification is per invocation and independent
++    of all four eligibility inputs. Neither input source strings nor a prior
++    result can qualify themselves. This consistency reader admits no real
++    sources, signatures, independent verification or production rule adapter.
++    """
++
++    _wire_validator = WIRE
++    _result_validator = RESULT
++    _proposal_version = "cd3-0.3"
++
++    def evaluate(self, selected_scope, *, enabled, eligible_inputs=None,
++                 cohort_checked_only=None):
++        normalized_fact(cohort_checked_only)
++        eligible, decision = self._evaluate_decision(
++            selected_scope, enabled=enabled, eligible_inputs=eligible_inputs)
++        labeled = label_decision(decision, cohort_checked_only=cohort_checked_only)
++        return self._result_for(labeled, {
++            "enabled": enabled, "selected_scope": selected_scope,
++            "eligible_inputs": eligible, "cohort_checked_only": cohort_checked_only,
++        })
++
++    def verify_result(self, raw, selected_scope, *, enabled, eligible_inputs=None,
++                      cohort_checked_only=None):
++        """Recompute every label against the caller's current qualification."""
++        result = decode(raw)
++        validate(RESULT, result, "CD-3 result")
++        expected = self.evaluate(selected_scope, enabled=enabled, eligible_inputs=eligible_inputs,
++                                 cohort_checked_only=cohort_checked_only)
++        if result != expected:
++            raise ValueError("support result does not match retained inputs and caller context")
++        return expected
+diff --git a/tests/test_support_membership_evidence.py b/tests/test_support_membership_evidence.py
+new file mode 100644
+index 0000000..4ed395d
+--- /dev/null
++++ b/tests/test_support_membership_evidence.py
+@@ -0,0 +1,396 @@
++"""Synthetic CD-3 labels: no vendor fact, source authentication or adoption."""
++
++from dataclasses import asdict
++import itertools
++import json
++from pathlib import Path
++import unittest
++
++from tests.support_membership_binding_prototype import (
++    ELIGIBILITY, SCHEMA as HISTORICAL_SCHEMA, SupportQueryRecord, answer_path, digest,
++)
++from tests.support_membership_evidence_prototype import (
++    RESULT, SCHEMA, WIRE, SupportEvidenceQueryRecord, evaluate,
++)
++from tests.support_membership_prototype import Evidence, Outcome, Requirement, evaluate as historical
++
++
++FIXTURES = Path(__file__).with_name("fixtures")
++BINDING_RAW = (FIXTURES / "support-membership-evidence-binding.json").read_bytes()
++ANSWERS_RAW = (FIXTURES / "support-membership-evidence-answers.json").read_bytes()
++RESULT_RAW = (FIXTURES / "support-membership-evidence-result.json").read_bytes()
++QUALIFIED = dict.fromkeys(ELIGIBILITY, True)
++STATES = ("unknown", "missing", "withheld", "not_applicable")
++
++
++def encode(value):
++    return (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
++
++
++class EvidenceLabelTests(unittest.TestCase):
++    def test_original_no_evidence_counterexamples_have_no_successor_label(self):
++        ordinary = Evidence("synthetic:cohort", True, frozenset({"a"}))
++        cases = (
++            (frozenset({"a"}), ordinary, {"applicable": False}, "skipped", "not_applicable"),
++            (frozenset({"a"}), ordinary, {"applicable": None}, "unknown", "applicability_unknown"),
++            (None, ordinary, {}, "unknown", "requirement_unknown"),
++            (frozenset(), ordinary, {}, "unknown", "requirement_empty"),
++            (frozenset({"a"}), Evidence("synthetic:cohort", False, frozenset({"a"})),
++             {}, "unknown", "no_eligible_evidence"),
++            (frozenset({"a"}), Evidence("synthetic:cohort", True, None), {}, "unknown", "any_membership"),
++            (frozenset({"a"}), Evidence("synthetic:cohort", True, frozenset()),
++             {}, "unknown", "any_membership"),
++        )
++        for requested, evidence, context, outcome, reason in cases:
++            with self.subTest(reason=reason, evidence=evidence):
++                original = historical(requested, evidence, **context)
++                self.assertEqual(original.evidence_label, "unverified")
++                result = evaluate(requested, evidence, cohort_checked_only=True, **context)
++                self.assertEqual((result.outcome, result.reason), (outcome, reason))
++                self.assertIsNone(result.evidence_label)
++                self.assertTrue(all(f.evidence_label is None for f in result.findings))
++
++    def test_checked_only_member_claims_have_individually_scoped_labels(self):
++        cases = (
++            (frozenset({"a"}), frozenset(), None, "pass", "documented_member", "unverified"),
++            (None, frozenset({"a"}), None, "fail", "explicit_unsupported", "unverified"),
++            (frozenset(), frozenset(), True, "fail", "exhaustive_absence", "unverified"),
++            (frozenset({"a"}), frozenset({"a"}), True, "unknown", "opposite_equal_rank_claims", "unverified"),
++            (None, frozenset(), True, "unknown", "support_list_missing", None),
++            (frozenset(), frozenset(), False, "unknown", "unmarked_absence", None),
++        )
++        for supported, unsupported, exhaustive, outcome, reason, label in cases:
++            with self.subTest(reason=reason):
++                result = evaluate(frozenset({"a"}), Evidence("synthetic:cohort", True,
++                    supported, exhaustive, unsupported), requested_complete=True, cohort_checked_only=True)
++                self.assertEqual((result.outcome, result.reason), (outcome, "any_membership"))
++                finding, = result.findings
++                self.assertEqual((finding.reason, finding.evidence_label), (reason, label))
++                self.assertEqual(finding.disputed, reason == "opposite_equal_rank_claims")
++                self.assertEqual(result.evidence_label, "unverified" if outcome in ("pass", "fail") else None)
++
++    def test_eligibility_and_source_labels_do_not_supply_checked_only_qualification(self):
++        for source, flag in itertools.product(("unverified", "verified", "synthetic:checked-only"),
++                                               (False, None)):
++            with self.subTest(source=source, flag=flag):
++                evidence = Evidence(source, True, frozenset({"a"}))
++                result = evaluate(frozenset({"a"}), evidence, cohort_checked_only=flag)
++                self.assertEqual(result.outcome, Outcome.PASS)
++                self.assertIsNone(result.evidence_label)
++                self.assertIsNone(result.findings[0].evidence_label)
++                self.assertEqual(result.source_id, source)
++        self.assertIsNone(evaluate(frozenset({"a"}), evidence).evidence_label)
++
++    def test_checked_only_qualification_cannot_admit_an_ineligible_cohort(self):
++        for eligible in (False, None):
++            result = evaluate(frozenset({"a"}), Evidence("synthetic:cohort", eligible,
++                              frozenset({"a"})), cohort_checked_only=True)
++            self.assertEqual((result.outcome, result.reason), ("unknown", "no_eligible_evidence"))
++            self.assertEqual(result.findings, ())
++            self.assertIsNone(result.evidence_label)
++
++    def test_unresolved_requested_completeness_preserves_only_member_labels(self):
++        for requirement, complete in itertools.product(Requirement, (False, None)):
++            evidence = Evidence("synthetic:cohort", True,
++                frozenset({"a"}) if requirement is Requirement.ALL else frozenset(),
++                True)
++            result = evaluate(frozenset({"a"}), evidence, requirement,
++                              requested_complete=complete, cohort_checked_only=True)
++            self.assertEqual(result.outcome, Outcome.UNKNOWN)
++            self.assertEqual(result.reason, "requested_set_incomplete" if complete is False
++                             else "requested_completeness_unknown")
++            self.assertIsNone(result.evidence_label)
++            self.assertEqual(result.findings[0].evidence_label, "unverified")
++
++    def test_any_witness_and_all_counterexample_keep_unknown_and_disputed_members(self):
++        evidence = Evidence("synthetic:cohort", True, frozenset({"yes", "dispute"}),
++                            False, frozenset({"no", "dispute"}))
++        results = [evaluate(frozenset({"yes", "no", "dispute", "absent"}), evidence,
++                            requirement, requested_complete=None, cohort_checked_only=True)
++                   for requirement in Requirement]
++        self.assertEqual([r.outcome for r in results], [Outcome.PASS, Outcome.FAIL])
++        self.assertEqual(results[0].findings, results[1].findings)
++        self.assertEqual([(f.value, f.evidence_label) for f in results[0].findings],
++                         [("absent", None), ("dispute", "unverified"),
++                          ("no", "unverified"), ("yes", "unverified")])
++        self.assertTrue(all(r.disputed and r.evidence_label == "unverified" for r in results))
++
++    def test_malformed_grade_is_rejected_before_disabled_or_unknown_shortcuts(self):
++        for flag, applicable in itertools.product((0, 1, 1.0, "true", "unverified", [], {}),
++                                                  (False, None, True)):
++            with self.subTest(flag=flag, applicable=applicable):
++                with self.assertRaisesRegex(ValueError, "normalized bool or None"):
++                    evaluate(None, Evidence("synthetic:cohort", None, None),
++                             applicable=applicable, cohort_checked_only=flag)
++
++    def test_successor_does_not_change_membership_or_requested_completeness_semantics(self):
++        sets = (frozenset(), frozenset({"a"}), frozenset({"b"}), frozenset({"a", "b"}))
++        for requested, eligible, supported, exhaustive, unsupported, requirement, complete in itertools.product(
++                (None, *sets), (False, None, True), (None, *sets), (False, None, True),
++                sets, Requirement, (False, None, True)):
++            evidence = Evidence("synthetic:cohort", eligible, supported, exhaustive, unsupported)
++            expected = asdict(historical(requested, evidence, requirement, requested_complete=complete))
++            del expected["evidence_label"]
++            for flag in (False, None, True):
++                actual = asdict(evaluate(requested, evidence, requirement,
++                                        requested_complete=complete, cohort_checked_only=flag))
++                del actual["evidence_label"]
++                for finding in actual["findings"]:
++                    del finding["evidence_label"]
++                self.assertEqual(actual, expected)
++
++
++class EvidenceBindingTests(unittest.TestCase):
++    def setUp(self):
++        self.binding = json.loads(BINDING_RAW)
++        self.proposal = self.binding["x_t0_support_query"]
++        self.answers = json.loads(ANSWERS_RAW)
++        self.values = self.answers["x_t0_answer_states"]["answers"]
++
++    def fact(self, field, value=None, *, state="provided"):
++        self.values[answer_path(self.proposal, field)] = (
++            {"state": state, "value": value} if state == "provided" else {"state": state})
++
++    def record(self):
++        answers = encode(self.answers)
++        self.proposal["answer_states_sha256"] = digest(answers)
++        return SupportEvidenceQueryRecord(encode(self.binding), answers)
++
++    def result(self, **context):
++        record = self.record()
++        return record.evaluate(record.scope, **{
++            "enabled": True, "eligible_inputs": QUALIFIED, "cohort_checked_only": True, **context,
++        })["x_t0_support_result"]
++
++    def test_versioned_fixture_replays_with_explicit_current_caller_qualification(self):
++        WIRE.check_schema(SCHEMA)
++        WIRE.validate(json.loads(BINDING_RAW))
++        RESULT.validate(json.loads(RESULT_RAW))
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        actual = record.verify_result(RESULT_RAW, record.scope, enabled=True,
++                                      eligible_inputs=QUALIFIED, cohort_checked_only=True)
++        self.assertEqual(actual, json.loads(RESULT_RAW))
++        self.assertEqual(record.original_bytes, (BINDING_RAW, ANSWERS_RAW))
++        result = actual["x_t0_support_result"]
++        self.assertEqual(result["proposal_version"], "cd3-0.3")
++        self.assertEqual(result["query"]["version"], "0.3.0")
++        self.assertEqual(result["query"]["severity"], "error")
++        self.assertEqual(result["decision"]["evidence_label"], "unverified")
++        self.assertEqual([f["evidence_label"] for f in result["decision"]["findings"]],
++                         [None, "unverified", "unverified"])
++
++    def test_historical_profile_remains_explicit_and_replays_its_original_result(self):
++        old_binding = (FIXTURES / "support-membership-binding.json").read_bytes()
++        old_answers = (FIXTURES / "support-membership-answers.json").read_bytes()
++        old_result = (FIXTURES / "support-membership-result.json").read_bytes()
++        record = SupportQueryRecord(old_binding, old_answers)
++        self.assertEqual(record.verify_result(old_result, record.scope, enabled=True,
++                         eligible_inputs=QUALIFIED), json.loads(old_result))
++        self.assertEqual(record.evaluate(None, enabled=False)["x_t0_support_result"]
++                         ["decision"]["evidence_label"], "unverified")
++        for reader, binding, answers in ((SupportQueryRecord, BINDING_RAW, ANSWERS_RAW),
++                                         (SupportEvidenceQueryRecord, old_binding, old_answers)):
++            with self.assertRaisesRegex(ValueError, "invalid CD-3 query"):
++                reader(binding, answers)
++
++    def test_new_profile_preserves_all_input_and_scope_guards(self):
++        changed_definitions = {"finding", "decision", "result"}
++        self.assertEqual(SCHEMA.keys(), HISTORICAL_SCHEMA.keys())
++        for name in SCHEMA["$defs"]:
++            if name not in changed_definitions:
++                self.assertEqual(SCHEMA["$defs"][name], HISTORICAL_SCHEMA["$defs"][name])
++
++    def test_new_query_does_not_fall_back_to_historical_answer_paths(self):
++        self.values.clear()
++        self.values.update(json.loads((FIXTURES / "support-membership-answers.json")
++                           .read_bytes())["x_t0_answer_states"]["answers"])
++        result = self.result()
++        self.assertEqual(result["decision"]["reason"], "applicability_unknown")
++        self.assertIsNone(result["decision"]["evidence_label"])
++        self.assertTrue(all(value == {"state": "missing"} for value in result["inputs"].values()))
++
++    def test_omitted_or_false_grade_is_not_inferred_from_source_or_eligibility(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        for flag in (False, None):
++            result = self.result(cohort_checked_only=flag)
++            self.assertEqual(result["decision"]["outcome"], "pass")
++            self.assertIs(result["evaluation"]["cohort_checked_only"], flag)
++            self.assertIsNone(result["decision"]["evidence_label"])
++            self.assertTrue(all(f["evidence_label"] is None for f in result["decision"]["findings"]))
++        implicit = record.evaluate(record.scope, enabled=True, eligible_inputs=QUALIFIED)
++        self.assertIsNone(implicit["x_t0_support_result"]["decision"]["evidence_label"])
++
++    def test_skipped_unknown_scope_and_each_ineligible_input_are_unlabeled(self):
++        record = self.record()
++        cases = [(False, record.scope, QUALIFIED, "selection_not_enabled"),
++                 (None, record.scope, QUALIFIED, "selection_activation_unknown"),
++                 (True, None, QUALIFIED, "selection_scope_missing")]
++        mismatch = record.scope; mismatch["item"]["version"] += "-other"
++        cases.append((True, mismatch, QUALIFIED, "support_scope_mismatch"))
++        for field, flag in itertools.product(("applies_when", "requested", "cohort"), (False, None)):
++            cases.append((True, record.scope, {**QUALIFIED, field: flag},
++                          field + ("_evidence_unresolved" if flag is None else "_evidence_ineligible")))
++        for enabled, selected, flags, reason in cases:
++            with self.subTest(reason=reason):
++                result = record.evaluate(selected, enabled=enabled, eligible_inputs=flags,
++                                         cohort_checked_only=True)["x_t0_support_result"]
++                self.assertEqual(result["decision"]["reason"], reason)
++                self.assertIsNone(result["decision"]["evidence_label"])
++                self.assertEqual(result["decision"]["findings"], [])
++                self.assertEqual(len(result["inputs"]), 6)
++
++    def test_each_unresolved_required_operand_and_known_inapplicability_have_no_label(self):
++        for field, state in itertools.product(("applies_when", "requested", "unsupported"), STATES):
++            with self.subTest(field=field, state=state):
++                self.setUp(); self.fact(field, state=state)
++                result = self.result()
++                self.assertEqual(result["decision"]["outcome"], "unknown")
++                self.assertEqual(result["inputs"][field]["state"], state)
++                self.assertIsNone(result["decision"]["evidence_label"])
++                self.assertEqual(result["decision"]["findings"], [])
++        self.setUp(); self.fact("applies_when", False)
++        result = self.result()
++        self.assertEqual(result["decision"]["outcome"], "skipped")
++        self.assertIsNone(result["decision"]["evidence_label"])
++
++    def test_empty_missing_unmarked_and_disputed_cohorts_have_no_aggregate_grade(self):
++        self.fact("requested", [])
++        self.assertIsNone(self.result()["decision"]["evidence_label"])
++        for state in ("provided", *STATES):
++            with self.subTest(state=state):
++                self.setUp(); self.fact("requested", ["a"]); self.fact("unsupported", [])
++                self.fact("supported", [], state=state)
++                result = self.result()
++                self.assertEqual(result["decision"]["outcome"], "unknown")
++                self.assertIsNone(result["decision"]["evidence_label"])
++                self.assertIsNone(result["decision"]["findings"][0]["evidence_label"])
++        self.setUp(); self.fact("requested", ["gguf"])
++        result = self.result()
++        self.assertIsNone(result["decision"]["evidence_label"])
++        self.assertEqual(result["decision"]["findings"][0]["evidence_label"], "unverified")
++        self.assertTrue(result["decision"]["disputed"])
++
++    def test_requested_completeness_does_not_grade_an_unknown_aggregate(self):
++        for requirement, state, flag in itertools.product(("any", "all"), STATES, (False, None, True)):
++            with self.subTest(requirement=requirement, state=state, flag=flag):
++                self.setUp(); self.proposal["query"]["requirement"] = requirement
++                self.fact("requested", ["a"])
++                self.fact("supported", ["a"] if requirement == "all" else [])
++                self.fact("unsupported", ["a"] if requirement == "any" else [])
++                self.fact("requested_complete", state=state)
++                result = self.result(eligible_inputs={**QUALIFIED, "requested_complete": flag})
++                self.assertEqual(result["decision"]["reason"], "requested_completeness_unknown")
++                self.assertIsNone(result["decision"]["evidence_label"])
++                self.assertEqual(result["decision"]["findings"][0]["evidence_label"], "unverified")
++
++    def test_caller_grade_must_be_an_exact_boolean_or_null_even_when_disabled(self):
++        record = self.record()
++        for flag in (0, 1, 1.0, "true", "unverified", [], {}):
++            with self.subTest(flag=flag):
++                with self.assertRaisesRegex(ValueError, "normalized bool or None"):
++                    record.evaluate(None, enabled=False, cohort_checked_only=flag)
++                with self.assertRaisesRegex(ValueError, "normalized bool or None"):
++                    record.verify_result(RESULT_RAW, record.scope, enabled=True,
++                                         eligible_inputs=QUALIFIED, cohort_checked_only=flag)
++
++    def test_malformed_provided_facts_still_reject_before_any_evaluation(self):
++        for field, value in (("requested_complete", 1), ("exhaustive", "true"),
++                             ("requested", "gguf"), ("supported", ["a", "a"]),
++                             ("unsupported", [None])):
++            with self.subTest(field=field):
++                self.setUp(); self.fact("applies_when", False); self.fact(field, value)
++                with self.assertRaisesRegex(ValueError, "invalid provided value"):
++                    self.record()
++
++    def test_recorded_qualification_cannot_supply_the_callers_missing_grade(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        for flag in (False, None):
++            with self.assertRaisesRegex(ValueError, "does not match retained inputs"):
++                record.verify_result(RESULT_RAW, record.scope, enabled=True,
++                                     eligible_inputs=QUALIFIED, cohort_checked_only=flag)
++        with self.assertRaisesRegex(ValueError, "does not match retained inputs"):
++            record.verify_result(RESULT_RAW, record.scope, enabled=True, eligible_inputs=QUALIFIED)
++        # Caller context remains bound even when neither invocation earns a label.
++        ungraded = record.evaluate(None, enabled=False, cohort_checked_only=True)
++        with self.assertRaisesRegex(ValueError, "does not match retained inputs"):
++            record.verify_result(encode(ungraded), None, enabled=False, cohort_checked_only=None)
++
++    def test_schema_valid_grade_and_identity_forgeries_fail_recomputation(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        mutations = (
++            lambda r: r["evaluation"].update(cohort_checked_only=None),
++            lambda r: r["evaluation"].update(cohort_checked_only=False),
++            lambda r: r["decision"].update(evidence_label=None),
++            lambda r: r["decision"]["findings"][0].update(evidence_label="unverified"),
++            lambda r: r["decision"]["findings"][1].update(evidence_label=None),
++            lambda r: r["decision"]["findings"][2].update(evidence_label=None),
++            lambda r: r["evaluation"]["eligible_inputs"].update(cohort=False),
++            lambda r: r["inputs"]["supported"].update(source="verified"),
++            lambda r: r.update(binding_sha256="0" * 64),
++            lambda r: r["scope"]["item"].update(version="other"),
++        )
++        for mutate in mutations:
++            result = json.loads(RESULT_RAW); mutate(result["x_t0_support_result"])
++            with self.subTest(result=result):
++                self.assertTrue(RESULT.is_valid(result))
++                with self.assertRaisesRegex(ValueError, "does not match retained inputs"):
++                    record.verify_result(encode(result), record.scope, enabled=True,
++                                         eligible_inputs=QUALIFIED, cohort_checked_only=True)
++
++    def test_closed_wire_rejects_missing_labels_and_invented_grades(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        mutations = (
++            lambda r: r["evaluation"].pop("cohort_checked_only"),
++            lambda r: r["evaluation"].update(cohort_checked_only=1),
++            lambda r: r["decision"].pop("evidence_label"),
++            lambda r: r["decision"]["findings"][0].pop("evidence_label"),
++            lambda r: r["decision"].update(evidence_label="verified"),
++            lambda r: r["decision"]["findings"][0].update(evidence_label="estimated"),
++            lambda r: r["decision"]["findings"][0].update(evidence_label=False),
++            lambda r: r.update(proposal_version="cd3-0.2"),
++            lambda r: r["evaluation"].update(verified=True),
++        )
++        for mutate in mutations:
++            result = json.loads(RESULT_RAW); mutate(result["x_t0_support_result"])
++            with self.subTest(result=result):
++                self.assertFalse(RESULT.is_valid(result))
++                with self.assertRaisesRegex(ValueError, "invalid CD-3 result"):
++                    record.verify_result(encode(result), record.scope, enabled=True,
++                                         eligible_inputs=QUALIFIED, cohort_checked_only=True)
++
++    def test_original_bytes_are_bound_but_result_whitespace_is_not(self):
++        with self.assertRaisesRegex(ValueError, "answer bytes do not match"):
++            SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW + b"\n")
++        record = SupportEvidenceQueryRecord(BINDING_RAW + b"\n", ANSWERS_RAW)
++        with self.assertRaisesRegex(ValueError, "does not match retained inputs"):
++            record.verify_result(RESULT_RAW, record.scope, enabled=True,
++                                 eligible_inputs=QUALIFIED, cohort_checked_only=True)
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        reformatted = json.dumps(json.loads(RESULT_RAW), sort_keys=True).encode()
++        self.assertEqual(record.verify_result(reformatted, record.scope, enabled=True,
++                         eligible_inputs=QUALIFIED, cohort_checked_only=True), json.loads(RESULT_RAW))
++
++    def test_duplicate_keys_nonfinite_and_invalid_unicode_still_reject(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        for raw in (b'{"x":1,"x":1}', b'{"x":NaN}', b'{"x":1e999}', b'{"x":"\\ud800"}', b'\xff'):
++            with self.subTest(raw=raw):
++                with self.assertRaises(ValueError): SupportEvidenceQueryRecord(raw, ANSWERS_RAW)
++                with self.assertRaises(ValueError):
++                    record.verify_result(raw, record.scope, enabled=True,
++                                         eligible_inputs=QUALIFIED, cohort_checked_only=True)
++
++    def test_returned_grade_context_and_findings_are_detached(self):
++        record = SupportEvidenceQueryRecord(BINDING_RAW, ANSWERS_RAW)
++        actual = record.evaluate(record.scope, enabled=True, eligible_inputs=QUALIFIED,
++                                 cohort_checked_only=True)
++        edited = actual["x_t0_support_result"]
++        edited["evaluation"]["cohort_checked_only"] = False
++        edited["evaluation"]["eligible_inputs"]["cohort"] = False
++        edited["decision"]["findings"][2]["evidence_label"] = None
++        edited["inputs"]["supported"]["value"].clear()
++        self.assertEqual(record.evaluate(record.scope, enabled=True, eligible_inputs=QUALIFIED,
++                         cohort_checked_only=True), json.loads(RESULT_RAW))
++
++
++if __name__ == "__main__":
++    unittest.main()
