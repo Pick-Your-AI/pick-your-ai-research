@@ -20,9 +20,10 @@ Braintrust is a commercial evaluation and logging platform for LLM applications:
 ## Capabilities
 | capability | detail | evidence | source |
 |---|---|---|---|
-| Hybrid deployment | Control plane hosted by Braintrust; data plane (API) in your own AWS/GCP/Azure environment (Terraform module on AWS, Kubernetes containers on GCP/Azure). Docs say data need not be exposed to Braintrust. Self-hosting is Enterprise-only | VERIFIED (via docs search results; deployment page not read in full) | https://www.braintrust.dev/docs/admin/deployment.md ; https://braintrust.dev/blog/hybrid-deployment, 2026-12-08 |
-| OpenTelemetry | `BraintrustSpanProcessor` (Python, `braintrust.otel`); from SDK v1.0 OTel code lives in the separate `@braintrust/otel` npm package. Support for the OTel GenAI semantic conventions or OpenInference: unknown | VERIFIED (via docs search results) | https://www.braintrust.dev/docs/integrations/sdk-integrations/opentelemetry.md, 2026-12-08 |
-| MCP server | Braintrust-hosted MCP server lets AI coding tools read and write Braintrust data (official). Separately, Loop (Braintrust's in-app AI assistant) can call external MCP servers; that is public preview and cloud-only, not on self-hosted | VERIFIED (via docs search results) | https://braintrust.dev/docs/integrations/developer-tools/mcp ; https://www.braintrust.dev/docs/loop/mcp.md, 2026-12-08 |
+| Hybrid deployment | Braintrust separates the control plane (UI, auth, org metadata, platform management) from the data plane. Deployment options are SaaS (Starter, Pro, Enterprise) and BYOC, which requires an Enterprise plan | VERIFIED | https://docs.braintrust.dev/admin/deployment.md, 2026-12-14 |
+| Hybrid deployment: cloud and tooling details | Data plane on AWS via a Terraform module, Kubernetes containers on GCP/Azure; data need not be exposed to Braintrust | UNVERIFIED (not on the current deployment page; the cited blog URL now redirects to a different post) | https://braintrust.dev/blog/hybrid-deployment, checked 2026-12-14 |
+| OpenTelemetry | `BraintrustSpanProcessor` and `BraintrustExporter` (Python); for TypeScript, `braintrustOtlpConfig()` from the `@braintrust/otel` package supplies the endpoint and headers for your own OTLP exporter. Whether the package split dates from SDK v1.0: unknown. Support for the OTel GenAI semantic conventions or OpenInference: unknown | VERIFIED | https://docs.braintrust.dev/integrations/sdk-integrations/opentelemetry/send-traces-and-logs.md, 2026-12-14 |
+| MCP server | Braintrust hosts an official MCP server at your API URL plus `/mcp`, letting AI coding tools query traces, author scorers and run evaluations. Separately, Loop (Braintrust's in-app assistant) can connect external remote MCP servers (Streamable HTTP plus OAuth). Preview status and self-hosted availability for Loop MCP: unknown | VERIFIED | https://docs.braintrust.dev/integrations/developer-tools/mcp ; https://docs.braintrust.dev/loop/mcp.md, 2026-12-14 |
 | autoevals | OSS library of LLM-as-judge, heuristic (Levenshtein) and statistical (BLEU) scorers; Python (`pip install autoevals`) and TypeScript; MIT, copyright BrainTrust Data; defaults to OpenAI via `OPENAI_API_KEY` | VERIFIED | https://github.com/braintrustdata/autoevals (README, LICENSE), 2026-12-08 |
 | Licence of platform | Proprietary SaaS; no open-source server found. Licence of the `braintrust` SDK: not checked, unknown | UNVERIFIED | https://github.com/braintrustdata, 2026-12-08 |
 | Pricing | Pricing page shows a $0/month plan and a $249/month plan, with usage rates (per GB data and per 1k scores appear in the HTML) and an Enterprise tier by contact; exact free-tier limits were not extracted: unknown | VERIFIED (partial; HTML parsed, not rendered) | https://www.braintrust.dev/pricing, 2026-12-08 |
@@ -30,7 +31,7 @@ Braintrust is a commercial evaluation and logging platform for LLM applications:
 
 ## Limits and gotchas
 - Hybrid/self-hosting needs the Enterprise plan.
-- Loop's external MCP connections are cloud-only and in public preview (can change before GA).
+- Loop can connect external remote MCP servers; whether that is in preview or limited to the cloud was not confirmed on 2026-12-14 (see the MCP row).
 - Free-tier quotas and Pro included usage were not extracted; check the pricing page before sizing.
 - No open-source server edition: if you need a fully open server, see [Langfuse](langfuse.md).
 - Ownership: no 2026 acquisition found in sources read; not specifically checked.

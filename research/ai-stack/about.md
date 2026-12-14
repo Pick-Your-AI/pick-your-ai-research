@@ -11,6 +11,11 @@ sets and silicon. The stack is cut into 17 layers (L0-L16). Every product has on
 (plus `also_layers` where it ships a distinct component elsewhere) and carries the same flavor tags. The layer
 list, the placement rules and the change log are summarised on the [hub page](README.md).
 
+## Licence
+Content © 2026 3x3xX3N0N, released under the **0BSD** licence (BSD Zero Clause): anyone may use, copy, modify and distribute it, with or without fee, without attribution. Full text: [LICENSE](LICENSE). The same statement is published at https://wiki.verdantbloom.bar/ai-stack/about.html#licence (text: https://wiki.verdantbloom.bar/ai-stack/LICENSE.txt).
+
+The pages are original writing that cites facts with source links. Product names, API identifiers, version strings and quoted passages belong to their owners and are not covered by this grant. Quoted passages of 25 words or more are listed in [INHERITED_QUOTES.md](INHERITED_QUOTES.md).
+
 ## Rules the pages follow
 - **Same-layer comparison only.** A vector database is never compared with a sandbox, an SDK never with a
   platform. Compare pages and the tables on layer pages hold one layer (or one sub-kind) each.

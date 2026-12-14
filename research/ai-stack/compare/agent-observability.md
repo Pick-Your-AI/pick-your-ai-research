@@ -14,10 +14,10 @@ OpenInference attribute set. Facts are sourced on the linked pages (accessed 202
 | | [LangSmith](../products/langsmith.md) | [Langfuse](../products/langfuse.md) | [Arize Phoenix](../products/arize-phoenix.md) | [Braintrust](../products/braintrust.md) |
 |---|---|---|---|---|
 | Vendor (Dec 2026) | LangChain Inc | ClickHouse (acquired Langfuse, announced 2026-01-16) | Arize AI | Braintrust Data |
-| operated_by | hybrid: SaaS (US/EU); self-host is an Enterprise add-on | hybrid: Langfuse Cloud + self-hosted OSS | hybrid: self-hosted OSS Phoenix; commercial Arize AX is the hosted product | hybrid: control plane hosted by Braintrust, data plane can run in your AWS/GCP/Azure (Enterprise) |
+| operated_by | hybrid: SaaS (US/EU); self-host is an Enterprise add-on | hybrid: Langfuse Cloud + self-hosted OSS | hybrid: self-hosted OSS Phoenix; commercial Arize AX is the hosted product | hybrid: control plane hosted by Braintrust, data plane can run in your own cloud via BYOC (Enterprise) |
 | Licence | platform proprietary; SDK MIT | MIT outside `ee/` directories; `ee/` under its own licence (open core) | Elastic License 2.0 (source-available, not OSI): no offering it as a managed service | platform proprietary; SDK licence unknown |
 | OpenTelemetry ingest | OTLP at `<api>/otel` | OTLP at `/api/public/otel` (HTTP JSON/protobuf, no gRPC); maps GenAI attributes, "aims to be compliant" | OpenInference natively; converts OTel `gen_ai.*` to OpenInference since 15.10.0 (2026-05) | `BraintrustSpanProcessor` / `@braintrust/otel`; GenAI-convention support unknown |
-| MCP | hosted Remote MCP (standalone server deprecated) | official MCP server (Streamable HTTP, project API keys) | remote MCP built into Phoenix at `/mcp` | Braintrust-hosted MCP server; Loop assistant can call MCP servers (cloud only, preview) |
+| MCP | hosted Remote MCP (standalone server deprecated) | official MCP server (Streamable HTTP, project API keys) | remote MCP built into Phoenix at `/mcp` | Braintrust-hosted MCP server; Loop assistant can connect external MCP servers (preview/cloud-only status unconfirmed) |
 | Free tier | Developer plan $0 per seat; Plus $39/seat/month incl. 10K traces | Cloud Hobby: 50k units/month, 30 days data, 2 users | OSS self-host has no service quota; AX pricing unknown | $0 plan exists; limits unknown |
 | Tied to a framework? | No (any OTel source), but deepest with LangChain/LangGraph | No | No | No |
 
