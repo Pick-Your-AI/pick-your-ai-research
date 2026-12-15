@@ -206,6 +206,21 @@ def price_instant(value):
     return seconds, (fraction or '').rstrip('0')
 
 
+TIMESTAMP_PROFILE = ('needs an ASCII timestamp with year 0001-9999, seconds 00-59, '
+                     'and Z or a numeric offset')
+
+
+def timestamp_errors(ident, fields):
+    """Check frozen-v1 date-time fields; the pinned jsonschema has no date-time checker."""
+    errors = []
+    for field, value in fields:
+        try:
+            price_instant(value)
+        except (TypeError, ValueError):
+            errors.append(f'{ident}: {field} {TIMESTAMP_PROFILE}')
+    return errors
+
+
 def intake_errors(catalog, pricebooks):
     errors = []
     items = {}
@@ -224,6 +239,9 @@ def intake_errors(catalog, pricebooks):
             errors.append(f'{ident}: reserved synthetic fixture ID')
         if any(not public_source(p.get('source_uri')) for p in item['provenance']):
             errors.append(f'{ident}: each provenance entry needs a real public source URL')
+        errors.extend(timestamp_errors(ident, [('updated_at', item['updated_at'])] + [
+            (f'provenance/{index}/checked_at', p['checked_at'])
+            for index, p in enumerate(item['provenance'])]))
     for ident, item in items.items():
         for (kind, field), expected_kind in REFERENCES.items():
             if item['kind'] != kind or field not in item['spec']:
@@ -242,6 +260,7 @@ def intake_errors(catalog, pricebooks):
         if key in books:
             errors.append(f'{key}: duplicate pricebook revision')
         books.add(key)
+        errors.extend(timestamp_errors(book['id'], [('captured_at', book['captured_at'])]))
         rate_ids = set()
         for rate in book['rates']:
             ident = rate['id']
@@ -255,15 +274,15 @@ def intake_errors(catalog, pricebooks):
                 errors.append(f'{ident}: catalog ID/version does not resolve')
             if not public_source(rate['provenance'].get('source_uri')):
                 errors.append(f'{ident}: rate needs a real public source URL')
+            errors.extend(timestamp_errors(
+                ident, [('provenance/checked_at', rate['provenance']['checked_at'])]))
             instants = {}
             for field in ('valid_from', 'valid_until'):
                 if field in rate:
                     try:
                         instants[field] = price_instant(rate[field])
                     except ValueError:
-                        errors.append(f'{ident}: {field} needs an ASCII timestamp with year '
-                                      '0001-9999, seconds 00-59, and Z or a numeric offset '
-                                      'for intake ordering')
+                        errors.append(f'{ident}: {field} {TIMESTAMP_PROFILE} for intake ordering')
             if ('valid_from' in instants and 'valid_until' in instants
                     and instants['valid_until'] <= instants['valid_from']):
                 errors.append(f'{ident}: valid_until must follow valid_from')
