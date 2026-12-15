@@ -30,6 +30,7 @@ HREF = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 LINE_ANCHOR = re.compile(r"^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
+HTML_ANCHOR = re.compile(r"""<a\s+(?:name|id)=["']([^"']+)["']""")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?: |$)")
 
@@ -68,15 +69,13 @@ def anchors(path: Path) -> set[str]:
     seen: dict[str, int] = {}
     for _, line in unfenced_lines(path.read_text(encoding="utf-8")):
         m = HEADING.match(line)
-        if not m:
-            continue
-        base = slug(m.group(2))
-        n = seen.get(base, 0)
-        seen[base] = n + 1
-        found.add(base if n == 0 else f"{base}-{n}")
-    for m in re.finditer(r"""<a\s+(?:name|id)=["']([^"']+)["']""",
-                         path.read_text(encoding="utf-8")):
-        found.add(m.group(1))
+        if m:
+            base = slug(m.group(2))
+            n = seen.get(base, 0)
+            seen[base] = n + 1
+            found.add(base if n == 0 else f"{base}-{n}")
+        for am in HTML_ANCHOR.finditer(line):
+            found.add(am.group(1))
     return found
 
 

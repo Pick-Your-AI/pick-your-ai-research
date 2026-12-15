@@ -128,6 +128,25 @@ class CheckDocsTests(unittest.TestCase):
         })
         self.assertEqual(errors, ["README.md:2: missing link target: missing.md"])
 
+    def test_html_anchors_inside_code_fences_are_ignored_while_outside_anchors_work(self):
+        errors = self.run_check({
+            "README.md": ("[fenced-id](g.md#fenced-id) [fenced-name](g.md#fenced-name) "
+                          "[real-id](g.md#real-id) [real-name](g.md#real-name)\n"),
+            "g.md": ("```\n<a id=\"fenced-id\"></a>\n<a name=\"fenced-name\"></a>\n```\n"
+                     "<a id=\"real-id\"></a>\n<a name=\"real-name\"></a>\n"),
+        })
+        self.assertEqual(errors, [
+            "README.md:1: missing heading anchor: g.md#fenced-id",
+            "README.md:1: missing heading anchor: g.md#fenced-name",
+        ])
+
+        ok_errors = self.run_check({
+            "README.md": "[real-id](g.md#real-id) [real-name](g.md#real-name)\n",
+            "g.md": ("```\n<a id=\"fenced-id\"></a>\n```\n"
+                     "<a id=\"real-id\"></a>\n<a name=\"real-name\"></a>\n"),
+        })
+        self.assertEqual(ok_errors, [])
+
     def test_link_outside_repository_fails(self):
         errors = self.run_check({"README.md": "[up](../outside.md)\n"})
         self.assertEqual(errors, ["README.md:1: link leaves the repository: ../outside.md"])
