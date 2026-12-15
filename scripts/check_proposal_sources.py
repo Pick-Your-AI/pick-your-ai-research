@@ -6,12 +6,14 @@ It does not verify any claim. It only tells a reviewer which cited pages still a
 which moved, and which need a manual look, so the review can start with the problems.
 
 Usage:
-    python scripts/check_proposal_sources.py --offline --markdown OUT.md
-    python scripts/check_proposal_sources.py --json OUT.json --markdown OUT.md
+    python scripts/check_proposal_sources.py [--offline] --markdown OUT.md
+    python scripts/check_proposal_sources.py --live --json OUT.json --markdown OUT.md
 
---offline lists the sources without network access. Without it, each unique URL gets one
-HEAD request (GET when HEAD is refused), with redirects followed. The script always exits 0
-when it could read the proposals: network results change from run to run, so it is not a gate.
+Default mode is --offline (no network requests). Pass --live to send HEAD/GET
+requests to validated public HTTP(S) destinations (GET when HEAD is refused),
+enforcing the public-only egress boundary on every connection and redirect hop.
+The script always exits 0 when it could read the proposals: network results
+change from run to run, so it is not a gate.
 """
 from __future__ import annotations
 
@@ -19,10 +21,12 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import http.client
 from ipaddress import ip_address
 import json
 from pathlib import Path
 import re
+import socket
 import sys
 import urllib.error
 import urllib.parse
@@ -132,6 +136,43 @@ def _encode_host(host: str) -> str:
     return host.encode('idna').decode('ascii').rstrip('.').lower()
 
 
+def _validate_public_ip(raw_ip: str) -> None:
+    if not isinstance(raw_ip, str) or not raw_ip or '%' in raw_ip:
+        raise ValueError('non-public or scoped destination IP address refused')
+    address = ip_address(raw_ip)
+    address = getattr(address, 'ipv4_mapped', None) or address
+    if not address.is_global or (
+            address.is_multicast or address.is_reserved or address.is_private
+            or address.is_loopback or address.is_link_local or address.is_unspecified
+            or getattr(address, 'is_site_local', False)):
+        raise ValueError('non-public destination IP address refused')
+
+
+def _validate_public_host(host: str, *, bracketed: bool = False) -> str:
+    if not host or '%' in host or '\\' in host:
+        raise ValueError('destination must be an uncredentialed public http/https URL')
+    if bracketed:
+        address = ip_address(host)
+        if address.version != 6:
+            raise ValueError('bracketed destination host must be IPv6')
+        _validate_public_ip(host)
+        return host
+    try:
+        ip_address(host)
+    except ValueError:
+        pass
+    else:
+        _validate_public_ip(host)
+        return host
+    ascii_host = _encode_host(host)
+    if (not ascii_host or ascii_host in _RESERVED_HOSTS
+            or any(ascii_host.endswith(suffix) for suffix in _RESERVED_SUFFIXES)):
+        raise ValueError('reserved or internal destination host refused')
+    if _OBFUSCATED_IP.fullmatch(ascii_host) is not None or '.' not in ascii_host:
+        raise ValueError('single-label or non-canonical IP host refused')
+    return ascii_host
+
+
 def validate_public_destination(url: str) -> str:
     """Reject non-HTTP(S), credentialed, reserved, or non-public network URLs."""
     if not isinstance(url, str) or not url or any(
@@ -142,30 +183,73 @@ def validate_public_destination(url: str) -> str:
     host = parts.hostname or ''
     if (parts.scheme not in {'http', 'https'} or not host
             or parts.username is not None or parts.password is not None
-            or '@' in parts.netloc or '%' in host or '\\' in host):
+            or '@' in parts.netloc):
         raise ValueError('destination must be an uncredentialed public http/https URL')
-    if parts.netloc.startswith('['):
-        address = ip_address(host)
-        if address.version != 6:
-            raise ValueError('bracketed destination host must be IPv6')
-    else:
-        ascii_host = _encode_host(host)
-        if (not ascii_host or ascii_host in _RESERVED_HOSTS
-                or any(ascii_host.endswith(suffix) for suffix in _RESERVED_SUFFIXES)):
-            raise ValueError('reserved or internal destination host refused')
-        try:
-            address = ip_address(ascii_host)
-        except ValueError:
-            if _OBFUSCATED_IP.fullmatch(ascii_host) is not None or '.' not in ascii_host:
-                raise ValueError('single-label or non-canonical IP host refused') from None
-            return url
-    address = getattr(address, 'ipv4_mapped', None) or address
-    if not address.is_global or (
-            address.is_multicast or address.is_reserved or address.is_private
-            or address.is_loopback or address.is_link_local or address.is_unspecified
-            or getattr(address, 'is_site_local', False)):
-        raise ValueError('non-public destination IP address refused')
+    _validate_public_host(host, bracketed=parts.netloc.startswith('['))
     return url
+
+
+def _resolve_public_addresses(host: str, port: int) -> list[tuple[int, int, int, tuple]]:
+    ascii_host = _validate_public_host(host)
+    infos = socket.getaddrinfo(ascii_host, port, 0, socket.SOCK_STREAM)
+    if not infos:
+        raise ValueError('destination host did not resolve')
+    validated: list[tuple[int, int, int, tuple]] = []
+    for family, socktype, proto, _canonname, sockaddr in infos:
+        _validate_public_ip(sockaddr[0])
+        validated.append((family, socktype, proto, sockaddr))
+    return validated
+
+
+def _connect_public(host: str, port: int, timeout: float | None, source_address) -> socket.socket:
+    addresses = _resolve_public_addresses(host, port)
+    last_error: OSError | None = None
+    for family, socktype, proto, sockaddr in addresses:
+        sock = socket.socket(family, socktype, proto)
+        try:
+            if timeout is not None and timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address is not None:
+                sock.bind(source_address)
+            sock.connect(sockaddr)
+            return sock
+        except OSError as exc:
+            sock.close()
+            last_error = exc
+    if last_error is not None:
+        raise last_error
+    raise ValueError('destination host did not resolve')
+
+
+class _PublicHTTPConnection(http.client.HTTPConnection):
+    def connect(self) -> None:
+        if getattr(self, '_tunnel_host', None):
+            raise ValueError('HTTP proxy tunneling is not allowed')
+        self.sock = _connect_public(self.host, self.port, self.timeout, self.source_address)
+
+
+class _PublicHTTPSConnection(http.client.HTTPSConnection):
+    def connect(self) -> None:
+        if getattr(self, '_tunnel_host', None):
+            raise ValueError('HTTPS proxy tunneling is not allowed')
+        sock = _connect_public(self.host, self.port, self.timeout, self.source_address)
+        try:
+            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+        except Exception:
+            sock.close()
+            raise
+
+
+class _PublicHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        validate_public_destination(req.full_url)
+        return self.do_open(_PublicHTTPConnection, req)
+
+
+class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        validate_public_destination(req.full_url)
+        return self.do_open(_PublicHTTPSConnection, req, context=self._context)
 
 
 class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -180,7 +264,12 @@ def http_check(url: str, timeout: float = 20.0) -> Check:
         validate_public_destination(url)
     except ValueError as exc:
         return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {exc}')
-    opener = urllib.request.build_opener(_PublicRedirectHandler())
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        _PublicHTTPHandler(),
+        _PublicHTTPSHandler(),
+        _PublicRedirectHandler(),
+    )
     for method in ('HEAD', 'GET'):
         request = urllib.request.Request(url, method=method, headers={'User-Agent': USER_AGENT})
         try:
@@ -188,14 +277,16 @@ def http_check(url: str, timeout: float = 20.0) -> Check:
                 status, final = response.status, response.geturl()
                 return Check(url, classify(url, status, final), status, final)
         except urllib.error.HTTPError as exc:
+            code, final_url, reason = exc.code, exc.geturl(), exc.reason
+            exc.close()
             # 3xx HTTPError from OpenerDirector means redirection was refused or bounded.
-            if 300 <= exc.code < 400:
-                return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {exc.reason}')
+            if 300 <= code < 400:
+                return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {reason}')
             # Some servers refuse HEAD but answer GET; retry those once with GET.
-            if method == 'HEAD' and exc.code in (400, 403, 405, 429, 501):
+            if method == 'HEAD' and code in (400, 403, 405, 429, 501):
                 last_error = exc
                 continue
-            return Check(url, classify(url, exc.code, exc.geturl()), exc.code, exc.geturl())
+            return Check(url, classify(url, code, final_url), code, final_url)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             reason = getattr(exc, 'reason', exc)
             return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {reason}')
@@ -292,20 +383,23 @@ def to_markdown(records, checks, run_at: str, offline: bool) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--offline', action='store_true', help='list sources without requests')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--offline', action='store_true', help='list sources without requests (default)')
+    mode.add_argument('--live', action='store_true', help='send HEAD/GET requests to validated public URLs')
     parser.add_argument('--json', type=Path, help='write the full result as JSON')
     parser.add_argument('--markdown', type=Path, help='write the review worksheet as Markdown')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--root', type=Path, default=ROOT)
     args = parser.parse_args(argv)
 
+    offline = not args.live
     records = collect(args.root)
-    checks = check_all(records, None if args.offline else http_check, args.workers)
+    checks = check_all(records, None if offline else http_check, args.workers)
     run_at = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     if args.json:
         args.json.write_text(json.dumps(to_json(records, checks, run_at), indent=2) + '\n',
                              encoding='utf-8')
-    markdown = to_markdown(records, checks, run_at, args.offline)
+    markdown = to_markdown(records, checks, run_at, offline)
     if args.markdown:
         args.markdown.write_text(markdown, encoding='utf-8')
     if not args.json and not args.markdown:

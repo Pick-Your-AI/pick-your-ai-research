@@ -3,6 +3,8 @@ import http.client
 import io
 import json
 from pathlib import Path
+import socket
+import ssl
 import sys
 import tempfile
 import unittest
@@ -84,24 +86,43 @@ class CheckProposalSources(unittest.TestCase):
         self.assertLess(worksheet.index('cat.example.a'), worksheet.index('cat.example.b'))
         self.assertIn('| `cat.example.a` | model | 2 | 2026-10-16 | `not_found` |', worksheet)
 
-    def test_main_offline_against_repository(self):
+    def test_main_defaults_to_offline_against_repository(self):
         with tempfile.TemporaryDirectory() as out:
-            path = Path(out) / 'report.md'
-            self.assertEqual(cps.main(['--offline', '--markdown', str(path)]), 0)
-            self.assertIn('offline mode', path.read_text(encoding='utf-8'))
+            default_path = Path(out) / 'default.md'
+            explicit_path = Path(out) / 'offline.md'
+            with mock.patch.object(cps, 'http_check', side_effect=AssertionError('unexpected live check')):
+                self.assertEqual(cps.main(['--markdown', str(default_path)]), 0)
+                self.assertEqual(cps.main(['--offline', '--markdown', str(explicit_path)]), 0)
+            self.assertIn('offline mode', default_path.read_text(encoding='utf-8'))
+            self.assertIn('offline mode', explicit_path.read_text(encoding='utf-8'))
 
-    def test_http_check_refuses_disallowed_destinations_before_request(self):
+    def test_main_live_opt_in_and_mutually_exclusive_flags(self):
+        with self.assertRaises(SystemExit):
+            cps.main(['--offline', '--live'])
         seen = []
 
-        class StubHandler(urllib.request.HTTPSHandler, urllib.request.HTTPHandler):
-            def http_open(self, req):
-                seen.append(req.full_url)
-                raise AssertionError(f'unexpected HTTP open: {req.full_url}')
+        def fake_live(url):
+            seen.append(url)
+            return cps.Check(url, 'ok', 200, url)
 
-            def https_open(self, req):
-                seen.append(req.full_url)
-                raise AssertionError(f'unexpected HTTPS open: {req.full_url}')
+        with tempfile.TemporaryDirectory() as out:
+            out_md = Path(out) / 'live.md'
+            with mock.patch.object(cps, 'http_check', side_effect=fake_live):
+                self.assertEqual(cps.main(['--live', '--root', str(self.root), '--markdown', str(out_md)]), 0)
+            self.assertNotIn('offline mode', out_md.read_text(encoding='utf-8'))
+        self.assertEqual(seen, ['https://example.com/a', 'https://example.com/gone'])
 
+    def test_http_check_ignores_proxy_environment(self):
+        with mock.patch.dict('os.environ', {'HTTP_PROXY': 'http://127.0.0.1:9999', 'HTTPS_PROXY': 'http://127.0.0.1:9999'}), \
+                mock.patch('socket.getaddrinfo', return_value=[
+                    (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', 443)),
+                ]), \
+                mock.patch('socket.socket', side_effect=AssertionError('unexpected socket connect')):
+            check = cps.http_check('https://docs.python.org/3/')
+        self.assertEqual(check.result, 'unreachable')
+        self.assertIsNone(check.status)
+
+    def test_http_check_refuses_disallowed_destinations_before_dns_or_socket(self):
         disallowed = (
             'http://127.0.0.1/admin',
             'http://169.254.169.254/latest/meta-data/',
@@ -117,138 +138,161 @@ class CheckProposalSources(unittest.TestCase):
             'file:///etc/passwd',
             'ftp://mirror.debian.org/pub',
         )
-        with mock.patch('urllib.request.HTTPHandler', StubHandler), \
-                mock.patch('urllib.request.HTTPSHandler', StubHandler):
+        with mock.patch('socket.getaddrinfo', side_effect=AssertionError('unexpected DNS lookup')), \
+                mock.patch('socket.socket', side_effect=AssertionError('unexpected socket open')):
             for url in disallowed:
                 with self.subTest(url=url):
                     check = cps.http_check(url)
                     self.assertEqual(check.result, 'unreachable')
                     self.assertIsNone(check.status)
-        self.assertEqual(seen, [])
 
-    def test_http_check_refuses_redirect_to_disallowed_destination(self):
-        seen = []
+    def test_http_check_refuses_dns_resolved_non_public_ips_before_connect(self):
+        bad_ips = (
+            [('127.0.0.1', 443)],
+            [('10.0.0.1', 443)],
+            [('169.254.169.254', 443)],
+            [('100.64.0.1', 443)],
+            [('::1', 443)],
+            [('::ffff:127.0.0.1', 443)],
+            [('93.184.216.34', 443), ('127.0.0.1', 443)],
+        )
+        for resolved in bad_ips:
+            with self.subTest(resolved=resolved):
+                infos = [
+                    (socket.AF_INET6 if ':' in ip else socket.AF_INET, socket.SOCK_STREAM, 6, '', (ip, port))
+                    for ip, port in resolved
+                ]
+                with mock.patch('socket.getaddrinfo', return_value=infos), \
+                        mock.patch('socket.socket', side_effect=AssertionError('unexpected socket connect')):
+                    check = cps.http_check('https://docs.python.org/3/')
+                self.assertEqual(check.result, 'unreachable')
+                self.assertIsNone(check.status)
 
-        def make_response(status, location=None, url='https://github.com/Pick-Your-AI/start'):
-            headers = http.client.HTTPMessage()
-            if location is not None:
-                headers['Location'] = location
+    @staticmethod
+    def _mock_transport(routes, dns_map):
+        connected = []
+        sni_hosts = []
+        requests_seen = []
 
-            class Resp:
-                def __init__(self):
-                    self.status = status
-                    self.code = status
-                    self.reason = 'Found' if status in (301, 302) else 'OK'
-                    self.msg = self.reason
-                    self.headers = headers
-                    self._body = io.BytesIO(b'')
+        def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+            if host not in dns_map:
+                raise AssertionError(f'unexpected DNS lookup for {host}')
+            ip = dns_map[host]
+            af = socket.AF_INET6 if ':' in ip else socket.AF_INET
+            return [(af, socket.SOCK_STREAM, 6, '', (ip, port))]
 
-                def info(self):
-                    return self.headers
+        class FakeSocket:
+            def __init__(self, family, type, proto):
+                self.family = family
+                self.peer = None
+                self.host = None
+                self.scheme = 'http'
 
-                def geturl(self):
-                    return url
+            def settimeout(self, timeout):
+                pass
 
-                def read(self, n=-1):
-                    return self._body.read(n)
+            def bind(self, addr):
+                pass
 
-                def close(self):
-                    pass
+            def connect(self, sockaddr):
+                connected.append(sockaddr)
+                self.peer = sockaddr
 
-                def __enter__(self):
-                    return self
+            def makefile(self, mode, *args, **kwargs):
+                return io.BytesIO(b'')
 
-                def __exit__(self, *args):
-                    return False
+            def sendall(self, data):
+                first = data.decode('ascii', 'replace').split('\r\n', 1)[0]
+                method, target, _ = first.split(' ', 2)
+                host_line = next(
+                    line.split(':', 1)[1].strip()
+                    for line in data.decode('ascii', 'replace').split('\r\n')
+                    if line.lower().startswith('host:')
+                )
+                self.host = host_line
+                requests_seen.append((method, f'{self.scheme}://{host_line}{target}'))
 
-            return Resp()
+            def close(self):
+                pass
 
-        def build_stub_opener(redirect_target):
-            class FakeHTTPSHandler(urllib.request.HTTPSHandler):
-                def https_open(self, req):
-                    seen.append(req.full_url)
-                    if req.full_url == 'https://github.com/Pick-Your-AI/start':
-                        return make_response(302, redirect_target, req.full_url)
-                    raise AssertionError(f'followed disallowed target: {req.full_url}')
+        class FakeRaw(io.BytesIO):
+            def __init__(self, status, reason, headers_list):
+                raw = f'HTTP/1.1 {status} {reason}\r\n'.encode('ascii')
+                for k, v in headers_list:
+                    raw += f'{k}: {v}\r\n'.encode('ascii')
+                raw += b'Content-Length: 0\r\n\r\n'
+                super().__init__(raw)
 
-            class FakeHTTPHandler(urllib.request.HTTPHandler):
-                def http_open(self, req):
-                    seen.append(req.full_url)
-                    raise AssertionError(f'followed disallowed target: {req.full_url}')
+        def fake_socket(family, type, proto):
+            return FakeSocket(family, type, proto)
 
-            return FakeHTTPHandler, FakeHTTPSHandler
+        def fake_wrap_socket(self_ctx, sock, server_hostname=None, **kwargs):
+            sni_hosts.append(server_hostname)
+            sock.scheme = 'https'
+            return sock
 
-        for target in (
-            'http://169.254.169.254/latest/meta-data/',
-            'http://127.0.0.1:8080/internal',
-            '//localhost/admin',
-            'file:///etc/passwd',
+        def fake_getresponse(conn):
+            method, full_url = requests_seen[-1]
+            status, location = routes(method, full_url)
+            headers = [('Location', location)] if location is not None else []
+            reason = {200: 'OK', 301: 'Moved Permanently', 302: 'Found'}.get(status, 'Error')
+            fake_sock = conn.sock
+            fake_sock.makefile = lambda mode, *a, **kw: FakeRaw(status, reason, headers)
+            resp = http.client.HTTPResponse(fake_sock, method=method, url=full_url)
+            resp.begin()
+            return resp
+
+        return fake_getaddrinfo, fake_socket, fake_wrap_socket, fake_getresponse, connected, sni_hosts, requests_seen
+
+    def test_http_check_connects_to_validated_ip_and_refuses_disallowed_redirects(self):
+        for target, dns_map in (
+            ('http://169.254.169.254/latest/meta-data/', {'github.com': '140.82.114.4'}),
+            ('http://127.0.0.1:8080/internal', {'github.com': '140.82.114.4'}),
+            ('//localhost/admin', {'github.com': '140.82.114.4'}),
+            ('file:///etc/passwd', {'github.com': '140.82.114.4'}),
+            ('https://rebound.example.net/secret', {
+                'github.com': '140.82.114.4',
+                'rebound.example.net': '10.0.0.8',
+            }),
         ):
             with self.subTest(target=target):
-                seen.clear()
-                http_cls, https_cls = build_stub_opener(target)
-                with mock.patch('urllib.request.HTTPHandler', http_cls), \
-                        mock.patch('urllib.request.HTTPSHandler', https_cls):
+                getaddr, sock_fn, wrap_fn, getresp, connected, sni_hosts, reqs = self._mock_transport(
+                    lambda m, u, t=target: (302, t) if u == 'https://github.com/Pick-Your-AI/start' else (200, None),
+                    dns_map,
+                )
+                with mock.patch('socket.getaddrinfo', side_effect=getaddr), \
+                        mock.patch('socket.socket', side_effect=sock_fn), \
+                        mock.patch.object(ssl.SSLContext, 'wrap_socket', wrap_fn), \
+                        mock.patch.object(http.client.HTTPConnection, 'getresponse', getresp):
                     check = cps.http_check('https://github.com/Pick-Your-AI/start')
                 self.assertEqual(check.result, 'unreachable')
                 self.assertIsNone(check.status)
-                self.assertEqual(seen, ['https://github.com/Pick-Your-AI/start'])
+                self.assertEqual(connected, [('140.82.114.4', 443)])
+                self.assertEqual(sni_hosts, ['github.com'])
+                self.assertEqual(reqs, [('HEAD', 'https://github.com/Pick-Your-AI/start')])
 
-    def test_http_check_follows_public_redirect(self):
-        def make_response(status, url, location=None):
-            headers = http.client.HTTPMessage()
-            if location is not None:
-                headers['Location'] = location
-
-            class Resp:
-                def __init__(self):
-                    self.status = status
-                    self.code = status
-                    self.reason = 'Moved' if status == 301 else 'OK'
-                    self.msg = self.reason
-                    self.headers = headers
-                    self._body = io.BytesIO(b'')
-
-                def info(self):
-                    return self.headers
-
-                def geturl(self):
-                    return url
-
-                def read(self, n=-1):
-                    return self._body.read(n)
-
-                def close(self):
-                    pass
-
-                def __enter__(self):
-                    return self
-
-                def __exit__(self, *args):
-                    return False
-
-            return Resp()
-
-        seen = []
-
-        class PublicHTTPSHandler(urllib.request.HTTPSHandler):
-            def https_open(self, req):
-                seen.append((req.get_method(), req.full_url))
-                if req.full_url == 'https://github.com/Pick-Your-AI/old':
-                    return make_response(301, req.full_url, 'https://docs.python.org/3/')
-                if req.full_url == 'https://docs.python.org/3/':
-                    return make_response(200, req.full_url)
-                raise AssertionError(f'unexpected URL: {req.full_url}')
-
-        with mock.patch('urllib.request.HTTPSHandler', PublicHTTPSHandler):
+    def test_http_check_follows_public_redirect_via_validated_ips(self):
+        dns_map = {'github.com': '140.82.114.4', 'docs.python.org': '151.101.1.223'}
+        getaddr, sock_fn, wrap_fn, getresp, connected, sni_hosts, reqs = self._mock_transport(
+            lambda m, u: (301, 'https://docs.python.org/3/') if u == 'https://github.com/Pick-Your-AI/old' else (200, None),
+            dns_map,
+        )
+        with mock.patch('socket.getaddrinfo', side_effect=getaddr), \
+                mock.patch('socket.socket', side_effect=sock_fn), \
+                mock.patch.object(ssl.SSLContext, 'wrap_socket', wrap_fn), \
+                mock.patch.object(http.client.HTTPConnection, 'getresponse', getresp):
             check = cps.http_check('https://github.com/Pick-Your-AI/old')
         self.assertEqual(check.result, 'redirected')
         self.assertEqual(check.status, 200)
         self.assertEqual(check.final_url, 'https://docs.python.org/3/')
-        self.assertEqual(seen, [
-            ('HEAD', 'https://github.com/Pick-Your-AI/old'),
+        self.assertEqual(connected, [('140.82.114.4', 443), ('151.101.1.223', 443)])
+        self.assertEqual(sni_hosts, ['github.com', 'docs.python.org'])
+        self.assertEqual(len(reqs), 2)
+        self.assertEqual(reqs[0], ('HEAD', 'https://github.com/Pick-Your-AI/old'))
+        self.assertIn(reqs[1], (
             ('GET', 'https://docs.python.org/3/'),
-        ])
+            ('HEAD', 'https://docs.python.org/3/'),
+        ))
 
 
 if __name__ == '__main__':
