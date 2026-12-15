@@ -71,10 +71,8 @@ llama.cpp release runs a given checkpoint on gfx1201.
 
 ## Backend
 
-`rocm` is the only backend value. M names both cards in its Radeon device list
-at gfx1201. Its system-requirements table gives Linux distributions, Windows 11
-and driver versions under the Radeon AI PRO R9000 Series column; the same rows
-are not clearly given for the Radeon RX 9000 Series column. Vulkan is not recorded: v1 maps it to `other`,
+`rocm` is the only backend value. M lists both cards for ROCm on named Linux
+distributions and on Windows 11. Vulkan is not recorded: v1 maps it to `other`,
 and no AMD source for it was collected in this review.
 
 ## Retained limitations
