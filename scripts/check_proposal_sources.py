@@ -19,11 +19,19 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from ipaddress import ip_address
 import json
 from pathlib import Path
+import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
+
+try:
+    import idna as _idna
+except ImportError:
+    _idna = None
 
 ROOT = Path(__file__).resolve().parents[1]
 PROPOSALS = Path('catalog/proposals')
@@ -110,15 +118,79 @@ def classify(url: str, status: int | None, final_url: str | None) -> str:
     return 'client_error'
 
 
+_RESERVED_HOSTS = {'example.com', 'example.org', 'example.net', 'localhost'}
+_RESERVED_SUFFIXES = (
+    '.example', '.invalid', '.test', '.localhost', '.local', '.internal',
+    '.localdomain', '.home.arpa', '.lan', '.example.com', '.example.org', '.example.net',
+)
+_OBFUSCATED_IP = re.compile(r'(?:0[xX][0-9a-fA-F]*|[0-9]+)(?:\.(?:0[xX][0-9a-fA-F]*|[0-9]+))*')
+
+
+def _encode_host(host: str) -> str:
+    if _idna is not None:
+        return _idna.encode(host, uts46=True, std3_rules=True).decode('ascii').rstrip('.').lower()
+    return host.encode('idna').decode('ascii').rstrip('.').lower()
+
+
+def validate_public_destination(url: str) -> str:
+    """Reject non-HTTP(S), credentialed, reserved, or non-public network URLs."""
+    if not isinstance(url, str) or not url or any(
+            ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7f for ch in url):
+        raise ValueError('destination URL must be nonempty without whitespace or control characters')
+    parts = urllib.parse.urlsplit(url)
+    _ = parts.port
+    host = parts.hostname or ''
+    if (parts.scheme not in {'http', 'https'} or not host
+            or parts.username is not None or parts.password is not None
+            or '@' in parts.netloc or '%' in host or '\\' in host):
+        raise ValueError('destination must be an uncredentialed public http/https URL')
+    if parts.netloc.startswith('['):
+        address = ip_address(host)
+        if address.version != 6:
+            raise ValueError('bracketed destination host must be IPv6')
+    else:
+        ascii_host = _encode_host(host)
+        if (not ascii_host or ascii_host in _RESERVED_HOSTS
+                or any(ascii_host.endswith(suffix) for suffix in _RESERVED_SUFFIXES)):
+            raise ValueError('reserved or internal destination host refused')
+        try:
+            address = ip_address(ascii_host)
+        except ValueError:
+            if _OBFUSCATED_IP.fullmatch(ascii_host) is not None or '.' not in ascii_host:
+                raise ValueError('single-label or non-canonical IP host refused') from None
+            return url
+    address = getattr(address, 'ipv4_mapped', None) or address
+    if not address.is_global or (
+            address.is_multicast or address.is_reserved or address.is_private
+            or address.is_loopback or address.is_link_local or address.is_unspecified
+            or getattr(address, 'is_site_local', False)):
+        raise ValueError('non-public destination IP address refused')
+    return url
+
+
+class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        validate_public_destination(urllib.parse.urljoin(req.full_url, newurl))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def http_check(url: str, timeout: float = 20.0) -> Check:
     last_error = None
+    try:
+        validate_public_destination(url)
+    except ValueError as exc:
+        return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {exc}')
+    opener = urllib.request.build_opener(_PublicRedirectHandler())
     for method in ('HEAD', 'GET'):
         request = urllib.request.Request(url, method=method, headers={'User-Agent': USER_AGENT})
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 status, final = response.status, response.geturl()
                 return Check(url, classify(url, status, final), status, final)
         except urllib.error.HTTPError as exc:
+            # 3xx HTTPError from OpenerDirector means redirection was refused or bounded.
+            if 300 <= exc.code < 400:
+                return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {exc.reason}')
             # Some servers refuse HEAD but answer GET; retry those once with GET.
             if method == 'HEAD' and exc.code in (400, 403, 405, 429, 501):
                 last_error = exc

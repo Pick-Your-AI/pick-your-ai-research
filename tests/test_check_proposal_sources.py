@@ -1,9 +1,13 @@
 """Offline tests for scripts/check_proposal_sources.py. No network access."""
+import http.client
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import check_proposal_sources as cps  # noqa: E402
@@ -85,6 +89,166 @@ class CheckProposalSources(unittest.TestCase):
             path = Path(out) / 'report.md'
             self.assertEqual(cps.main(['--offline', '--markdown', str(path)]), 0)
             self.assertIn('offline mode', path.read_text(encoding='utf-8'))
+
+    def test_http_check_refuses_disallowed_destinations_before_request(self):
+        seen = []
+
+        class StubHandler(urllib.request.HTTPSHandler, urllib.request.HTTPHandler):
+            def http_open(self, req):
+                seen.append(req.full_url)
+                raise AssertionError(f'unexpected HTTP open: {req.full_url}')
+
+            def https_open(self, req):
+                seen.append(req.full_url)
+                raise AssertionError(f'unexpected HTTPS open: {req.full_url}')
+
+        disallowed = (
+            'http://127.0.0.1/admin',
+            'http://169.254.169.254/latest/meta-data/',
+            'http://[::1]/',
+            'http://[::ffff:127.0.0.1]/',
+            'http://localhost:8080/health',
+            'http://10.0.0.1/',
+            'https://service.internal/metrics',
+            'https://metadata/computeMetadata',
+            'https://0x7f000001/',
+            'https://user:secret@github.com/org/repo',
+            'https://example.com/fixture',
+            'file:///etc/passwd',
+            'ftp://mirror.debian.org/pub',
+        )
+        with mock.patch('urllib.request.HTTPHandler', StubHandler), \
+                mock.patch('urllib.request.HTTPSHandler', StubHandler):
+            for url in disallowed:
+                with self.subTest(url=url):
+                    check = cps.http_check(url)
+                    self.assertEqual(check.result, 'unreachable')
+                    self.assertIsNone(check.status)
+        self.assertEqual(seen, [])
+
+    def test_http_check_refuses_redirect_to_disallowed_destination(self):
+        seen = []
+
+        def make_response(status, location=None, url='https://github.com/Pick-Your-AI/start'):
+            headers = http.client.HTTPMessage()
+            if location is not None:
+                headers['Location'] = location
+
+            class Resp:
+                def __init__(self):
+                    self.status = status
+                    self.code = status
+                    self.reason = 'Found' if status in (301, 302) else 'OK'
+                    self.msg = self.reason
+                    self.headers = headers
+                    self._body = io.BytesIO(b'')
+
+                def info(self):
+                    return self.headers
+
+                def geturl(self):
+                    return url
+
+                def read(self, n=-1):
+                    return self._body.read(n)
+
+                def close(self):
+                    pass
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            return Resp()
+
+        def build_stub_opener(redirect_target):
+            class FakeHTTPSHandler(urllib.request.HTTPSHandler):
+                def https_open(self, req):
+                    seen.append(req.full_url)
+                    if req.full_url == 'https://github.com/Pick-Your-AI/start':
+                        return make_response(302, redirect_target, req.full_url)
+                    raise AssertionError(f'followed disallowed target: {req.full_url}')
+
+            class FakeHTTPHandler(urllib.request.HTTPHandler):
+                def http_open(self, req):
+                    seen.append(req.full_url)
+                    raise AssertionError(f'followed disallowed target: {req.full_url}')
+
+            return FakeHTTPHandler, FakeHTTPSHandler
+
+        for target in (
+            'http://169.254.169.254/latest/meta-data/',
+            'http://127.0.0.1:8080/internal',
+            '//localhost/admin',
+            'file:///etc/passwd',
+        ):
+            with self.subTest(target=target):
+                seen.clear()
+                http_cls, https_cls = build_stub_opener(target)
+                with mock.patch('urllib.request.HTTPHandler', http_cls), \
+                        mock.patch('urllib.request.HTTPSHandler', https_cls):
+                    check = cps.http_check('https://github.com/Pick-Your-AI/start')
+                self.assertEqual(check.result, 'unreachable')
+                self.assertIsNone(check.status)
+                self.assertEqual(seen, ['https://github.com/Pick-Your-AI/start'])
+
+    def test_http_check_follows_public_redirect(self):
+        def make_response(status, url, location=None):
+            headers = http.client.HTTPMessage()
+            if location is not None:
+                headers['Location'] = location
+
+            class Resp:
+                def __init__(self):
+                    self.status = status
+                    self.code = status
+                    self.reason = 'Moved' if status == 301 else 'OK'
+                    self.msg = self.reason
+                    self.headers = headers
+                    self._body = io.BytesIO(b'')
+
+                def info(self):
+                    return self.headers
+
+                def geturl(self):
+                    return url
+
+                def read(self, n=-1):
+                    return self._body.read(n)
+
+                def close(self):
+                    pass
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+            return Resp()
+
+        seen = []
+
+        class PublicHTTPSHandler(urllib.request.HTTPSHandler):
+            def https_open(self, req):
+                seen.append((req.get_method(), req.full_url))
+                if req.full_url == 'https://github.com/Pick-Your-AI/old':
+                    return make_response(301, req.full_url, 'https://docs.python.org/3/')
+                if req.full_url == 'https://docs.python.org/3/':
+                    return make_response(200, req.full_url)
+                raise AssertionError(f'unexpected URL: {req.full_url}')
+
+        with mock.patch('urllib.request.HTTPSHandler', PublicHTTPSHandler):
+            check = cps.http_check('https://github.com/Pick-Your-AI/old')
+        self.assertEqual(check.result, 'redirected')
+        self.assertEqual(check.status, 200)
+        self.assertEqual(check.final_url, 'https://docs.python.org/3/')
+        self.assertEqual(seen, [
+            ('HEAD', 'https://github.com/Pick-Your-AI/old'),
+            ('GET', 'https://docs.python.org/3/'),
+        ])
 
 
 if __name__ == '__main__':
