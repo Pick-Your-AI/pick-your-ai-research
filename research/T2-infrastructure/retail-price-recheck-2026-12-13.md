@@ -75,12 +75,12 @@ alongside the availability and the exact SKU it was observed on.
   line sits alongside a compliance-approval note. The three price signals on that
   page (body, meta, structured offer data) agree on 15,999.99 USD, so the price is
   unambiguous and the availability string is not.
-- **Row 9's URL is stale about the product it serves.** The slug and the recorded
-  `conditions` describe a 16GB / 175W board; the page that slug now serves is titled
-  24GB / 70W with part `900-5G195-2501-000`. The price reads 2,999.99 USD in both
-  signals, matching the recorded amount, but the rate's conditions and the page now
-  describe different hardware. That is a contract-identity question for #40-style
-  review, not a price change, so it is reported and not corrected here.
+- **Row 9's URL slug is stale about the product it serves.** The URL slug describes a
+  16GB / 175W board; the recorded `conditions` name only part `900-5G195-2501-000`, which
+  matches the page now titled 24GB / 70W. The price reads 2,999.99 USD in both signals,
+  matching the recorded amount, so only the slug is stale, not the record. That is a
+  contract-identity question for #40-style review, not a price change, so it is reported
+  and not corrected here.
 - **Row 13 has no structured price field at all.** CDW publishes no
   `product:price:amount`; the amount was read from the main product price element,
   which appears three times on the page, and cross-checked against Mfg #
@@ -89,9 +89,14 @@ alongside the availability and the exact SKU it was observed on.
   under a different slug. That page also carries a $267.99 protection plan and two
   four-figure cross-sell accelerators; none of those is this rate. Any check requiring
   a structured price field could never strengthen this row.
-- **Rows 2 and 9 are not online-buyable.** They render "Special Order (Out of Stock)"
-  and "Unavailable Online". Their list prices are real; they are not
-  available-to-purchase observations.
+- **Six rows were not online-buyable at the access date.** Their list prices are real;
+  they are not available-to-purchase observations. Each with the string the page
+  rendered on 2026-12-13: row 0 "Unavailable Online"; row 1 "Unavailable Online"
+  (store-only inventory listed); row 2 "Unavailable Online" with the badge
+  "Special Order (Out of Stock)"; row 4 "Special Order (Out of Stock)"; row 9
+  "Unavailable Online" with "Special Order (Out of Stock)"; row 12 "Unavailable Online".
+  Row 13 is separately orderable but not in stock: CDW renders "Expected to Ship in
+  9-11 Days" with Add to Cart enabled.
 - **None of the 13 Central Computer prices depends on a logged-in state.** Every one
   rendered a public body price, so the recheck needed no account or key.
 
@@ -105,8 +110,14 @@ alongside the availability and the exact SKU it was observed on.
   be re-read. The [T0 catalog data sources and freshness decision](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/41)
   remains the owning decision.
 - Not a pricebook revision. Editing `unit_price` and `valid_from` for rows 7 and 12
-  would be a separate reviewable change with its own acceptance; this note supplies
-  the dated evidence for whoever owns that call.
+  would be a separate reviewable change with its own acceptance.
+- Not itself a tracking record for the two changed rates. The follow-up route for them is
+  the MR-07 drift path already established in
+  [the pricing-validation record, section 5](../market/pricing-validation.md), whose owning
+  scopes are [T6: Cost Estimate #39](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/39)
+  and [T0: Catalog Data Sources & Freshness #41](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/41).
+  This note supplies the dated evidence those owners need; it does not open a second
+  tracking surface.
 
 ## Reproduction
 
