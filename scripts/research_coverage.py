@@ -147,7 +147,7 @@ def main(argv=None):
             print('Coverage snapshot matches local inputs; evidence acceptance is unmeasured.')
         else:
             print(output, end='')
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         parser.exit(1, f'Coverage error: {exc}\n')
 
 
