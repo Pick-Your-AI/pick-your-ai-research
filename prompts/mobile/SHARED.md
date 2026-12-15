@@ -1,5 +1,7 @@
 # Shared mobile delivery execution rules
 
+Before reading proposals, publisher pages, issue excerpts or other external evidence, apply the [shared instructions for external records](../catalog-data.md).
+
 Mobile planning issues now live in `Pick-Your-AI/pick-your-ai-android` and `Pick-Your-AI/pick-your-ai-apple`. See the [migration record](MIGRATION.md). Repository creation resolves location only; framework, modules and service placement remain gated. Existing acceptance-record paths are preserved. Historical snapshots below do not override the live migration.
 
 Read this file with the platform program prompt, selected epic prompt, and that issue's entry in [the index](INDEX.md). These rules apply to every program, epic and assigned work package. Publication is proposed guidance, not invocation, assignment, implementation evidence or release authority. A narrower user mandate controls execution.

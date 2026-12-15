@@ -34,7 +34,7 @@
       "source_uri": "https://github.com/huggingface/trl/releases/tag/v1.16.0",
       "checked_at": "2026-10-16T15:00:00Z",
       "verification_status": "unverified",
-      "notes": "Release v1.16.0 published 2026-10-15. Source checked on the access date; not independently reproduced."
+      "notes": "Release v1.16.0 published 2026-10-15. Source checked on the access date; not independently reproduced. Second check (2026-12-07), mismatch: The 15 October v1.16.0 release, Apache-2.0, trainer methods, PEFT LoRA/QLoRA, CUDA, and distributed Accelerate/DeepSpeed are supported. The current README omits Trainium, which the tagged README and Trainium guide cover. The cited distributed guide does not document FSDP; the tagged release notes give an eight-node FSDP example. Independent coverage of this version's backend, method and Safetensors output paths remains incomplete. Evidence: https://raw.githubusercontent.com/huggingface/trl/v1.16.0/README.md, https://raw.githubusercontent.com/huggingface/trl/v1.16.0/docs/source/aws_trainium.md"
     },
     {
       "source_uri": "https://github.com/huggingface/trl/blob/main/README.md",

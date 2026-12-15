@@ -22,7 +22,7 @@
       "source_uri": "https://docs.runpod.io/pods/pricing",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "Metered compute/storage; actual GPU rate comes from selected configuration."
+      "notes": "Metered compute/storage; actual GPU rate comes from selected configuration. Second check: Runpod documents usage-based Pod compute and storage. The third-party deployment does not independently corroborate both charge components."
     }
   ],
   "updated_at": "2026-10-17T01:42:05Z"

@@ -33,7 +33,7 @@
       "source_uri": "https://github.com/vllm-project/vllm/blob/db9527a46873454610df6dbedf79a36d6bf1a7f6/README.md",
       "checked_at": "2026-10-16T12:52:17Z",
       "verification_status": "unverified",
-      "notes": "E02: documented backend inventory; per-build/device requirements apply. Checked source field, not independently reproduced runtime compatibility."
+      "notes": "E02: documented backend inventory; per-build/device requirements apply. Checked source field, not independently reproduced runtime compatibility. Second check 2026-12-07: The pinned source was checked, but runtime compatibility was not independently reproduced."
     },
     {
       "source_uri": "https://github.com/vllm-project/vllm/blob/db9527a46873454610df6dbedf79a36d6bf1a7f6/vllm/config/model.py",

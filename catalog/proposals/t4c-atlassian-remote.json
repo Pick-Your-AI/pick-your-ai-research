@@ -33,7 +33,7 @@
       "source_uri": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Atlassian docs: OAuth 2.1 authorization is primary, API token authentication optional; actions respect existing access controls; MCP calls consume Rovo credits; from March 1, 2027 v1 usage automatically moves to v2 tools. Supports auth_methods; billing_class metered. auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
+      "notes": "Atlassian docs: OAuth 2.1 authorization is primary, API token authentication optional; actions respect existing access controls; MCP calls consume Rovo credits; from March 1, 2027 v1 usage automatically moves to v2 tools. Supports auth_methods; billing_class metered. auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable. Second check: Atlassian distinguishes enriched calls that consume Rovo credits from standard calls, with beta exceptions. Independent endpoint and billing evidence is unavailable."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z"

@@ -33,7 +33,7 @@
       "source_uri": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
       "checked_at": "2026-10-16T19:18:37Z",
       "verification_status": "unverified",
-      "notes": "Published standard 1M context /128K output, text-image inputs and text outputs checked. Tool-use vendor claim from linked models overview, not measured workflow. Batch beta max output300K excluded. Fixed-release identity per publisher versioning documentation."
+      "notes": "Published standard 1M context /128K output, text-image inputs and text outputs checked. Tool-use vendor claim from linked models overview, not measured workflow. Batch beta max output300K excluded. Fixed-release identity per publisher versioning documentation. Second check 2026-12-07: Independent verification of the exact model limits and capabilities was not established."
     },
     {
       "source_uri": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",

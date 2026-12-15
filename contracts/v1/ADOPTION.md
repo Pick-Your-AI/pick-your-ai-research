@@ -1,6 +1,6 @@
 # Research adoption of contract 1.0.0
 
-Start with [the researcher workflow](../../docs/RESEARCH_WORKFLOW.md). The original README describes an implementation handoff; researchers need only their issue's schemas and the shared evidence rules.
+Start with [the researcher workflow](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/main/docs/RESEARCH_WORKFLOW.md). The original README describes an implementation handoff; researchers need only their issue's schemas and the shared evidence rules.
 
 This directory imports the supplied `ai-builder-contract-v1` package. All 43 original manifest entries were verified against their SHA-256 hashes before import. `IMPORT_MANIFEST.json` records source paths, repository paths, and hashes. `UPSTREAM_SHA256SUMS` is the unchanged original checksum list; two files were relocated:
 

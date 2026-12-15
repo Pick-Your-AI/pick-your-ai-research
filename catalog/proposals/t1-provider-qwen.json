@@ -13,7 +13,7 @@
       "source_uri": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/README.md",
       "checked_at": "2026-10-16T19:18:37Z",
       "verification_status": "unverified",
-      "notes": "Identity/distribution role checked against primary source. Optional unchecked capabilities omitted; see research/T1-model-selection/model-provider.md for offering-specific terms. Version denotes research capture, not vendor software release."
+      "notes": "Identity/distribution role checked against primary source. Optional unchecked capabilities omitted; see research/T1-model-selection/model-provider.md for offering-specific terms. Version denotes research capture, not vendor software release. Second check 2026-12-07: Independent confirmation of the publisher or provider identity and current operation was not established."
     }
   ],
   "updated_at": "2026-10-16T19:18:37Z"

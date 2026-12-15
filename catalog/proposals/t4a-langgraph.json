@@ -41,7 +41,7 @@
       "source_uri": "https://github.com/langchain-ai/langchain-mcp-adapters/blob/main/README.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_tool_execution: LangGraph prebuilt ToolNode/tools_condition executes tool calls (LangChain-authored example)"
+      "notes": "supports_tool_execution: LangGraph prebuilt ToolNode/tools_condition executes tool calls (LangChain-authored example) Second check: publisher docs support ToolNode, checkpointers and the separate beta MCP integration. IBM corroborates the persistence backends, with incomplete independent coverage of the pinned setup."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

@@ -43,7 +43,7 @@
       "source_uri": "https://learn.microsoft.com/en-us/agent-framework/agents/tools/local-mcp-tools",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp and supports_tool_execution: local MCP tool classes for stdio, Streamable HTTP and WebSocket"
+      "notes": "supports_mcp and supports_tool_execution: local MCP tool classes for stdio, Streamable HTTP and WebSocket Second check: 1.22.0 bundles stable MCP via core[all]; its WebSocket class needs mcp[ws]. The cited guide now describes WebSocket removal in 1.23. Independent pinned execution is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

@@ -20,7 +20,7 @@
       "source_uri": "https://github.com/open-compass/opencompass/blob/20586a24844c5289155d658d641ee8c1e7f8fbf5/opencompass/__init__.py",
       "checked_at": "2026-10-18T20:02:04.718360+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob 19283fe51be42abb8c694e927f29057eb3f78875 (SHA256 61862932c0b701cb6b2a7a21c8e41366103a8b864674872009e90d675ff4de5a) was read at the pinned publisher commit. Declares exact version 0.5.4. Active means the published version is available, not a current support, compatibility or fitness warranty."
+      "notes": "Exact source blob 19283fe51be42abb8c694e927f29057eb3f78875 (SHA256 61862932c0b701cb6b2a7a21c8e41366103a8b864674872009e90d675ff4de5a) was read at the pinned publisher commit. Declares exact version 0.5.4. Active means the published version is available, not a current support, compatibility or fitness warranty. Second check (2026-12-07), unverified: PyPI and the pinned Apache-2.0 implementation confirm 0.5.4. AccEvaluator scales accuracy by 100, and AveragePPLEvaluator emits the simple mean average_ppl. The quick-start and judge docs support the batch scope and separate judge configuration. Independent runtime evidence covering both exact evaluators is missing. Evidence: https://pypi.org/project/opencompass/0.5.4/"
     },
     {
       "source_uri": "https://github.com/open-compass/opencompass/blob/20586a24844c5289155d658d641ee8c1e7f8fbf5/opencompass/openicl/icl_evaluator/icl_hf_evaluator.py",

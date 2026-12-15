@@ -17,7 +17,7 @@
       "source_uri": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes.html",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "EBS supplies block volumes for EC2."
+      "notes": "EBS supplies block volumes for EC2. Second check 2026-12-07: Independent confirmation of the documented service capabilities was not established."
     },
     {
       "source_uri": "https://aws.amazon.com/ebs/pricing/",

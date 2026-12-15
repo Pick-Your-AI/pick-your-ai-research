@@ -37,7 +37,7 @@
       "source_uri": "https://pypi.org/project/unsloth/2026.10.6/",
       "checked_at": "2026-10-16T15:00:00Z",
       "verification_status": "unverified",
-      "notes": "PyPI release 2026.10.6 uploaded 2026-10-15. Source checked on the access date; not independently reproduced."
+      "notes": "PyPI release 2026.10.6 uploaded 2026-10-15. Source checked on the access date; not independently reproduced. Second check (2026-12-07), unverified: PyPI confirms 2026.10.6, 15 October, and the Apache-2.0 core/AGPL-3.0 Studio boundary. Publisher docs cover NVIDIA, ROCm, Intel, Apple MLX via Studio, CPU chat/data recipes, merged/GGUF export and partial hardware scope. Release notes cover SFT/LoRA/QLoRA, full tuning/DPO, and multi-GPU ZeRO-2/3 with CPU offload. Independent evidence does not establish these combinations or multi-node support for the pinned release. Evidence: https://unsloth.ai/docs/get-started/install/intel, https://unsloth.ai/docs/basics/multi-gpu-training-with-unsloth"
     },
     {
       "source_uri": "https://github.com/unslothai/unsloth/blob/main/README.md",

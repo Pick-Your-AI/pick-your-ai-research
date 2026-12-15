@@ -20,7 +20,7 @@
       "source_uri": "https://aws.amazon.com/about-aws/whats-new/2024/08/amazon-ec2-g6e-instances/",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "Researched US East N. Virginia subset; not an exhaustive regional or accelerator catalog and not capacity evidence."
+      "notes": "Researched US East N. Virginia subset; not an exhaustive regional or accelerator catalog and not capacity evidence. Second check 2026-12-07: Independent confirmation of the documented service capabilities was not established."
     },
     {
       "source_uri": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",

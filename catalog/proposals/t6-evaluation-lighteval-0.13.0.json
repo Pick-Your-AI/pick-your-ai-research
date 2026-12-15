@@ -24,7 +24,7 @@
       "source_uri": "https://pypi.org/pypi/lighteval/0.13.0/json",
       "checked_at": "2026-10-18T20:22:02Z",
       "verification_status": "unverified",
-      "notes": "Exact published version 0.13.0 was source checked. The retained source distribution is 425931 bytes, SHA256 156ae469a9ea472f2a08ac5c6b0f06a44de2a097b91149c9da3a23e8d793b345, uploaded 2025-11-24T15:54:16.553738Z; its original bytes were rehashed before this proposal. Publisher Alpha classification is conservatively mapped to preview; an ordinary release tag does not erase it. No package was installed or imported, and no model, judge, test or evaluation ran."
+      "notes": "Exact published version 0.13.0 was source checked. The retained source distribution is 425931 bytes, SHA256 156ae469a9ea472f2a08ac5c6b0f06a44de2a097b91149c9da3a23e8d793b345, uploaded 2025-11-24T15:54:16.553738Z; its original bytes were rehashed before this proposal. Publisher Alpha classification is conservatively mapped to preview; an ordinary release tag does not erase it. No package was installed or imported, and no model, judge, test or evaluation ran. Second check (2026-12-07), unverified: Release metadata, the peeled tag and pinned MIT source confirm the Alpha classification, batch pipeline, log-probability acc, stripped-string em, and word-weighted word_perplexity. Independent execution of those output keys and behaviors at 0.13.0 is missing."
     },
     {
       "source_uri": "https://github.com/huggingface/lighteval/releases/tag/v0.13.0",

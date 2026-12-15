@@ -33,7 +33,7 @@
       "source_uri": "https://github.com/ggml-org/llama.cpp/blob/620d2225cc436ab0b001e3200e590e3b286ef9ab/README.md",
       "checked_at": "2026-10-16T12:52:17Z",
       "verification_status": "unverified",
-      "notes": "E11: documented backend inventory; HIP maps to rocm and SYCL to oneapi. Conditional build/operator support is retained in the note. Checked source field, not independently reproduced runtime compatibility."
+      "notes": "E11: documented backend inventory; HIP maps to rocm and SYCL to oneapi. Conditional build/operator support is retained in the note. Checked source field, not independently reproduced runtime compatibility. Second check 2026-12-07: The pinned source was checked, but runtime compatibility was not independently reproduced."
     },
     {
       "source_uri": "https://github.com/ggml-org/llama.cpp/blob/620d2225cc436ab0b001e3200e590e3b286ef9ab/docs/models.md",

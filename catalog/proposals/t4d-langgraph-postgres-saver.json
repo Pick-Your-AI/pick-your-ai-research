@@ -29,7 +29,7 @@
       "source_uri": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports memory_type session (thread_id is the checkpoint primary key) and backing_type relational (PostgresSaver, 'Ideal for using in production'). Encryption is optional via EncryptedSerializer (LANGGRAPH_AES_KEY), not default, so encryption_at_rest is not asserted."
+      "notes": "Supports memory_type session (thread_id is the checkpoint primary key) and backing_type relational (PostgresSaver, 'Ideal for using in production'). Encryption is optional via EncryptedSerializer (LANGGRAPH_AES_KEY), not default, so encryption_at_rest is not asserted. Second check (2026-12-07), mismatch: PostgresSaver 3.2.0 is MIT-licensed and persists thread-scoped checkpoints in the caller's PostgreSQL. The note calls thread_id the primary key, but the release migration defines (thread_id, checkpoint_ns, checkpoint_id). The release contains delete_thread, with no time-based expiry established for the standalone saver. The docs describe optional EncryptedSerializer. Independent exact-release operation remains unconfirmed. Evidence: https://raw.githubusercontent.com/langchain-ai/langgraph/d4149cc1f5384364d1a21092b4c2f582a6e7af8f/libs/checkpoint-postgres/langgraph/checkpoint/postgres/base.py#L44-L54, https://raw.githubusercontent.com/langchain-ai/langgraph/d4149cc1f5384364d1a21092b4c2f582a6e7af8f/libs/checkpoint-postgres/langgraph/checkpoint/postgres/__init__.py"
     },
     {
       "source_uri": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/LICENSE",

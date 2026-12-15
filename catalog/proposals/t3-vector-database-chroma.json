@@ -30,7 +30,7 @@
       "source_uri": "https://github.com/chroma-core/chroma/blob/11f3c7435e71024aa0a2b53710a28d3289d922d1/rust/distance/src/types.rs",
       "checked_at": "2026-10-18T00:51:33Z",
       "verification_status": "unverified",
-      "notes": "l2, cosine and ip map to Euclidean, Cosine and InnerProduct. Returned l2 is squared Euclidean; ip returns one minus dot product. Canonical names identify metric families, not comparable raw score units."
+      "notes": "l2, cosine and ip map to Euclidean, Cosine and InnerProduct. Returned l2 is squared Euclidean; ip returns one minus dot product. Canonical names identify metric families, not comparable raw score units. Second check: An independent 1.5.9 test covers cosine HNSW. Independent checks of squared L2, one-minus-dot and the configuration exclusion remain unavailable."
     },
     {
       "source_uri": "https://github.com/chroma-core/chroma/blob/11f3c7435e71024aa0a2b53710a28d3289d922d1/chromadb/api/collection_configuration.py",

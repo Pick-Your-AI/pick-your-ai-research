@@ -25,13 +25,13 @@
       "source_uri": "https://registry.npmjs.org/@playwright/mcp",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "npm dist-tag latest 0.0.83 published 2026-09-28; license Apache-2.0; mcpName io.github.microsoft/playwright-mcp. Supports version."
+      "notes": "npm dist-tag latest 0.0.83 published 2026-09-28; license Apache-2.0; mcpName io.github.microsoft/playwright-mcp. Supports version. Second check: npm latest now lists 0.0.86. Exact 0.0.83 metadata confirms the October snapshot's npm release and license."
     },
     {
       "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.microsoft%2Fplaywright-mcp/versions/latest",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Registry entry io.github.microsoft/playwright-mcp lists version 0.0.82 (npm @playwright/mcp, transport stdio), status active, published 2026-09-18; registry lags npm by one patch. Supports transport and publisher identity. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Registry entry io.github.microsoft/playwright-mcp lists version 0.0.82 (npm @playwright/mcp, transport stdio), status active, published 2026-09-18; registry lags npm by one patch. Supports transport and publisher identity. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35). Second check: The registry now lists 0.0.86. Its pinned 0.0.82 entry supports the historical npm/registry split. The independent 0.0.83 test does not cover all transports or auth."
     },
     {
       "source_uri": "https://github.com/microsoft/playwright-mcp/blob/main/README.md",
