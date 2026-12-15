@@ -2,7 +2,7 @@
 
 Status: **unaccepted research proposal**, observed 2026-10-18. Supplement to [#40's decision record](component-schema-compatibility.md), not a replacement. Refs research #10, #11, #40, #41, #42; receiving requests [website #16](https://github.com/Pick-Your-AI/pickyour.ai/issues/16) and [website #17](https://github.com/Pick-Your-AI/pickyour.ai/issues/17).
 
-This document supplies reviewable choices for missing operations. It does not release an API version, select authentication or retention policy, assert a backend exists, or supply calibrated estimates. Do not merge it as an accepted shared contract without the affected owners' dispositions. Frozen `contracts/v1/` stays unchanged. The [saved-build proposal](saved-shared-builds.md#proposal-sequencing-decision--2026-10-18) merged in #114 under its recorded proposal-only sequencing decision. #42 completion still depends on #40 and its pending owner decisions; that merge does not approve these operations.
+This document supplies reviewable choices for missing operations. It does not release an API version, select authentication or retention policy, assert a backend exists, or supply calibrated estimates. Do not merge it as an accepted shared contract without the affected owners' dispositions. Frozen `contracts/v1/` stays unchanged. The [saved-build proposal](saved-shared-builds.md#proposal-sequencing-decision--2026-10-18-historical-state) merged in #114 under its recorded proposal-only sequencing decision. #42 completion still depends on #40 and its pending owner decisions; that merge does not approve these operations.
 
 ## Inspected baseline and boundary
 

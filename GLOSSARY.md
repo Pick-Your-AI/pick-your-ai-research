@@ -1,5 +1,7 @@
 # Research glossary
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/glossaries/research)
+
 Use the concept ID when a label can have multiple meanings. The dictionary records each published ID’s status. The tables below map research usage to existing dictionary concepts and proposals for lead review. [Definition sources](INDEX.md) · [Organization dictionary](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/dictionary)
 
 For context fit, a selection with a 6,000-token input allowance and a 2,000-token output reservation requests 8,000 tokens in total. Compare the total to a documented combined window. An endpoint with separate input and output limits requires separate checks. The v1 field named `requested_context_tokens` stores the 6,000 in this example. [Field definitions](research/T1-model-selection/context-window.md)
