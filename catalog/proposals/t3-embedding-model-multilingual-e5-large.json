@@ -26,7 +26,7 @@
       "source_uri": "https://huggingface.co/intfloat/multilingual-e5-large/raw/ab10c1a7f42e74530fe7ae5be82e6d4f11a719eb/README.md",
       "checked_at": "2026-10-18T01:24:00Z",
       "verification_status": "unverified",
-      "notes": "Card declares MIT and 1024 dimensions; example uses text, mean pooling, L2 normalization and dot scoring (display scaled by 100). Prefix choice depends on retrieval versus symmetric tasks. No benchmark or language-quality claim is imported."
+      "notes": "Card declares MIT and 1024 dimensions; example uses text, mean pooling, L2 normalization and dot scoring (display scaled by 100). Prefix choice depends on retrieval versus symmetric tasks. No benchmark or language-quality claim is imported. Second check: The pinned card, tokenizer and Sentence Transformers config support the recorded fields. Independent evidence does not establish behavior at 512 tokens on this exact revision."
     },
     {
       "source_uri": "https://huggingface.co/intfloat/multilingual-e5-large/blob/ab10c1a7f42e74530fe7ae5be82e6d4f11a719eb/tokenizer_config.json",

@@ -19,7 +19,7 @@
       "source_uri": "https://pypi.org/pypi/arize-phoenix-evals/3.9.2/json",
       "checked_at": "2026-10-18T19:50:41.558270+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published arize-phoenix-evals 3.9.2 metadata identifies the source artifact uploaded 2026-10-09T15:29:37.269222Z (yanked=false). Its 111197-byte download matched publisher SHA256 c9310f82ace418dd239701aa188230014184462d86d82dc59ebbfd6f0caed321. pyproject.toml declares version 3.9.2 and Elastic-2.0. Active describes the unyanked published artifact, not a support or production-fitness claim. This source-available license is not relabeled as an unrestricted OSS entitlement."
+      "notes": "Exact published arize-phoenix-evals 3.9.2 metadata identifies the source artifact uploaded 2026-10-09T15:29:37.269222Z (yanked=false). Its 111197-byte download matched publisher SHA256 c9310f82ace418dd239701aa188230014184462d86d82dc59ebbfd6f0caed321. pyproject.toml declares version 3.9.2 and Elastic-2.0. Active describes the unyanked published artifact, not a support or production-fitness claim. This source-available license is not relabeled as an unrestricted OSS entitlement. Second check (2026-12-07), unverified: The unyanked Elastic-2.0 SDK archive and release page support batch dataframe evaluation and the exported exact_match comparator, which returns 1 for equal raw strings and 0 otherwise. Independent version-specific use of this comparator without normalization was missing."
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/fc/56/dd0762bdc9c5b04dc281740fef6f30c3682106a35544dda3e707285d2450/arize_phoenix_evals-3.9.2.tar.gz",

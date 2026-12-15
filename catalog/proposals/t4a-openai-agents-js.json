@@ -44,7 +44,7 @@
       "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-js/main/docs/src/content/docs/guides/mcp.mdx",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: hosted MCP, Streamable HTTP, stdio; SSE legacy"
+      "notes": "supports_mcp: hosted MCP, Streamable HTTP, stdio; SSE legacy Second check: registry and versioned guide support this TypeScript/JavaScript release and MCP transports. Independent coverage of the pinned tool and transport paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

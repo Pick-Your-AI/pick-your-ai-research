@@ -38,7 +38,7 @@
       "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/releases/tag/v0.21.0",
       "checked_at": "2026-10-16T15:00:00Z",
       "verification_status": "unverified",
-      "notes": "Release v0.21.0 published 2026-10-16. Source checked on the access date; not independently reproduced."
+      "notes": "Release v0.21.0 published 2026-10-16. Source checked on the access date; not independently reproduced. Second check (2026-12-07), unverified: The 16 October 0.21.0 release and Apache-2.0 license match. Publisher material covers SFT, LoRA/QLoRA, full training, DPO, kd distillation, CUDA/ROCm, partial MPS (no QLoRA/DeepSpeed), Ascend without parity, distributed FSDP/DeepSpeed, Safetensors and GGUF export after merging LoRA. Independent exact-release backend, method and export coverage remains incomplete. Evidence: https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/support-matrix.qmd, https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/export.qmd"
     },
     {
       "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/blob/main/README.md",

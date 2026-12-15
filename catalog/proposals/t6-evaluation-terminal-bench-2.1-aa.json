@@ -19,7 +19,7 @@
       "source_uri": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The declared 2.1 protocol tests all tasks over three repeats and averages pass@1. It is superseded within the Intelligence Index but retained in the Coding Index. This profile does not make it interchangeable with the 2.0 paper or 4.0."
+      "notes": "The declared 2.1 protocol tests all tasks over three repeats and averages pass@1. It is superseded within the Intelligence Index but retained in the Coding Index. This profile does not make it interchangeable with the 2.0 paper or 4.0. Second check (2026-12-07), mismatch: The published edition and legacy Artificial Analysis protocol agree on all 89 tasks, three repeats and averaged pass@1. The current cited methodology no longer supports the Coding Index retention claim. Its Intelligence Index replaced 2.1 in v4.3, and the separately versioned Coding Agent Index replaced 2.1 in v1.5. Evidence: https://artificialanalysis.ai/methodology/intelligence-benchmarking#terminal-bench-21, https://artificialanalysis.ai/methodology/coding-agents-benchmarking/"
     },
     {
       "source_uri": "https://www.tbench.ai/benchmarks",

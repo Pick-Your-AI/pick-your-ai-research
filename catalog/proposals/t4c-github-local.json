@@ -28,7 +28,7 @@
       "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.github%2Fgithub-mcp-server/versions/latest",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Registry packages[0]: registryType oci, identifier ghcr.io/github/github-mcp-server:2.0.2, transport stdio, optional GITHUB_PERSONAL_ACCESS_TOKEN (secret); omit it to log in with OAuth on first use. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Registry packages[0]: registryType oci, identifier ghcr.io/github/github-mcp-server:2.0.2, transport stdio, optional GITHUB_PERSONAL_ACCESS_TOKEN (secret); omit it to log in with OAuth on first use. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35). Second check: The cited latest route returns 2.3.0. The pinned 2.0.2 registry entry and tagged README support the original packaging and auth. Independent 2.0.2 runtime evidence is unavailable."
     },
     {
       "source_uri": "https://github.com/github/github-mcp-server/blob/main/README.md",

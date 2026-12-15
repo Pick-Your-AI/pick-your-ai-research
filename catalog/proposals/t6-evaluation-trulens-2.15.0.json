@@ -25,7 +25,7 @@
       "source_uri": "https://pypi.org/pypi/trulens/2.15.0/json",
       "checked_at": "2026-10-18T19:50:41.033618+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published trulens 2.15.0 metadata identifies the source artifact uploaded 2026-10-05T13:43:08.568333Z (yanked=false). Its 6838-byte download matched publisher SHA256 e932df6cc1bdc8e5013e8d6cc51b16c0b28c2e08039320c956b6b2d81c9175d7. pyproject.toml and PKG-INFO classify the bundle Alpha, mapped to preview, and identify MIT. Required core, feedback, dashboard, semantic-conventions and compatibility packages have ^2.0 ranges rather than a fully resolved implementation lock."
+      "notes": "Exact published trulens 2.15.0 metadata identifies the source artifact uploaded 2026-10-05T13:43:08.568333Z (yanked=false). Its 6838-byte download matched publisher SHA256 e932df6cc1bdc8e5013e8d6cc51b16c0b28c2e08039320c956b6b2d81c9175d7. pyproject.toml and PKG-INFO classify the bundle Alpha, mapped to preview, and identify MIT. Required core, feedback, dashboard, semantic-conventions and compatibility packages have ^2.0 ranges rather than a fully resolved implementation lock. Second check (2026-12-07), unverified: The alpha MIT metapackage README lists all seven agent metrics and both trace-arrival and batch evaluation. The implementation dependencies are version ranges. Independent evidence for the seven metrics in a resolved 2.15.0 setup was missing."
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/49/88/b6157a3df546d3cc09452700a77361f48071e4d35d865d839e207020fa0a/trulens-2.15.0.tar.gz",

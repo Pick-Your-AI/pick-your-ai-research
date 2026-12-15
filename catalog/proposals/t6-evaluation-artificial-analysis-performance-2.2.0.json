@@ -21,7 +21,7 @@
       "source_uri": "https://artificialanalysis.ai/methodology/performance-benchmarking",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "The page identifies method 2.2.0 and defines the three named measurements. Online denotes its repeated live-endpoint probes, not an installed observability product. Workload, concurrency, tokenizer, reasoning visibility, geography and measurement window affect comparison; unknown measurements or cost remain unknown. TTFT can include reasoning before answer tokens. No request was sent to a model or benchmark endpoint."
+      "notes": "The page identifies method 2.2.0 and defines the three named measurements. Online denotes its repeated live-endpoint probes, not an installed observability product. Workload, concurrency, tokenizer, reasoning visibility, geography and measurement window affect comparison; unknown measurements or cost remain unknown. TTFT can include reasoning before answer tokens. No request was sent to a model or benchmark endpoint. Second check (2026-12-07), mismatch: The cited page now describes v3.0.0. Its version history records v2.2.0 and says 3.0.0 switched time to first answer token from an estimate to per-request measurement and changed the output-speed denominator. The current definitions cannot establish the exact v2.2.0 online method or its independent reproduction. Evidence: https://artificialanalysis.ai/methodology/performance-benchmarking#version-history"
     }
   ],
   "updated_at": "2026-10-18T20:35:59.905411+00:00"

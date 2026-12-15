@@ -18,14 +18,14 @@
     {
       "source_uri": "https://github.com/harbor-framework/terminal-bench-2/blob/2fd12b88aafdd04a52c298e3940bcb189f9766d6/README.md",
       "checked_at": "2026-10-18T20:22:02Z",
-      "verification_status": "unverified",
-      "notes": "Exact publisher README blob a46b155b419a15add0aab7fe8e51f0f64a9404d8 at 2fd12b88aafdd04a52c298e3940bcb189f9766d6 names Terminal-Bench 2.0 and the terminal-bench@2.0 dataset selector for finite Harbor container runs. This supports the offline batch interpretation, not no-network execution. The current repository was observed unarchived and not disabled; active describes published availability only. The README’s example commands were read, not executed."
+      "verification_status": "verified",
+      "notes": "Exact publisher README blob a46b155b419a15add0aab7fe8e51f0f64a9404d8 at 2fd12b88aafdd04a52c298e3940bcb189f9766d6 names Terminal-Bench 2.0 and the terminal-bench@2.0 dataset selector for finite Harbor container runs. This supports the offline batch interpretation, not no-network execution. The current repository was observed unarchived and not disabled; active describes published availability only. The README’s example commands were read, not executed. Second check (2026-12-07): Anthropic independently ran finite batches of the exact 2.0 edition across six resource configurations. Evidence: https://www.anthropic.com/research/infrastructure-noise, https://cs2680.seas.harvard.edu/notes/agent-evaluation"
     },
     {
       "source_uri": "https://arxiv.org/html/2601.11868v1",
       "checked_at": "2026-10-18T20:22:02Z",
-      "verification_status": "unverified",
-      "notes": "The paper names Task resolution rate and evaluates outcomes by tests on the final container state. Its at-least-five trials and 95% confidence intervals describe the authors’ reporting protocol, not an adopted builder minimum. Internet access is permitted, and external resources and runtime enforcement can affect comparability. No published model score is imported as our own evidence."
+      "verification_status": "verified",
+      "notes": "The paper names Task resolution rate and evaluates outcomes by tests on the final container state. Its at-least-five trials and 95% confidence intervals describe the authors’ reporting protocol, not an adopted builder minimum. Internet access is permitted, and external resources and runtime enforcement can affect comparability. No published model score is imported as our own evidence. Second check (2026-12-07): Anthropic independently measured task resolution on the 2.0 edition. Harvard describes the benchmark’s final-state verifier scoring. Evidence: https://www.anthropic.com/research/infrastructure-noise, https://cs2680.seas.harvard.edu/notes/agent-evaluation"
     },
     {
       "source_uri": "https://www.tbench.ai/news/announcement-2-0",

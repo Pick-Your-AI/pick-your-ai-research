@@ -32,7 +32,7 @@
       "source_uri": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-family/",
       "checked_at": "2026-10-18T22:53:32Z",
       "verification_status": "unverified",
-      "notes": "Workstation Edition column only: 96 GB, 600 W and PCIe Gen5 x16; Server/Max-Q differ."
+      "notes": "Workstation Edition column only: 96 GB, 600 W and PCIe Gen5 x16; Server/Max-Q differ. Second check 2026-12-07: Independent confirmation of the complete hardware and native precision claims was not established."
     },
     {
       "source_uri": "https://developer.nvidia.com/cuda/gpus",
@@ -44,7 +44,7 @@
       "source_uri": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html",
       "checked_at": "2026-10-18T22:53:32Z",
       "verification_status": "unverified",
-      "notes": "Tables30/33: native precision coverage; see the research assessment."
+      "notes": "Tables30/33: native precision coverage; see the research assessment. Second check 2026-12-07: Table numbering has changed in the current guide; CUDA 13.1.1 archive table 33 retains the tensor datatype mapping."
     }
   ],
   "updated_at": "2026-10-18T22:53:32Z"

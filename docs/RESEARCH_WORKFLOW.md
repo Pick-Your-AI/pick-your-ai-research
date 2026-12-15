@@ -1,5 +1,7 @@
 # Research submissions
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/research-methods/research-workflow)
+
 ## Start with your issue
 
 1. Read the issue's user decision and deliverable path. Use [the mapping](CONTRACT_MAPPING.md) to find your canonical kinds and schemas.
@@ -119,6 +121,18 @@ acceptance evidence or change any issue or Project status.
 Every non-Unknown feature cell also needs its existing claim-level fields: `basis`, `verification_method`, `evidence_grade`, `evidence_url`, `access_date`, `confidence`, `limitations` and `audit_scope`, in addition to resolvable `evidence_ids`. These must be nonempty text; both the source-register and exact claim URLs must use HTTP(S) with a hostname, without credentials, whitespace or raw ASCII control characters, and with a valid port when specified. Shared URL checks inspect the original string as well as the parsed fields so parser normalization cannot conceal invalid control bytes. The claim access date must be an actual calendar date in `YYYY-MM-DD` form. Unknown cells may remain incomplete. These checks enforce record shape, not source support, freshness, rights, evidence-grade correctness or completion of the feature's bounded test.
 
 The 21 original tests exercise the synthetic contract examples. They are not a substitute for the separate submission validator. Arbitrary resource/evaluation JSON files are not automatically ingested by this validator; add explicit validation coverage in their PR.
+
+The submission validator also pins the note-linked Strix Halo contributor record
+at `research/T2-infrastructure/measurements/ryzen-ai-max-395-llamacpp-2026-10-06.json`.
+It checks the three named repeats at all six recorded widths against the
+source-replayed values, preserves the recorded units and evidence-ID sets, and
+pins each of the seven evidence manifests' immutable source URI, version and
+SHA-256, and matches the record's SHA-256 values to those manifests. The
+companion research note makes the record required in this
+repository, so deleting the JSON cannot silently skip the check; unrelated
+minimal submission trees remain supported. This offline consistency check does
+not fetch or replay the sources, validate the contributor's execution, or
+establish a ResourceEstimate, calibration, compatibility, or performance claim.
 
 The submission validator also checks the existing T1 model research inventory
 and source register under `research/T1-model-selection`. When that notes directory
