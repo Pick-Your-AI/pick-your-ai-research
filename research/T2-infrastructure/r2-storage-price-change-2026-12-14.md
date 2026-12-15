@@ -5,10 +5,12 @@ forward-dated price change published by Cloudflare and compares it with the rate
 recorded in the [T2 hosting pricebook](../../pricing/proposals/t2-hosting-2026-10-16.json).
 It edits no rate and proposes no contract change.
 
-Related: the [2026-12-13 retail recheck](retail-price-recheck-2026-12-13.md) applied the
-recheck protocol from the [MR-07 record](../market/pricing-validation.md). This note is a
-different failure class: not a rate that has drifted, but a rate with a **known future
-expiry** that the pricebook cannot currently express.
+Related: the [2026-12-13 retail recheck](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/594)
+applied the recheck protocol from the [MR-07 record](../market/pricing-validation.md). This
+note is a different failure class: not a rate that has drifted, but a rate whose record omits
+any expiry for a price the publisher has already announced will change. The schema can
+express that expiry today (see "What the contract already permits"); the record simply does
+not carry it.
 
 ## Finding
 
@@ -76,9 +78,14 @@ options are worth naming because they are not equivalent under the current schem
 - **A single rate with `valid_until: 2027-03-15`.** Expresses "this price stops being
   applicable". It cannot express the split between new subscriptions (2027-01-01) and
   existing ones (2027-03-15) without picking one boundary and losing the other.
-- **A second rate starting 2027-01-01.** Expresses both prices, but the pricebook README
-  notes that v1 permits one version per catalog ID, and #40 governs multi-version intake,
-  so this may need a contract decision first.
+- **A second rate starting 2027-01-01.** Expresses both prices. Intake would accept it:
+  the one-version-per-catalog-ID rule in
+  [the research workflow](../../docs/RESEARCH_WORKFLOW.md#validation) is keyed on catalog
+  proposal IDs, not pricebook rates, and
+  `t2-hosting-2026-10-16.json` already carries three rates against the single
+  `cloudflare-r2-standard` item. The real open question is not whether intake permits it but
+  whether a later-dated rate belongs in this pricebook or in a new dated pricebook, which
+  is the pricing owner's call.
 
 I am not choosing between them here.
 
