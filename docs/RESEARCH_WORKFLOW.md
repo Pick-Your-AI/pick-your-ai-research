@@ -51,25 +51,27 @@ python contracts/v1/reference/validate_payload.py contracts/v1/schemas/catalog-i
 
 CI runs the same checks. It validates schemas, import integrity, generator consistency, canonical-kind coverage, local catalog references, exact price references, duplicate IDs, public provenance URL shape, date ordering, and external-artifact metadata. It rejects reserved fixture IDs/example domains in real proposals. Catalog, pricebook and evidence JSON must have unique object keys at every level; conflicting or repeated keys are rejected before schema validation rather than silently choosing a value. Non-finite numeric literals and numbers that overflow the intake's finite numeric range are also rejected. This stricter submission parsing does not change the frozen v1 contract. It does not fetch sources, verify remote hashes or rights, establish freshness, prove claims, or guarantee secrets are absent. Reviewers must check those matters and compare prior revisions for unintended fact changes.
 
-### Updating the bounded coverage snapshot
+### Refreshing the bounded coverage baseline
 
-After intentional changes to `catalog/proposals/**/*.json`,
-`pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
-`research/market/competitors.json` or `research/market/features.json`, including
-changes received from another branch, regenerate the snapshot:
+`research/coverage/repository-snapshot.json` is a dated baseline, not a file every
+submission must update. Ordinary catalog, pricing and market pull requests do not
+regenerate it. The research test suite checks that current inputs still pass the
+coverage denominator guards and that the committed baseline is internally
+consistent; it does not fail because the baseline is older than its inputs.
+
+To find out whether the baseline is current, or to refresh it in its own pull request:
 
 ```bash
-python scripts/research_coverage.py > research/coverage/repository-snapshot.json
 python scripts/research_coverage.py --check research/coverage/repository-snapshot.json
+python scripts/research_coverage.py > research/coverage/repository-snapshot.json
 python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
-Review the input changes and snapshot diff together. Update the summary counts in
-`research/coverage/README.md` when needed, then run the full research workflow.
-Commit the updated snapshot with its inputs. Changed hashes require review even
-when counts stay the same; keep the stale-snapshot guard enabled. These bounded
-counts and hashes establish local reproducibility, not source accuracy, rights,
-freshness, owner acceptance or production coverage.
+A stale check names the inputs whose hashes changed. Review those input changes and
+the snapshot diff together, and update the summary counts in
+`research/coverage/README.md` in the same refresh. These bounded counts and hashes
+establish local reproducibility, not source accuracy, rights, freshness, owner
+acceptance or production coverage.
 
 ### Intake validation details
 

@@ -12,8 +12,8 @@ add entities, resolve model aliases or change the frozen builder contract.
 - The recorded competitor-by-feature matrix denominator and each existing status.
 - SHA-256 hashes of the exact input bytes, including every counted proposal file.
 
-The current inputs yield 124 catalog proposals across 19 of 29 builder kinds,
-three pricebooks containing 14 rates, and 1,920 cells (40 products × 48 features):
+The committed baseline records 124 catalog proposals across 19 of 29 builder kinds,
+five pricebooks containing 30 rates, and 1,920 cells (40 products × 48 features):
 121 Documented and 1,799 Unknown. Exercised and Unsupported both have zero cells.
 A zero proposal count does not mean the kind lacks a research decision record;
 the [contract mapping](../../docs/CONTRACT_MAPPING.md) covers all 29 kinds.
@@ -32,22 +32,24 @@ python -m unittest discover -s tests -p test_research_coverage.py -v
 
 The first command emits deterministic JSON without a wall-clock timestamp or
 network access. The check compares the complete rendered snapshot, including
-input hashes: even source-only or whitespace changes are visible. The ordinary
-repository test suite also checks this committed snapshot. After a deliberate
-input change, regenerate and review the new counts and hashes:
+input hashes, so even source-only or whitespace changes are visible; when the
+baseline is stale it names the inputs whose hashes changed.
+
+The committed snapshot is a dated baseline. Ordinary catalog, pricing and market
+pull requests do not need to regenerate it, so parallel contributions do not
+conflict over it. The repository test suite instead checks that current inputs
+still pass every denominator guard below and that the committed baseline is
+canonical and internally consistent. It does not fail merely because the baseline
+is older than its inputs, so a stale baseline describes the inputs named by its
+hashes, not the current tree.
+
+To refresh the baseline, do it in its own pull request: run `--check` to see which
+inputs changed, then regenerate, review the input changes and snapshot diff
+together, and update the summary counts above.
 
 ```bash
 python scripts/research_coverage.py > research/coverage/repository-snapshot.json
 ```
-
-Regenerate after intentional changes to `catalog/proposals/**/*.json`,
-`pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
-`research/market/competitors.json` or `research/market/features.json`, including
-changes received from another branch. Review the input changes and snapshot diff
-together, update the summary counts above when needed, then rerun `--check` and
-the focused tests before the full research workflow. Commit the updated snapshot
-with its inputs; a changed hash alone still requires review even when counts stay
-the same. Keep this guard enabled rather than ignoring a stale snapshot.
 
 Missing, duplicate or unknown matrix cells fail instead of shrinking the
 denominator. Unknown status names, duplicate product identities, unknown catalog

@@ -116,15 +116,34 @@ def render(value):
     return json.dumps(value, indent=2, ensure_ascii=False) + '\n'
 
 
+def changed_inputs(recorded, current):
+    """Name input paths whose recorded hash was added, removed or changed."""
+    if not isinstance(recorded, dict):
+        return []
+    return sorted(path for path in recorded.keys() | current.keys()
+                  if recorded.get(path) != current.get(path))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', type=Path, help='fail if this snapshot differs from current inputs')
     args = parser.parse_args(argv)
     try:
-        output = render(snapshot(ROOT))
+        current = snapshot(ROOT)
+        output = render(current)
         if args.check:
-            if args.check.read_text(encoding='utf-8') != output:
-                raise ValueError('coverage snapshot differs; regenerate and review input changes')
+            committed = args.check.read_text(encoding='utf-8')
+            if committed != output:
+                try:
+                    recorded = json.loads(committed).get('input_sha256')
+                except (ValueError, AttributeError):
+                    recorded = None
+                paths = changed_inputs(recorded, current['input_sha256'])
+                shown = ', '.join(paths[:10])
+                more = f' and {len(paths) - 10} more' if len(paths) > 10 else ''
+                detail = f'; changed inputs: {shown}{more}' if paths else ''
+                raise ValueError('coverage snapshot differs; regenerate and review '
+                                 f'input changes{detail}')
             print('Coverage snapshot matches local inputs; evidence acceptance is unmeasured.')
         else:
             print(output, end='')
