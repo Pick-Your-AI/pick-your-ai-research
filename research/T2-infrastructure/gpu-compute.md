@@ -547,7 +547,6 @@ and do not establish production publication, runtime fit or calibration.
 The [AMD RDNA 4 supplement](amd-rdna4-accelerators.md) adds two dated reference
 proposals, the Radeon AI PRO R9700 and Radeon RX 9070 XT. They come from the
 hardware catalog's vendor records, which marked them as the only v1-eligible
-non-NVIDIA accelerators. All seven v1 precision values are settled by published
+records among its 17 accelerator vendor records. All seven v1 precision values are settled by published
 AMD statements. They do not establish runtime support, fit, throughput, stock
 or price.
-

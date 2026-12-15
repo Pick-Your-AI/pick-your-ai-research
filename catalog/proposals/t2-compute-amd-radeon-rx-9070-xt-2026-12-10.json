@@ -44,7 +44,7 @@
       "source_uri": "https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html",
       "checked_at": "2026-12-10T14:00:06Z",
       "verification_status": "unverified",
-      "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon RX 9070 XT (gfx1201), RDNA 4. Linux and Windows driver versions are listed there. The older install-on-linux system-requirements URL now redirects here."
+      "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon RX 9070 XT (gfx1201), RDNA 4. Its system-requirements table gives OS and driver rows clearly only for the Radeon AI PRO R9000 Series column, not the Radeon RX 9000 Series column. The older install-on-linux system-requirements URL now shows a moved-page notice that points here."
     },
     {
       "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-hardware/blob/3bce0f6863bdb0aa161ebf64a74c08bc3bb3d897/catalog/accelerator-vendors/records/amd-radeon-rx-9070-xt.json",

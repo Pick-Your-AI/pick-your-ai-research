@@ -1,8 +1,10 @@
 # AMD RDNA 4 accelerator proposals
 
 Status: source-checked research, 2026-12-10. These two proposals extend the
-[GPU/compute decision record](gpu-compute.md). They add the first non-NVIDIA
-accelerators to `catalog/proposals/`. Every catalog provenance entry is
+[GPU/compute decision record](gpu-compute.md). They are the only current
+non-NVIDIA accelerators in `catalog/proposals/`; the earlier `amd-mi300x`
+proposal was withdrawn (see the
+[intake correction](gpu-compute.md#incomplete-precision-intake-correction-2026-10-18)). Every catalog provenance entry is
 `unverified`: a direct vendor-source read does not establish independent
 hardware verification.
 
@@ -31,7 +33,7 @@ bandwidth. Bandwidth is not a v1 field and is recorded here only.
 | [R: Radeon AI PRO R9700](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html) | AMD product page, specification rows: memory, TBP, bus type and peak compute rows. |
 | [X: Radeon RX 9070 XT](https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html) | AMD product page, specification rows: memory, typical board power, bus type and peak compute rows. |
 | [P: ROCm data types and precision support](https://rocm.docs.amd.com/en/latest/reference/precision-support.html) | AMD, page labelled ROCm 10.2.0. RDNA4 rows of the compute-unit and matrix-core tables. |
-| [M: ROCm compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html) | AMD, ROCm 10.2.0. Lists both cards by name at LLVM target gfx1201 (RDNA 4). The older install-on-linux system-requirements URL, which the hardware record cites, now redirects here. |
+| [M: ROCm compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html) | AMD, ROCm 10.2.0. Lists both cards by name at LLVM target gfx1201 (RDNA 4). The older install-on-linux system-requirements URL, which the hardware record cites, now shows a moved-page notice that points here; that notice page is labelled ROCm 7.14.0. |
 
 URLs are mutable and no immutable vendor-document hash is claimed.
 
@@ -50,7 +52,7 @@ All seven v1 values are settled by a published AMD statement.
 | `int4` | supported | R/X: INT4 matrix rate. P has no int4 column, so the product page rate is the only positive statement. |
 
 Dense matrix rates read on 2026-12-10 (AMD also lists structured-sparsity rates at
-twice these values):
+about twice these values):
 
 | Card | FP32 vector TFLOPs | FP16 matrix TFLOPs | FP8 matrix TFLOPs | INT8 matrix TOPs | INT4 matrix TOPs |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -69,8 +71,10 @@ llama.cpp release runs a given checkpoint on gfx1201.
 
 ## Backend
 
-`rocm` is the only backend value. M lists both cards for ROCm on named Linux
-distributions and on Windows 11. Vulkan is not recorded: v1 maps it to `other`,
+`rocm` is the only backend value. M names both cards in its Radeon device list
+at gfx1201. Its system-requirements table gives Linux distributions, Windows 11
+and driver versions under the Radeon AI PRO R9000 Series column; the same rows
+are not clearly given for the Radeon RX 9000 Series column. Vulkan is not recorded: v1 maps it to `other`,
 and no AMD source for it was collected in this review.
 
 ## Retained limitations
