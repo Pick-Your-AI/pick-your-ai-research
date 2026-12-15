@@ -22,7 +22,7 @@
       "source_uri": "https://docs.runpod.io/serverless/pricing",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "Workers incur running-time charges including startup and idle phases."
+      "notes": "Workers incur running-time charges including startup and idle phases. Second check: Runpod documents charges for cold start, execution and the running idle timeout. Independent billing by phase remains unconfirmed."
     }
   ],
   "updated_at": "2026-10-17T01:42:05Z"

@@ -26,13 +26,13 @@
       "source_uri": "https://pypi.org/pypi/mcp-server-fetch/json",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "PyPI latest 2026.10.10 uploaded 2026-10-11, license field MIT, requires mcp<2,>=1.29.0 (legacy-era SDK line). Supports version."
+      "notes": "PyPI latest 2026.10.10 uploaded 2026-10-11, license field MIT, requires mcp<2,>=1.29.0 (legacy-era SDK line). Supports version. Second check: PyPI latest is now 2026.12.5. Exact 2026.10.10 metadata confirms the October upload, license and SDK range."
     },
     {
       "source_uri": "https://github.com/modelcontextprotocol/servers/blob/main/src/fetch/README.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "README: stdio via uvx/pip/docker; tool annotations readOnlyHint true, destructiveHint false, idempotentHint true, openWorldHint true; SSRF caution and private-address guard. Supports transport and auth none."
+      "notes": "README: stdio via uvx/pip/docker; tool annotations readOnlyHint true, destructiveHint false, idempotentHint true, openWorldHint true; SSRF caution and private-address guard. Supports transport and auth none. Second check: The current README documents DNS-rebinding protection. The 2026.10.10 artifact describes the earlier behavior, which lacks independent confirmation."
     },
     {
       "source_uri": "https://github.com/modelcontextprotocol/servers/blob/main/README.md",

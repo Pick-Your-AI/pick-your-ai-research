@@ -38,6 +38,56 @@ REFERENCES = {
     ('deployment_target', 'hosting_ref'): 'hosting_platform',
 }
 
+STRIX_HALO_RECORD = Path('research/T2-infrastructure/measurements/ryzen-ai-max-395-llamacpp-2026-10-06.json')
+STRIX_HALO_NOTE = Path('research/T2-infrastructure/strix-halo-contributor-observations.md')
+STRIX_HALO_REPEATS = {
+    'bb-1': {'1': Decimal('28.18'), '4': Decimal('64.75'), '8': Decimal('78.29'),
+             '9': Decimal('28.37'), '12': Decimal('36.65'), '16': Decimal('46.63')},
+    'bb-2': {'1': Decimal('28.08'), '4': Decimal('64.77'), '8': Decimal('78.20'),
+             '9': Decimal('28.39'), '12': Decimal('36.61'), '16': Decimal('46.71')},
+    'bb-3': {'1': Decimal('28.32'), '4': Decimal('64.61'), '8': Decimal('78.23'),
+             '9': Decimal('28.33'), '12': Decimal('36.70'), '16': Decimal('46.65')},
+}
+STRIX_HALO_BATCH_EVIDENCE = (
+    'strix-halo-batched-bench-runlog',
+    'strix-halo-batched-bench-summary',
+    'strix-halo-batched-bench-stdout-1',
+    'strix-halo-batched-bench-stdout-2',
+    'strix-halo-batched-bench-stdout-3',
+    'strix-halo-batched-bench-hashes',
+)
+STRIX_HALO_MEMORY_EVIDENCE = ('strix-halo-model-memory',)
+STRIX_HALO_SOURCES = {
+    'strix-halo-batched-bench-hashes': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-hashes-20261203.txt',
+        'commit 2d8d3f593868ee198425772ffccb3545a592c99b',
+        '236bff239fe2fd8e261f71924e363a91a0866161a65077a7d27570cf8968cacc'),
+    'strix-halo-batched-bench-runlog': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/bd45ec58e659904c21795fffcadf607c20042e50/captures/batched-bench-width-20261006T020015Z.run.log',
+        'commit bd45ec58e659904c21795fffcadf607c20042e50',
+        '046fc4a30bdf36ddd6d9c8927026bea4c10b796a2d7cdcb642016fad7af66f7b'),
+    'strix-halo-batched-bench-stdout-1': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-20261006T020015Z.bb-1.out',
+        'commit 2d8d3f593868ee198425772ffccb3545a592c99b',
+        'bcb7d36ed10e44e2d61aa3d7a7d7605da15beb1314acc88f68d4146dc8c7eba6'),
+    'strix-halo-batched-bench-stdout-2': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-20261006T020015Z.bb-2.out',
+        'commit 2d8d3f593868ee198425772ffccb3545a592c99b',
+        'ceed6058734908c88e8c12f81044d47d9fa22889a18893d0e55cede630b7b73d'),
+    'strix-halo-batched-bench-stdout-3': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-20261006T020015Z.bb-3.out',
+        'commit 2d8d3f593868ee198425772ffccb3545a592c99b',
+        '86c3a07dc7ed9acbdaef57c868c7a30c404944edb326865bc42cbee6682e94c3'),
+    'strix-halo-batched-bench-summary': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/bd45ec58e659904c21795fffcadf607c20042e50/captures/batched-bench-width-20261006T020015Z.summary.tsv',
+        'commit bd45ec58e659904c21795fffcadf607c20042e50',
+        'c4c08244dde2359c8bd94a87b2b4d6495c809064dc0c7d1276f9b05f0eaa4fc8'),
+    'strix-halo-model-memory': (
+        'https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/bd45ec58e659904c21795fffcadf607c20042e50/captures/model-memory-20261126T2241Z.txt',
+        'commit bd45ec58e659904c21795fffcadf607c20042e50',
+        'efecd0d782af3dc132c05fcfe24b3546a1d762e99cd3f8426e05f0703182af31'),
+}
+
 
 def schema_errors(payload, schema):
     validator = Draft202012Validator(schema, registry=REGISTRY, format_checker=FormatChecker())
@@ -313,6 +363,74 @@ def model_inventory_errors(root):
     return errors
 
 
+def strix_halo_errors(root, manifests):
+    """Pin the source-replayed contributor values without certifying the run."""
+    record_path = root / STRIX_HALO_RECORD
+    if not record_path.exists() and not (root / STRIX_HALO_NOTE).exists():
+        return []
+    if not record_path.is_file():
+        return [f'{record_path}: missing pinned Strix Halo contributor record']
+    try:
+        record = intake_json(record_path.read_text(encoding='utf-8'), exact_numbers=True)
+    except (ValueError, OSError) as exc:
+        return [f'{record_path}: {exc}']
+    errors = []
+    batched = record.get('batched_decode') if isinstance(record, dict) else None
+    if not isinstance(batched, dict):
+        return [f'{record_path}: batched_decode needs an object']
+    repeats = batched.get('repeats')
+    if not isinstance(repeats, dict):
+        errors.append(f'{record_path}: repeats need the three pinned records')
+    else:
+        if set(repeats) != set(STRIX_HALO_REPEATS):
+            errors.append(f'{record_path}: repeats need exactly bb-1, bb-2 and bb-3')
+        for repeat, expected_widths in STRIX_HALO_REPEATS.items():
+            actual_widths = repeats.get(repeat)
+            if not isinstance(actual_widths, dict):
+                errors.append(f'{record_path}: {repeat} needs all six pinned widths')
+                continue
+            if set(actual_widths) != set(expected_widths):
+                errors.append(f'{record_path}: {repeat} needs exactly widths 1, 4, 8, 9, 12 and 16')
+            for width, expected in expected_widths.items():
+                actual = actual_widths.get(width)
+                if (isinstance(actual, bool) or not isinstance(actual, (int, Decimal))
+                        or actual != expected):
+                    errors.append(f'{record_path}: {repeat}/width {width} must retain pinned value {expected}')
+    if batched.get('unit') != 'aggregate decode tokens/s by number of parallel sequences':
+        errors.append(f'{record_path}: batched decode unit must retain its pinned text')
+
+    resident = record.get('resident_memory') if isinstance(record, dict) else None
+    if not isinstance(resident, dict) or resident.get('unit') != 'GiB as reported':
+        errors.append(f'{record_path}: resident-memory unit must remain GiB as reported')
+    expected_evidence = STRIX_HALO_BATCH_EVIDENCE + STRIX_HALO_MEMORY_EVIDENCE
+    if batched.get('evidence_ids') != list(STRIX_HALO_BATCH_EVIDENCE):
+        errors.append(f'{record_path}: batched evidence IDs must retain the pinned set and order')
+    if not isinstance(resident, dict) or resident.get('evidence_ids') != list(STRIX_HALO_MEMORY_EVIDENCE):
+        errors.append(f'{record_path}: resident-memory evidence IDs must retain the pinned set and order')
+
+    hashes = record.get('sha256') if isinstance(record, dict) else None
+    if not isinstance(hashes, dict) or set(hashes) != set(expected_evidence):
+        errors.append(f'{record_path}: SHA-256 keys must match the seven evidence IDs')
+        hashes = hashes if isinstance(hashes, dict) else {}
+    manifests_by_id = {manifest.get('id'): manifest for manifest in manifests
+                       if isinstance(manifest, dict) and isinstance(manifest.get('id'), str)}
+    for evidence_id in expected_evidence:
+        manifest = manifests_by_id.get(evidence_id)
+        if manifest is None:
+            errors.append(f'{record_path}: missing evidence manifest {evidence_id}')
+            continue
+        expected_uri, expected_version, expected_sha256 = STRIX_HALO_SOURCES[evidence_id]
+        for field, manifest_field, expected in (
+                ('URI', 'uri', expected_uri),
+                ('version', 'version', expected_version),
+                ('SHA-256', 'sha256', expected_sha256)):
+            if manifest.get(manifest_field) != expected:
+                errors.append(f'{record_path}: source {field} mismatch for {evidence_id}')
+        if hashes.get(evidence_id) != manifest.get('sha256'):
+            errors.append(f'{record_path}: manifest SHA-256 mismatch for {evidence_id}')
+    return errors
+
+
 def validate_tree(root=ROOT):
     errors = []
     def load_tree(relative):
@@ -327,8 +445,9 @@ def validate_tree(root=ROOT):
     prices = load_tree('pricing/proposals')
     errors.extend(intake_errors(catalog, prices))
     manifest_schema = json.loads((ROOT / 'schemas/evidence-manifest.schema.json').read_text(encoding='utf-8'))
+    manifests = load_tree('evidence')
     artifact_ids = set()
-    for manifest in load_tree('evidence'):
+    for manifest in manifests:
         problems = schema_errors(manifest, manifest_schema)
         if problems:
             errors.extend(problems)
@@ -343,6 +462,7 @@ def validate_tree(root=ROOT):
             valid = False
         if not valid:
             errors.append(f"{manifest['id']}: use a stable https/s3/gs locator without credentials, query, or fragment")
+    errors.extend(strix_halo_errors(root, manifests))
     errors.extend(model_inventory_errors(root))
     return errors, len(catalog), len(prices)
 

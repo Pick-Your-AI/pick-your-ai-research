@@ -1,5 +1,7 @@
 # Research submissions
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/research-methods/research-workflow)
+
 ## Start with your issue
 
 1. Read the issue's user decision and deliverable path. Use [the mapping](CONTRACT_MAPPING.md) to find your canonical kinds and schemas.
@@ -49,25 +51,34 @@ python contracts/v1/reference/validate_payload.py contracts/v1/schemas/catalog-i
 
 CI runs the same checks. It validates schemas, import integrity, generator consistency, canonical-kind coverage, local catalog references, exact price references, duplicate IDs, public provenance URL shape, date ordering, and external-artifact metadata. It rejects reserved fixture IDs/example domains in real proposals. Catalog, pricebook and evidence JSON must have unique object keys at every level; conflicting or repeated keys are rejected before schema validation rather than silently choosing a value. Non-finite numeric literals and numbers that overflow the intake's finite numeric range are also rejected. This stricter submission parsing does not change the frozen v1 contract. It does not fetch sources, verify remote hashes or rights, establish freshness, prove claims, or guarantee secrets are absent. Reviewers must check those matters and compare prior revisions for unintended fact changes.
 
-### Updating the bounded coverage snapshot
+### Refreshing the bounded coverage baseline
 
-After intentional changes to `catalog/proposals/**/*.json`,
-`pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
-`research/market/competitors.json` or `research/market/features.json`, including
-changes received from another branch, regenerate the snapshot:
+`research/coverage/repository-snapshot.json` is a point-in-time baseline identified
+by its input hashes, not a file every
+submission must update. Ordinary catalog, pricing and market pull requests do not
+regenerate it. The research test suite checks that current inputs still pass the
+coverage denominator guards and that the committed baseline is internally
+consistent; it does not fail because the baseline is older than its inputs.
+
+To find out whether the baseline is current:
 
 ```bash
-python scripts/research_coverage.py > research/coverage/repository-snapshot.json
 python scripts/research_coverage.py --check research/coverage/repository-snapshot.json
+```
+
+A stale check names the inputs whose hashes changed, if any. To refresh the
+baseline, do it in its own pull request:
+
+```bash
+python scripts/research_coverage.py > coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
 python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
-Review the input changes and snapshot diff together. Update the summary counts in
-`research/coverage/README.md` when needed, then run the full research workflow.
-Commit the updated snapshot with its inputs. Changed hashes require review even
-when counts stay the same; keep the stale-snapshot guard enabled. These bounded
-counts and hashes establish local reproducibility, not source accuracy, rights,
-freshness, owner acceptance or production coverage.
+Review the input changes and the snapshot diff together, and update the summary
+counts in `research/coverage/README.md` in the same refresh. On pushes to `main`,
+CI runs the check without blocking and adds a warning when the baseline is stale. These bounded counts and hashes
+establish local reproducibility, not source accuracy, rights, freshness, owner
+acceptance or production coverage.
 
 ### Intake validation details
 
@@ -141,6 +152,18 @@ acceptance evidence or change any issue or Project status.
 Every non-Unknown feature cell also needs its existing claim-level fields: `basis`, `verification_method`, `evidence_grade`, `evidence_url`, `access_date`, `confidence`, `limitations` and `audit_scope`, in addition to resolvable `evidence_ids`. These must be nonempty text; both the source-register and exact claim URLs must use HTTP(S) with a hostname, without credentials, whitespace or raw ASCII control characters, and with a valid port when specified. Shared URL checks inspect the original string as well as the parsed fields so parser normalization cannot conceal invalid control bytes. The claim access date must be an actual calendar date in `YYYY-MM-DD` form. Unknown cells may remain incomplete. These checks enforce record shape, not source support, freshness, rights, evidence-grade correctness or completion of the feature's bounded test.
 
 The 21 original tests exercise the synthetic contract examples. They are not a substitute for the separate submission validator. Arbitrary resource/evaluation JSON files are not automatically ingested by this validator; add explicit validation coverage in their PR.
+
+The submission validator also pins the note-linked Strix Halo contributor record
+at `research/T2-infrastructure/measurements/ryzen-ai-max-395-llamacpp-2026-10-06.json`.
+It checks the three named repeats at all six recorded widths against the
+source-replayed values, preserves the recorded units and evidence-ID sets, and
+pins each of the seven evidence manifests' immutable source URI, version and
+SHA-256, and matches the record's SHA-256 values to those manifests. The
+companion research note makes the record required in this
+repository, so deleting the JSON cannot silently skip the check; unrelated
+minimal submission trees remain supported. This offline consistency check does
+not fetch or replay the sources, validate the contributor's execution, or
+establish a ResourceEstimate, calibration, compatibility, or performance claim.
 
 The submission validator also checks the existing T1 model research inventory
 and source register under `research/T1-model-selection`. When that notes directory

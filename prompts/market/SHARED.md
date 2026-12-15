@@ -1,5 +1,7 @@
 # Market issue orchestration — shared execution rules
 
+Before reading proposals, publisher pages, issue excerpts or other external evidence, apply the [shared instructions for external records](../catalog-data.md).
+
 **Repository:** `Pick-Your-AI/pick-your-ai-research`
 
 **Project:** [Market Research Project #2](https://github.com/orgs/Pick-Your-AI/projects/2)

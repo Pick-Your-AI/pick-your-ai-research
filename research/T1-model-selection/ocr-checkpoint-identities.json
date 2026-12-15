@@ -1,0 +1,173 @@
+{
+  "accessed_on": "2026-12-08",
+  "evidence_basis": "Publisher repository metadata at the existing registered source revisions. Sizes and weight SHA-256 values are publisher LFS declarations, not locally measured or independently corroborated artifact hashes. Only small cards, configuration and index text were retrieved; no weight files, media assets or model code were downloaded or executed.",
+  "verification": "source_checked_not_independently_verified",
+  "artifact_scope": "Complete top-level weight-file list for these five repository revisions, excluding tokenizers, configuration, code, ancillary files and separately hosted pipeline dependencies. No executable package completeness claim.",
+  "row_hash_method": "SHA-256 of UTF-8 json.dumps(original inventory row, sort_keys=True, separators=(comma, colon), ensure_ascii=False), with no trailing newline; inventory_row_index is zero-based.",
+  "records": [
+    {
+      "inventory_row_index": 21,
+      "inventory_row_sha256": "9806d7a2f27f720d700f43ab147443d4a9d8eed85b6f8ebe320f5c863dd744ad",
+      "source_ids": [
+        "P12"
+      ],
+      "candidate": "PaddlePaddle/PaddleOCR-VL-1.6",
+      "repository_revision": "c5630abae1d940eafe0697512a0325494b02ab42",
+      "metadata_url": "https://huggingface.co/api/models/PaddlePaddle/PaddleOCR-VL-1.6/revision/c5630abae1d940eafe0697512a0325494b02ab42?blobs=true",
+      "config_url": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6/resolve/c5630abae1d940eafe0697512a0325494b02ab42/config.json",
+      "architectures": [
+        "PaddleOCRVLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "url": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6/resolve/c5630abae1d940eafe0697512a0325494b02ab42/model.safetensors",
+          "bytes": 1917255968,
+          "lfs_sha256": "85a479d506a11e724e7285d395c551be69f41dbc16b6342d3cacfb189aed71db"
+        }
+      ],
+      "ancillary_files": [],
+      "selection_caveat": "Residual1.5 wording exists; version/config must be checked.",
+      "metadata_caveat": "The existing row notes residual 1.5 wording. Preserve the 1.6 repository/revision; the shared architecture label is not an independent version or behavior test."
+    },
+    {
+      "inventory_row_index": 22,
+      "inventory_row_sha256": "7cce53a5f9f5f885ffe534507b1e7321d9c8a6b91ad663ccf86f6c0d9de354d2",
+      "source_ids": [
+        "P13"
+      ],
+      "candidate": "PaddlePaddle/PP-DocLayoutV3",
+      "repository_revision": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+      "metadata_url": "https://huggingface.co/api/models/PaddlePaddle/PP-DocLayoutV3/revision/241f8bdfc77a7c7bee915a5057aaee58c235a8d3?blobs=true",
+      "config_url": null,
+      "architectures": null,
+      "card_license_label": "apache-2.0",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "inference.pdiparams",
+          "url": "https://huggingface.co/PaddlePaddle/PP-DocLayoutV3/resolve/241f8bdfc77a7c7bee915a5057aaee58c235a8d3/inference.pdiparams",
+          "bytes": 130806572,
+          "lfs_sha256": "70bd316b0582769ec968829fd1feb1a6a58b7c941b938327e551b6b12b45c137"
+        }
+      ],
+      "ancillary_files": [
+        {
+          "path": "inference.json",
+          "url": "https://huggingface.co/PaddlePaddle/PP-DocLayoutV3/resolve/241f8bdfc77a7c7bee915a5057aaee58c235a8d3/inference.json",
+          "bytes": 1196890,
+          "git_blob_sha1": "5fd3ae9d9615dd36cd2134551a3bcc60d222ed21"
+        },
+        {
+          "path": "inference.yml",
+          "url": "https://huggingface.co/PaddlePaddle/PP-DocLayoutV3/resolve/241f8bdfc77a7c7bee915a5057aaee58c235a8d3/inference.yml",
+          "bytes": 1482,
+          "git_blob_sha1": "ed7472400b398e0e0e032893f7986b32692980e7"
+        }
+      ],
+      "selection_caveat": "Layout component, not full OCR pipeline.",
+      "metadata_caveat": "Native inference.pdiparams export with companion inference.json/inference.yml; no config.json or Transformers architectures declaration at this revision. This layout component is not a complete OCR pipeline."
+    },
+    {
+      "inventory_row_index": 23,
+      "inventory_row_sha256": "a772ef90248ffce136df2534c15174ec2128d8baf2e6075e3e68052a868bdad2",
+      "source_ids": [
+        "P14"
+      ],
+      "candidate": "zai-org/GLM-OCR",
+      "repository_revision": "2e85a62840ccac27daa451df36c736c4636b8628",
+      "metadata_url": "https://huggingface.co/api/models/zai-org/GLM-OCR/revision/2e85a62840ccac27daa451df36c736c4636b8628?blobs=true",
+      "config_url": "https://huggingface.co/zai-org/GLM-OCR/resolve/2e85a62840ccac27daa451df36c736c4636b8628/config.json",
+      "architectures": [
+        "GlmOcrForConditionalGeneration"
+      ],
+      "card_license_label": "mit",
+      "weight_index_url": null,
+      "checkpoint_files": [
+        {
+          "path": "model.safetensors",
+          "url": "https://huggingface.co/zai-org/GLM-OCR/resolve/2e85a62840ccac27daa451df36c736c4636b8628/model.safetensors",
+          "bytes": 2650579464,
+          "lfs_sha256": "a16eb0de98d199293371c560f95f83130d2a2c9612449df16839f08ff9498815"
+        }
+      ],
+      "ancillary_files": [],
+      "selection_caveat": "Standalone recognition differs from composed layout/recognition SDK.",
+      "metadata_caveat": "The model card distinguishes the recognition model from the SDK pipeline, which separately integrates PP-DocLayoutV3 and states separate license obligations."
+    },
+    {
+      "inventory_row_index": 24,
+      "inventory_row_sha256": "26683152dad2a0442f12712a70e9e1578414852719bd3f41a9afb23953a531b2",
+      "source_ids": [
+        "P15"
+      ],
+      "candidate": "deepseek-ai/DeepSeek-OCR-2",
+      "repository_revision": "aaa02f3811945a91062062994c5c4a3f4c0af2b0",
+      "metadata_url": "https://huggingface.co/api/models/deepseek-ai/DeepSeek-OCR-2/revision/aaa02f3811945a91062062994c5c4a3f4c0af2b0?blobs=true",
+      "config_url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2/resolve/aaa02f3811945a91062062994c5c4a3f4c0af2b0/config.json",
+      "architectures": [
+        "DeepseekOCR2ForCausalLM"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2/resolve/aaa02f3811945a91062062994c5c4a3f4c0af2b0/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-000001.safetensors",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2/resolve/aaa02f3811945a91062062994c5c4a3f4c0af2b0/model-00001-of-000001.safetensors",
+          "bytes": 6778573880,
+          "lfs_sha256": "d8ff67a424ba6f4dd077885eb9d6a05d2537e76fe5491f0e2a9b712f8c8870fa"
+        }
+      ],
+      "ancillary_files": [],
+      "selection_caveat": "Visual tiling/token preprocessing is not a universal text context maximum.",
+      "metadata_caveat": "The pinned shard index names one file, model-00001-of-000001.safetensors. Preserve that spelling. Visual-token/preprocessing settings do not establish a universal text context limit."
+    },
+    {
+      "inventory_row_index": 25,
+      "inventory_row_sha256": "7a2d0b69726acad5b5458b7d24fd9abb86f3fcb4f3abb4ba23269524567543bc",
+      "source_ids": [
+        "P16"
+      ],
+      "candidate": "allenai/olmOCR-2-7B-1025",
+      "repository_revision": "e52d6f090b7a9007afffbbd6ce510876222fea93",
+      "metadata_url": "https://huggingface.co/api/models/allenai/olmOCR-2-7B-1025/revision/e52d6f090b7a9007afffbbd6ce510876222fea93?blobs=true",
+      "config_url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/config.json",
+      "architectures": [
+        "Qwen2_5_VLForConditionalGeneration"
+      ],
+      "card_license_label": "apache-2.0",
+      "weight_index_url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/model.safetensors.index.json",
+      "checkpoint_files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/model-00001-of-00004.safetensors",
+          "bytes": 4968243272,
+          "lfs_sha256": "f752fd105e3d9ecd4efc16cb5c40e9f97f46c0d0614e328b5723a74df4634561"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/model-00002-of-00004.safetensors",
+          "bytes": 4991495784,
+          "lfs_sha256": "0bbaa22a46fdad5a68c733f59712e87e83dacfccfd0f14c300074992642bcd90"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/model-00003-of-00004.safetensors",
+          "bytes": 4932751008,
+          "lfs_sha256": "41ecc0cc06829b18c2fdcd704c2c3032bafc3b51e79d73c5b536f9c142a07e2e"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "url": "https://huggingface.co/allenai/olmOCR-2-7B-1025/resolve/e52d6f090b7a9007afffbbd6ce510876222fea93/model-00004-of-00004.safetensors",
+          "bytes": 1691924352,
+          "lfs_sha256": "ffca66cb61f6ad70364a095fee84ccf40597476f82649983003e41e305dfc5f8"
+        }
+      ],
+      "ancillary_files": [],
+      "selection_caveat": "Research/educational wording and page rendering conditions require review.",
+      "metadata_caveat": "The card retains research/educational and responsible-use wording. This repository is distinct from the separately named FP8 variant mentioned in the card; its metadata is not a reuse clearance."
+    }
+  ]
+}

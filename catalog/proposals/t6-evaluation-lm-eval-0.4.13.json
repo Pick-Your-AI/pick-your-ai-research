@@ -24,7 +24,7 @@
       "source_uri": "https://pypi.org/pypi/lm_eval/0.4.13/json",
       "checked_at": "2026-10-18T20:22:02Z",
       "verification_status": "unverified",
-      "notes": "Exact published version 0.4.13 was source checked. The retained source distribution is 3471075 bytes, SHA256 f592269f21a5e173d7993ae01267f61fc84be393cee1f51779e3e104a70c967e, uploaded 2026-08-31T20:42:39.438675Z; its original bytes were rehashed before this proposal. Publisher Alpha classification is conservatively mapped to preview; an ordinary release tag does not erase it. No package was installed or imported, and no model, judge, test or evaluation ran."
+      "notes": "Exact published version 0.4.13 was source checked. The retained source distribution is 3471075 bytes, SHA256 f592269f21a5e173d7993ae01267f61fc84be393cee1f51779e3e104a70c967e, uploaded 2026-08-31T20:42:39.438675Z; its original bytes were rehashed before this proposal. Publisher Alpha classification is conservatively mapped to preview; an ordinary release tag does not erase it. No package was installed or imported, and no model, judge, test or evaluation ran. Second check (2026-12-07), unverified: PyPI, the peeled release tag and pinned source confirm Alpha, MIT, the selected-task batch workflow, mean aggregation for acc and acc_norm, and exp(-mean) perplexity over log likelihoods. Independent execution of all three registered metrics at 0.4.13 is missing."
     },
     {
       "source_uri": "https://github.com/EleutherAI/lm-evaluation-harness/releases/tag/v0.4.13",

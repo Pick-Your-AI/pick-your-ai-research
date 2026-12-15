@@ -1,0 +1,9 @@
+{
+  "id": "strix-halo-batched-bench-hashes",
+  "uri": "https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/2d8d3f593868ee198425772ffccb3545a592c99b/captures/batched-bench-width-hashes-20261203.txt",
+  "version": "commit 2d8d3f593868ee198425772ffccb3545a592c99b",
+  "sha256": "236bff239fe2fd8e261f71924e363a91a0866161a65077a7d27570cf8968cacc",
+  "access": "Public, no authentication. HTTPS GET of a commit-pinned raw URL in the contributor's repository AIalliAI/strix-halo-evidence. Downloaded back on 2026-12-03; SHA-256 matched.",
+  "description": "SHA-256 of the llama-batched-bench binary, seven libraries and both model shards, read by the contributor on 2026-12-03, after the run. No hash was recorded at run time. The shard hashes equal the LFS hashes Hugging Face lists for the named revision. 1315 bytes.",
+  "rights": "CC0 1.0 Universal dedication by the contributor: https://github.com/AIalliAI/strix-halo-evidence/blob/2d8d3f593868ee198425772ffccb3545a592c99b/LICENSE"
+}

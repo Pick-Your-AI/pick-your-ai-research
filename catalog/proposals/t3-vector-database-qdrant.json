@@ -36,7 +36,7 @@
       "source_uri": "https://github.com/qdrant/qdrant/blob/016542aa5deb6c66380bb137badf73d54f742bde/lib/collection/src/operations/types.rs",
       "checked_at": "2026-10-18T00:51:33Z",
       "verification_status": "unverified",
-      "notes": "VectorParams validates dense size in 1..65536; sparse and multivector representation limits are separate, so no universal max_dimensions is asserted."
+      "notes": "VectorParams validates dense size in 1..65536; sparse and multivector representation limits are separate, so no universal max_dimensions is asserted. Second check: The pinned v1.19.2 validator accepts dense sizes through 65,536. The unversioned vendor FAQ gives 65,535. Exact-version runtime behavior at the boundary remains unconfirmed."
     },
     {
       "source_uri": "https://github.com/qdrant/qdrant/blob/016542aa5deb6c66380bb137badf73d54f742bde/lib/storage/src/rbac/mod.rs",

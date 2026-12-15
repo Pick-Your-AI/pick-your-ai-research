@@ -19,7 +19,7 @@
       "source_uri": "https://pypi.org/pypi/deepteam/1.0.9/json",
       "checked_at": "2026-10-18T19:50:42.458974+00:00",
       "verification_status": "unverified",
-      "notes": "Exact published deepteam 1.0.9 metadata identifies the source artifact uploaded 2026-08-12T19:01:04.009578Z (yanked=false). Its 494799-byte download matched publisher SHA256 d44fb6bc34f02e4ac17cce459bcb9d1590c5589337597b609c4442578336e641. Exact published metadata and pyproject identify 1.0.9 and Apache-2.0. Active denotes this unyanked source release being available, not a general-availability or production-safety certification."
+      "notes": "Exact published deepteam 1.0.9 metadata identifies the source artifact uploaded 2026-08-12T19:01:04.009578Z (yanked=false). Its 494799-byte download matched publisher SHA256 d44fb6bc34f02e4ac17cce459bcb9d1590c5589337597b609c4442578336e641. Exact published metadata and pyproject identify 1.0.9 and Apache-2.0. Active denotes this unyanked source release being available, not a general-availability or production-safety certification. Second check (2026-12-07), unverified: The exact unyanked Apache-2.0 source release confirms the Bias (Red Teaming) label, configured judge, score-one success, single-turn decline/empty-response special case and batch workflow. Independent exact-version scoring and judge-path evidence were not found."
     },
     {
       "source_uri": "https://files.pythonhosted.org/packages/11/eb/def5b5461d6a6483a3495b489b28aa72228ff8622b6bb9ace17d2774af90/deepteam-1.0.9.tar.gz",

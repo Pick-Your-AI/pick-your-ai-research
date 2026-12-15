@@ -13,7 +13,7 @@
       "source_uri": "https://huggingface.co/intfloat",
       "checked_at": "2026-10-18T01:24:00Z",
       "verification_status": "unverified",
-      "notes": "Public publisher namespace for the E5 artifact; identity-only capture, not a hosted inference operator. Version is research capture date. No unchecked capabilities, regions or rights are added."
+      "notes": "Public publisher namespace for the E5 artifact; identity-only capture, not a hosted inference operator. Version is research capture date. No unchecked capabilities, regions or rights are added. Second check 2026-12-07: Independent confirmation of the publisher or provider identity and current operation was not established."
     }
   ],
   "updated_at": "2026-10-18T01:24:00Z"

@@ -1,0 +1,18 @@
+# Pick Your AI brand kit check (kit decision 0005). Warn mode until the warning period ends.
+# The status check it reports is "brand-check / brand-check".
+name: brand-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  brand-check:
+    uses: Pick-Your-AI/pick-your-ai-brand-kit/.github/workflows/brand-check.yml@v1
+    with:
+      mode: warn # switch to enforce when the warning period ends
+      kit-ref: v1 # keep equal to the @ref above

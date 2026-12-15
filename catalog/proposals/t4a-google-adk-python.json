@@ -43,7 +43,7 @@
       "source_uri": "https://adk.dev/tools-custom/mcp-tools/index.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: McpToolset client over stdio, SSE and Streamable HTTP"
+      "notes": "supports_mcp: McpToolset client over stdio, SSE and Streamable HTTP Second check: registry, pinned McpToolset and publisher docs support the release and stated features. Independent coverage of the 2.12.0 model and MCP paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

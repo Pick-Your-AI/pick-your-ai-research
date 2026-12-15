@@ -43,7 +43,7 @@
       "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/main/docs/mcp.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: stdio, Streamable HTTP, SSE and OpenAI-hosted MCP; mcp>=1.19.0,<3"
+      "notes": "supports_mcp: stdio, Streamable HTTP, SSE and OpenAI-hosted MCP; mcp>=1.19.0,<3 Second check: registry and versioned docs support the release, provider defaults, tracing and MCP range. Independent coverage of the pinned provider and transport paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

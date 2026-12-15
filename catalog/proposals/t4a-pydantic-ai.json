@@ -42,7 +42,7 @@
       "source_uri": "https://raw.githubusercontent.com/pydantic/pydantic-ai/main/docs/mcp/client.md",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: MCPToolset over Streamable HTTP, SSE and stdio"
+      "notes": "supports_mcp: MCPToolset over Streamable HTTP, SSE and stdio Second check: registry and pinned docs support the release, toolsets, approval, durable execution and MCP options. Independent coverage across those paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",
