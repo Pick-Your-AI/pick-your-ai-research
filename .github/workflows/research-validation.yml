@@ -22,3 +22,8 @@ jobs:
       - run: python scripts/validate_market_research.py
       - run: python scripts/validate_handoff_audit.py
       - run: python prompts/mobile/validate_prompts.py
+      - name: Report a stale coverage baseline (main only, non-blocking)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python scripts/research_coverage.py --check research/coverage/repository-snapshot.json ||
+            echo "::warning file=research/coverage/repository-snapshot.json::Coverage baseline is stale; refresh it in its own pull request (see research/coverage/README.md)."
