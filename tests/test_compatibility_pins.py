@@ -54,6 +54,9 @@ class CandidateIdentityTests(unittest.TestCase):
             git('add', '.')
             git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'synthetic')
             commit = git('rev-parse', 'HEAD')
+            tree = git('rev-parse', commit + '^{tree}')
+            with self.assertRaises(ValueError):
+                pins.blob(root, tree, 'contracts/v1/IMPORT_MANIFEST.json')
             v2 = (root / 'contracts/v2/IMPORT_MANIFEST.json').read_bytes()
             sha = hashlib.sha256(v2).hexdigest()
             pins.candidate(root, commit, 'contracts/v2', '2.0.0', sha)

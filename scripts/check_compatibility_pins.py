@@ -13,6 +13,9 @@ PINS = Path(__file__).resolve().parents[1] / 'docs/compatibility/pilot-pins.json
 def blob(repo, commit, path):
     if not re.fullmatch(r'[0-9a-f]{40}', commit) or path.startswith('/') or any(p in ('', '.', '..') for p in path.split('/')):
         raise ValueError('invalid commit or path')
+    kind = subprocess.check_output(['git', '-C', str(repo), 'cat-file', '-t', commit], stderr=subprocess.PIPE).strip()
+    if kind != b'commit':
+        raise ValueError('object is not a commit')
     return subprocess.check_output(['git', '-C', str(repo), 'show', f'{commit}:{path}'], stderr=subprocess.PIPE)
 
 
