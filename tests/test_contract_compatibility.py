@@ -878,6 +878,13 @@ class EvidencePublicationTest(unittest.TestCase):
                      '--source-revision "$SOURCE_REVISION"'):
             self.assertIn(flag, run['run'])
         self.assertNotIn('||', run['run'])
+        merge_step = next(s for s in steps if 'test merge' in s.get('run', ''))
+        # The shallow checkout has no parent commits, so the main revision comes from the raw
+        # merge commit, and a failure to read it fails the step instead of printing a placeholder.
+        self.assertIn('set -euo pipefail', merge_step['run'])
+        self.assertIn('git cat-file -p', merge_step['run'])
+        self.assertNotIn('HEAD^', merge_step['run'])
+        self.assertNotIn('$(', merge_step['run'].split('printf', 1)[1])
         # A pull request run records its branch head, not the short-lived test merge commit.
         self.assertEqual(run['env']['SOURCE_REVISION'], '${{ github.event.pull_request.head.sha || github.sha }}')
         upload = next(s for s in steps if s.get('uses', '').startswith('actions/upload-artifact@'))
