@@ -272,11 +272,23 @@ def _no_remote(uri):
     raise NoSuchResource(ref=uri)
 
 
+DIALECT = 'https://json-schema.org/draft/2020-12/schema'
+
+
 def build_registry(schemas):
     try:
         resources = [(s['$id'], Resource.from_contents(s)) for s in schemas.values()]
     except (KeyError, TypeError, CannotDetermineSpecification, UnknownDialect) as exc:
         raise SetupError('invalid-candidate', f'schema without a usable $id or $schema: {exc!r}')
+    owners = {}
+    for name, schema in sorted(schemas.items()):
+        if schema.get('$schema') != DIALECT:
+            # Every reader validates as Draft 2020-12, so another dialect would be read wrongly.
+            raise SetupError('invalid-candidate', f'{name}: $schema is {schema.get("$schema")!r}, expected {DIALECT}')
+        if schema['$id'] in owners:
+            # The registry would keep one of them, so a consumer resolving by $id could get the wrong schema.
+            raise SetupError('invalid-candidate', f'{name} and {owners[schema["$id"]]} both claim $id {schema["$id"]}')
+        owners[schema['$id']] = name
     return Registry(retrieve=_no_remote).with_resources(resources)
 
 
@@ -440,6 +452,8 @@ def load_json(path, code='fixture-unavailable'):
         return json.loads(Path(path).read_text())
     except FileNotFoundError:
         raise SetupError(code, f'missing {shown(path)}')
+    except OSError as exc:
+        raise SetupError(code, f'unreadable {shown(path)}: {exc.strerror or exc!r}')
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise SetupError(code, f'unreadable JSON {shown(path)}: {exc}')
 
@@ -472,7 +486,7 @@ def verify_baseline(baseline_dir, expected):
 
 def load_schemas(directory):
     schemas = {}
-    for path in sorted(Path(directory).glob('*.schema.json')):
+    for path in sorted(p for p in Path(directory).glob('*.schema.json') if p.is_file()):
         schemas[path.name] = load_json(path, 'invalid-candidate')
     if not schemas:
         raise SetupError('invalid-candidate', f'no *.schema.json under {shown(directory)}')
@@ -650,15 +664,146 @@ def uncovered_changes(baseline_schemas, candidate_schemas, record_schemas, outpu
         for root in schemas:
             for node in node_closure(edges, (root, None)):
                 users.setdefault(node, set()).add(root)
+    base_nodes, _ = schema_nodes(baseline_schemas)
     gaps = []
     for node in changed_nodes(baseline_schemas, candidate_schemas):
         who = users.get(node, set())
+        if not who and node in base_nodes:
+            # Still exported contract surface: a consumer outside this corpus may reference it.
+            gaps.append(f'{node_label(node)}: no schema reads this definition, so no record or output exercises the change')
+            continue
         for direction, exercised, what in ((D1, set(record_schemas), 'baseline record'),
                                            (D2, set(output_schemas), 'candidate output')):
             unread = sorted(who - exercised)
             if unread:
                 gaps.append(f'{node_label(node)}: no {what} reads {", ".join(unread)} ({direction})')
     return gaps
+
+
+ANNOTATIONS = {'title', 'description', '$comment', 'examples', 'default', 'deprecated', 'readOnly',
+               'writeOnly', '$id', '$schema', '$anchor', 'contentMediaType', 'contentEncoding'}
+LOWER_BOUNDS = ('minimum', 'exclusiveMinimum', 'minLength', 'minItems', 'minProperties', 'minContains')
+UPPER_BOUNDS = ('maximum', 'exclusiveMaximum', 'maxLength', 'maxItems', 'maxProperties', 'maxContains')
+SCHEMA_MAPS = ('properties', 'patternProperties', '$defs', 'dependentSchemas')
+SUBSCHEMAS = ('items', 'additionalProperties', 'unevaluatedProperties', 'unevaluatedItems', 'contains',
+              'propertyNames', 'not', 'if', 'then', 'else')
+SCHEMA_LISTS = ('allOf', 'anyOf', 'oneOf', 'prefixItems')
+
+
+def _types(value):
+    if value is None:
+        return None
+    types = {value} if isinstance(value, str) else set(value) if isinstance(value, list) else {repr(value)}
+    if 'number' in types:
+        types.add('integer')
+    return types
+
+
+def _narrowings(base, cand, path):
+    """Changes that can make the candidate reject a document the baseline accepts.
+
+    Conservative: anything not known to keep or widen the accepted set is reported.
+    """
+    if base == cand:
+        return []
+    if cand is False:
+        return [f'{path or "/"}: now rejects every value']
+    if cand is True or base is False:
+        return []
+    if not isinstance(cand, dict):
+        return [f'{path or "/"}: changed to a non-schema value']
+    if base is True or not isinstance(base, dict):
+        base = {}
+    out = []
+    for key in sorted(set(base) | set(cand)):
+        b, c = base.get(key), cand.get(key)
+        here = f'{path}/{key}'
+        if b == c or key in ANNOTATIONS:
+            continue
+        if key == 'enum':
+            if c is None:
+                continue
+            removed = [v for v in (b or []) if v not in c] if b is not None else None
+            if removed is None:
+                out.append(f'{here}: enum added')
+            elif removed:
+                out.append(f'{here}: removed {", ".join(json.dumps(v) for v in removed)}')
+        elif key == 'const':
+            if c is not None:
+                out.append(f'{here}: const {"added" if b is None else "changed"}')
+        elif key == 'type':
+            bt, ct = _types(b), _types(c)
+            if ct is not None and (bt is None or not bt <= ct):
+                out.append(f'{here}: type narrowed from {json.dumps(b)} to {json.dumps(c)}')
+        elif key == 'required':
+            added = sorted(set(c or []) - set(b or []))
+            if added:
+                out.append(f'{here}: now requires {", ".join(added)}')
+        elif key in LOWER_BOUNDS + UPPER_BOUNDS:
+            if c is None:
+                continue
+            tighter = b is None or (c > b if key in LOWER_BOUNDS else c < b)
+            if tighter:
+                out.append(f'{here}: {"added" if b is None else "tightened"} to {c}')
+        elif key in ('pattern', 'format', 'multipleOf', 'dependentRequired', '$ref', '$dynamicRef'):
+            if c is not None:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
+        elif key == 'uniqueItems':
+            if c is True:
+                out.append(f'{here}: now true')
+        elif key in SCHEMA_MAPS:
+            bm, cm = b if isinstance(b, dict) else {}, c if isinstance(c, dict) else {}
+            for name in sorted(set(bm) | set(cm)):
+                sub = f'{here}/{name}'
+                if name not in cm:
+                    if key == 'properties':
+                        # additionalProperties: false then rejects records that carry it.
+                        if cand.get('additionalProperties', True) is not True:
+                            out.append(f'{sub}: property removed')
+                    elif key != 'dependentSchemas':
+                        out.append(f'{sub}: removed')
+                elif name not in bm:
+                    if key in ('patternProperties', 'dependentSchemas'):
+                        out.append(f'{sub}: added')
+                    elif key == 'properties' and base.get('additionalProperties', True) is not True:
+                        # A member the baseline rejected outright can only widen; when the baseline
+                        # constrained unknown members with a schema, the new one is a new rule.
+                        if base.get('additionalProperties') is not False:
+                            out.append(f'{sub}: new property overrides additionalProperties')
+                else:
+                    out += _narrowings(bm[name], cm[name], sub)
+        elif key in SUBSCHEMAS:
+            if c is None:
+                continue
+            if b is None and key in ('additionalProperties', 'items', 'unevaluatedProperties', 'unevaluatedItems',
+                                     'propertyNames'):
+                b = True
+            if b is None:
+                out.append(f'{here}: added')
+            else:
+                out += _narrowings(b, c, here)
+        elif key in SCHEMA_LISTS:
+            if c is None:
+                continue
+            if isinstance(b, list) and isinstance(c, list) and len(b) == len(c):
+                for i, (bi, ci) in enumerate(zip(b, c)):
+                    out += _narrowings(bi, ci, f'{here}/{i}')
+            else:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
+        else:
+            out.append(f'{here}: changed')
+    return out
+
+
+def narrowing_changes(baseline_schemas, candidate_schemas):
+    """Schema-level narrowings, by file and JSON pointer, whether or not any record hits them."""
+    out = []
+    for name in sorted(set(baseline_schemas) | set(candidate_schemas)):
+        if name not in candidate_schemas:
+            out.append(f'{name}: removed')
+        elif name in baseline_schemas:
+            out += [f'{name}#{n}' for n in _narrowings(baseline_schemas[name], candidate_schemas[name], '')]
+    return out
 
 
 # ---------------------------------------------------------------- evaluation
@@ -814,6 +959,11 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     gaps = uncovered_changes(baseline_schemas, cand_schemas,
                              sorted({r['schema'] for r in records.values()}),
                              sorted({o['schema'] for o in outputs}))
+    if not any(c['direction'] == D1 for c in failed):
+        # A narrowing no stored record happens to hit would still reject records outside the
+        # corpus; only a D1 failure already shows it against real inputs.
+        gaps += [f'{n}: narrows what v1 records may contain, and no baseline record shows the effect ({D1})'
+                 for n in narrowing_changes(baseline_schemas, cand_schemas)]
     baseline_files = baseline_files or {}
     cand_files = candidate.get('schema_files', baseline_files)
     gaps += [f'{name}: changed, and the checker does not evaluate this file'
@@ -824,8 +974,12 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     gaps += [f'{c["id"]}: no candidate output was read ({D2})'
              for c in consumers if c.get('enrolled') and c['id'] not in exercised]
     ignored = candidate.get('ignored_outputs', [])
-    if schemas_changed and ignored:
-        gaps.append('outputs ignored because the corpus has no bundle slot for their kind: ' + ', '.join(ignored))
+    # Ignored outputs whose schema the package has were producer-checked above, and per-definition
+    # coverage already fails any change their schemas reach. Only outputs with no schema at all
+    # stay unchecked, so only they keep a schema change from reading as compatible.
+    unchecked = [o['id'].split(':', 1)[-1] for o in candidate.get('extra_outputs', []) if o['schema'] not in cand_schemas]
+    if schemas_changed and unchecked:
+        gaps.append('outputs not checked against any schema in the package: ' + ', '.join(unchecked))
     setup = None
     if gaps and classification != 'incompatible':
         classification = 'unverified'
@@ -873,7 +1027,7 @@ def run(corpus_path=DEFAULT_CORPUS, baseline_dir=DEFAULT_BASELINE, candidate_ids
         return report
     try:
         return _run(report, corpus, baseline_dir, candidate_ids, candidate_dir)
-    except (KeyError, TypeError, ValueError) as exc:
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
         report['diagnostics'].append({'code': 'fixture-invalid', 'detail': f'corpus is missing or has a malformed field: {exc!r}'})
         return report
 
@@ -945,12 +1099,14 @@ def load_candidate_dir(directory):
     outputs = []
     extra = []
     ignored = []
-    for path in sorted((directory / 'examples').glob('*.json')) if (directory / 'examples').is_dir() else []:
+    examples = directory / 'examples'
+    for path in sorted(p for p in examples.glob('*.json') if p.is_file()) if examples.is_dir() else []:
         doc = load_json(path, 'invalid-candidate')
         schema = SAMPLE_SCHEMAS.get(path.name)
         if schema is None:
             ignored.append(path.name)
-            extra.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': f'{path.stem}.schema.json', 'doc': doc})
+            extra.append({'id': f'candidate:{path.name}', 'kind': path.stem,
+                          'schema': EXTRA_SCHEMAS.get(path.name, f'{path.stem}.schema.json'), 'doc': doc})
             continue
         outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': doc})
     manifest = directory / 'IMPORT_MANIFEST.json'
@@ -962,6 +1118,9 @@ def load_candidate_dir(directory):
             'version': version, 'schemas': schemas, 'schema_files': files, 'outputs': outputs,
             'extra_outputs': extra, 'ignored_outputs': ignored}
 
+
+# Examples outside the corpus kinds whose schema is not named after the file.
+EXTRA_SCHEMAS = {'catalog.json': 'catalog-snapshot.schema.json'}
 
 SAMPLE_SCHEMAS = {
     'build.json': 'build.schema.json',

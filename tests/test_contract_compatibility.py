@@ -273,6 +273,35 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertEqual(results['shared-tightened']['classification'], 'unverified')
         self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
 
+    def test_narrowing_no_record_hits_is_unverified(self):
+        def candidate(cid, file, ops):
+            return {'id': cid, 'version': 'x', 'expected_classification': 'unverified',
+                    'schema_patches': [{'file': file, 'ops': ops}],
+                    'outputs': [{'id': 'o', 'kind': 'resource-estimate', 'schema': 'resource-estimate.schema.json',
+                                 'base': 'rec.resource-estimate'}]}
+        build = json.loads((BASELINE / 'schemas/build.schema.json').read_text())
+        lifecycle = [v for v in build['properties']['lifecycle']['enum'] if v != 'deployed']
+        self.corpus['candidates'] = [
+            candidate('deployed-dropped', 'build.schema.json',
+                      [{'op': 'replace', 'path': '/properties/lifecycle/enum', 'value': lifecycle}]),
+            candidate('subject-type-narrowed', 'event.schema.json',
+                      [{'op': 'replace', 'path': '/properties/subject_type/enum', 'value': ['build']}]),
+            candidate('metric-narrowed', 'resource-estimate.schema.json',
+                      [{'op': 'remove', 'path': '/properties/estimates/items/properties/metric/enum/4'}]),
+            candidate('note-retyped', 'event.schema.json',
+                      [{'op': 'replace', 'path': '/properties/payload/properties/note', 'value': {'type': 'integer'}}]),
+        ]
+        results = by_id(cc.run(self.write_corpus(), BASELINE))
+        for cid, where in (('deployed-dropped', '/properties/lifecycle/enum: removed "deployed"'),
+                           ('subject-type-narrowed', '/properties/subject_type/enum: removed'),
+                           ('metric-narrowed', '/metric/enum: removed "training.estimated_gpu_hours"'),
+                           ('note-retyped', '/properties/payload/properties/note/type: type narrowed')):
+            with self.subTest(cid):
+                self.assertEqual(results[cid]['classification'], 'unverified')
+                self.assertEqual(results[cid]['setup']['code'], 'uncovered-change')
+                self.assertIn(where, results[cid]['setup']['detail'])
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
+
     def test_two_outputs_of_one_kind_are_a_setup_failure(self):
         # Otherwise a second, correct resource estimate would replace the scaled one in the
         # domain bundle and the candidate would read as compatible.
@@ -317,6 +346,18 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertEqual([d['code'] for d in report['diagnostics']], ['baseline-unavailable'])
         self.assertEqual(report['candidates'], [])
         self.assertEqual(quiet_main(['--baseline', str(copy)])[0], 2)
+
+    def test_malformed_corpus_shapes_are_setup_failures(self):
+        for label, change in (
+                ('baseline', lambda c: c.__setitem__('baseline', [])),
+                ('pin', lambda c: next(x for x in c['consumers'] if x.get('enrolled')).__setitem__('pin', 'x')),
+                ('bundle', lambda c: c['bundles'].__setitem__(c['default_bundle'], []))):
+            with self.subTest(label):
+                self.corpus = json.loads(CORPUS.read_text())
+                change(self.corpus)
+                report = cc.run(self.write_corpus(), BASELINE)
+                self.assertEqual(report['diagnostics'][-1]['code'], 'fixture-invalid')
+                self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
 
     def test_corpus_without_candidates_is_a_setup_failure(self):
         self.corpus['candidates'] = []
@@ -412,7 +453,8 @@ class CandidateDirectoryTest(unittest.TestCase):
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
         self.assertEqual(result['ignored_outputs'], ['catalog.json'])
         self.assertEqual(result['classification'], 'unverified')
-        self.assertIn('catalog.json', result['setup']['detail'])
+        # catalog.json is producer-checked but not read by any consumer, so the change stays a gap.
+        self.assertIn('catalog-item.schema.json: no candidate output reads', result['setup']['detail'])
 
     def edit_schema(self, name, change):
         path = self.tmp / 'schemas' / name
@@ -438,16 +480,30 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertIn('cost-estimate.json', result['setup']['detail'])
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
 
-    def test_ignored_outputs_are_a_gap_whenever_schemas_change(self):
-        shutil.copy(BASELINE / 'examples/cost-estimate.json', self.tmp / 'examples/cost-estimate.json')
+    def test_unchecked_outputs_are_a_gap_whenever_schemas_change(self):
+        for name in ('cost-estimate.json', 'catalog.json'):
+            shutil.copy(BASELINE / 'examples' / name, self.tmp / 'examples' / name)
 
-        def narrow(schema):
+        def widen(schema):
             schema['properties']['lifecycle']['enum'].append('retired')
-        self.edit_schema('build.schema.json', narrow)
+        self.edit_schema('build.schema.json', widen)
+        # Every ignored example has a schema in the package and passes it, so a fully
+        # exercised widening stays compatible.
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['ignored_outputs'], ['catalog.json', 'cost-estimate.json'])
+        self.assertEqual(result['classification'], 'compatible')
+        # An example no schema in the package covers is never checked, so it blocks a verdict.
+        (self.tmp / 'examples/mystery.json').write_text('{}')
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
         self.assertEqual(result['classification'], 'unverified')
-        self.assertIn('cost-estimate.json', result['setup']['detail'])
-        self.assertEqual(result['coverage_gaps'][-1].split(':')[0], 'outputs ignored because the corpus has no bundle slot for their kind')
+        self.assertIn('outputs not checked against any schema in the package: mystery.json', result['setup']['detail'])
+
+    def test_catalog_example_is_checked_against_the_snapshot_schema(self):
+        shutil.copy(BASELINE / 'examples/catalog.json', self.tmp / 'examples/catalog.json')
+        self.edit_schema('catalog-snapshot.schema.json', lambda s: s['required'].append('not_in_the_example'))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('catalog.json fails its own producer validator', result['setup']['detail'])
 
     def test_loosened_types_do_not_crash_the_domain_checks(self):
         def nullable_metric(schema):
@@ -482,6 +538,51 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertEqual(result['setup']['code'], 'uncovered-change')
         self.assertIn('component-registry.json', result['setup']['detail'])
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_narrowed_package_no_record_hits_is_unverified(self):
+        def drop_deployed(schema):
+            schema['properties']['lifecycle']['enum'].remove('deployed')
+        self.edit_schema('build.schema.json', drop_deployed)
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('build.schema.json#/properties/lifecycle/enum: removed "deployed"', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_schema_ids_and_dialects_must_be_unambiguous(self):
+        graph_id = json.loads((self.tmp / 'schemas/dependency-graph.schema.json').read_text())['$id']
+        self.edit_schema('ruleset.schema.json', lambda s: s.__setitem__('$id', graph_id))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('both claim $id', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+        shutil.copy(BASELINE / 'schemas/ruleset.schema.json', self.tmp / 'schemas/ruleset.schema.json')
+        self.edit_schema('event.schema.json',
+                         lambda s: s.__setitem__('$schema', 'https://json-schema.org/draft/2019-09/schema'))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('2019-09', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_changed_definition_nothing_references_is_unverified(self):
+        self.edit_schema('common.schema.json', lambda s: s['$defs'].__setitem__('secret_ref', False))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('common.schema.json#/$defs/secret_ref: no schema reads this definition', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_directories_named_like_json_files_do_not_crash(self):
+        (self.tmp / 'examples/zz.json').mkdir()
+        (self.tmp / 'schemas/zz.schema.json').mkdir()
+        report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
+        self.assertEqual(report['candidates'][0]['classification'], 'compatible')
+        (self.tmp / 'schemas/zz.schema.json/inner.json').write_text('{}')
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('zz.schema.json/inner.json', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+        with self.assertRaises(cc.SetupError) as ctx:
+            cc.load_json(self.tmp / 'examples/zz.json', 'invalid-candidate')
+        self.assertEqual(ctx.exception.code, 'invalid-candidate')
 
     def test_unreadable_example_is_an_invalid_candidate(self):
         (self.tmp / 'examples/build.json').write_text('{not json')
@@ -531,6 +632,34 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(cc.apply_patch({'a': [1, 2, 3]}, [{'op': 'remove', 'path': '/a/*'}]), {'a': []})
         with self.assertRaises(ValueError):
             cc.apply_patch({'a': []}, [{'op': 'remove', 'path': '/a/*'}])
+
+    def test_narrowing_pass_separates_widening_from_narrowing(self):
+        base = {'type': 'object', 'additionalProperties': False, 'required': ['a'],
+                'properties': {'a': {'type': 'string', 'enum': ['x', 'y'], 'maxLength': 5},
+                               'b': {'type': 'integer', 'minimum': 0}}}
+        widen = json.loads(json.dumps(base))
+        widen['required'] = []
+        widen['properties']['a']['enum'].append('z')
+        widen['properties']['a']['maxLength'] = 9
+        widen['properties']['b'] = {'type': ['integer', 'null'], 'minimum': -1, 'description': 'more'}
+        widen['properties']['c'] = {'type': 'string'}
+        self.assertEqual(cc._narrowings(base, widen, ''), [])
+        narrow = json.loads(json.dumps(base))
+        narrow['required'].append('b')
+        narrow['properties']['a']['enum'].remove('y')
+        narrow['properties']['a']['pattern'] = '^x$'
+        narrow['properties']['b']['minimum'] = 1
+        del narrow['properties']['b']['type']
+        narrow['properties']['b']['type'] = 'string'
+        found = cc._narrowings(base, narrow, '')
+        self.assertIn('/required: now requires b', found)
+        self.assertIn('/properties/a/enum: removed "y"', found)
+        self.assertIn('/properties/a/pattern: added', found)
+        self.assertIn('/properties/b/minimum: tightened to 1', found)
+        self.assertTrue(any(f.startswith('/properties/b/type: type narrowed') for f in found))
+        self.assertEqual(cc._narrowings(base, {**base, 'properties': {'a': base['properties']['a']}}, ''),
+                         ['/properties/b: property removed'])
+        self.assertEqual(cc._narrowings({'type': 'string'}, False, '/x'), ['/x: now rejects every value'])
 
     def test_tolerant_reader_only_drops_closed_objects(self):
         schema = {'type': 'object', 'additionalProperties': False, 'properties': {'p': {'additionalProperties': {'type': 'string'}}}}
