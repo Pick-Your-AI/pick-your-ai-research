@@ -36,6 +36,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError
 from referencing import Registry, Resource
+from referencing.jsonschema import UnknownDialect
 from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -274,7 +275,7 @@ def _no_remote(uri):
 def build_registry(schemas):
     try:
         resources = [(s['$id'], Resource.from_contents(s)) for s in schemas.values()]
-    except (KeyError, TypeError, CannotDetermineSpecification) as exc:
+    except (KeyError, TypeError, CannotDetermineSpecification, UnknownDialect) as exc:
         raise SetupError('invalid-candidate', f'schema without a usable $id or $schema: {exc!r}')
     return Registry(retrieve=_no_remote).with_resources(resources)
 
@@ -725,6 +726,9 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     exercised = {c['consumer'] for c in cells if c['direction'] == D2}
     gaps += [f'{c["id"]}: no candidate output was read ({D2})'
              for c in consumers if c.get('enrolled') and c['id'] not in exercised]
+    ignored = candidate.get('ignored_outputs', [])
+    if gaps and ignored:
+        gaps.append('outputs ignored because the corpus has no bundle slot for their kind: ' + ', '.join(ignored))
     setup = None
     if gaps and classification != 'incompatible':
         classification = 'unverified'
@@ -742,6 +746,7 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
         'failure_types': sorted({f['failure_type'] for c in failed for f in c['failures']}),
         'migration': migration_result,
         'coverage_gaps': gaps,
+        'ignored_outputs': ignored,
         **({'setup': setup} if setup else {}),
         'cells': cells,
     }
@@ -836,9 +841,11 @@ def load_candidate_dir(directory):
     directory = Path(directory)
     schemas = load_schemas(directory / 'schemas')
     outputs = []
+    ignored = []
     for path in sorted((directory / 'examples').glob('*.json')) if (directory / 'examples').is_dir() else []:
         schema = SAMPLE_SCHEMAS.get(path.name)
         if schema is None:
+            ignored.append(path.name)
             continue
         outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': load_json(path)})
     manifest = directory / 'IMPORT_MANIFEST.json'
@@ -847,7 +854,7 @@ def load_candidate_dir(directory):
         data = load_json(manifest, 'invalid-candidate')
         version = data.get('contract_version', 'candidate') if isinstance(data, dict) else 'candidate'
     return {'id': f'dir:{directory.name}', 'description': f'staged candidate package {directory.name}',
-            'version': version, 'schemas': schemas, 'outputs': outputs}
+            'version': version, 'schemas': schemas, 'outputs': outputs, 'ignored_outputs': ignored}
 
 
 SAMPLE_SCHEMAS = {
@@ -862,13 +869,10 @@ SAMPLE_SCHEMAS = {
 # ---------------------------------------------------------------- output
 
 def exit_status(report, candidate_dir=None):
-    if report['baseline'] is None or any(d['code'] != 'stale-pin' for d in report['diagnostics']):
+    # Any setup problem (including a stale pin or an unexercised change) is exit 2, even when
+    # the resulting classification happens to match the corpus expectation.
+    if report['baseline'] is None or report['diagnostics'] or any(c.get('setup') for c in report['candidates']):
         return 2
-    if any(c.get('setup') for c in report['candidates']):
-        if candidate_dir is not None:
-            return 2
-        if any(c['classification'] != c.get('expected_classification') for c in report['candidates']):
-            return 2
     if candidate_dir is not None:
         return 0 if report['candidates'][0]['classification'] == 'compatible' else 1
     return 0 if all(c['classification'] == c.get('expected_classification') for c in report['candidates']) else 1

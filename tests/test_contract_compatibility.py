@@ -183,7 +183,9 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertNotIn('compatible', {r['classification'] for r in results.values()})
         self.assertEqual(results['unchanged-baseline']['classification'], 'unverified')
         self.assertEqual(results['unchanged-baseline']['setup']['code'], 'stale-pin')
-        self.assertNotEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 0)
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
+        # Still a setup failure when the surviving classification matches the expectation.
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus()), '--candidate', 'used-field-removed'])[0], 2)
 
     def test_unavailable_fixture_stops_before_any_verdict(self):
         self.corpus['records'][0]['sha256'] = '1' * 64
@@ -215,6 +217,8 @@ class SetupDiagnosticsTest(unittest.TestCase):
         }]
         results = by_id(cc.run(self.write_corpus(), BASELINE))
         self.assertEqual(results['broken-patch']['classification'], 'unverified')
+        self.corpus['candidates'][0]['expected_classification'] = 'unverified'
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus()), '--candidate', 'broken-patch'])[0], 2)
         self.assertEqual(results['broken-patch']['setup']['code'], 'invalid-candidate')
         self.assertEqual(results['self-invalid']['setup']['code'], 'invalid-candidate')
         self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
@@ -319,6 +323,22 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertEqual(report['candidates'][0]['setup']['code'], 'invalid-candidate')
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
         self.assertNotIn(str(self.tmp), json.dumps(report))
+        schema['$schema'] = 'https://json-schema.org/draft/2020-12/schemaa'
+        path.write_text(json.dumps(schema))
+        report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
+        self.assertEqual(report['candidates'][0]['setup']['code'], 'invalid-candidate')
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_examples_outside_the_corpus_kinds_are_named(self):
+        shutil.copy(BASELINE / 'examples/catalog.json', self.tmp / 'examples/catalog.json')
+        path = self.tmp / 'schemas/catalog-item.schema.json'
+        schema = json.loads(path.read_text())
+        schema['title'] = schema.get('title', '') + ' (candidate)'
+        path.write_text(json.dumps(schema))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['ignored_outputs'], ['catalog.json'])
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('catalog.json', result['setup']['detail'])
 
     def test_unusable_package_is_a_setup_failure(self):
         shutil.rmtree(self.tmp / 'schemas')

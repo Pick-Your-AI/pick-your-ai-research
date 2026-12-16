@@ -14,9 +14,9 @@ python scripts/check_contract_compatibility.py --candidate-dir path/to/staged-ca
 python -m unittest discover -s tests -p "test_contract_compatibility.py" -v
 ```
 
-The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs.
+The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs. Other example files are listed under `ignored_outputs`, and a change they alone would exercise is reported `unverified`.
 
-Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when setup fails. The unit tests run in the existing `Research validation` workflow; no workflow or required-check setting is changed here.
+Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when any setup problem is reported, including a stale pin or an unexercised change, even if the classification matches. The unit tests run in the existing `Research validation` workflow; no workflow or required-check setting is changed here.
 
 ## What it checks
 
