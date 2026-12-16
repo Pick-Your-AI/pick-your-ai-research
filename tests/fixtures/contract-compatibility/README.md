@@ -11,12 +11,13 @@ python scripts/check_contract_compatibility.py
 python scripts/check_contract_compatibility.py --json compatibility-evidence.json
 python scripts/check_contract_compatibility.py --candidate used-field-removed
 python scripts/check_contract_compatibility.py --candidate-dir path/to/staged-candidate
+python scripts/check_contract_compatibility.py --json evidence.json --summary summary.md --source-revision "$(git rev-parse HEAD)"
 python -m unittest discover -s tests -p "test_contract_compatibility.py" -v
 ```
 
 The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs. Other example files are listed under `ignored_outputs`. They are still checked against the candidate's own producer validator where the package has their schema (`<kind>.schema.json`, or `catalog-snapshot.schema.json` for `catalog.json`). An example with no schema in the package is never checked, so any schema change in a package that ships one is reported `unverified`. Every other file under `schemas/`, such as `component-registry.json`, is compared with the baseline, and a changed one is reported `unverified` because the checker does not evaluate it.
 
-Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when any setup problem is reported, including a stale pin or an unexercised change, even if the classification matches. The unit tests run in the existing `Research validation` workflow; no workflow or required-check setting is changed here.
+Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when any setup problem is reported, including a stale pin or an unexercised change, even if the classification matches. The unit tests run in the existing `Research validation` workflow. The check itself also runs in its own advisory job, described below.
 
 ## What it checks
 
@@ -80,9 +81,26 @@ The website pin (`5430228e2e23a8fd18dd525b789071aa48313d41`, vendoring Research 
 
 Ownership is a proposed responsibility, not evidence of acceptance. To enroll a consumer, add an entry under `consumers` with its reader behaviour, domain checks, exact revision and the manifest and schema digests it vendors, then add fixtures it relies on under `records` with provenance, owner and the behaviour they cover. To add a candidate, give its schema patches or a staged package, its representative outputs, and, for a declared break, `breaking: true` with a migration. Bump `corpus_version` when fixture content changes.
 
+## Advisory CI and evidence
+
+[`.github/workflows/contract-compatibility.yml`](../../../.github/workflows/contract-compatibility.yml) runs the default corpus check on every pull request and on pushes to `main`, as the job `Contract compatibility (advisory)` ([#591](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/591)). It is not a required check, and adding it to branch protection or a ruleset is an owner decision on #587. It has read-only permissions and checks out without stored credentials. It does not use `continue-on-error`: any mismatch or setup problem turns it red, so a green run means a real pass.
+
+Each run publishes:
+
+- **Job summary**: written with `--summary "$GITHUB_STEP_SUMMARY"`. It opens with the exit status and its meaning, the revisions below and the count of each classification, then the same matrix and failing cells as the command's output.
+- **Evidence artifact** `compatibility-evidence`: the `--json` document, uploaded even when the check fails and kept for 30 days. Per-run evidence stays an artifact; nothing is committed back.
+
+The evidence artifact itself records what was checked, under `source`. `revision` is the commit under review: the pushed commit on `main`, or the branch head on a pull request. `tested_revision` and `tested_tree` are the commit and tree that were actually checked out. On `main` that commit is `revision` itself and there is no `base_revision`. A pull request run is checked out as GitHub's test merge, so `tested_revision` is that merge commit and `base_revision` is the `main` commit it merged into. The job reads the merge's parents from the commit itself and fails if the merge does not contain the recorded head (or, on a push, if the checkout is not the pushed commit). The flags are `--source-revision`, `--tested-revision` with `--tested-tree`, and `--base-revision`; each takes a full lowercase SHA. Partial provenance is refused, and so is a tested commit that differs from `revision` when no `base_revision` says it was a test merge. Without them the document holds no checkout-specific field, so it stays byte-identical across runs with the same corpus, baseline and pins.
+
+Each failing cell in the evidence names the version pair (on its candidate), direction, consumer and revision, reader, fixture, schema file and JSON pointer, expected and observed outcome, and failure type.
+
+To reproduce a CI result from the artifact alone, check out `source.revision`; for a pull request run, merge it into `source.base_revision` and confirm that `git rev-parse 'HEAD^{tree}'` equals `source.tested_tree` (GitHub replaces the merge commit itself on the next push). Then run the same command with the pinned requirements. The output matches the artifact exactly, apart from the `source` fields when you leave their flags out.
+
+To evaluate a migration, add the candidate to the corpus with `breaking: true` and a `migration` (a description and the operations to apply to stored records); a staged `--candidate-dir` package cannot declare one. The checker then adds the `migrated-baseline-records->rebuilt-consumer` and `candidate-outputs->rebuilt-consumer` directions. The candidate is `intentionally-breaking-with-migration` only when it fails without the migration, every cell in both rebuilt directions passes and no change is left unexercised; otherwise a failure is `incompatible`. `used-field-renamed-with-migration` is the worked example.
+
 ## Limits
 
 - The consumer readers are Python models. The real website decoder, its generated TypeScript types and `tsc` are not run here, so real-website results remain unverified until the website-side leg runs at the pinned revision with read-only credentials (#590).
 - The strict `date-time` and `uri` checks approximate `ajv-formats`; edge cases may differ. For example, `ajv-formats` also accepts a space instead of `T` in `date-time`, which this model rejects.
 - Only build, event, resource estimate, ruleset and dependency graph records are in the corpus. Other v1 kinds need fixtures before their changes can be classified.
-- Evidence publication, the advisory CI job and the job summary belong to [#591](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/591).
+- The advisory job runs the Python models only. It does not check out or build the website, so it cannot replace the website-side leg of #590.

@@ -49,6 +49,8 @@ To inspect one payload separately:
 python contracts/v1/reference/validate_payload.py contracts/v1/schemas/catalog-item.schema.json catalog/proposals/YOUR-FILE.json
 ```
 
+Shared contract changes also get an advisory two-way compatibility check (`python scripts/check_contract_compatibility.py`). CI runs it as its own non-required job, `Contract compatibility (advisory)`, with a job summary and a `compatibility-evidence` artifact; see the [corpus README](../tests/fixtures/contract-compatibility/README.md#advisory-ci-and-evidence) for the command, the evidence fields and the limits.
+
 CI runs the same checks. It validates schemas, import integrity, generator consistency, canonical-kind coverage, local catalog references, exact price references, duplicate IDs, public provenance URL shape, date ordering, and external-artifact metadata. It rejects reserved fixture IDs/example domains in real proposals. Catalog, pricebook and evidence JSON must have unique object keys at every level; conflicting or repeated keys are rejected before schema validation rather than silently choosing a value. Non-finite numeric literals and numbers that overflow the intake's finite numeric range are also rejected. This stricter submission parsing does not change the frozen v1 contract. It does not fetch sources, verify remote hashes or rights, establish freshness, prove claims, or guarantee secrets are absent. Reviewers must check those matters and compare prior revisions for unintended fact changes.
 
 ### Refreshing the bounded coverage baseline

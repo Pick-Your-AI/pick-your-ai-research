@@ -6,6 +6,8 @@ Run from the Research root:
     python scripts/check_contract_compatibility.py
     python scripts/check_contract_compatibility.py --json compatibility-evidence.json
     python scripts/check_contract_compatibility.py --candidate-dir path/to/candidate-package
+    python scripts/check_contract_compatibility.py --json evidence.json --summary summary.md \
+        --source-revision "$(git rev-parse HEAD)"
 
 The default run evaluates every synthetic candidate in the versioned fixture
 corpus (tests/fixtures/contract-compatibility/corpus.json) against the frozen
@@ -21,6 +23,14 @@ corpus README for what remains unverified.
 Exit status: 0 when every result matches the corpus expectation (or, with
 ``--candidate-dir``, the candidate is compatible), 1 when a result differs or
 the candidate is not compatible, 2 when setup fails.
+
+``--summary`` appends a Markdown job summary (the advisory CI job points it at
+``$GITHUB_STEP_SUMMARY``). ``--source-revision`` records the Research commit
+under review (a pull request's head). ``--tested-revision`` and ``--tested-tree``
+record the commit and tree actually checked out, and ``--base-revision`` the base
+a test merge was merged into.
+Without these flags the evidence holds no checkout-specific field, so two runs
+with the same corpus, baseline and pins stay byte-identical.
 """
 import argparse
 import copy
@@ -1243,6 +1253,74 @@ def render_summary(report):
     return '\n'.join(lines)
 
 
+EXIT_MEANINGS = {
+    0: 'Every result matches its expectation, or the staged candidate is compatible.',
+    1: 'At least one result differs from its expectation, or the staged candidate is not compatible.',
+    2: 'A setup problem was reported (stale pin, missing or invalid fixture, unexercised change). '
+       'No result from this run counts as compatible evidence.',
+}
+
+
+SOURCE_FIELDS = (
+    ('revision', 'Research revision under review'),
+    ('base_revision', 'Merged into base'),
+    ('tested_revision', 'Tested commit'),
+    ('tested_tree', 'Tested tree'),
+)
+
+
+def render_job_summary(report, status):
+    """Markdown for a CI job summary: the outcome first, then the same matrix as stdout."""
+    counts = {}
+    for c in report['candidates']:
+        counts[c['classification']] = counts.get(c['classification'], 0) + 1
+    lines = ['## Contract compatibility (advisory)', '',
+             f'Exit {status}: {EXIT_MEANINGS[status]}', '']
+    source = report.get('source', {})
+    for key, label in SOURCE_FIELDS:
+        if key in source:
+            lines.append(f'- {label}: `{source[key]}`')
+    lines.append('- Classifications: ' + (', '.join(f'{k} {counts[k]}' for k in CLASSIFICATIONS if k in counts) or 'none'))
+    lines.append('')
+    lines.append('Advisory only: this job is not a required check. The consumer readers are Python models; '
+                 'the real website decoder, generated types and `tsc` are not run here (#590), '
+                 'so website results stay unverified. The full evidence is the `compatibility-evidence` artifact.')
+    lines.append('')
+    # The stdout header lines (baseline, consumers, setup) become list items so Markdown keeps them apart.
+    body = render_summary(report).split('\n')
+    split = body.index('') if '' in body else 0
+    lines.extend(f'- {line}' for line in body[:split])
+    lines.extend(body[split:])
+    return '\n'.join(lines) + '\n'
+
+
+def object_id(value):
+    if not re.fullmatch(r'[0-9a-f]{40}', value):
+        raise argparse.ArgumentTypeError('expected a full 40-character lowercase SHA')
+    return value
+
+
+def source_record(args, parser):
+    """The checkout provenance, or None. Every field needs the head, and the checked-out commit
+    and its tree go together. A base is only meaningful for a test merge; without one the
+    checked-out commit is the head itself (a push run)."""
+    if (args.tested_revision is None) != (args.tested_tree is None):
+        parser.error('--tested-revision and --tested-tree must be given together')
+    if args.base_revision and not args.tested_revision:
+        parser.error('--base-revision needs --tested-revision and --tested-tree')
+    if (args.tested_revision or args.base_revision) and not args.source_revision:
+        parser.error('--base-revision, --tested-revision and --tested-tree need --source-revision')
+    if args.tested_revision and not args.base_revision and args.tested_revision != args.source_revision:
+        parser.error('without --base-revision the tested commit must be the --source-revision itself')
+    if not args.source_revision:
+        return None
+    source = {'revision': args.source_revision}
+    for key in ('base_revision', 'tested_revision', 'tested_tree'):
+        if getattr(args, key):
+            source[key] = getattr(args, key)
+    return source
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--corpus', type=Path, default=DEFAULT_CORPUS)
@@ -1250,12 +1328,28 @@ def main(argv=None):
     parser.add_argument('--candidate', action='append', dest='candidates', help='candidate id from the corpus (repeatable)')
     parser.add_argument('--candidate-dir', type=Path, help='staged candidate package with schemas/ and optional examples/')
     parser.add_argument('--json', type=Path, help='write the evidence document here')
+    parser.add_argument('--summary', type=Path, help='append a Markdown job summary here (e.g. $GITHUB_STEP_SUMMARY)')
+    parser.add_argument('--source-revision', type=object_id,
+                        help='full commit SHA under review (a pull request head), recorded as source.revision')
+    parser.add_argument('--base-revision', type=object_id,
+                        help='for a test merge: the base commit it merged into, recorded as source.base_revision')
+    parser.add_argument('--tested-revision', type=object_id,
+                        help='the commit actually checked out (a test merge on a pull request), recorded as source.tested_revision')
+    parser.add_argument('--tested-tree', type=object_id,
+                        help='the tree of that commit, recorded as source.tested_tree')
     args = parser.parse_args(argv)
+    source = source_record(args, parser)
     report = run(args.corpus, args.baseline, args.candidates, args.candidate_dir)
+    if source:
+        report['source'] = source
+    status = exit_status(report, args.candidate_dir)
     if args.json:
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    if args.summary:
+        with args.summary.open('a', encoding='utf-8') as handle:
+            handle.write(render_job_summary(report, status))
     print(render_summary(report))
-    return exit_status(report, args.candidate_dir)
+    return status
 
 
 if __name__ == '__main__':
