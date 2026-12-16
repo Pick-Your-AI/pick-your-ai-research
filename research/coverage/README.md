@@ -51,6 +51,8 @@ together, and update the summary counts above.
 python scripts/research_coverage.py > coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
 ```
 
+Missing proposal directories fail rather than being counted as empty; existing
+empty proposal directories are counted as empty.
 Missing, duplicate or unknown matrix cells fail instead of shrinking the
 denominator. Unknown status names, duplicate product identities, unknown catalog
 kinds and ambiguous JSON also fail. This report does not replace the schema,

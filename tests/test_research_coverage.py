@@ -47,6 +47,30 @@ class ResearchCoverageTests(unittest.TestCase):
         self.assertEqual(result['market']['cells_by_status'],
                          {'Exercised': 0, 'Documented': 1, 'Unsupported': 0, 'Unknown': 1})
 
+    def test_missing_or_non_directory_proposal_input_fails(self):
+        for folder in ('catalog/proposals', 'pricing/proposals'):
+            with self.subTest(folder=folder):
+                source = self.root / folder
+                moved = source.with_name('moved-proposals')
+                source.rename(moved)
+                try:
+                    with self.assertRaisesRegex(ValueError, folder):
+                        coverage.snapshot(self.root)
+                    source.write_text('not a directory', encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, folder):
+                        coverage.snapshot(self.root)
+                finally:
+                    source.unlink(missing_ok=True)
+                    moved.rename(source)
+
+    def test_existing_empty_proposal_directories_count_as_empty(self):
+        for folder in ('catalog/proposals', 'pricing/proposals'):
+            for path in (self.root / folder).glob('*.json'):
+                path.unlink()
+        result = coverage.snapshot(self.root)
+        self.assertEqual(result['catalog']['proposal_count'], 0)
+        self.assertEqual(result['pricing'], {'pricebook_count': 0, 'rate_count': 0})
+
     def test_hashes_pin_bytes_and_ignore_unrelated_files(self):
         before = coverage.snapshot(self.root)
         self.write('research/unrelated.json', {'extra': True})
