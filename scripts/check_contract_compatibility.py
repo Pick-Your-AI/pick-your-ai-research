@@ -699,6 +699,17 @@ def _types(value):
     return types
 
 
+def _pattern_allows(patterns, name):
+    """Whether a baseline ``patternProperties`` key already lets ``name`` through a closed object."""
+    for pattern in (patterns if isinstance(patterns, dict) else {}):
+        try:
+            if re.search(pattern, name):
+                return True
+        except re.error:
+            return True  # An unreadable pattern might match; stay conservative.
+    return False
+
+
 def _narrowings(base, cand, path):
     """Changes that can make the candidate reject a document the baseline accepts.
 
@@ -765,8 +776,9 @@ def _narrowings(base, cand, path):
                 elif name not in bm:
                     if key in ('patternProperties', 'dependentSchemas'):
                         out.append(f'{sub}: added')
-                    elif key == 'properties' and cm[name] not in ({}, True) and \
-                            base.get('additionalProperties') is not False and base.get('unevaluatedProperties') is not False:
+                    elif key == 'properties' and cm[name] not in ({}, True) and (
+                            (base.get('additionalProperties') is not False and base.get('unevaluatedProperties') is not False)
+                            or _pattern_allows(base.get('patternProperties'), name)):
                         # Unless the baseline rejected unknown members outright, a document could already
                         # carry this member with any value (an open object, or one whose rules sit behind
                         # a $ref or in additionalProperties), so the new rule can reject it.
@@ -830,7 +842,9 @@ def shown_by(narrowing, failed_cells):
         for failure in cell['failures']:
             fail_file, _, fail_pointer = failure.get('schema_path', '').partition('#')
             fail_pointer = '/' + fail_pointer.lstrip('/')
-            if fail_file == file and (fail_pointer == where or fail_pointer.startswith(where + '/')):
+            # Only a failure at the narrowed object itself counts; one deeper inside it (such as
+            # the rename a declared break migrates) says nothing about this rule.
+            if fail_file == file and _enclosing(fail_pointer) == where:
                 return True
     return False
 

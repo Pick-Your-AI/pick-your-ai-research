@@ -314,6 +314,21 @@ class SetupDiagnosticsTest(unittest.TestCase):
         # The rename itself is shown by the failing baseline records, so it is not listed.
         self.assertNotIn('estimator_version', result['setup']['detail'])
 
+    def test_failure_deeper_in_an_object_does_not_vouch_for_a_rule_on_it(self):
+        # The rename fails baseline records at /properties/estimates/items; a new root rule on the
+        # same file must still be reported, because the migration does not cover it.
+        candidate = next(c for c in self.corpus['candidates'] if c['id'] == 'used-field-renamed-with-migration')
+        candidate['schema_patches'][0]['ops'].append(
+            {'op': 'add', 'path': '/not', 'value': {'properties': {'build_revision': {'minimum': 1000}},
+                                                    'required': ['build_revision']}})
+        candidate['expected_classification'] = 'unverified'
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['used-field-renamed-with-migration']
+        self.assertTrue(result['migration']['passed'])
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn('resource-estimate.schema.json#/not: added', result['setup']['detail'])
+        self.assertNotIn('estimator_version', result['setup']['detail'])
+
     def test_two_outputs_of_one_kind_are_a_setup_failure(self):
         # Otherwise a second, correct resource estimate would replace the scaled one in the
         # domain bundle and the candidate would read as compatible.
@@ -684,6 +699,18 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(cc._narrowings({}, {'properties': {'kind': {}}}, ''), [])
         self.assertEqual(cc._narrowings({'additionalProperties': False}, {'additionalProperties': False, **new}, ''), [])
         self.assertEqual(cc._narrowings({'unevaluatedProperties': False}, {'unevaluatedProperties': False, **new}, ''), [])
+
+    def test_new_rule_for_a_member_pattern_properties_allows_is_a_narrowing(self):
+        base = {'type': 'object', 'additionalProperties': False,
+                'patternProperties': {'^x_[a-z][a-z0-9_]*$': {}}}
+        cand = {**base, 'properties': {'x_foo': {'type': 'integer'}}}
+        self.assertEqual(cc._narrowings(base, cand, ''),
+                         ['/properties/x_foo: new property constrains a member v1 already allows'])
+        # A name no pattern matches was rejected before, so a rule for it only widens.
+        self.assertEqual(cc._narrowings(base, {**base, 'properties': {'other': {'type': 'integer'}}}, ''), [])
+        common = json.loads((BASELINE / 'schemas/common.schema.json').read_text())
+        extensions = common['$defs']['extensions']
+        self.assertTrue(cc._narrowings(extensions, {**extensions, 'properties': {'x_foo': {'type': 'integer'}}}, ''))
 
     def test_one_of_not_if_and_null_const_changes_are_narrowings(self):
         base = {'oneOf': [{'required': ['a']}, {'required': ['b']}]}
