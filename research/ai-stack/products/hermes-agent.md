@@ -14,7 +14,7 @@ Hermes Agent is a self-hosted AI agent from Nous Research. Its README calls it "
 ## Where it sits
 - Layer: [L1 Application](../layers/l1-application.md)
 - Runs on: any host (a $5 VPS, GPU cluster or serverless, per README); six terminal backends: local, Docker, SSH, Modal, Daytona, Vercel Sandbox.
-- Speaks: model providers (Nous Portal, OpenRouter, OpenAI, custom endpoints); MCP servers; Agent Skills format ([Agent Skills](agent-skills.md)).
+- Speaks: model providers (Nous Portal, OpenAI, custom endpoints); MCP servers; Agent Skills format ([Agent Skills](agent-skills.md)).
 - Alternatives (same layer): [OpenClaw](openclaw.md); [goose](goose.md) is a desktop/CLI general agent rather than a messaging gateway.
 
 ## Capabilities
@@ -23,7 +23,7 @@ Hermes Agent is a self-hosted AI agent from Nous Research. Its README calls it "
 | What it is | "The self-improving AI agent built by Nous Research"; terminal UI + messaging gateway | VERIFIED | https://github.com/NousResearch/hermes-agent (2026-12-08) |
 | Maintainer | Nous Research (GitHub org NousResearch); footer "Built by Nous Research" | VERIFIED | same |
 | License | MIT, "Copyright (c) 2025 Nous Research", with an extra "Third-Party Credentials and Fork Notice": forks may not reuse Nous's Google Cloud OAuth client ID | VERIFIED | https://raw.githubusercontent.com/NousResearch/hermes-agent/main/LICENSE (2026-12-08) |
-| Model choice | "Use any model you want — Nous Portal, OpenRouter, OpenAI, your own endpoint"; switch with `hermes model` | VERIFIED | README (2026-12-08) |
+| Model choice | Any model: Nous Portal, OpenAI or your own endpoint (README); switch with `hermes model` | VERIFIED | README (2026-12-08) |
 | Memory | agent-curated memory with periodic nudges; FTS5 session search with LLM summarisation; Honcho user modelling | VERIFIED | README |
 | Skills | autonomous skill creation after complex tasks; skills self-improve; compatible with the agentskills.io standard | VERIFIED | README |
 | MCP | docs entry "Connect any MCP server"; detail page not read | VERIFIED (existence only) | README |
@@ -45,7 +45,7 @@ Yes. It is self-hosted by design; with a local OpenAI-compatible endpoint (e.g. 
 ## Pricing
 Checked 2026-12-08 · pricing page: https://hermes-agent.nousresearch.com (plans table; billing in "Nous Portal")
 
-Software: free and open source, MIT ("Hermes Agent is free and open source under the MIT license. Download it and use any model provider." — site FAQ; LICENSE file: "MIT License / Copyright (c) 2025 Nous Research", 2026-12-08). Paid: hosted subscriptions / credits through Nous Portal, including a cloud-hosted always-on agent. Self-run with your own key: the bill moves to the model API ([OpenRouter](openrouter.md), [Anthropic API](anthropic-api.md), [OpenAI API](openai-api.md)) or local ([Ollama](ollama.md)).
+Software: free and open source, MIT ("Hermes Agent is free and open source under the MIT license. Download it and use any model provider." — site FAQ; LICENSE file: "MIT License / Copyright (c) 2025 Nous Research", 2026-12-08). Paid: hosted subscriptions / credits through Nous Portal, including a cloud-hosted always-on agent. Self-run with your own key: the bill moves to the model API ([Anthropic API](anthropic-api.md), [OpenAI API](openai-api.md)) or local ([Ollama](ollama.md)).
 
 | meter (what is counted) | function it measures | rate | granularity / minimum | evidence | source |
 |---|---|---|---|---|---|

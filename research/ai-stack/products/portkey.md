@@ -16,7 +16,7 @@ Portkey is an AI gateway sold two ways: an MIT-licensed open-source gateway you 
 - Runs on: Node/Docker/Cloudflare Workers etc. (self-host) or Portkey Cloud
 - Deploys to: self-hosted, hosted, or private enterprise deployment
 - Speaks: [OpenAI-compatible API](openai-compatible-api.md)
-- Alternatives (same layer): [LiteLLM](litellm.md), [OpenRouter](openrouter.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
+- Alternatives (same layer): [LiteLLM](litellm.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
 
 ## Capabilities
 | capability | detail | evidence | source |

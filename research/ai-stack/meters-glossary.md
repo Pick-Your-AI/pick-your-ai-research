@@ -5,7 +5,7 @@ title: Meters glossary (what AI vendors actually count)
 
 A pricing page **sells features** ("agents", "memory", "search") but the invoice **meters functions**: tokens read,
 seconds a sandbox ran, gigabytes held for a month. This page lists every distinct billing meter found in the
-pricing pass of **2026-12-08** across the 220 product pages, says what each one really measures, and lists the
+pricing pass of **2026-12-08** across the 219 product pages, says what each one really measures, and lists the
 names vendors give the same meter. Rates and quotes are on the product pages ("## Pricing" section) and on the six
 compare pages linked from the [Pricing hub](pricing.md). This page defines; it does not repeat prices
 except as examples, and every example comes from a product page read on 2026-12-08.
@@ -47,12 +47,12 @@ are not meters, but they decide the bill as surely as a rate does.
 **Modifiers that change a token's price** (the same token, a different rate):
 | modifier | what triggers it | vendor names |
 |---|---|---|
-| Context band | The whole request is repriced when the prompt passes a length threshold. | "Short context (≤272K) / Long context (>272K)" (OpenAI, Azure); "prompts over 100,000 tokens" (Anthropic Haiku 5.5, also shown by [OpenRouter](products/openrouter.md)) |
+| Context band | The whole request is repriced when the prompt passes a length threshold. | "Short context (≤272K) / Long context (>272K)" (OpenAI, Azure); "prompts over 100,000 tokens" (Anthropic Haiku 5.5) |
 | Service tier | You choose slower-and-cheaper or faster-and-dearer processing. | Batch, Flex, Priority, "Fast mode", Ultrafast, Spot, Scale (OpenAI, Anthropic, Gemini, Vertex, Bedrock, Azure, Fireworks, Groq, Mistral) |
 | Region / residency uplift | You pin where inference runs. | "Regional processing (data residency) ... 10% uplift" (OpenAI); `inference_geo` 1.1x (Anthropic); Data Zone (Azure); Geo profile (Bedrock); regional endpoint (Vertex) |
 | Privacy uplift | You ask for isolated processing. | "Private Inference incur a 40% uplift" (OpenAI) |
 | Time of day | Peak and off-peak hours have different rates. | PEAK / OFF-PEAK (DeepSeek, Ollama cloud) |
-| Gateway markup | A router adds a percentage when you buy credits or bring your own key. | credit-purchase and BYOK fees (OpenRouter; rates on its [pricing page](https://openrouter.ai/pricing)); "Unified Billing" 5% ([Cloudflare AI Gateway](products/cloudflare-ai-gateway.md)); "4.6% + $0.31" per top-up ([opencode](products/opencode.md) Zen) |
+| Gateway markup | A router adds a percentage when you buy credits or bring your own key. | "Unified Billing" 5% ([Cloudflare AI Gateway](products/cloudflare-ai-gateway.md)); "4.6% + $0.31" per top-up ([opencode](products/opencode.md) Zen) |
 
 Ask: are thinking tokens billed as output? is the cache read discounted, and is there a write fee? does a length
 threshold reprice the whole request? does my region or tier choice multiply everything?
@@ -171,7 +171,7 @@ it can change without changing the headline price. Always look for the conversio
 | Credit per operation | search, crawl, parse or memory operations at a table of credits each | "API credit" (Tavily), "credits" (Firecrawl, LlamaCloud), credits per Episode (Zep), "message credits" (Dify), "Computer credits" (Perplexity) |
 | Credit per action | a fixed number per agent action | "Flex Credits" (Agentforce); "Copilot Credit" (Copilot Studio); "Action" and "Vendor Credit" (Relevance AI) |
 | Platform consumption unit | compute, storage and tokens all expressed in one unit with a contract price | "DBU" (Databricks); "AI Credits" and platform credits (Snowflake); "vCU" / "CU-hour" (Zilliz); "Anyscale Credits"; "Temporal Credits" |
-| Dollar credits | prepaid or included dollars that expire | usage credits (Claude apps and API), credits valid 12 months (ChatGPT Business), one-time or monthly free credits (E2B, Modal, Cerebras, OpenRouter credits) |
+| Dollar credits | prepaid or included dollars that expire | usage credits (Claude apps and API), credits valid 12 months (ChatGPT Business), one-time or monthly free credits (E2B, Modal, Cerebras) |
 | Usage multiple | an allowance stated as a multiple of another plan | "5x Pro usage" (Claude Max); weekly pool "4x / 15x / 50x Plus" (Grok Build, Grok) |
 
 Ask: what is one credit worth in tokens, seconds or calls today? do credits expire or roll over? can the

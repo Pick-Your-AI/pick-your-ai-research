@@ -23,7 +23,7 @@ goose is an open-source, extensible AI agent with a native desktop app (macOS, L
 | Description | "open source, extensible AI agent"; general-purpose | VERIFIED | https://github.com/block/goose (2026-12-08) |
 | Steward | AAIF at the Linux Foundation (README); Block copyright in LICENSE | VERIFIED | same; LICENSE |
 | License | Apache License 2.0 | VERIFIED | https://github.com/block/goose/blob/main/LICENSE (2026-12-08) |
-| Providers | "over 85 providers, including Anthropic, OpenAI, Gemini, OpenRouter, and Amazon Bedrock"; local models in-process | VERIFIED | README |
+| Providers | "over 85 providers, including Anthropic, OpenAI, Gemini, and Amazon Bedrock"; local models in-process | VERIFIED | README |
 | Tools | "Connect tools and data through the Model Context Protocol (MCP)" | VERIFIED | README |
 | Surfaces | desktop app and CLI; `goose acp` embeds it as a backend | VERIFIED | README |
 | Install (CLI) | `curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh \| bash` | VERIFIED | README |

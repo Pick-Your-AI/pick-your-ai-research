@@ -25,7 +25,7 @@ Jan is an open-source desktop chat app for running LLMs offline, built with Taur
 | What it is | "an open source alternative to ChatGPT that runs 100% offline on your computer" | VERIFIED | https://github.com/janhq/jan (2026-12-08) |
 | Embedded engine | Bundled llama.cpp, updated with the app; custom endpoint needed for a different llama.cpp version; tunables (context, GPU layers, flash attention, KV cache types) | VERIFIED | https://docs.jan.ai/desktop/local-engine/llama-cpp (2026-12-08) |
 | Local API server | OpenAI-compatible at `http://127.0.0.1:1337/v1`; API key optional (Bearer); host 127.0.0.1 or 0.0.0.0; CORS on by default | VERIFIED | https://docs.jan.ai/desktop/api-server (2026-12-08) |
-| Remote providers | Anthropic, Gemini, Groq, Mistral, OpenAI, Azure OpenAI, OpenRouter, Hugging Face, custom (OpenAI- or Anthropic-compatible format) | VERIFIED | https://docs.jan.ai/desktop/remote-models/custom-endpoint (2026-12-08) |
+| Remote providers | Anthropic, Gemini, Groq, Mistral, OpenAI, Azure OpenAI, Hugging Face, custom (OpenAI- or Anthropic-compatible format) | VERIFIED | https://docs.jan.ai/desktop/remote-models/custom-endpoint (2026-12-08) |
 | MCP | Add servers by command/args/env; per-tool permission prompts unless "Allow All" is switched on; model must support tools; transports not described | VERIFIED | https://docs.jan.ai/desktop/mcp (2026-12-08) |
 | Assistants | "Custom Assistants" listed; MCP provides the agentic capability | VERIFIED | https://github.com/janhq/jan (2026-12-08) |
 | License | Apache-2.0, "Copyright 2025 Menlo Research"; attribution requested | VERIFIED | https://raw.githubusercontent.com/janhq/jan/main/LICENSE (2026-12-08) |

@@ -16,12 +16,12 @@ Cloudflare AI Gateway is a managed proxy and control layer that sits in front of
 - Runs on: Cloudflare's network
 - Deploys to: hosted only
 - Speaks: provider-native formats plus an OpenAI-style `/chat/completions` endpoint
-- Alternatives (same layer): [LiteLLM](litellm.md), [Portkey](portkey.md), [OpenRouter](openrouter.md)
+- Alternatives (same layer): [LiteLLM](litellm.md), [Portkey](portkey.md)
 
 ## Capabilities
 | capability | detail | evidence | source |
 |---|---|---|---|
-| Providers | Workers AI, Amazon Bedrock, Anthropic, Azure OpenAI, Google AI Studio, Vertex AI, OpenAI, Groq, Mistral, OpenRouter, xAI and others, via native API formats | VERIFIED | https://developers.cloudflare.com/ai-gateway/usage/providers/ (2026-12-08) |
+| Providers | Workers AI, Amazon Bedrock, Anthropic, Azure OpenAI, Google AI Studio, Vertex AI, OpenAI, Groq, Mistral, xAI and others, via native API formats | VERIFIED | https://developers.cloudflare.com/ai-gateway/usage/providers/ (2026-12-08) |
 | OpenAI-style endpoint | `https://api.cloudflare.com/client/v4/accounts/<id>/ai/v1/chat/completions` with model strings like `openai/gpt-4.1-mini` | VERIFIED | https://developers.cloudflare.com/ai-gateway/features/caching/ (2026-12-08) |
 | Anthropic-compatible | Not stated; Anthropic appears only as a native provider | UNVERIFIED | https://developers.cloudflare.com/ai-gateway/usage/providers/ (2026-12-08) |
 | Caching | Off by default; exact-match (SHA-256 of request); TTL 60 s to one month via `cf-aig-cache-ttl`; `cf-aig-cache-status` HIT/MISS | VERIFIED | https://developers.cloudflare.com/ai-gateway/features/caching/ (2026-12-08) |

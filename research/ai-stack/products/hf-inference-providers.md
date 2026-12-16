@@ -13,15 +13,15 @@ Inference Providers is Hugging Face's serverless inference router: one Hugging F
 
 ## Where it sits
 - Layer: [L7 Model API / gateway](../layers/l7-model-api-gateway.md)
-- Routes to (same layer, partner providers that run the models): ([Together AI](together-ai.md), [Fireworks AI](fireworks-ai.md), [Cerebras Inference](cerebras-inference.md) and others); the docs say routing is powered by OpenRouter
+- Routes to (same layer, partner providers that run the models): ([Together AI](together-ai.md), [Fireworks AI](fireworks-ai.md), [Cerebras Inference](cerebras-inference.md) and others)
 - Speaks: [OpenAI-compatible API](openai-compatible-api.md) (chat completions) plus native HF clients
 - Models come from: [Hugging Face Hub](hugging-face-hub.md)
-- Alternatives (same layer): [OpenRouter](openrouter.md), [LiteLLM](litellm.md), [Portkey](portkey.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
+- Alternatives (same layer): [LiteLLM](litellm.md), [Portkey](portkey.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
 
 ## Capabilities
 | capability | detail | evidence | source |
 |---|---|---|---|
-| Router | Each request goes to a provider serving the model, with automatic failover if down or rate limited; "routing is powered by OpenRouter" | VERIFIED (vendor docs) | https://huggingface.co/docs/inference-providers/index (2026-12-08) |
+| Router | Each request goes to a provider serving the model, with automatic failover if down or rate limited | VERIFIED (vendor docs) | https://huggingface.co/docs/inference-providers/index (2026-12-08) |
 | Endpoint | OpenAI-compatible base URL `https://router.huggingface.co/v1` (chat completions at `/v1/chat/completions`); described as a "drop-in replacement for the OpenAI chat completions API" | VERIFIED | same page (2026-12-08) |
 | Provider selection | Model id suffix `:fastest`, `:cheapest` or `:<provider>` (e.g. `:novita`); default routing balances price, speed and reliability | VERIFIED | same page (2026-12-08) |
 | Which providers | Named: Cerebras, Fireworks, Together AI, Replicate, fal, Novita; full list not read | VERIFIED (partial) | same page (2026-12-08) |
@@ -48,7 +48,7 @@ Checked 2026-12-08 · pricing page: https://huggingface.co/docs/inference-provid
 | Included monthly credits: Free users | prepaid compute credit | "None"; extra usage "yes (credits purchase required)" | per month | VERIFIED | https://huggingface.co/docs/inference-providers/pricing.md (2026-12-08) |
 | Included monthly credits: PRO users | prepaid compute credit | $2.00 per month | per month; applied before pay-as-you-go | VERIFIED | https://huggingface.co/docs/inference-providers/pricing.md (2026-12-08) |
 | Included monthly credits: Team or Enterprise organizations | prepaid compute credit | $2.00 per seat per month; shared among all members | per seat per month | VERIFIED | https://huggingface.co/docs/inference-providers/pricing.md (2026-12-08) |
-Per-model token rates are the individual providers' and vary per model and provider; they are not reproduced here (UNVERIFIED for any single model). Routing is "powered by OpenRouter" per the same docs; note OpenRouter's own credit-purchase fee is a separate account on [OpenRouter](openrouter.md) and is NOT stated to apply here.
+Per-model token rates are the individual providers' and vary per model and provider; they are not reproduced here (UNVERIFIED for any single model).
 
 **Modifiers:** none from Hugging Face. Batch, cache and long-context discounts depend on the serving provider; not documented on this page. Selecting `:cheapest` or `:fastest` changes which provider is billed.
 **Free tier and credits:** Free users: none included. PRO: $2.00 per month; Team/Enterprise: $2.00 per seat per month. These are "general-purpose compute credits" that can also be spent on Inference Endpoints, upgraded Spaces hardware (including ZeroGPU beyond quota) and Jobs, "credited every month and applied automatically before any pay-as-you-go usage is billed". Rollover: not stated.

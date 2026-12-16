@@ -15,7 +15,7 @@ Many model servers and gateways accept the same HTTP requests as OpenAI's `/v1/c
 - Layer: [L4 Protocols](../layers/l4-protocols.md)
 - Connects: clients and SDKs (L1/L3) to gateways (L7) and inference servers (L8).
 - Speaks / built on: HTTP + JSON, server-sent events for streaming; function-calling shapes from [function calling](function-calling.md).
-- Implemented by: [vLLM](vllm.md), [Ollama](ollama.md), [llama.cpp](llama-cpp.md), [LiteLLM](litellm.md), [OpenRouter](openrouter.md), [Gemini API](gemini-api.md), [Anthropic API](anthropic-api.md) (compat layer), [SGLang](sglang.md) (not verified here).
+- Implemented by: [vLLM](vllm.md), [Ollama](ollama.md), [llama.cpp](llama-cpp.md), [LiteLLM](litellm.md), [Gemini API](gemini-api.md), [Anthropic API](anthropic-api.md) (compat layer), [SGLang](sglang.md) (not verified here).
 - Alternatives (same layer): native per-provider shapes in [function calling](function-calling.md); Anthropic's Messages format.
 
 ## Capabilities
@@ -25,10 +25,9 @@ Many model servers and gateways accept the same HTTP requests as OpenAI's `/v1/c
 | llama.cpp server | Features list: "OpenAI API compatible chat completions, responses, and embeddings routes"; `/completion`, `/embedding` are "not OAI-compatible"; a `/v1/responses` section not confirmed | VERIFIED (list) | https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md (2026-12-08) |
 | Ollama | OpenAI compatibility doc returned 404; support not verified here | UNVERIFIED | https://github.com/ollama/ollama/blob/main/docs/openai.md (2026-12-08, 404) |
 | LiteLLM | Proxy exposes `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/embeddings`; can bridge chat-only models to `/v1/responses` | VERIFIED | https://docs.litellm.ai/docs/supported_endpoints (2026-12-08) |
-| OpenRouter | `POST /api/v1/chat/completions` and `/api/v1/responses`; normalises schema across providers; streaming usage in a final chunk with non-empty `choices` (unlike OpenAI); `native_finish_reason` | VERIFIED | https://openrouter.ai/docs/api-reference/overview (2026-12-08) |
 | Gemini compat | Base URL `generativelanguage.googleapis.com/v1beta/openai/`; chat, embeddings, images, batches; "still in beta"; unlisted image parameters silently ignored | VERIFIED | https://aistudio.google.com/docs/openai (2026-12-08) |
 | Anthropic compat | `/v1/chat/completions` only listed; `strict` on tools ignored; audio/file inputs 400; no prompt caching; `n` must be 1; docs say not a long-term production solution | VERIFIED | https://platform.claude.com/docs/en/api/openai-sdk (2026-12-08) |
-| Open Responses spec | Version 2026-04-24, "based on the OpenAI Responses API"; streams end with `response.completed/failed/incomplete`; extension types prefixed with implementer slug; optional WebSocket transport. Logos of Ollama, OpenRouter, vLLM on homepage do not prove conformance | VERIFIED | https://www.openresponses.org/specification (2026-12-08) |
+| Open Responses spec | Version 2026-04-24, "based on the OpenAI Responses API"; streams end with `response.completed/failed/incomplete`; extension types prefixed with implementer slug; optional WebSocket transport. Logos of Ollama, vLLM and others on homepage do not prove conformance | VERIFIED | https://www.openresponses.org/specification (2026-12-08) |
 
 ## Limits and gotchas
 - What usually differs: ignored or rejected parameters (`strict`, `seed`, `logprobs`, `n`), tool-call and structured-output support, reasoning fields, usage reporting in streams, finish-reason values, and auth headers. Test the exact feature, not just the endpoint.
@@ -48,7 +47,7 @@ Checked 2026-12-08 · pricing page: none (open specification)
 **Free tier and credits:** n/a - free specification.
 **Tier gates:** none.
 **Limits that act like prices:** none from the spec.
-**Idle / hidden costs:** a convention, not a product: no cost of its own. "Compatible" providers bill by their own meters (tokens, requests or subscriptions) and may omit features such as caching or tool fees, so read each provider's page (e.g. [OpenRouter](openrouter.md), [LiteLLM](litellm.md)).
+**Idle / hidden costs:** a convention, not a product: no cost of its own. "Compatible" providers bill by their own meters (tokens, requests or subscriptions) and may omit features such as caching or tool fees, so read each provider's page (e.g. [LiteLLM](litellm.md)).
 **Price history (last 12 months):** no price (free specification); Wayback not checked (API unreachable, curl exit 7, 2026-12-08)
 
 Scenarios S1-S4: n/a (free spec; model tokens billed at L7).
@@ -57,7 +56,6 @@ Scenarios S1-S4: n/a (free spec; model tokens billed at L7).
 1. https://docs.vllm.ai/en/latest/serving/online_serving/ (2026-12-08)
 2. https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md (2026-12-08)
 3. https://docs.litellm.ai/docs/supported_endpoints (2026-12-08)
-4. https://openrouter.ai/docs/api-reference/overview (2026-12-08)
-5. https://platform.claude.com/docs/en/api/openai-sdk (2026-12-08)
-6. https://www.openresponses.org/specification (2026-12-08)
-7. page front matter: licence unknown (2026-12-08)
+4. https://platform.claude.com/docs/en/api/openai-sdk (2026-12-08)
+5. https://www.openresponses.org/specification (2026-12-08)
+6. page front matter: licence unknown (2026-12-08)

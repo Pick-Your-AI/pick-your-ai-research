@@ -9,20 +9,20 @@ linked product pages (sources and access date 2026-12-08 there). None of these p
 gateway table: they forward requests to model APIs or to your own [L8](../layers/l8-inference-server.md) server.
 
 ## Table 1: routers and gateways
-| | [OpenRouter](../products/openrouter.md) | [LiteLLM](../products/litellm.md) | [Portkey](../products/portkey.md) | [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md) | [HF Inference Providers](../products/hf-inference-providers.md) |
-|---|---|---|---|---|---|
-| What it is | hosted router and marketplace | Python SDK + self-hosted proxy | OSS gateway + hosted app + enterprise edition | hosted proxy on Cloudflare's network | hosted router over partner inference providers |
-| Self-hostable | no | yes | yes (OSS gateway) | no | no |
-| License | proprietary | MIT, except `litellm/enterprise/` | MIT gateway; hosted parts proprietary | proprietary | proprietary |
-| API shapes in | Responses, Chat Completions, Anthropic Messages | OpenAI format, `/responses`, `/messages`, `/batches` | OpenAI-compatible | provider-native + OpenAI-style chat completions | OpenAI-compatible chat completions |
-| Upstreams | hundreds of third-party models | 100+ providers or your own servers | many (README counts inconsistent) | Workers AI, Bedrock, Anthropic, Azure OpenAI, Vertex, OpenAI, Groq, Mistral, OpenRouter... | Cerebras, Fireworks, Together, Replicate, fal, Novita... |
-| Routing / fallback | provider ordering, filters (`zdr`, `data_collection`, `max_price`), automatic fallback | load balancing (fallback details UNVERIFIED) | fallbacks, retries, weighted load balancing, conditional routing | retries and model fallback (root docs only) | `:fastest` / `:cheapest` / `:<provider>`, failover; docs say routing is powered by OpenRouter |
-| Caching | passes provider prompt caching through; sticky routing | UNVERIFIED | simple cache; semantic cache enterprise/hosted | exact-match response cache, TTL 60 s to 1 month | unknown |
-| Keys, budgets, governance | BYOK (fee above an allowance) | virtual keys, spend tracking, guardrails, admin UI | guardrails; PII redaction enterprise | rate limiting, analytics, logs | HF token, billing at provider rates |
-| Pricing model | fee on credit purchase, no per-token markup (vendor); rates not reproduced | free OSS; enterprise paid | free OSS; hosted paid | unknown (not read) | "no markup" (vendor claim) |
+| | [LiteLLM](../products/litellm.md) | [Portkey](../products/portkey.md) | [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md) | [HF Inference Providers](../products/hf-inference-providers.md) |
+|---|---|---|---|---|
+| What it is | Python SDK + self-hosted proxy | OSS gateway + hosted app + enterprise edition | hosted proxy on Cloudflare's network | hosted router over partner inference providers |
+| Self-hostable | yes | yes (OSS gateway) | no | no |
+| License | MIT, except `litellm/enterprise/` | MIT gateway; hosted parts proprietary | proprietary | proprietary |
+| API shapes in | OpenAI format, `/responses`, `/messages`, `/batches` | OpenAI-compatible | provider-native + OpenAI-style chat completions | OpenAI-compatible chat completions |
+| Upstreams | 100+ providers or your own servers | many (README counts inconsistent) | Workers AI, Bedrock, Anthropic, Azure OpenAI, Vertex, OpenAI, Groq, Mistral... | Cerebras, Fireworks, Together, Replicate, fal, Novita... |
+| Routing / fallback | load balancing (fallback details UNVERIFIED) | fallbacks, retries, weighted load balancing, conditional routing | retries and model fallback (root docs only) | `:fastest` / `:cheapest` / `:<provider>`, failover |
+| Caching | UNVERIFIED | simple cache; semantic cache enterprise/hosted | exact-match response cache, TTL 60 s to 1 month | unknown |
+| Keys, budgets, governance | virtual keys, spend tracking, guardrails, admin UI | guardrails; PII redaction enterprise | rate limiting, analytics, logs | HF token, billing at provider rates |
+| Pricing model | free OSS; enterprise paid | free OSS; hosted paid | unknown (not read) | "no markup" (vendor claim) |
 
-**Choosing:** you want one key and no infrastructure: OpenRouter (or HF Inference Providers for open models billed
-through Hugging Face). You must keep keys, logs and traffic inside your network or in front of your own vLLM: LiteLLM
+**Choosing:** you want one key and no infrastructure for open models: HF Inference Providers, billed through
+Hugging Face. You must keep keys, logs and traffic inside your network or in front of your own vLLM: LiteLLM
 or Portkey OSS. You already run on Cloudflare and want caching/rate limits in front of existing provider keys:
 Cloudflare AI Gateway.
 

@@ -35,7 +35,6 @@ Column 2 uses the meter name the vendor uses.
 | [Fireworks AI](../products/fireworks-ai.md) | input / cached input / output per 1M; per GPU-hour | serverless tokens; dedicated GPU time | Kimi K3 $3.00 / $0.30 / $15.00 |
 | [Together AI](../products/together-ai.md) | Input / (cached) / output per 1M; per GPU per hour | serverless tokens; dedicated endpoints | Kimi K3 $3.00 / $0.30 / $15.00 |
 | [Mistral API](../products/mistral-api.md) | Input / cached / Output per 1M tokens | prompt, cache read, generation | Mistral Large 4 $0.7 / $0.07 / $2.1 |
-| [OpenRouter](../products/openrouter.md) | credit purchase fee; BYOK fee | buying prepaid credit (not usage); routing on your own key | rates not reproduced here; see [pricing page](https://openrouter.ai/pricing) |
 | [LiteLLM](../products/litellm.md) | Enterprise licence | self-hosted governance features | OSS MIT $0; Enterprise "Pricing is based on usage. Contact us" |
 | [Portkey (Prisma AIRS AI Gateway)](../products/portkey.md) | Requests per Month | gateway requests logged | Dev free 10K; Pro $49 per month for 100K, then $9 per extra 100K |
 | [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md) | Unified Billing credit fee; log ingestion GB / storage GB-month | buying provider credit; observability data | 5% on credits; $0.25 / GB ingested beyond 50 GB |
@@ -178,9 +177,6 @@ Quotes are verbatim from the vendor pages, read 2026-12-08. The product pages ca
   promotional credit. The credit expires 30 days after activation." Requests are rejected with a 429 error up
   front if input plus `max_completion_tokens` would exceed your quota. An oversized `max_completion_tokens` alone
   can throttle you. [Cerebras](../products/cerebras-inference.md)
-- **OpenRouter: credits can expire after a year.** "we reserve the right to expire unused credits after one year
-  of purchase". The card fee is paid when you buy credits, so credits that expire unspent have already paid it.
-  [OpenRouter](../products/openrouter.md)
 
 ### Rules that reprice a whole request
 - **Anthropic Haiku 5.5 above 100,000 tokens.** The price is set by prompt length: Haiku 5.5 "for prompts over
@@ -225,8 +221,6 @@ Quotes are verbatim from the vendor pages, read 2026-12-08. The product pages ca
   endpoints bill per GPU-hour while deployed. [Together AI](../products/together-ai.md)
 
 ### Gateway fees
-- **OpenRouter.** Charges a fee on credit purchases and on BYOK usage above a monthly allowance. Rates are not
-  reproduced here; see the [pricing page](https://openrouter.ai/pricing).
 - **Cloudflare AI Gateway.** "A 5% fee is applied to all credits purchased through Unified Billing". Its new
   Observability pricing (per GB ingested and per GB-month stored) took effect on 2026-12-01 for gateways created
   on or after 2026-09-24. [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md)

@@ -27,9 +27,9 @@ Also on L1, not in the comparison brief: [Le Chat (now Mistral Vibe)](../product
 | product | vendor | surface kinds | operated_by | embeds an engine? | models | agent loop / tools | MCP | license |
 |---|---|---|---|---|---|---|---|---|
 | [Open WebUI](../products/open-webui.md) | Open WebUI Inc. | web chat (self-hosted), desktop wrapper | self-hosted | no: needs Ollama or any OpenAI-compatible endpoint (the `:ollama` Docker image bundles Ollama) | any API or local server | tools, functions, RAG, web search | yes (Streamable HTTP; stdio via `mcpo`) | custom Open WebUI License (BSD-3 plus a branding clause; not OSI) |
-| [LibreChat](../products/librechat.md) | ClickHouse (acquired) | web chat (self-hosted, multi-user) | self-hosted | no | any API (Anthropic, OpenAI, Google, Bedrock, Azure, OpenRouter) or local (Ollama) | Agent Builder, subagents, code interpreter, OpenAPI actions, skills | yes | MIT |
+| [LibreChat](../products/librechat.md) | ClickHouse (acquired) | web chat (self-hosted, multi-user) | self-hosted | no | any API (Anthropic, OpenAI, Google, Bedrock, Azure) or local (Ollama) | Agent Builder, subagents, code interpreter, OpenAPI actions, skills | yes | MIT |
 | [LM Studio](../products/lm-studio.md) | Element Labs | desktop app, headless daemon, local API server | local | yes: llama.cpp and MLX | local models (GGUF, MLX); cloud providers not verified | MCP host | yes (host) | proprietary app (free for personal and work use); CLI and SDKs MIT |
-| [Jan](../products/jan.md) | Menlo Research | desktop app, local API server | local | yes: bundled llama.cpp | local models plus remote providers (Anthropic, OpenAI, Gemini, Groq, Mistral, OpenRouter, ...) | custom assistants, MCP tools | yes | Apache-2.0 |
+| [Jan](../products/jan.md) | Menlo Research | desktop app, local API server | local | yes: bundled llama.cpp | local models plus remote providers (Anthropic, OpenAI, Gemini, Groq, Mistral, ...) | custom assistants, MCP tools | yes | Apache-2.0 |
 | [AnythingLLM](../products/anythingllm.md) | Mintplex Labs | desktop app (single user), Docker server (multi-user), hosted cloud | hybrid | yes: Lemonade + llama.cpp (default on Desktop, opt-in on Docker) | built-in engine, local servers, or dozens of APIs | RAG workspaces, agent skills, no-code Agent Flows | yes (stdio, SSE, streamable) | MIT |
 
 ## How to read it

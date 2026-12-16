@@ -13,7 +13,7 @@ Aider is an open-source terminal "AI pair programming" tool. You run it inside a
 
 ## Where it sits
 - Layer: [L1 Application](../layers/l1-application.md); surface kind: CLI (plus IDE comment-watch mode and a browser copy/paste mode).
-- Runs on: local machine; talks to models via provider APIs, [OpenRouter](openrouter.md) or local servers such as [Ollama](ollama.md).
+- Runs on: local machine; talks to models via provider APIs or local servers such as [Ollama](ollama.md).
 - Speaks: no first-party [MCP](mcp.md) found (see gotchas).
 - Alternatives (same layer): [Claude Code](claude-code.md), [OpenAI Codex](openai-codex.md), [Gemini CLI](gemini-cli.md), [opencode](opencode.md), [Cline](cline.md).
 

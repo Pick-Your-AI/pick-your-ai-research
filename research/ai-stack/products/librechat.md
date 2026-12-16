@@ -14,7 +14,7 @@ LibreChat is a self-hosted AI chat platform that puts many model providers behin
 
 ## Where it sits
 - Layer: [L1 Application](../layers/l1-application.md)
-- Runs on: provider APIs ([Anthropic](anthropic-api.md), [OpenAI](openai-api.md), [Gemini](gemini-api.md), Bedrock, Azure), [OpenRouter](openrouter.md), [Ollama](ollama.md), any [OpenAI-compatible endpoint](openai-compatible-api.md)
+- Runs on: provider APIs ([Anthropic](anthropic-api.md), [OpenAI](openai-api.md), [Gemini](gemini-api.md), Bedrock, Azure), [Ollama](ollama.md), any [OpenAI-compatible endpoint](openai-compatible-api.md)
 - Deploys to: Docker Compose, Helm, source (Node/bun), Railway/Sealos buttons
 - Speaks: [MCP](mcp.md)
 - Alternatives (same layer): [Open WebUI](open-webui.md), [AnythingLLM](anythingllm.md), [Jan](jan.md)
@@ -22,7 +22,7 @@ LibreChat is a self-hosted AI chat platform that puts many model providers behin
 ## Capabilities
 | capability | detail | evidence | source |
 |---|---|---|---|
-| Providers | Anthropic, AWS Bedrock, OpenAI (incl. Responses API), Azure OpenAI, Google/Vertex, plus Ollama, Groq, Mistral, OpenRouter, DeepSeek and custom OpenAI-compatible endpoints | VERIFIED | https://github.com/danny-avila/LibreChat (2026-12-08) |
+| Providers | Anthropic, AWS Bedrock, OpenAI (incl. Responses API), Azure OpenAI, Google/Vertex, plus Ollama, Groq, Mistral, DeepSeek and custom OpenAI-compatible endpoints | VERIFIED | https://github.com/danny-avila/LibreChat (2026-12-08) |
 | Agents | Agent Builder with versioning, subagents and handoffs (up to 10), Marketplace, sharing roles, max steps default 50, OpenAI-compatible Agents API | VERIFIED | https://www.librechat.ai/docs/features/agents (2026-12-08) |
 | Agent tools | Code execution, web search, file search (needs RAG API), artifacts, MCP, OpenAPI Actions, skills, memory | VERIFIED | https://www.librechat.ai/docs/features/agents (2026-12-08) |
 | MCP | UI-created servers use Streamable HTTP or SSE; stdio servers must be defined in `librechat.yaml` | VERIFIED | https://www.librechat.ai/docs/features/mcp (2026-12-08) |
@@ -43,7 +43,7 @@ Yes, via `docker compose` with MongoDB; pair it with a local Ollama or llama.cpp
 ## Pricing
 Checked 2026-12-08 · pricing page: none found (https://www.librechat.ai/pricing returned HTTP 404)
 
-Software: free and open source, MIT (GitHub licence API reports `MIT` for danny-avila/LibreChat, 2026-12-08). No hosted or paid enterprise edition found on https://www.librechat.ai (banner: "LibreChat is joining ClickHouse to power the open-source Agentic Data Stack" — a future pricing change is possible; none published). You self-host; you pay your own server plus the model API ([OpenAI API](openai-api.md), [Anthropic API](anthropic-api.md), [OpenRouter](openrouter.md)) or local models ([Ollama](ollama.md), [vLLM](vllm.md)).
+Software: free and open source, MIT (GitHub licence API reports `MIT` for danny-avila/LibreChat, 2026-12-08). No hosted or paid enterprise edition found on https://www.librechat.ai (banner: "LibreChat is joining ClickHouse to power the open-source Agentic Data Stack" — a future pricing change is possible; none published). You self-host; you pay your own server plus the model API ([OpenAI API](openai-api.md), [Anthropic API](anthropic-api.md)) or local models ([Ollama](ollama.md), [vLLM](vllm.md)).
 
 | meter (what is counted) | function it measures | rate | granularity / minimum | evidence | source |
 |---|---|---|---|---|---|

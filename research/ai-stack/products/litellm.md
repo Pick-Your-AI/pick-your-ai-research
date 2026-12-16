@@ -16,7 +16,7 @@ LiteLLM is an open-source AI gateway: a Python SDK plus a self-hosted proxy serv
 - Runs on: your own host/container; upstream is any provider or [L8](../layers/l8-inference-server.md) server
 - Deploys to: self-hosted (Docker, cloud; README links Render, Railway, AWS, GCP)
 - Speaks: [OpenAI-compatible API](openai-compatible-api.md); Anthropic-style `/messages`
-- Alternatives (same layer): [Portkey](portkey.md), [OpenRouter](openrouter.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
+- Alternatives (same layer): [Portkey](portkey.md), [Cloudflare AI Gateway](cloudflare-ai-gateway.md)
 
 ## Capabilities
 | capability | detail | evidence | source |

@@ -1,6 +1,6 @@
 # Provenance: AI stack snapshot
 
-**What:** a map of the AI stack as it stood on **2026-12-08**. It has 17 layers (L0 end-user surface down to L16 silicon), 220 product pages, 28 same-layer comparison pages (including 6 pricing comparisons), 14 vendor pages, a pricing hub and a meters glossary. The 283 Markdown files are brought over from https://wiki.verdantbloom.bar/ai-stack/.
+**What:** a map of the AI stack as it stood on **2026-12-08**. It has 17 layers (L0 end-user surface down to L16 silicon), 219 product pages, 28 same-layer comparison pages (including 6 pricing comparisons), 14 vendor pages, a pricing hub and a meters glossary. The 282 Markdown files are brought over from https://wiki.verdantbloom.bar/ai-stack/.
 
 **Who:** machine-assisted research commissioned and reviewed by @3x3xX3N0N. AI agents read the sources and wrote the pages; [about.md](about.md) records the agent chain and method.
 
@@ -28,7 +28,7 @@ Products in this field are renamed, merged and retired often. Read the date on e
 Seven rows were labelled VERIFIED on the strength of search snippets: Arize Phoenix (2), LangSmith (1), Braintrust (3) and PTX (1). Each cited page was fetched again and re-checked. Supported facts stay VERIFIED with the new date and the current URL where the page had moved. Unsupported parts were removed, marked unknown, or split into an UNVERIFIED row. Corrections: OpenInference's licence is Apache-2.0 (was "unknown"), and LangSmith's docs no longer conflict on v0.15/v0.16. Two summary lines that depended on these rows were updated.
 
 ## Changes from the live wiki
-- `[[wiki links]]` were converted to relative Markdown links (4,509 links, all resolve). `index.md` is renamed `README.md` so GitHub shows it.
+- `[[wiki links]]` were converted to relative Markdown links (4,478 links, all resolve). `index.md` is renamed `README.md` so GitHub shows it.
 - No content changes. Slugs keep old product names and titles show current ones.
 - Not included: raw pricing pulls, agent run logs and drafts.
 

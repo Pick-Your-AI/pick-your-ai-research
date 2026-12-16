@@ -3,7 +3,7 @@ title: Pricing hub (the fine print, layer by layer)
 ---
 # Pricing: what each layer of the AI stack really bills for
 
-Every one of the 220 product pages in this section now has a **"## Pricing"** section, checked against the
+Every one of the 219 product pages in this section now has a **"## Pricing"** section, checked against the
 vendors' own pricing and documentation pages on **2026-12-08**. This page explains how to read those sections,
 defines four worked scenarios that are priced the same way on every layer, links the six per-layer pricing
 comparisons and the [Meters glossary](meters-glossary.md), and lists the biggest surprises.

@@ -13,7 +13,7 @@ Cline is an open-source coding agent that runs on your machine as a VS Code exte
 
 ## Where it sits
 - Layer: [L1 Application](../layers/l1-application.md); surface kinds: IDE pane, CLI, desktop app, chat connectors (Slack, Telegram, Discord, etc.).
-- Runs on: local machine; calls any provider API, [OpenRouter](openrouter.md), or local [Ollama](ollama.md).
+- Runs on: local machine; calls any provider API or local [Ollama](ollama.md).
 - Speaks: [MCP](mcp.md).
 - Alternatives (same layer): [Claude Code](claude-code.md), [opencode](opencode.md), [Aider](aider.md), [Gemini CLI](gemini-cli.md), [OpenAI Codex](openai-codex.md), [GitHub Copilot](github-copilot.md).
 
@@ -22,7 +22,7 @@ Cline is an open-source coding agent that runs on your machine as a VS Code exte
 |---|---|---|---|
 | Surfaces | CLI (`npm i -g cline`, interactive or headless), Desktop app, VS Code extension, JetBrains plugin (not open-sourced), SDK (`@cline/sdk`) | VERIFIED | https://raw.githubusercontent.com/cline/cline/main/README.md (2026-12-08) |
 | Agent loop | Local; edits files with diffs and checkpoints, runs terminal commands, human approval per edit/command unless auto-approve is on; Plan and Act modes | VERIFIED | same (2026-12-08) |
-| Models | "Not locked to a single provider": Anthropic, OpenAI, Google, OpenRouter, Vercel AI Gateway, Bedrock, Azure/Vertex, Cerebras/Groq, Ollama/LM Studio, any OpenAI-compatible API | VERIFIED | same (2026-12-08) |
+| Models | "Not locked to a single provider": Anthropic, OpenAI, Google, Vercel AI Gateway, Bedrock, Azure/Vertex, Cerebras/Groq, Ollama/LM Studio, any OpenAI-compatible API | VERIFIED | same (2026-12-08) |
 | Rules and skills | `.clinerules` files, read by CLI, VS Code and JetBrains; skills load rules on demand | VERIFIED | same (2026-12-08) |
 | MCP | Connects MCP servers; `cline mcp` in the CLI; plugins via the SDK (tools and lifecycle hooks). A marketplace for MCP servers existed in earlier versions; current status not checked | VERIFIED (MCP); UNVERIFIED (marketplace) | same (2026-12-08) |
 | Multi-agent and scheduling | Team mode (`--team-name`), cron-style scheduled agents, persistent schedules | VERIFIED | same (2026-12-08) |
@@ -42,7 +42,7 @@ Yes. The loop is local, and the README lists Ollama and LM Studio as providers, 
 ## Pricing
 Checked 2026-12-08 · pricing page: https://cline.bot/pricing
 
-Software: open source, Apache-2.0 (GitHub licence API reports `Apache-2.0` for cline/cline, 2026-12-08). Cost of use = model inference, either via your own keys (bill moves to the model API, e.g. [Anthropic API](anthropic-api.md), [OpenAI API](openai-api.md), [OpenRouter](openrouter.md)) or via the Cline provider.
+Software: open source, Apache-2.0 (GitHub licence API reports `Apache-2.0` for cline/cline, 2026-12-08). Cost of use = model inference, either via your own keys (bill moves to the model API, e.g. [Anthropic API](anthropic-api.md), [OpenAI API](openai-api.md)) or via the Cline provider.
 
 | meter (what is counted) | function it measures | rate | granularity / minimum | evidence | source |
 |---|---|---|---|---|---|

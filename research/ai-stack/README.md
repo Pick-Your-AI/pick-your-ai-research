@@ -3,7 +3,7 @@ title: AI Stack
 ---
 # The AI stack, from the end user down to silicon
 
-This section maps the whole AI stack as it stood on **2026-12-08**: 17 layers, 220 product pages,
+This section maps the whole AI stack as it stood on **2026-12-08**: 17 layers, 219 product pages,
 22 same-layer comparison pages and 14 vendor pages. Every product sits on the layer where its main
 job is done, carries the same flavor tags, and cites a source and access date for each claim.
 Method, evidence levels and who wrote what: [About this section](about.md).
@@ -90,7 +90,7 @@ A provider runs your agent as a service resource. A tested label (three tests).
 ### [L7 Model API / gateway](layers/l7-model-api-gateway.md)
 Tokens in and out over the network; somebody else runs the server. Includes routers and proxies.
 
-**Pages (18):** [Amazon Bedrock](products/amazon-bedrock.md) · [Cerebras Inference](products/cerebras-inference.md) · [Claude API (Anthropic API / Claude Developer Platform)](products/anthropic-api.md) · [Cloudflare AI Gateway](products/cloudflare-ai-gateway.md) · [Fireworks AI](products/fireworks-ai.md) · [Gemini API (Google AI Studio / Gemini Developer API)](products/gemini-api.md) · [GroqCloud (Groq API)](products/groqcloud.md) · [Hugging Face Inference Providers](products/hf-inference-providers.md) · [LiteLLM](products/litellm.md) · [Microsoft Foundry Models (formerly Azure AI Foundry Models, incl. Azure OpenAI)](products/azure-ai-foundry-models.md) · [Mistral AI API (La Plateforme)](products/mistral-api.md) · [OpenAI API (platform)](products/openai-api.md) · [OpenAI Assistants API](products/openai-assistants-api.md) · [OpenAI Responses API](products/openai-responses-api.md) · [OpenRouter](products/openrouter.md) · [Portkey AI Gateway](products/portkey.md) · [Together AI (inference API)](products/together-ai.md) · [Vertex AI (now the "Gemini platform" on Google Cloud)](products/vertex-ai.md)
+**Pages (17):** [Amazon Bedrock](products/amazon-bedrock.md) · [Cerebras Inference](products/cerebras-inference.md) · [Claude API (Anthropic API / Claude Developer Platform)](products/anthropic-api.md) · [Cloudflare AI Gateway](products/cloudflare-ai-gateway.md) · [Fireworks AI](products/fireworks-ai.md) · [Gemini API (Google AI Studio / Gemini Developer API)](products/gemini-api.md) · [GroqCloud (Groq API)](products/groqcloud.md) · [Hugging Face Inference Providers](products/hf-inference-providers.md) · [LiteLLM](products/litellm.md) · [Microsoft Foundry Models (formerly Azure AI Foundry Models, incl. Azure OpenAI)](products/azure-ai-foundry-models.md) · [Mistral AI API (La Plateforme)](products/mistral-api.md) · [OpenAI API (platform)](products/openai-api.md) · [OpenAI Assistants API](products/openai-assistants-api.md) · [OpenAI Responses API](products/openai-responses-api.md) · [Portkey AI Gateway](products/portkey.md) · [Together AI (inference API)](products/together-ai.md) · [Vertex AI (now the "Gemini platform" on Google Cloud)](products/vertex-ai.md)
 
 **Also on this layer (primary layer elsewhere):** [Alibaba Cloud AgentRun](products/alibaba-cloud-agentrun.md) · [Llama Stack (now OGX)](products/llama-stack.md) · [NVIDIA NIM](products/nvidia-nim.md) · [Ollama](products/ollama.md)
 

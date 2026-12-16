@@ -24,7 +24,7 @@ AnythingLLM, by Mintplex Labs Inc., is an all-in-one app for chatting with your 
 |---|---|---|---|
 | Variants | Desktop: single-player, no public web UI. Docker: multi-user, permissions, white-labeling, embeddable widgets | VERIFIED | https://docs.anythingllm.com/installation-desktop/overview ; .../installation-docker/overview (2026-12-08) |
 | Built-in engine | Lemonade + llama.cpp (GGUF); Ollama is not bundled | VERIFIED | https://docs.anythingllm.com/setup/llm-configuration/local/built-in (2026-12-08) |
-| Providers | Dozens: OpenAI, Azure, Bedrock, Anthropic, Gemini, Mistral, Groq, OpenRouter, Ollama, LM Studio, LocalAI, LiteLLM and more | VERIFIED | https://github.com/Mintplex-Labs/anything-llm (2026-12-08) |
+| Providers | Dozens: OpenAI, Azure, Bedrock, Anthropic, Gemini, Mistral, Groq, Ollama, LM Studio, LocalAI, LiteLLM and more | VERIFIED | https://github.com/Mintplex-Labs/anything-llm (2026-12-08) |
 | RAG | Workspaces; default LanceDB vector DB and native embedder | VERIFIED | README; https://github.com/Mintplex-Labs/anything-llm/blob/master/docker/HOW_TO_USE_DOCKER.md (2026-12-08) |
 | Agents | Built-in skills (RAG search, web browse/scrape, SQL, file system, Gmail, Calendar, Outlook, scheduled jobs); custom code skills (plugin.json + handler.js); no-code Agent Flows | VERIFIED | https://docs.anythingllm.com/agent-flows/overview ; desktop/docker overview (2026-12-08) |
 | MCP | Config in `anythingllm_mcp_servers.json` or UI; transports stdio (default), sse, streamable; `forwardIdentity` option | VERIFIED | https://docs.anythingllm.com/mcp-compatibility/overview (2026-12-08) |
