@@ -6,6 +6,8 @@ Run from the Research root:
     python scripts/check_contract_compatibility.py
     python scripts/check_contract_compatibility.py --json compatibility-evidence.json
     python scripts/check_contract_compatibility.py --candidate-dir path/to/candidate-package
+    python scripts/check_contract_compatibility.py --json evidence.json --summary summary.md \
+        --source-revision "$(git rev-parse HEAD)"
 
 The default run evaluates every synthetic candidate in the versioned fixture
 corpus (tests/fixtures/contract-compatibility/corpus.json) against the frozen
@@ -21,6 +23,11 @@ corpus README for what remains unverified.
 Exit status: 0 when every result matches the corpus expectation (or, with
 ``--candidate-dir``, the candidate is compatible), 1 when a result differs or
 the candidate is not compatible, 2 when setup fails.
+
+``--summary`` appends a Markdown job summary (the advisory CI job points it at
+``$GITHUB_STEP_SUMMARY``). ``--source-revision`` records the Research commit
+the check ran on; without it the evidence holds no checkout-specific field, so
+two runs with the same corpus, baseline and pins stay byte-identical.
 """
 import argparse
 import copy
@@ -1243,6 +1250,43 @@ def render_summary(report):
     return '\n'.join(lines)
 
 
+EXIT_MEANINGS = {
+    0: 'Every result matches its expectation, or the staged candidate is compatible.',
+    1: 'At least one result differs from its expectation, or the staged candidate is not compatible.',
+    2: 'A setup problem was reported (stale pin, missing or invalid fixture, unexercised change). '
+       'No result from this run counts as compatible evidence.',
+}
+
+
+def render_job_summary(report, status, source_revision=None):
+    """Markdown for a CI job summary: the outcome first, then the same matrix as stdout."""
+    counts = {}
+    for c in report['candidates']:
+        counts[c['classification']] = counts.get(c['classification'], 0) + 1
+    lines = ['## Contract compatibility (advisory)', '',
+             f'Exit {status}: {EXIT_MEANINGS[status]}', '']
+    if source_revision:
+        lines.append(f'- Research revision checked: `{source_revision}`')
+    lines.append('- Classifications: ' + (', '.join(f'{k} {counts[k]}' for k in CLASSIFICATIONS if k in counts) or 'none'))
+    lines.append('')
+    lines.append('Advisory only: this job is not a required check. The consumer readers are Python models; '
+                 'the real website decoder, generated types and `tsc` are not run here (#590), '
+                 'so website results stay unverified. The full evidence is the `compatibility-evidence` artifact.')
+    lines.append('')
+    # The stdout header lines (baseline, consumers, setup) become list items so Markdown keeps them apart.
+    body = render_summary(report).split('\n')
+    split = body.index('') if '' in body else 0
+    lines.extend(f'- {line}' for line in body[:split])
+    lines.extend(body[split:])
+    return '\n'.join(lines) + '\n'
+
+
+def source_revision(value):
+    if not re.fullmatch(r'[0-9a-f]{40}', value):
+        raise argparse.ArgumentTypeError('expected a full 40-character lowercase commit SHA')
+    return value
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--corpus', type=Path, default=DEFAULT_CORPUS)
@@ -1250,12 +1294,21 @@ def main(argv=None):
     parser.add_argument('--candidate', action='append', dest='candidates', help='candidate id from the corpus (repeatable)')
     parser.add_argument('--candidate-dir', type=Path, help='staged candidate package with schemas/ and optional examples/')
     parser.add_argument('--json', type=Path, help='write the evidence document here')
+    parser.add_argument('--summary', type=Path, help='append a Markdown job summary here (e.g. $GITHUB_STEP_SUMMARY)')
+    parser.add_argument('--source-revision', type=source_revision,
+                        help='full commit SHA of the Research checkout, recorded in the evidence as source.revision')
     args = parser.parse_args(argv)
     report = run(args.corpus, args.baseline, args.candidates, args.candidate_dir)
+    if args.source_revision:
+        report['source'] = {'revision': args.source_revision}
+    status = exit_status(report, args.candidate_dir)
     if args.json:
         args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    if args.summary:
+        with args.summary.open('a', encoding='utf-8') as handle:
+            handle.write(render_job_summary(report, status, args.source_revision))
     print(render_summary(report))
-    return exit_status(report, args.candidate_dir)
+    return status
 
 
 if __name__ == '__main__':

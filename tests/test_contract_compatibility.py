@@ -1,4 +1,4 @@
-"""Two-way contract compatibility corpus and checker (Part of #587; #589, #590).
+"""Two-way contract compatibility corpus and checker (Part of #587; #589, #590, #591).
 
 Run: python -m unittest discover -s tests -p "test_contract_compatibility.py" -v
 """
@@ -786,6 +786,104 @@ class HelperTest(unittest.TestCase):
         schema = {'type': 'object', 'additionalProperties': False, 'properties': {'p': {'additionalProperties': {'type': 'string'}}}}
         self.assertEqual(cc.without_additional_properties(schema),
                          {'type': 'object', 'properties': {'p': {'additionalProperties': {'type': 'string'}}}})
+
+
+WORKFLOW = ROOT / '.github/workflows/contract-compatibility.yml'
+REVISION = '0123456789abcdef0123456789abcdef01234567'
+
+
+class EvidencePublicationTest(unittest.TestCase):
+    """Job summary, source revision and the advisory workflow (Refs #591)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_source_revision_is_recorded_only_when_given(self):
+        plain, stamped = self.tmp / 'plain.json', self.tmp / 'stamped.json'
+        self.assertEqual(quiet_main(['--json', str(plain)])[0], 0)
+        self.assertEqual(quiet_main(['--json', str(stamped), '--source-revision', REVISION])[0], 0)
+        plain_doc, stamped_doc = json.loads(plain.read_text()), json.loads(stamped.read_text())
+        self.assertNotIn('source', plain_doc)
+        self.assertEqual(stamped_doc.pop('source'), {'revision': REVISION})
+        # Apart from the stamp, the evidence is the same document.
+        self.assertEqual(stamped_doc, plain_doc)
+
+    def test_source_revision_must_be_a_full_lowercase_sha(self):
+        for bad in ('fad70f5', REVISION.upper(), REVISION + '0', 'main', ''):
+            with self.subTest(value=bad), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    quiet_main(['--source-revision', bad])
+                self.assertEqual(raised.exception.code, 2)
+
+    def test_summary_is_appended_and_leads_with_the_outcome(self):
+        summary = self.tmp / 'summary.md'
+        summary.write_text('earlier step\n')
+        status, stdout = quiet_main(['--summary', str(summary), '--source-revision', REVISION])
+        self.assertEqual(status, 0)
+        text = summary.read_text()
+        self.assertTrue(text.startswith('earlier step\n## Contract compatibility (advisory)\n'))
+        self.assertIn('Exit 0: ' + cc.EXIT_MEANINGS[0], text)
+        self.assertIn(f'- Research revision checked: `{REVISION}`', text)
+        self.assertIn('- Classifications: compatible 3, intentionally-breaking-with-migration 1, incompatible 8', text)
+        self.assertIn('not a required check', text)
+        self.assertIn('stay unverified', text)
+        # The matrix and the failing cells are the same as on stdout.
+        self.assertIn(stdout.split('\n\n', 1)[1].strip(), text)
+        self.assertIn('- Baseline contracts/v1 1.0.0', text)
+        quiet_main(['--summary', str(summary)])
+        self.assertEqual(summary.read_text().count('## Contract compatibility (advisory)'), 2)
+
+    def test_summary_reports_setup_failures_as_exit_2(self):
+        corpus = json.loads(CORPUS.read_text())
+        website = next(c for c in corpus['consumers'] if c['id'] == 'website-gate-mirror')
+        website['pin']['schemas_sha256'] = '0' * 64
+        path = self.tmp / 'corpus.json'
+        path.write_text(json.dumps(corpus))
+        summary = self.tmp / 'summary.md'
+        status, _ = quiet_main(['--corpus', str(path), '--summary', str(summary)])
+        self.assertEqual(status, 2)
+        text = summary.read_text()
+        self.assertIn('Exit 2: ' + cc.EXIT_MEANINGS[2], text)
+        self.assertIn('stale-pin', text)
+        self.assertNotIn('Research revision checked', text)
+
+    def test_every_exit_status_has_a_meaning(self):
+        self.assertEqual(set(cc.EXIT_MEANINGS), {0, 1, 2})
+
+    def test_advisory_workflow_publishes_evidence_without_masking_failures(self):
+        import yaml
+        text = WORKFLOW.read_text()
+        workflow = yaml.safe_load(text)
+        triggers = workflow.get('on', workflow.get(True))
+        self.assertIn('pull_request', triggers)
+        self.assertEqual(triggers['push'], {'branches': ['main']})
+        self.assertEqual(workflow['permissions'], {'contents': 'read'})
+        self.assertEqual(list(workflow['jobs']), ['contract-compatibility'])
+        job = workflow['jobs']['contract-compatibility']
+        self.assertEqual(job['name'], 'Contract compatibility (advisory)')
+        steps = job['steps']
+        # A failure must turn the job red: nothing may swallow it.
+        self.assertNotIn('continue-on-error', job)
+        for step in steps:
+            self.assertNotIn('continue-on-error', step)
+        for step in steps:
+            if 'uses' in step:
+                # Every action is pinned to a full commit SHA.
+                self.assertRegex(step['uses'], r'^[\w.-]+/[\w.-]+@[0-9a-f]{40}$')
+        checkout = next(s for s in steps if s.get('uses', '').startswith('actions/checkout@'))
+        self.assertIs(checkout['with']['persist-credentials'], False)
+        run = next(s for s in steps if 'check_contract_compatibility.py' in s.get('run', ''))
+        for flag in ('--json "$RUNNER_TEMP/compatibility-evidence.json"', '--summary "$GITHUB_STEP_SUMMARY"',
+                     '--source-revision "$SOURCE_REVISION"'):
+            self.assertIn(flag, run['run'])
+        self.assertNotIn('||', run['run'])
+        upload = next(s for s in steps if s.get('uses', '').startswith('actions/upload-artifact@'))
+        self.assertEqual(upload['if'], 'always()')
+        self.assertEqual(upload['with']['name'], 'compatibility-evidence')
+        self.assertTrue(upload['with']['path'].endswith('/compatibility-evidence.json'))
+        # The existing validation workflow is untouched by this job.
+        self.assertNotIn('check_contract_compatibility', (ROOT / '.github/workflows/research-validation.yml').read_text())
 
 
 if __name__ == '__main__':
