@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
@@ -78,7 +80,7 @@ def validate_baseline_pins(repo_root: Path, pins: dict[str, Any]) -> list[str]:
     disk_files = {
         p.relative_to(contract_dir).as_posix()
         for p in contract_dir.rglob("*")
-        if p.is_file()
+        if p.is_file() and "__pycache__" not in p.parts and p.suffix not in {".pyc", ".pyo"}
     }
     expected_files = manifest_paths | set(website_hashes)
     for extra in sorted(disk_files - expected_files):
@@ -166,6 +168,20 @@ class ContractPinsTests(unittest.TestCase):
         mutated["baseline"]["recorded_adoption_metadata_drift"] = []
         errors = validate_baseline_pins(REPO_ROOT, mutated)
         self.assertTrue(any("ADOPTION.md" in err for err in errors), errors)
+
+    def test_pycache_is_ignored_while_real_unrecorded_file_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            shutil.copytree(REPO_ROOT / "contracts/v1", tmp_root / "contracts/v1")
+            pycache_file = tmp_root / "contracts/v1/reference/__pycache__/evaluate.cpython-312.pyc"
+            pycache_file.parent.mkdir(parents=True, exist_ok=True)
+            pycache_file.write_bytes(b"pyc")
+            self.assertEqual(validate_baseline_pins(tmp_root, self.pins), [])
+
+            extra_file = tmp_root / "contracts/v1/extra.txt"
+            extra_file.write_text("unrecorded", encoding="utf-8")
+            errors = validate_baseline_pins(tmp_root, self.pins)
+            self.assertIn("Unrecorded file under contracts/v1: extra.txt", errors)
 
     def test_candidate_pin_is_unverified_and_rejects_partial_or_v1_reuse(self) -> None:
         baseline = self.pins["baseline"]
