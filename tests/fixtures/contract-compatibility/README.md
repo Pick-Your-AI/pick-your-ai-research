@@ -1,0 +1,84 @@
+# Contract compatibility corpus
+
+Part of [#587](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/587). This directory holds the versioned synthetic fixture corpus ([#589](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/589)) and the Research-side leg of the two-way check ([#590](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/590)). Every record and candidate here is synthetic. None of it is research evidence, and none of it changes the frozen [contracts/v1](../../../contracts/v1/ADOPTION.md) package.
+
+## Run it
+
+From the Research root, with `requirements-research.txt` installed:
+
+```sh
+python scripts/check_contract_compatibility.py
+python scripts/check_contract_compatibility.py --json compatibility-evidence.json
+python scripts/check_contract_compatibility.py --candidate used-field-removed
+python scripts/check_contract_compatibility.py --candidate-dir path/to/staged-candidate
+python -m unittest discover -s tests -p "test_contract_compatibility.py" -v
+```
+
+The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs.
+
+Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when setup fails. The unit tests run in the existing `Research validation` workflow; no workflow or required-check setting is changed here.
+
+## What it checks
+
+| Direction | Readers | Question |
+| --- | --- | --- |
+| `baseline-records->candidate-reader` | candidate producer validator, candidate strict reader | Does the candidate accept the established v1 inputs? |
+| `candidate-outputs->unchanged-consumer` | each enrolled consumer at its pinned baseline, plus its domain checks | Can an unchanged consumer read what the candidate produces? |
+| `migrated-baseline-records->rebuilt-consumer`, `candidate-outputs->rebuilt-consumer` | candidate strict and tolerant readers, domain checks | Only for a declared break: does the reviewed migration work end to end? |
+
+Readers:
+
+- **producer**: the same `jsonschema` setup as `contracts/v1/reference/validate_payload.py`. With the pinned requirements, `date-time` and `uri` are annotations only.
+- **strict**: Draft 2020-12 with `additionalProperties: false` and RFC 3339 `date-time` and absolute `uri` asserted, modelled on the website's Ajv and `ajv-formats` gate.
+- **tolerant**: the same schemas with closed objects opened, so unknown members are ignored.
+
+Domain checks run over a bundle of build, event, resource estimate, ruleset and dependency graph: `selection-refs` (cross-record selection IDs), `revision-locks` (ruleset version, dependency graph revision and build revision locks), `metric-units` (metric name and unit agree) and `expected-quantities` (decoded value and unit match what the fixture records). Schema `$id` values resolve only from the loaded files; remote retrieval raises `unresolved-reference`.
+
+## Classifications and diagnostics
+
+Each candidate gets one of the four classifications proposed for [#588](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/588): `compatible`, `intentionally-breaking-with-migration`, `incompatible` or `unverified`. The report also gives `producer_only`, the verdict that producer validation alone would reach, so a producer-only pass is never mistaken for a consumer pass.
+
+Setup problems are reported as their own codes and never produce a `compatible` result: `stale-pin` (an enrolled consumer's pinned manifest or schema digest differs from the baseline; its cells are skipped and compatible results become `unverified`), `fixture-unavailable`, `fixture-invalid`, `baseline-not-frozen`, `invalid-candidate`, `unresolved-reference` and `uncovered-change`. A candidate that changes a schema no baseline record or candidate output exercises (directly or through `$ref`), or that leaves an enrolled consumer with no output to read, is `unverified` unless a failure already shows it incompatible.
+
+Each failing cell records the direction, consumer and revision, reader, fixture, schema file and JSON pointer, expected and observed outcome, and failure type (`structural`, `format` or `domain`).
+
+## Current matrix
+
+| Candidate | Result | What it shows |
+| --- | --- | --- |
+| `unchanged-baseline` | compatible | Frozen v1 reproduces. |
+| `optional-field-added-not-emitted` | compatible | An optional addition passes both directions while producers do not emit it. |
+| `optional-field-added-emitted` | incompatible | Once emitted, the tolerant reader accepts it and the strict website gate rejects it. |
+| `used-field-removed` | incompatible | Fails both directions. |
+| `used-field-renamed-with-migration` | intentionally breaking with migration | Unchanged consumers fail; migrated records and rebuilt readers pass. |
+| `optional-made-required` | incompatible | Stored events without `subject_version` are rejected. |
+| `enum-narrowed` | incompatible | The `archived` boundary record is rejected. |
+| `unit-scale-changed` | incompatible | Same datatype and schemas; only the decoded quantity check catches it. |
+| `cross-record-reference-broken` | incompatible | Unknown selection ID, caught by a domain check only. |
+| `revision-lock-broken` | incompatible | Build locks a ruleset version the bundle does not carry. |
+| `format-false-negative` | incompatible | Producer validation passes; the strict gate rejects the timestamp and URI. |
+| `format-corrected` | compatible | The correction passes every reader. |
+
+Every v1 object is closed (`additionalProperties: false`) and every record pins `schema_version` to `1.0.0`. So an emitted new member, or any version bump of `schema_version`, fails an unchanged strict reader. That is a policy question for #588 and the next-version process, not something this check decides.
+
+## Pins, ownership and enrollment
+
+The baseline is `contracts/v1` at Research `d4bdca479f78439b3b98e7418b37acbaccbaa63c`, contract `1.0.0`, manifest SHA-256 `ef6d5801…7f554`. `schemas_sha256` is the SHA-256 of the sorted `<path> <sha256>` lines for `contracts/v1/schemas`, and it is identical at that commit and on current main. Documentation-only drift, such as the later `ADOPTION.md` link change, does not count as a stale pin. Example records are pinned by their own SHA-256.
+
+The website pin (`5430228e2e23a8fd18dd525b789071aa48313d41`, vendoring Research `d4bdca479f78`) is copied from the #588 policy proposal and the #587 assessment; this check does not read the website repository.
+
+| Consumer | Status | Owner (proposed) |
+| --- | --- | --- |
+| `research-producer-validator` | enrolled | Research contract owner |
+| `website-gate-mirror` | enrolled, Python model | Website owner |
+| `tolerant-reader` | enrolled, synthetic | Research contract owner |
+| `catalog-pipeline` | unsupported, fixture-only | unassigned |
+
+Ownership is a proposed responsibility, not evidence of acceptance. To enroll a consumer, add an entry under `consumers` with its reader behaviour, domain checks, exact revision and the manifest and schema digests it vendors, then add fixtures it relies on under `records` with provenance, owner and the behaviour they cover. To add a candidate, give its schema patches or a staged package, its representative outputs, and, for a declared break, `breaking: true` with a migration. Bump `corpus_version` when fixture content changes.
+
+## Limits
+
+- The consumer readers are Python models. The real website decoder, its generated TypeScript types and `tsc` are not run here, so real-website results remain unverified until the website-side leg runs at the pinned revision with read-only credentials (#590).
+- The strict `date-time` and `uri` checks approximate `ajv-formats`; edge cases may differ. For example, `ajv-formats` also accepts a space instead of `T` in `date-time`, which this model rejects.
+- Only build, event, resource estimate, ruleset and dependency graph records are in the corpus. Other v1 kinds need fixtures before their changes can be classified.
+- Evidence publication, the advisory CI job and the job summary belong to [#591](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/591).

@@ -1,0 +1,617 @@
+{
+  "corpus_version": "1.0.0",
+  "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
+  "owner": "Research contract owner (proposed)",
+  "baseline": {
+    "path": "contracts/v1",
+    "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+    "version": "1.0.0",
+    "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+    "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+  },
+  "consumers": [
+    {
+      "id": "research-producer-validator",
+      "enrolled": true,
+      "reader": "producer",
+      "owner": "Research contract owner (proposed)",
+      "models": "contracts/v1/reference/validate_payload.py with the pinned requirements-research.txt",
+      "note": "jsonschema FormatChecker without format extras: date-time and uri are annotations only.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "website-gate-mirror",
+      "enrolled": true,
+      "reader": "strict",
+      "domain_checks": [
+        "selection-refs",
+        "revision-locks",
+        "metric-units",
+        "expected-quantities"
+      ],
+      "owner": "Website owner (proposed)",
+      "models": "Pick-Your-AI/pick-your-ai-website at 5430228e2e23a8fd18dd525b789071aa48313d41: standalone Ajv 2020 gate with ajv-formats, contract vendored from Research d4bdca479f78",
+      "note": "Python model of the website gate. The real decoder, generated types and tsc are not run here; their results stay unverified until the website-side leg runs.",
+      "pin": {
+        "commit": "5430228e2e23a8fd18dd525b789071aa48313d41",
+        "contract_commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "tolerant-reader",
+      "enrolled": true,
+      "reader": "tolerant",
+      "domain_checks": [
+        "selection-refs",
+        "revision-locks"
+      ],
+      "owner": "Research contract owner (proposed)",
+      "models": "synthetic tolerant reader that ignores unknown members (additionalProperties false dropped)",
+      "note": "Shows where strict and tolerant behaviour differ. No real consumer is known to read this way.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "catalog-pipeline",
+      "enrolled": false,
+      "owner": "Catalog Pipeline owner (unassigned)",
+      "models": "Catalog Pipeline keeps its own schemas/ and does not vendor contracts/v1",
+      "note": "Fixture-only for the pilot. Not enrolled: no compatibility promise; every pair is reported unsupported."
+    }
+  ],
+  "default_bundle": "v1-examples",
+  "bundles": {
+    "v1-examples": {
+      "build": "rec.build",
+      "event": "rec.event",
+      "resource-estimate": "rec.resource-estimate",
+      "ruleset": "rec.ruleset",
+      "dependency-graph": "rec.dependency-graph"
+    }
+  },
+  "records": [
+    {
+      "id": "rec.build",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "source": "examples/build.json",
+      "sha256": "26762208769a8cf1012b4f33b1c1608556d275187ce21117d0b9632cdf951864",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "locked versions",
+        "cross-record IDs"
+      ]
+    },
+    {
+      "id": "rec.event",
+      "kind": "event",
+      "schema": "event.schema.json",
+      "source": "examples/event.json",
+      "sha256": "ed0a9e96da773bc74bceb774f576971275f6da525fa9b425c3b8d6e5f7406068",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "optional subject_version omitted",
+        "revision lock"
+      ]
+    },
+    {
+      "id": "rec.resource-estimate",
+      "kind": "resource-estimate",
+      "schema": "resource-estimate.schema.json",
+      "source": "examples/resource-estimate.json",
+      "sha256": "41469a377c0b428e779c269eb052fa8f455b4768e2add3c137b5e465a79a362f",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "units",
+        "cross-record IDs"
+      ],
+      "expected_quantities": {
+        "inference.estimated_required_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "inference.estimated_peak_per_device_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        }
+      }
+    },
+    {
+      "id": "rec.ruleset",
+      "kind": "ruleset",
+      "schema": "ruleset.schema.json",
+      "source": "examples/ruleset.json",
+      "sha256": "05474568204fdbfd407cb4e4cfc9334e22fdf24e75111bed8990868926fab418",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "locked ruleset version"
+      ]
+    },
+    {
+      "id": "rec.dependency-graph",
+      "kind": "dependency-graph",
+      "schema": "dependency-graph.schema.json",
+      "source": "examples/dependency-graph.json",
+      "sha256": "e9b3bca19a9cf8241fd74f6618824882a3413649822add88be1ac93cb3f1bacc",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "locked dependency graph revision"
+      ]
+    },
+    {
+      "id": "rec.build.policy-omitted",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "base": "rec.build",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/policy"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.build",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional field omission"
+      ]
+    },
+    {
+      "id": "rec.build.lifecycle-archived",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "base": "rec.build",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/lifecycle",
+          "value": "archived"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.build",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "enum boundary value"
+      ]
+    },
+    {
+      "id": "rec.event.subject-version",
+      "kind": "event",
+      "schema": "event.schema.json",
+      "base": "rec.event",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/subject_version",
+          "value": "1.0.0"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.event",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional field present"
+      ]
+    },
+    {
+      "id": "rec.resource-estimate.power",
+      "kind": "resource-estimate",
+      "schema": "resource-estimate.schema.json",
+      "base": "rec.resource-estimate",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/estimates/-",
+          "value": {
+            "metric": "compute.estimated_gpu_power_w",
+            "value": "350.0",
+            "unit": "watt",
+            "estimator_id": "fixture.estimator",
+            "estimator_version": "0.0-fixture",
+            "confidence": "estimated",
+            "source_uri": "https://example.org/pick-your-ai/fixtures/power-estimate",
+            "assumptions": [
+              "Synthetic power figure only, not a measured estimate."
+            ],
+            "selection_ids": [
+              "sel_accelerator"
+            ]
+          }
+        }
+      ],
+      "provenance": "synthetic; derived from rec.resource-estimate",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "unit enum watt",
+        "optional source_uri present"
+      ],
+      "expected_quantities": {
+        "inference.estimated_required_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "inference.estimated_peak_per_device_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "compute.estimated_gpu_power_w": {
+          "value": "350.0",
+          "unit": "watt"
+        }
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "id": "unchanged-baseline",
+      "version": "1.0.0",
+      "description": "The frozen v1 package read and written unchanged.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "optional-field-added-not-emitted",
+      "version": "1.0.0+candidate.1",
+      "description": "Adds an optional estimate note; producers do not emit it yet.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/properties/estimates/items/properties/note",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "optional-field-added-emitted",
+      "version": "1.0.0+candidate.2",
+      "description": "Same optional note, now emitted. Tolerant readers accept it; the strict website gate rejects the unknown member.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/properties/estimates/items/properties/note",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/estimates/0/note",
+              "value": "synthetic note"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "used-field-removed",
+      "version": "1.0.0+candidate.3",
+      "description": "Removes the required estimate confidence field.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "remove",
+              "path": "/properties/estimates/items/properties/confidence"
+            },
+            {
+              "op": "remove",
+              "path": "/properties/estimates/items/required/5"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "remove",
+              "path": "/estimates/*/confidence"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "used-field-renamed-with-migration",
+      "version": "2.0.0-candidate.1",
+      "breaking": true,
+      "description": "Renames estimator_version to estimator_revision as a declared break with a record migration.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "move",
+              "from": "/properties/estimates/items/properties/estimator_version",
+              "path": "/properties/estimates/items/properties/estimator_revision"
+            },
+            {
+              "op": "replace",
+              "path": "/properties/estimates/items/required/4",
+              "value": "estimator_revision"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "move",
+              "from": "/estimates/*/estimator_version",
+              "path": "/estimates/*/estimator_revision"
+            }
+          ]
+        }
+      ],
+      "migration": {
+        "description": "Rename estimates[].estimator_version to estimates[].estimator_revision in every stored ResourceEstimate; values are unchanged. Affected consumers must rebuild their reader from the candidate schemas.",
+        "ops": {
+          "resource-estimate": [
+            {
+              "op": "move",
+              "from": "/estimates/*/estimator_version",
+              "path": "/estimates/*/estimator_revision"
+            }
+          ]
+        }
+      },
+      "expected_classification": "intentionally-breaking-with-migration"
+    },
+    {
+      "id": "optional-made-required",
+      "version": "1.0.0+candidate.4",
+      "description": "Makes Event.subject_version required.",
+      "schema_patches": [
+        {
+          "file": "event.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/required/-",
+              "value": "subject_version"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event.subject-version"
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "enum-narrowed",
+      "version": "1.0.0+candidate.5",
+      "description": "Drops archived from the build lifecycle enum.",
+      "schema_patches": [
+        {
+          "file": "build.schema.json",
+          "ops": [
+            {
+              "op": "replace",
+              "path": "/properties/lifecycle/enum",
+              "value": [
+                "draft",
+                "validated",
+                "ready",
+                "deployed"
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.build",
+          "kind": "build",
+          "schema": "build.schema.json",
+          "base": "rec.build"
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "unit-scale-changed",
+      "version": "1.0.0+candidate.6",
+      "description": "Producer starts reporting VRAM in GiB while still labelling it gb. Same datatype; schemas unchanged.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/0/value",
+              "value": "18.63"
+            },
+            {
+              "op": "replace",
+              "path": "/estimates/1/value",
+              "value": "18.63"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "cross-record-reference-broken",
+      "version": "1.0.0+candidate.7",
+      "description": "Producer renames the accelerator selection only in its estimates.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/0/selection_ids/3",
+              "value": "sel_gpu"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "revision-lock-broken",
+      "version": "1.0.0+candidate.8",
+      "description": "Build locks a ruleset version that the bundled ruleset does not carry.",
+      "outputs": [
+        {
+          "id": "out.build",
+          "kind": "build",
+          "schema": "build.schema.json",
+          "base": "rec.build",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/locks/ruleset_version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "format-false-negative",
+      "version": "1.0.0+candidate.9",
+      "description": "Outputs a free-text timestamp and a non-URI source. The producer validator accepts both; the website gate rejects them.",
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/occurred_at",
+              "value": "yesterday"
+            }
+          ]
+        },
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/2/source_uri",
+              "value": "not a uri"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "format-corrected",
+      "version": "1.0.0+candidate.10",
+      "description": "The compatible correction of format-false-negative: RFC 3339 timestamp and an absolute URI.",
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/occurred_at",
+              "value": "2026-10-16T09:05:00Z"
+            }
+          ]
+        },
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/2/source_uri",
+              "value": "https://example.org/pick-your-ai/fixtures/power-estimate-v2"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    }
+  ]
+}
