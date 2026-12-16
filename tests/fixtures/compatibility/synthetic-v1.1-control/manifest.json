@@ -1,0 +1,7 @@
+{
+  "synthetic": true,
+  "purpose": "Sibling-version negative control for R587-1; must be rejected as frozen v1 and never treated as a verified candidate package.",
+  "package_path": "contracts/v1.1",
+  "contract_version": "1.1.0",
+  "baseline_import_manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554"
+}
