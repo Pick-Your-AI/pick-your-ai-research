@@ -80,7 +80,7 @@ options are worth naming because they are not equivalent under the current schem
   existing ones (2027-03-15) without picking one boundary and losing the other.
 - **A second rate starting 2027-01-01.** Expresses both prices. Intake would accept it:
   the one-version-per-catalog-ID rule in
-  [the research workflow](../../docs/RESEARCH_WORKFLOW.md#validation) is keyed on catalog
+  [the research workflow](../../docs/RESEARCH_WORKFLOW.md#formats-and-unknowns) is keyed on catalog
   proposal IDs, not pricebook rates, and
   `t2-hosting-2026-10-16.json` already carries three rates against the single
   `cloudflare-r2-standard` item. The real open question is not whether intake permits it but
