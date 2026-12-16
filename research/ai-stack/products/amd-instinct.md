@@ -53,7 +53,7 @@ Checked 2026-12-08 · pricing page: none (AMD publishes no list price for Instin
 
 **Modifiers:** reserved/12-month terms cheaper (MI300X as low as $1.64 per GPU-hour, SECONDARY). RunPod's pricing page text read today did not list MI300X or MI355X (no match found): UNVERIFIED for RunPod; Azure ND MI300X v5 and other hyperscaler rates not read: UNVERIFIED.
 **Free tier and credits:** none from AMD (hardware). AMD Developer Cloud credits not checked.
-**Tier gates:** MI455X/Helios (72-GPU rack) is rack-scale; pricing not published ("contact sales" type). 
+**Tier gates:** MI455X/Helios (72-GPU rack) is rack-scale; pricing not published ("contact sales" type).
 **Limits that act like prices:** Export controls: the Jan 2026 BIS final rule moved MI325X-class (and H200) chips to China/Macau from "presumption of denial" to case-by-case review, thresholds TPP below 21,000 and total DRAM bandwidth below 6,500 GB/s (SECONDARY via search summary; https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm not read in full). Lead times not researched. MI355X at 1400 W is liquid-cooled in some systems (wiki capability note; The Register headline calls it "1.4 kW liquid-cooled").
 **Idle / hidden costs:** host server, cooling, ROCm software porting effort; cloud egress/storage not read.
 **Break-even (CALCULATED from SECONDARY):** MI300X $10,000 / $2.59 = 3,861 h; $15,000 / $2.59 = 5,792 h. MI355X $25,000 / $5.75 = 4,348 h; $30,000 / $5.75 = 5,217 h.

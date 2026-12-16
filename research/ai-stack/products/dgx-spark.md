@@ -49,7 +49,7 @@ Checked 2026-12-08 · pricing page: https://marketplace.nvidia.com/en-us/enterpr
 | Electricity at 240 W | Running cost of ownership | 0.240 kW x 720 h x $0.10/kWh = $17.28 per month at 24x7 | per kWh from your utility | CALCULATED (240 W is VERIFIED on the NVIDIA page) | https://www.nvidia.com/en-us/products/workstations/dgx-spark/ (2026-12-08) |
 
 **Modifiers:** none metered. Vendor/partner variants (Acer, ASUS, Dell, Gigabyte, HP, MSI) differ in storage and price (SECONDARY). Price has moved: $3,999 at launch (Engadget headline, "NVIDIA starts selling its $3,999 DGX Spark"), then reported $4,699 (Tom's Hardware headline), then $6,950 for 128 GB (STH, 2026-10-03), all SECONDARY; memory-price pressure is the stated cause.
-**Free tier and credits:** none (hardware). 
+**Free tier and credits:** none (hardware).
 **Tier gates:** none for hardware; NVIDIA AI Enterprise/NIM licence terms not checked: UNVERIFIED.
 **Limits that act like prices:** memory is fixed at purchase (64 or 128 GB LPDDR5X, 273 GB/s); clustering up to 4 units needs more units (each at the price above).
 **Idle / hidden costs:** none metered; idles at wall power you pay for; sales tax, shipping, UPS not included. Liquid cooling not required (desktop). Export controls: not researched for this part: UNVERIFIED.

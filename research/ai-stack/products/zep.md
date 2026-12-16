@@ -61,7 +61,7 @@ Assumption: each memory add = one Episode of up to 350 bytes = 1 credit (700 byt
 - S1 (20 tool calls = 20 retrievals): 0 credits = $0 (Free plan, 10,000 credits/month). CALCULATED.
 - S2 (2,000 retrievals): 0 credits = $0. CALCULATED.
 - S3 (120,000 retrievals + 6,000 adds): 6,000 adds x 1 credit = 6,000 credits (12,000 at 700 bytes); retrievals 0. Free plan covers 6,000 but not 12,000 credits; Flex $125/month covers either (50,000 included). Retrieval rate: 120,000 per month = 2.8 requests/min average, under 600/min. CALCULATED.
-- S4 (10 seats + S3): no per-seat price; "Context MCP Server seats": Flex 5, Flex Plus 15. If all 10 people use the MCP server: Flex Plus $375/month (CALCULATED from page); if not: Flex $125 or Free. 
+- S4 (10 seats + S3): no per-seat price; "Context MCP Server seats": Flex 5, Flex Plus 15. If all 10 people use the MCP server: Flex Plus $375/month (CALCULATED from page); if not: Flex $125 or Free.
 
 ## Sources
 1. https://raw.githubusercontent.com/getzep/zep/main/README.md, accessed 2026-12-08

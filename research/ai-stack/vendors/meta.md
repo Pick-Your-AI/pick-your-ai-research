@@ -3,7 +3,7 @@ title: Meta (vendor)
 ---
 # Meta
 
-A vendor is a group of products, not a product. This page only lists Meta's pages in the AI Stack section by layer; every capability claim, source and date is on the product page. 
+A vendor is a group of products, not a product. This page only lists Meta's pages in the AI Stack section by layer; every capability claim, source and date is on the product page.
 
 Back to the hub: [AI Stack](../README.md)
 

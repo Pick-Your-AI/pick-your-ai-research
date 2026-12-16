@@ -3,7 +3,7 @@ title: AWS (vendor)
 ---
 # AWS
 
-A vendor is a group of products, not a product. This page only lists AWS's pages in the AI Stack section by layer; every capability claim, source and date is on the product page. 
+A vendor is a group of products, not a product. This page only lists AWS's pages in the AI Stack section by layer; every capability claim, source and date is on the product page.
 
 Back to the hub: [AI Stack](../README.md)
 

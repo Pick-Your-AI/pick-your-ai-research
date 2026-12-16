@@ -63,7 +63,7 @@ Checked 2026-12-08 · pricing page: https://cloud.google.com/gemini-enterprise/p
 **Idle / hidden costs:** "Cancel anytime. No refunds for partial billing periods". Agent Platform / model usage for custom agents is billed separately (see [Gemini Enterprise Agent Runtime](gemini-enterprise-agent-runtime.md)); not itemised here (UNVERIFIED). Existing page records conflicting SECONDARY figures (Business $21, Standard/Plus from $30; G-Cloud $25/$35): the vendor's own page above says "Starting at $14" (Workspace) and "$30", not reconciled.
 **Price history (last 12 months):** not checked (pricing URL is a 404; Wayback not attempted).
 
-Scenarios (CALCULATED): S1, S2 = n/a as app seats (usage is within quota). S3 = n/a (custom always-on agents run on the Agent Platform/Runtime). S4 = 10 x $30 = $300/month "starting at" (annual or monthly billing not stated: UNVERIFIED); if Pay-as-you-go, rate unknown. 
+Scenarios (CALCULATED): S1, S2 = n/a as app seats (usage is within quota). S3 = n/a (custom always-on agents run on the Agent Platform/Runtime). S4 = 10 x $30 = $300/month "starting at" (annual or monthly billing not stated: UNVERIFIED); if Pay-as-you-go, rate unknown.
 
 ## Sources
 - https://gemini.google/subscriptions/ (accessed 2026-12-08)
