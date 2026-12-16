@@ -18,8 +18,8 @@ gateway table: they forward requests to model APIs or to your own [L8](../layers
 | Upstreams | hundreds of third-party models | 100+ providers or your own servers | many (README counts inconsistent) | Workers AI, Bedrock, Anthropic, Azure OpenAI, Vertex, OpenAI, Groq, Mistral, OpenRouter... | Cerebras, Fireworks, Together, Replicate, fal, Novita... |
 | Routing / fallback | provider ordering, filters (`zdr`, `data_collection`, `max_price`), automatic fallback | load balancing (fallback details UNVERIFIED) | fallbacks, retries, weighted load balancing, conditional routing | retries and model fallback (root docs only) | `:fastest` / `:cheapest` / `:<provider>`, failover; docs say routing is powered by OpenRouter |
 | Caching | passes provider prompt caching through; sticky routing | UNVERIFIED | simple cache; semantic cache enterprise/hosted | exact-match response cache, TTL 60 s to 1 month | unknown |
-| Keys, budgets, governance | BYOK (5% fee after allowance) | virtual keys, spend tracking, guardrails, admin UI | guardrails; PII redaction enterprise | rate limiting, analytics, logs | HF token, billing at provider rates |
-| Pricing model | fee on credit purchase (5.5% card), no per-token markup (vendor) | free OSS; enterprise paid | free OSS; hosted paid | unknown (not read) | "no markup" (vendor claim) |
+| Keys, budgets, governance | BYOK (fee above an allowance) | virtual keys, spend tracking, guardrails, admin UI | guardrails; PII redaction enterprise | rate limiting, analytics, logs | HF token, billing at provider rates |
+| Pricing model | fee on credit purchase, no per-token markup (vendor); rates not reproduced | free OSS; enterprise paid | free OSS; hosted paid | unknown (not read) | "no markup" (vendor claim) |
 
 **Choosing:** you want one key and no infrastructure: OpenRouter (or HF Inference Providers for open models billed
 through Hugging Face). You must keep keys, logs and traffic inside your network or in front of your own vLLM: LiteLLM

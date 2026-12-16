@@ -35,7 +35,7 @@ Column 2 uses the meter name the vendor uses.
 | [Fireworks AI](../products/fireworks-ai.md) | input / cached input / output per 1M; per GPU-hour | serverless tokens; dedicated GPU time | Kimi K3 $3.00 / $0.30 / $15.00 |
 | [Together AI](../products/together-ai.md) | Input / (cached) / output per 1M; per GPU per hour | serverless tokens; dedicated endpoints | Kimi K3 $3.00 / $0.30 / $15.00 |
 | [Mistral API](../products/mistral-api.md) | Input / cached / Output per 1M tokens | prompt, cache read, generation | Mistral Large 4 $0.7 / $0.07 / $2.1 |
-| [OpenRouter](../products/openrouter.md) | credit purchase fee; BYOK fee | buying prepaid credit (not usage); routing on your own key | card 5.5% ($0.80 minimum), crypto 5%; BYOK free up to $25,000 per month of list-price inference |
+| [OpenRouter](../products/openrouter.md) | credit purchase fee; BYOK fee | buying prepaid credit (not usage); routing on your own key | rates not reproduced here; see [pricing page](https://openrouter.ai/pricing) |
 | [LiteLLM](../products/litellm.md) | Enterprise licence | self-hosted governance features | OSS MIT $0; Enterprise "Pricing is based on usage. Contact us" |
 | [Portkey (Prisma AIRS AI Gateway)](../products/portkey.md) | Requests per Month | gateway requests logged | Dev free 10K; Pro $49 per month for 100K, then $9 per extra 100K |
 | [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md) | Unified Billing credit fee; log ingestion GB / storage GB-month | buying provider credit; observability data | 5% on credits; $0.25 / GB ingested beyond 50 GB |
@@ -103,8 +103,6 @@ per-call fee for client-side tool calls, so S1's 20 tool calls add $0.
 | | deepseek-flash | $0.0276 | $0.273 | $165.60 | $80.93 | $174.00 |
 | [Ollama cloud](../products/ollama.md) (pay as you go) | gpt-oss:120b | $0.0138 | $0.142 | $82.80 | $43.63 | $87.00 |
 | | gpt-oss:20b | $0.0066 | $0.0825 | $39.60 | $29.52 | $41.60 |
-| [OpenRouter](../products/openrouter.md) (card credits, +5.5%) | Claude Sonnet 5.5 | $0.211 | $2.163 | $1,266.00 | $688.70 | $1,329.30 |
-| | Claude Haiku 5.5 | $0.0106 | $0.111 | $63.30 | $35.95 | $66.47 |
 | [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md) (Unified Billing, +5%) | Claude Sonnet 5.5 | $0.210 | $2.153 | $1,260.00 | $685.44 | $1,323.00 |
 | [HF Inference Providers](../products/hf-inference-providers.md) | any routed model | = provider price | = provider price | = provider price | = provider price | = provider price; PRO / Team credits of $2.00 per month or per seat are deducted first |
 | [LiteLLM](../products/litellm.md) (OSS) | any | = provider price + your proxy hosting | same | same | same | same; Enterprise: contact sales |
@@ -158,14 +156,6 @@ number with a script on 2026-12-08, and the results match the researchers' repor
   - gpt-oss:120b 0.15 / 0.014 / 0.60. gpt-oss:20b 0.07 / 0.035 / 0.30.
   - S4 on a plan rather than pay-as-you-go: Team "$500 / mo." includes "$1,000 of usage credits", so the
     $87.00 of tokens costs $500 per month.
-- **OpenRouter.** Claude Sonnet 5.5 at OpenRouter's pass-through list price 2.00 / 0.10 / 10.00, plus the 5.5%
-  card fee on credit purchases.
-  - S3 = (720 + 480) x 1.055 = $1,266.
-  - Crypto purchases carry a 5% fee instead: S3 = $1,260.
-  - Business plan: 8% fee, so S3 = $1,296.
-  - BYOK below $25,000 per month of inference: no fee, so S3 = $1,200.
-  - Haiku 5.5 0.10 / 0.01 / 0.50, x 1.055.
-  - The $0.80 card-fee minimum makes small top-ups dearer. A $5 top-up costs $5.80, a 16% fee.
 - **Cloudflare Unified Billing.** Provider price x 1.05. With BYOK there is no fee.
 - **Portkey.** S3 = 6,000 sessions per month. At 1 request per session that is 6,000 requests, inside the free
   Dev plan's 10K. At 21 requests per session it is 126,000 requests: Pro $49, plus 1 overage block of 100K at $9,
@@ -194,8 +184,8 @@ Quotes are verbatim from the vendor pages, read 2026-12-08. The product pages ca
 
 ### Rules that reprice a whole request
 - **Anthropic Haiku 5.5 above 100,000 tokens.** The price is set by prompt length: Haiku 5.5 "for prompts over
-  100,000 tokens" bills the entire request at $0.50 / $2.50 per MTok instead of $0.10 / $0.50. OpenRouter shows
-  the same threshold in its model list. [Anthropic API](../products/anthropic-api.md)
+  100,000 tokens" bills the entire request at $0.50 / $2.50 per MTok instead of $0.10 / $0.50.
+  [Anthropic API](../products/anthropic-api.md)
 - **OpenAI long context.** "Short context: ≤272K input tokens. Long context: >272K input tokens." The two bands
   have separate rates. [OpenAI API](../products/openai-api.md)
 
@@ -235,9 +225,8 @@ Quotes are verbatim from the vendor pages, read 2026-12-08. The product pages ca
   endpoints bill per GPU-hour while deployed. [Together AI](../products/together-ai.md)
 
 ### Gateway fees
-- **OpenRouter.** "OpenRouter charges a 5.5% ($0.80 minimum) fee on card credit purchases and a 5% fee on crypto
-  credit purchases". BYOK: "Pay-as-you-go includes $25,000 per month with no BYOK fee". The fee applies above
-  that.
+- **OpenRouter.** Charges a fee on credit purchases and on BYOK usage above a monthly allowance. Rates are not
+  reproduced here; see the [pricing page](https://openrouter.ai/pricing).
 - **Cloudflare AI Gateway.** "A 5% fee is applied to all credits purchased through Unified Billing". Its new
   Observability pricing (per GB ingested and per GB-month stored) took effect on 2026-12-01 for gateways created
   on or after 2026-09-24. [Cloudflare AI Gateway](../products/cloudflare-ai-gateway.md)

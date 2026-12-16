@@ -52,7 +52,7 @@ are not meters, but they decide the bill as surely as a rate does.
 | Region / residency uplift | You pin where inference runs. | "Regional processing (data residency) ... 10% uplift" (OpenAI); `inference_geo` 1.1x (Anthropic); Data Zone (Azure); Geo profile (Bedrock); regional endpoint (Vertex) |
 | Privacy uplift | You ask for isolated processing. | "Private Inference incur a 40% uplift" (OpenAI) |
 | Time of day | Peak and off-peak hours have different rates. | PEAK / OFF-PEAK (DeepSeek, Ollama cloud) |
-| Gateway markup | A router adds a percentage when you buy credits or bring your own key. | "5.5% ($0.80 minimum)" card fee, BYOK fee above a free allowance (OpenRouter); "Unified Billing" 5% ([Cloudflare AI Gateway](products/cloudflare-ai-gateway.md)); "4.6% + $0.31" per top-up ([opencode](products/opencode.md) Zen) |
+| Gateway markup | A router adds a percentage when you buy credits or bring your own key. | credit-purchase and BYOK fees (OpenRouter; rates on its [pricing page](https://openrouter.ai/pricing)); "Unified Billing" 5% ([Cloudflare AI Gateway](products/cloudflare-ai-gateway.md)); "4.6% + $0.31" per top-up ([opencode](products/opencode.md) Zen) |
 
 Ask: are thinking tokens billed as output? is the cache read discounted, and is there a write fee? does a length
 threshold reprice the whole request? does my region or tier choice multiply everything?

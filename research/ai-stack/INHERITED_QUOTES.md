@@ -4,7 +4,7 @@ These passages are quoted verbatim from vendor pricing pages, licences, specific
 
 Found by an automated scan for quoted passages of 25 words or more (2026-12-14). Shorter quotes (product names, API identifiers, phrases of a few words) are not listed. Licence excerpts (Llama, Qwen, n8n, Dify, Mistral, NVIDIA, Khronos) quote the licence terms themselves.
 
-62 passages.
+60 passages.
 
 | file | line | words | starts | source |
 |---|---|---|---|---|
@@ -57,8 +57,6 @@ Found by an automated scan for quoted passages of 25 words or more (2026-12-14).
 | [products/openai-api.md](products/openai-api.md#L73) | 73 | 29 | For GPT-6.2 Astra and GPT-6.2 Sol, Ultrafast costs 3 times the Standar… | see the row/section |
 | [products/openai-codex.md](products/openai-codex.md#L55) | 55 | 30 | GPT-6.2 Astra at Standard speed costs $8 per million input tokens, $0.… | see the row/section |
 | [products/openai-codex.md](products/openai-codex.md#L62) | 62 | 26 | If you reach your usage limits during an active turn, the agent will b… | see the row/section |
-| [products/openrouter.md](products/openrouter.md#L48) | 48 | 26 | We pass through the pricing of the underlying model providers without … | https://openrouter.ai/docs/faq.md |
-| [products/openrouter.md](products/openrouter.md#L51) | 51 | 33 | The 8% Business platform fee applies to credit purchases. It is charge… | https://openrouter.ai/pricing |
 | [products/quantization-formats.md](products/quantization-formats.md#L46) | 46 | 39 | Models are usually loaded in bf16, which takes 2 bytes per parameter. … | https://raw.githubusercontent.com/huggingface/transformers/main/docs/source/en/quantization/overview.md, |
 | [products/qwen.md](products/qwen.md#L59) | 59 | 53 | If the Software (or any derivative works thereof) is Used for any of t… | see the row/section |
 | [products/qwen.md](products/qwen.md#L60) | 60 | 66 | If the licensee or any of its affiliates conducts a Model as a Service… | see the row/section |
