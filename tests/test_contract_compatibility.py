@@ -115,7 +115,8 @@ class CorpusMatrixTest(unittest.TestCase):
         self.assertTrue(result['migration']['description'])
         self.assertTrue(result['migration']['passed'])
         # Old behaviour: unchanged consumers reject the new outputs.
-        self.assertEqual(result['affected_consumers'], ['research-producer-validator', 'tolerant-reader', 'website-gate-mirror'])
+        self.assertEqual(result['affected_consumers'], ['research-producer-validator', 'research-reference-reconciliation',
+                                                        'tolerant-reader', 'website-gate-mirror'])
         # New behaviour: migrated stored records and new outputs pass rebuilt readers.
         directions = {c['direction'] for c in result['migration']['cells']}
         self.assertEqual(directions, {cc.D3_OLD, cc.D3_NEW})
@@ -231,8 +232,8 @@ class SetupDiagnosticsTest(unittest.TestCase):
 
     def test_change_no_fixture_exercises_is_unverified(self):
         self.corpus['candidates'] = [{
-            'id': 'cost-only', 'version': 'x', 'expected_classification': 'unverified',
-            'schema_patches': [{'file': 'cost-estimate.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
+            'id': 'deployment-only', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'deployment-manifest.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
             'outputs': [{'id': 'o', 'kind': 'event', 'schema': 'event.schema.json', 'base': 'rec.event'}],
         }, {
             'id': 'common-change', 'version': 'x', 'expected_classification': 'compatible',
@@ -242,9 +243,9 @@ class SetupDiagnosticsTest(unittest.TestCase):
             'id': 'no-outputs', 'version': 'x', 'expected_classification': 'unverified',
         }]
         results = by_id(cc.run(self.write_corpus(), BASELINE))
-        self.assertEqual(results['cost-only']['classification'], 'unverified')
-        self.assertEqual(results['cost-only']['setup']['code'], 'uncovered-change')
-        self.assertIn('cost-estimate.schema.json', results['cost-only']['setup']['detail'])
+        self.assertEqual(results['deployment-only']['classification'], 'unverified')
+        self.assertEqual(results['deployment-only']['setup']['code'], 'uncovered-change')
+        self.assertIn('deployment-manifest.schema.json', results['deployment-only']['setup']['detail'])
         # A new definition that no schema references cannot change any v1 document.
         self.assertEqual(results['common-change']['classification'], 'compatible')
         self.assertEqual(results['no-outputs']['classification'], 'unverified')
@@ -252,9 +253,19 @@ class SetupDiagnosticsTest(unittest.TestCase):
 
     def test_coverage_is_tracked_per_definition_not_per_file(self):
         # Exercised schemas reference common.schema.json, but only cost estimates and
-        # pricebooks reference $defs/money, and the corpus reads neither.
+        # pricebooks reference $defs/money. Stored ones are read (D1), but this candidate
+        # emits neither, so no unchanged consumer reads a money value it produced (D2).
+        widen_money = [{'op': 'add', 'path': '/$defs/money/properties/exponent', 'value': {'type': 'integer'}}]
         self.corpus['candidates'] = [{
             'id': 'money-broken', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'common.schema.json', 'ops': widen_money}],
+            'outputs': [{'id': 'o', 'kind': 'resource-estimate', 'schema': 'resource-estimate.schema.json', 'base': 'rec.resource-estimate'}],
+        }, {
+            'id': 'money-half-read', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'common.schema.json', 'ops': widen_money}],
+            'outputs': [{'id': 'o', 'kind': 'cost-estimate', 'schema': 'cost-estimate.schema.json', 'base': 'rec.cost-estimate'}],
+        }, {
+            'id': 'money-removed', 'version': 'x', 'expected_classification': 'incompatible',
             'schema_patches': [{'file': 'common.schema.json', 'ops': [{'op': 'replace', 'path': '/$defs/money', 'value': {'type': 'null'}}]}],
             'outputs': [{'id': 'o', 'kind': 'resource-estimate', 'schema': 'resource-estimate.schema.json', 'base': 'rec.resource-estimate'}],
         }, {
@@ -266,9 +277,18 @@ class SetupDiagnosticsTest(unittest.TestCase):
         money = results['money-broken']
         self.assertEqual(money['classification'], 'unverified')
         self.assertEqual(money['setup']['code'], 'uncovered-change')
-        self.assertIn('common.schema.json#/$defs/money', money['setup']['detail'])
-        self.assertIn('cost-estimate.schema.json', money['setup']['detail'])
-        self.assertIn('pricebook.schema.json', money['setup']['detail'])
+        self.assertIn('common.schema.json#/$defs/money: no candidate output reads cost-estimate.schema.json, pricebook.schema.json',
+                      money['setup']['detail'])
+        self.assertNotIn('no baseline record reads', money['setup']['detail'])
+        # One of the two money readers emitted is still not enough.
+        half = results['money-half-read']
+        self.assertEqual(half['classification'], 'unverified')
+        self.assertIn('no candidate output reads pricebook.schema.json', half['setup']['detail'])
+        # Stored quotes and pricebooks are now read, so breaking money is caught, not a gap.
+        removed = results['money-removed']
+        self.assertEqual(removed['classification'], 'incompatible')
+        self.assertEqual({c['fixture'] for c in failing(removed, cc.D1)},
+                         {'rec.cost-estimate', 'rec.cost-estimate.taxed-partial', 'rec.pricebook', 'rec.pricebook.valid-until'})
         # A shared definition read by exercised and unexercised schemas alike is still a gap.
         self.assertEqual(results['shared-tightened']['classification'], 'unverified')
         self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
@@ -523,25 +543,34 @@ class CandidateDirectoryTest(unittest.TestCase):
         path.write_text(json.dumps(schema))
 
     def test_changed_definition_used_only_by_unread_schemas_is_unverified(self):
-        def break_money(schema):
-            schema['$defs']['money'] = {'type': 'null'}
-        self.edit_schema('common.schema.json', break_money)
+        def widen_money(schema):
+            schema['$defs']['money']['properties']['exponent'] = {'type': 'integer'}
+        self.edit_schema('common.schema.json', widen_money)
         report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
         result = report['candidates'][0]
         self.assertEqual(result['classification'], 'unverified')
         self.assertIn('common.schema.json#/$defs/money', result['setup']['detail'])
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
-        # Shipping a cost estimate does not help: it is outside the corpus kinds, and the
-        # candidate's own producer now rejects it.
+        # A cost estimate alone still leaves pricebooks, the other money reader, unread.
         shutil.copy(BASELINE / 'examples/cost-estimate.json', self.tmp / 'examples/cost-estimate.json')
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
         self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('no candidate output reads pricebook.schema.json', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+        # With both money readers shipped and read by every consumer, the widening is compatible.
+        shutil.copy(BASELINE / 'examples/pricebook.json', self.tmp / 'examples/pricebook.json')
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'compatible')
+        self.assertEqual(result['ignored_outputs'], [])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 0)
+        # Breaking money now fails its own producer on the shipped quote.
+        self.edit_schema('common.schema.json', lambda s: s['$defs'].update(money={'type': 'null'}))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
         self.assertEqual(result['setup']['code'], 'invalid-candidate')
         self.assertIn('cost-estimate.json', result['setup']['detail'])
-        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
 
     def test_unchecked_outputs_are_a_gap_whenever_schemas_change(self):
-        for name in ('cost-estimate.json', 'catalog.json'):
+        for name in ('evaluation-report.json', 'catalog.json'):
             shutil.copy(BASELINE / 'examples' / name, self.tmp / 'examples' / name)
 
         def widen(schema):
@@ -550,7 +579,7 @@ class CandidateDirectoryTest(unittest.TestCase):
         # Every ignored example has a schema in the package and passes it, so a fully
         # exercised widening stays compatible.
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
-        self.assertEqual(result['ignored_outputs'], ['catalog.json', 'cost-estimate.json'])
+        self.assertEqual(result['ignored_outputs'], ['catalog.json', 'evaluation-report.json'])
         self.assertEqual(result['classification'], 'compatible')
         # An example no schema in the package covers is never checked, so it blocks a verdict.
         (self.tmp / 'examples/mystery.json').write_text('{}')
@@ -580,7 +609,8 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertIn('structural', result['failure_types'])
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 1)
         bundle = {'build': None, 'resource-estimate': {'estimates': [None, {'metric': 3}], 'build_id': None},
-                  'event': {'payload': None}, 'ruleset': [], 'dependency-graph': 'x'}
+                  'event': {'payload': None}, 'ruleset': [], 'dependency-graph': 'x',
+                  'cost-estimate': None, 'pricebook': {'rates': None}}
         for check in cc.DOMAIN_CHECKS.values():
             if check is cc.check_expected_quantities:
                 self.assertEqual(check(bundle, {}), [])
@@ -873,7 +903,7 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertIn(f'- Merged into base: `{BASE}`', text)
         self.assertIn(f'- Tested commit: `{MERGE}`', text)
         self.assertIn(f'- Tested tree: `{TREE}`', text)
-        self.assertIn('- Classifications: compatible 3, intentionally-breaking-with-migration 1, incompatible 8', text)
+        self.assertIn('- Classifications: compatible 5, intentionally-breaking-with-migration 1, incompatible 11', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
         # The matrix and the failing cells are the same as on stdout.
@@ -948,6 +978,243 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertTrue(upload['with']['path'].endswith('/compatibility-evidence.json'))
         # The existing validation workflow is untouched by this job.
         self.assertNotIn('check_contract_compatibility', (ROOT / '.github/workflows/research-validation.yml').read_text())
+
+
+class PriceReconciliationTest(unittest.TestCase):
+    """Cost estimates and pricebooks in the corpus (Part of #589)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = cc.run(CORPUS, BASELINE)
+        cls.results = by_id(cls.report)
+        cls.corpus = json.loads(CORPUS.read_text())
+        cls.records = cc.resolve_records(cls.corpus, BASELINE)
+
+    def bundle(self, **docs):
+        bundle = cc.bundle_with(self.corpus, self.records, {})
+        bundle = json.loads(json.dumps(bundle))
+        bundle.update(docs)
+        return bundle
+
+    def quote(self):
+        return json.loads(json.dumps(self.records['rec.cost-estimate']['doc']))
+
+    def found(self, bundle):
+        return [(kind, pointer) for kind, pointer, _ in
+                cc.check_pricebook_locks(bundle) + cc.check_price_reconciliation(bundle)]
+
+    def test_quotes_and_pricebooks_are_pinned_records_in_the_default_bundle(self):
+        bundle = self.corpus['bundles'][self.corpus['default_bundle']]
+        self.assertEqual(bundle['cost-estimate'], 'rec.cost-estimate')
+        self.assertEqual(bundle['pricebook'], 'rec.pricebook')
+        manifest = json.loads((BASELINE / 'IMPORT_MANIFEST.json').read_text())
+        pinned = {f['path']: f['sha256'] for f in manifest['files']}
+        for rid in ('rec.cost-estimate', 'rec.pricebook'):
+            entry = next(r for r in self.corpus['records'] if r['id'] == rid)
+            self.assertEqual(pinned[entry['source']], entry['sha256'])
+        self.assertEqual(self.corpus['corpus_version'], '1.1.0')
+
+    def test_every_baseline_record_reconciles(self):
+        self.assertEqual(self.found(self.bundle()), [])
+        for rid in ('rec.cost-estimate.taxed-partial', 'rec.pricebook.valid-until'):
+            rec = self.records[rid]
+            with self.subTest(record=rid):
+                self.assertEqual(self.found(self.bundle(**{rec['kind']: rec['doc']})), [])
+
+    def test_reconciliation_consumer_is_enrolled_at_the_frozen_pin(self):
+        consumer = next(c for c in self.report['consumers'] if c['id'] == 'research-reference-reconciliation')
+        self.assertEqual(consumer['status'], 'enrolled')
+        self.assertEqual(consumer['revision'], self.corpus['baseline']['commit'])
+        self.assertIn('test_pricebook_and_quote_reconcile', consumer['models'])
+
+    def test_money_widening_is_now_exercised_in_both_directions(self):
+        result = self.results['money-member-added-not-emitted']
+        self.assertEqual(result['classification'], 'compatible')
+        self.assertEqual(result['coverage_gaps'], [])
+        read = {(c['direction'], c['schema']) for c in result['cells'] if not c['domain']}
+        for schema in ('cost-estimate.schema.json', 'pricebook.schema.json'):
+            self.assertIn((cc.D1, schema), read)
+            self.assertIn((cc.D2, schema), read)
+
+    def test_domain_only_price_failures_are_caught_by_the_reconciliation_consumer(self):
+        for cid, pointers in (
+                ('line-amount-miscomputed', {'/line_items/0/amount/amount'}),
+                ('mixed-currency-line', {'/line_items/1/unit_price', '/line_items/1/unit_price/currency',
+                                         '/line_items/1/amount/currency'}),
+                ('pricebook-rate-changed-in-place', {'/line_items/0/unit_price'})):
+            with self.subTest(candidate=cid):
+                result = self.results[cid]
+                self.assertEqual(result['classification'], 'incompatible')
+                self.assertEqual(result['producer_only'], 'compatible')
+                self.assertEqual(result['failure_types'], ['domain'])
+                self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
+                cells = failing(result)
+                self.assertTrue(all(c['domain'] and c['direction'] == cc.D2 for c in cells))
+                self.assertEqual({f['instance_path'] for c in cells for f in c['failures']}, pointers)
+
+    def test_quote_is_locked_to_the_bundled_build(self):
+        quote = self.quote()
+        quote['build_revision'] = 2
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [('cost-estimate', '/build_revision')])
+        quote = self.quote()
+        quote['build_id'] = 'build.other.fixture'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [('cost-estimate', '/build_id')])
+
+    def test_only_a_quote_citing_the_bundled_pricebook_is_reconciled(self):
+        # A rate changed under the same id breaks the stored quote; the same change under a new
+        # pricebook id leaves the cited pricebook unchanged, so there is nothing to compare.
+        pricebook = json.loads(json.dumps(self.records['rec.pricebook']['doc']))
+        pricebook['rates'][0]['unit_price']['amount'] = '0.90'
+        self.assertEqual(self.found(self.bundle(pricebook=pricebook)), [('cost-estimate', '/line_items/0/unit_price')])
+        pricebook['id'] = 'prices.fixture.2'
+        self.assertEqual(self.found(self.bundle(pricebook=pricebook)), [])
+        self.assertEqual(self.results['pricebook-republished-under-new-id']['classification'], 'compatible')
+        quote = self.quote()
+        quote['pricebook_id'] = ['prices.fixture.1']
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [])
+
+    def test_rate_and_selection_ids_must_be_unique(self):
+        pricebook = json.loads(json.dumps(self.records['rec.pricebook']['doc']))
+        pricebook['rates'].append(json.loads(json.dumps(pricebook['rates'][0])))
+        self.assertIn(('pricebook', f'/rates/{len(pricebook["rates"]) - 1}/id'), self.found(self.bundle(pricebook=pricebook)))
+        build = json.loads(json.dumps(self.records['rec.build']['doc']))
+        build['selections'].append(json.loads(json.dumps(build['selections'][0])))
+        self.assertIn(('build', f'/selections/{len(build["selections"]) - 1}/id'), self.found(self.bundle(build=build)))
+
+    def test_each_line_must_match_its_rate_and_selection(self):
+        cases = {
+            'unknown rate': (lambda q: q['line_items'][0].update(price_rate_id='rate.missing.fixture'),
+                             ('cost-estimate', '/line_items/0/price_rate_id')),
+            'other meter': (lambda q: q['line_items'][0].update(meter='cpu_hour'),
+                            ('cost-estimate', '/line_items/0/meter')),
+            'unknown selection': (lambda q: q['line_items'][1].update(selection_id='sel_missing'),
+                                  ('cost-estimate', '/line_items/1/selection_id')),
+            'rate for another item': (lambda q: q['line_items'][1].update(selection_id='sel_compute_profile'),
+                                      ('cost-estimate', '/line_items/1/price_rate_id')),
+            'quantity does not decode': (lambda q: q['line_items'][0].update(quantity='seven'),
+                                         ('cost-estimate', '/line_items/0/quantity')),
+        }
+        for name, (change, expected) in cases.items():
+            with self.subTest(case=name):
+                quote = self.quote()
+                change(quote)
+                self.assertIn(expected, self.found(self.bundle(**{'cost-estimate': quote})))
+
+    def test_disabled_selection_is_not_billable(self):
+        build = json.loads(json.dumps(self.records['rec.build']['doc']))
+        next(s for s in build['selections'] if s['id'] == 'sel_storage')['enabled'] = False
+        self.assertIn(('cost-estimate', '/line_items/1/selection_id'), self.found(self.bundle(build=build)))
+
+    def test_quote_arithmetic_is_exact_decimal(self):
+        quote = self.quote()
+        quote['subtotal']['amount'] = '578.49'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})),
+                         [('cost-estimate', '/subtotal/amount'), ('cost-estimate', '/total/amount')])
+        quote = self.quote()
+        quote['total']['amount'] = '600.00'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [('cost-estimate', '/total/amount')])
+        quote = self.quote()
+        quote['tax']['currency'] = 'EUR'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [('cost-estimate', '/tax/currency')])
+        # Trailing zeros are the same decimal value.
+        quote = self.quote()
+        quote['line_items'][0]['quantity'] = '720.000'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [])
+        # A foreign-currency line amount is reported once and not summed into the subtotal.
+        quote = self.quote()
+        quote['line_items'][1]['amount']['currency'] = 'EUR'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})),
+                         [('cost-estimate', '/line_items/1/amount/currency')])
+
+    def test_arithmetic_beyond_default_decimal_precision_stays_exact(self):
+        # 20-digit quantity x 12-place price needs 32 significant digits; the default 28 would round.
+        quote = self.quote()
+        line = quote['line_items'][0]
+        line['quantity'] = '99999999999999999999'
+        line['unit_price']['amount'] = '0.123456789012'
+        line['amount']['amount'] = '12345678901199999999.876543210988'
+        pricebook = json.loads(json.dumps(self.records['rec.pricebook']['doc']))
+        pricebook['rates'][0]['unit_price']['amount'] = '0.123456789012'
+        self.assertEqual(quote['line_items'][1]['amount']['amount'], '2.50')
+        subtotal = '12345678901200000002.376543210988'
+        quote['subtotal']['amount'] = subtotal
+        quote['total']['amount'] = subtotal
+        quote['tax']['amount'] = '0'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote}, pricebook=pricebook)), [])
+        line['amount']['amount'] = '12345678901199999999.876543210980'
+        self.assertIn(('cost-estimate', '/line_items/0/amount/amount'),
+                      self.found(self.bundle(**{'cost-estimate': quote}, pricebook=pricebook)))
+
+    def test_amounts_outside_the_v1_decimal_pattern_are_reported_not_raised(self):
+        for bad in ('1E999999', '9E+999999999', '-1', '1.0000000000001', ' 1', '01', 'Infinity'):
+            with self.subTest(amount=bad):
+                quote = self.quote()
+                quote['line_items'][0]['quantity'] = bad
+                quote['total']['amount'] = bad
+                found = self.found(self.bundle(**{'cost-estimate': quote}))
+                self.assertIn(('cost-estimate', '/line_items/0/quantity'), found)
+                self.assertIn(('cost-estimate', '/total/amount'), found)
+
+    def test_complete_quote_leaves_nothing_unpriced(self):
+        quote = self.quote()
+        quote['unpriced_selection_ids'] = ['sel_model']
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})),
+                         [('cost-estimate', '/unpriced_selection_ids')])
+        quote['coverage'] = 'partial'
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [])
+        for loose in (None, {}, 'none'):
+            with self.subTest(unpriced=loose):
+                quote = self.quote()
+                quote['unpriced_selection_ids'] = loose
+                self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})),
+                                 [('cost-estimate', '/unpriced_selection_ids')])
+
+    def test_loosened_quotes_do_not_crash(self):
+        quote = self.quote()
+        quote['line_items'][0]['price_rate_id'] = ['rate.compute_profile.fixture']
+        quote['line_items'][0]['selection_id'] = {'id': 'sel_compute_profile'}
+        quote['line_items'][1] = None
+        quote['subtotal'] = None
+        quote['total']['amount'] = 'NaN'
+        found = self.found(self.bundle(**{'cost-estimate': quote}))
+        self.assertIn(('cost-estimate', '/line_items/0/price_rate_id'), found)
+        self.assertIn(('cost-estimate', '/subtotal/amount'), found)
+        self.assertIn(('cost-estimate', '/total/amount'), found)
+        pricebook = {'id': 'prices.fixture.1', 'rates': [None, {'id': ['x']}, 'rate']}
+        self.assertIn(('cost-estimate', '/line_items/0/price_rate_id'),
+                      self.found(self.bundle(pricebook=pricebook)))
+        self.assertEqual(self.found({'cost-estimate': None, 'pricebook': None, 'build': None}), [])
+
+    def test_fixture_that_does_not_reconcile_is_rejected(self):
+        corpus = json.loads(json.dumps(self.corpus))
+        corpus['records'].append({
+            'id': 'rec.cost-estimate.bad-total', 'kind': 'cost-estimate', 'schema': 'cost-estimate.schema.json',
+            'base': 'rec.cost-estimate', 'patches': [{'op': 'replace', 'path': '/total/amount', 'value': '1.00'}],
+            'provenance': 'synthetic', 'owner': 'test'})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            report = cc.run(path, BASELINE)
+        self.assertEqual(report['diagnostics'][0]['code'], 'fixture-invalid')
+        self.assertIn('rec.cost-estimate.bad-total', report['diagnostics'][0]['detail'])
+
+    def test_staged_package_quote_is_reconciled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            shutil.copytree(BASELINE / 'schemas', tmp / 'schemas')
+            (tmp / 'examples').mkdir()
+            for name in ('build.json', 'event.json', 'resource-estimate.json', 'cost-estimate.json', 'pricebook.json'):
+                shutil.copy(BASELINE / 'examples' / name, tmp / 'examples' / name)
+            result = cc.run(CORPUS, BASELINE, candidate_dir=tmp)['candidates'][0]
+            self.assertEqual(result['classification'], 'compatible')
+            path = tmp / 'examples/pricebook.json'
+            doc = json.loads(path.read_text())
+            doc['rates'][1]['unit_price']['amount'] = '0.06'
+            path.write_text(json.dumps(doc))
+            result = cc.run(CORPUS, BASELINE, candidate_dir=tmp)['candidates'][0]
+            self.assertEqual(result['classification'], 'incompatible')
+            self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
+            self.assertEqual(quiet_main(['--candidate-dir', str(tmp)])[0], 1)
 
 
 if __name__ == '__main__':

@@ -40,7 +40,7 @@ import json
 import re
 import sys
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -436,11 +436,163 @@ def check_expected_quantities(bundle, expectations):
     return out
 
 
+def _id(value):
+    """An ID usable as a lookup key; a loosened candidate can emit a list or object there."""
+    return value if isinstance(value, str) else None
+
+
+V1_DECIMAL = re.compile(r'^(0|[1-9][0-9]*)(\.[0-9]{1,12})?$')
+
+
+def _decimal(value):
+    """The value of a v1 ``decimal`` string, or None for anything the v1 pattern rejects."""
+    if not isinstance(value, str) or not V1_DECIMAL.match(value):
+        return None
+    return Decimal(value)
+
+
+def _exact():
+    """A decimal context whose sums and products of v1 decimals are exact (no rounding, no overflow).
+
+    v1 decimals have unbounded integer digits and up to 12 fraction digits, so the default
+    28-digit context could round a valid quote. Python's maximum precision keeps every result
+    exact; operands that passed ``_decimal`` carry no exponent, so results stay small.
+    """
+    return localcontext(Context(prec=MAX_PREC, Emax=MAX_EMAX, Emin=MIN_EMIN))
+
+
+def check_pricebook_locks(bundle):
+    """A cost estimate is locked to the bundled build: ``build_id``, then ``build_revision``.
+
+    Whether it cites the bundled pricebook is left to ``check_price_reconciliation``, which,
+    like ``check_revision_locks``, compares a record only with the bundled record it names.
+    """
+    estimate = bundle.get('cost-estimate')
+    build = bundle.get('build')
+    if not isinstance(estimate, dict) or not isinstance(build, dict):
+        return []
+    out = []
+    if estimate.get('build_id') != build.get('id'):
+        out.append(('cost-estimate', '/build_id', f'quotes build {estimate.get("build_id")!r} but the bundled build is {build.get("id")!r}'))
+    elif estimate.get('build_revision') != build.get('revision'):
+        out.append(('cost-estimate', '/build_revision', 'quote is not locked to the bundled build revision'))
+    return out
+
+
+def check_price_reconciliation(bundle):
+    """Each quoted line must reconcile with its pricebook rate and the quote's arithmetic must hold.
+
+    Models contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile and part of
+    the pricebook and cost rules in docs/PRICING_AND_GATES.md, for a quote that cites the
+    bundled pricebook: each line names an enabled build selection and a rate for the same
+    catalog item and version, on the same meter, at the same unit price; every amount is in the
+    quote currency (v1 defines no exchange-rate policy); ``line.amount = quantity x unit_price``;
+    subtotal is the sum of line amounts; total is subtotal plus tax; and a ``complete`` quote
+    lists no unpriced selection. Arithmetic is exact. Rate and selection IDs must be unique, so
+    a lookup is never ambiguous. Not modelled: billing-class coverage (needs the catalog
+    snapshot), rate validity windows, rate uniqueness by item, meter and region, the 30-day
+    period and any rounding rule.
+    """
+    estimate = bundle.get('cost-estimate')
+    pricebook = bundle.get('pricebook')
+    if not isinstance(estimate, dict) or not isinstance(pricebook, dict):
+        return []
+    if _id(estimate.get('pricebook_id')) is None or estimate.get('pricebook_id') != pricebook.get('id'):
+        return []
+    out = []
+    rates = {}
+    for i, rate in _items(pricebook.get('rates')):
+        key = _id(_obj(rate).get('id'))
+        if key is None:
+            continue
+        if key in rates:
+            out.append(('pricebook', f'/rates/{i}/id', f'duplicate rate id {key!r}'))
+        rates.setdefault(key, _obj(rate))
+    build = bundle.get('build')
+    selections = None
+    if isinstance(build, dict):
+        selections = {}
+        seen = set()
+        for i, sel in _items(build.get('selections')):
+            sel = _obj(sel)
+            key = _id(sel.get('id'))
+            if key is None:
+                continue
+            if key in seen:
+                out.append(('build', f'/selections/{i}/id', f'duplicate selection id {key!r}'))
+            seen.add(key)
+            if sel.get('enabled') is True:
+                selections.setdefault(key, sel)
+    currency = estimate.get('currency')
+
+    def money(pointer, value):
+        """Decoded amount of a money value, or None; records a failure when it is unusable."""
+        value = _obj(value)
+        same = value.get('currency') == currency
+        if not same:
+            out.append(('cost-estimate', f'{pointer}/currency',
+                        f'{value.get("currency")!r} differs from the quote currency {currency!r}; v1 defines no exchange-rate policy'))
+        amount = _decimal(value.get('amount'))
+        if amount is None:
+            out.append(('cost-estimate', f'{pointer}/amount', 'amount is not a v1 decimal'))
+        return amount if same else None
+
+    with _exact():
+        line_sum = Decimal(0)
+        sum_known = True
+        for i, line in _items(estimate.get('line_items')):
+            line = _obj(line)
+            at = f'/line_items/{i}'
+            sel_id = _id(line.get('selection_id'))
+            sel = selections.get(sel_id) if selections is not None and sel_id is not None else None
+            if selections is not None and sel is None:
+                out.append(('cost-estimate', f'{at}/selection_id', f'unknown or disabled selection {line.get("selection_id")!r}'))
+            rate_id = _id(line.get('price_rate_id'))
+            rate = rates.get(rate_id) if rate_id is not None else None
+            if rate is None:
+                out.append(('cost-estimate', f'{at}/price_rate_id', f'no rate {line.get("price_rate_id")!r} in the cited pricebook'))
+            else:
+                if rate.get('meter') != line.get('meter'):
+                    out.append(('cost-estimate', f'{at}/meter', f'quoted on {line.get("meter")!r} but the rate meters {rate.get("meter")!r}'))
+                if rate.get('unit_price') != line.get('unit_price'):
+                    out.append(('cost-estimate', f'{at}/unit_price', 'unit price differs from the pricebook rate'))
+                if sel is not None and (rate.get('catalog_item_id'), rate.get('catalog_item_version')) != (
+                        sel.get('catalog_item_id'), sel.get('catalog_item_version')):
+                    out.append(('cost-estimate', f'{at}/price_rate_id',
+                                f'rate prices {rate.get("catalog_item_id")!r} {rate.get("catalog_item_version")!r}, '
+                                f'selection uses {sel.get("catalog_item_id")!r} {sel.get("catalog_item_version")!r}'))
+            unit = money(f'{at}/unit_price', line.get('unit_price'))
+            amount = money(f'{at}/amount', line.get('amount'))
+            quantity = _decimal(line.get('quantity'))
+            if quantity is None:
+                out.append(('cost-estimate', f'{at}/quantity', 'quantity is not a v1 decimal'))
+            if amount is None:
+                # An unusable or foreign-currency amount cannot be summed into the subtotal.
+                sum_known = False
+                continue
+            line_sum += amount
+            if unit is not None and quantity is not None and amount != quantity * unit:
+                out.append(('cost-estimate', f'{at}/amount/amount', f'{amount} is not quantity x unit price = {quantity * unit}'))
+
+        subtotal = money('/subtotal', estimate.get('subtotal'))
+        tax = money('/tax', estimate.get('tax'))
+        total = money('/total', estimate.get('total'))
+        if sum_known and subtotal is not None and subtotal != line_sum:
+            out.append(('cost-estimate', '/subtotal/amount', f'{subtotal} is not the sum of line amounts {line_sum}'))
+        if subtotal is not None and tax is not None and total is not None and total != subtotal + tax:
+            out.append(('cost-estimate', '/total/amount', f'{total} is not subtotal plus tax = {subtotal + tax}'))
+    if estimate.get('coverage') == 'complete' and estimate.get('unpriced_selection_ids') != []:
+        out.append(('cost-estimate', '/unpriced_selection_ids', 'a complete quote must list no unpriced selection'))
+    return out
+
+
 DOMAIN_CHECKS = {
     'selection-refs': check_selection_refs,
     'revision-locks': check_revision_locks,
     'metric-units': check_metric_units,
     'expected-quantities': check_expected_quantities,
+    'pricebook-locks': check_pricebook_locks,
+    'price-reconciliation': check_price_reconciliation,
 }
 
 
@@ -1206,6 +1358,8 @@ SAMPLE_SCHEMAS = {
     'resource-estimate.json': 'resource-estimate.schema.json',
     'ruleset.json': 'ruleset.schema.json',
     'dependency-graph.json': 'dependency-graph.schema.json',
+    'cost-estimate.json': 'cost-estimate.schema.json',
+    'pricebook.json': 'pricebook.schema.json',
 }
 
 

@@ -1,5 +1,5 @@
 {
-  "corpus_version": "1.0.0",
+  "corpus_version": "1.1.0",
   "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
   "owner": "Research contract owner (proposed)",
   "baseline": {
@@ -61,6 +61,23 @@
       }
     },
     {
+      "id": "research-reference-reconciliation",
+      "enrolled": true,
+      "reader": "producer",
+      "domain_checks": [
+        "pricebook-locks",
+        "price-reconciliation"
+      ],
+      "owner": "Research contract owner (proposed)",
+      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics)",
+      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook and its build, plus the reference example-conformance read with the producer schemas. Not modelled: billing-class coverage (needs the catalog snapshot, outside the corpus), rate validity windows, rate uniqueness by item, meter and region, the 30-day period and rounding.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
       "id": "catalog-pipeline",
       "enrolled": false,
       "owner": "Catalog Pipeline owner (unassigned)",
@@ -75,7 +92,9 @@
       "event": "rec.event",
       "resource-estimate": "rec.resource-estimate",
       "ruleset": "rec.ruleset",
-      "dependency-graph": "rec.dependency-graph"
+      "dependency-graph": "rec.dependency-graph",
+      "cost-estimate": "rec.cost-estimate",
+      "pricebook": "rec.pricebook"
     }
   },
   "records": [
@@ -153,6 +172,33 @@
       "owner": "Research contract owner (proposed)",
       "covers": [
         "locked dependency graph revision"
+      ]
+    },
+    {
+      "id": "rec.cost-estimate",
+      "kind": "cost-estimate",
+      "schema": "cost-estimate.schema.json",
+      "source": "examples/cost-estimate.json",
+      "sha256": "4b7c3889881d3c424ed98cc47b146b25b05df21c5459c9558717f21b6198b7e4",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "quote locked to build revision and pricebook",
+        "line amount = quantity x unit price",
+        "subtotal and total arithmetic"
+      ]
+    },
+    {
+      "id": "rec.pricebook",
+      "kind": "pricebook",
+      "schema": "pricebook.schema.json",
+      "source": "examples/pricebook.json",
+      "sha256": "716a848822fc2b182d226c597f7e50f4b00a0fe01ba5c03879e858ca6f0c9b46",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "rates referenced by the quote",
+        "optional valid_until omitted"
       ]
     },
     {
@@ -254,6 +300,75 @@
           "unit": "watt"
         }
       }
+    },
+    {
+      "id": "rec.cost-estimate.taxed-partial",
+      "kind": "cost-estimate",
+      "schema": "cost-estimate.schema.json",
+      "base": "rec.cost-estimate",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/tax/amount",
+          "value": "46.28"
+        },
+        {
+          "op": "replace",
+          "path": "/total/amount",
+          "value": "624.78"
+        },
+        {
+          "op": "replace",
+          "path": "/coverage",
+          "value": "partial"
+        },
+        {
+          "op": "replace",
+          "path": "/unpriced_selection_ids",
+          "value": [
+            "sel_model_provider"
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.cost-estimate",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "non-zero tax added after subtotal",
+        "coverage enum partial",
+        "unpriced selection listed"
+      ]
+    },
+    {
+      "id": "rec.pricebook.valid-until",
+      "kind": "pricebook",
+      "schema": "pricebook.schema.json",
+      "base": "rec.pricebook",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/rates/1/valid_until",
+          "value": "2027-10-16T09:00:00Z"
+        },
+        {
+          "op": "add",
+          "path": "/rates/1/conditions",
+          "value": [
+            "Synthetic condition only, not a real price term."
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/rates/1/price_type",
+          "value": "list"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.pricebook",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional valid_until present",
+        "optional conditions present",
+        "price_type list"
+      ]
     }
   ],
   "candidates": [
@@ -607,6 +722,145 @@
               "op": "replace",
               "path": "/estimates/2/source_uri",
               "value": "https://example.org/pick-your-ai/fixtures/power-estimate-v2"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "money-member-added-not-emitted",
+      "version": "1.0.0+candidate.11",
+      "description": "Adds an optional minor-unit exponent to common money; producers do not emit it yet. Cost estimates and pricebooks are the only schemas that read money.",
+      "schema_patches": [
+        {
+          "file": "common.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/$defs/money/properties/exponent",
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate"
+        },
+        {
+          "id": "out.pricebook",
+          "kind": "pricebook",
+          "schema": "pricebook.schema.json",
+          "base": "rec.pricebook"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "line-amount-miscomputed",
+      "version": "1.0.0+candidate.12",
+      "description": "Producer rounds a line amount wrongly but keeps the subtotal and total summed. Every schema reader accepts it; only the reference reconciliation catches it.",
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/line_items/0/amount/amount",
+              "value": "567.00"
+            },
+            {
+              "op": "replace",
+              "path": "/subtotal/amount",
+              "value": "569.50"
+            },
+            {
+              "op": "replace",
+              "path": "/total/amount",
+              "value": "569.50"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "mixed-currency-line",
+      "version": "1.0.0+candidate.13",
+      "description": "Producer prices one line in EUR inside a USD quote. The schema allows any currency code; v1 defines no exchange-rate policy, so the quote cannot be summed.",
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/line_items/1/unit_price/currency",
+              "value": "EUR"
+            },
+            {
+              "op": "replace",
+              "path": "/line_items/1/amount/currency",
+              "value": "EUR"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "pricebook-rate-changed-in-place",
+      "version": "1.0.0+candidate.14",
+      "description": "Producer raises a rate under the same pricebook id. The pricebook is valid on its own, but the stored quote that cites that id no longer reconciles.",
+      "outputs": [
+        {
+          "id": "out.pricebook",
+          "kind": "pricebook",
+          "schema": "pricebook.schema.json",
+          "base": "rec.pricebook",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/rates/0/unit_price/amount",
+              "value": "0.90"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "pricebook-republished-under-new-id",
+      "version": "1.0.0+candidate.15",
+      "description": "Producer publishes the raised rate as a new pricebook id. Stored quotes still cite the old pricebook, which is unchanged, so nothing is re-priced.",
+      "outputs": [
+        {
+          "id": "out.pricebook",
+          "kind": "pricebook",
+          "schema": "pricebook.schema.json",
+          "base": "rec.pricebook",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/id",
+              "value": "prices.fixture.2"
+            },
+            {
+              "op": "replace",
+              "path": "/rates/0/unit_price/amount",
+              "value": "0.90"
             }
           ]
         }
