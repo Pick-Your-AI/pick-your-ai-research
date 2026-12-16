@@ -30,5 +30,9 @@ Use the registry to identify a component kind, then follow the mapping to its re
 | [contracts/v1/docs/PRICING_AND_GATES.md](contracts/v1/docs/PRICING_AND_GATES.md) | Conditions for quoting costs, estimating capacity and interpreting quality. |
 | [research/T1-model-selection/model-family-contract-proposal.md](research/T1-model-selection/model-family-contract-proposal.md) | T1-TAX1 proposal for task-specific limits and artifact composition; not model-family definitions. |
 | [docs/market-research/research-methodology.md](docs/market-research/research-methodology.md) | Definitions of market evidence grades, confidence, scoring and acceptance. |
+| [llms.txt](llms.txt) | Agent entry point linking vocabulary, contract schemas, proposals, and external-text rules. |
+| [prompts/catalog-data.md](prompts/catalog-data.md) | Prompt-injection inoculation block and candidate external-text sources (`data-quality#9`). |
+| [AGENTS.md](AGENTS.md) | Repository agent instructions, workflow boundaries, and evidence/contract authority rules. |
+| [SECURITY.md](SECURITY.md) | Private-data exclusion rules and security reporting boundaries. |
 
 The glossary under review in [PR #544](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/544) is a proposal. Catalog and pricebook proposals are instances of the contract.
