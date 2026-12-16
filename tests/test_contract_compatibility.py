@@ -329,6 +329,39 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertIn('resource-estimate.schema.json#/not: added', result['setup']['detail'])
         self.assertNotIn('estimator_version', result['setup']['detail'])
 
+    def required_break(self, *extra_ops, required=('subject_version',)):
+        """The optional-made-required break, migrated so stored events gain subject_version."""
+        candidate = next(c for c in self.corpus['candidates'] if c['id'] == 'optional-made-required')
+        candidate['breaking'] = True
+        candidate['migration'] = {'description': 'Add subject_version to every stored event.',
+                                  'ops': {'event': [{'op': 'add', 'path': '/subject_version', 'value': '1.0.0'}]}}
+        candidate['schema_patches'][0]['ops'] = (
+            [{'op': 'add', 'path': '/required/-', 'value': name} for name in required] + list(extra_ops))
+        return candidate
+
+    def test_declared_break_alone_still_reads_as_migrated(self):
+        self.required_break()['expected_classification'] = 'intentionally-breaking-with-migration'
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['optional-made-required']
+        self.assertTrue(result['migration']['passed'])
+        self.assertEqual(result['classification'], 'intentionally-breaking-with-migration')
+        self.assertEqual(result['coverage_gaps'], [])
+
+    def test_declared_break_does_not_vouch_for_a_banned_sibling_member(self):
+        # Stored events that carry causation_id are rejected and the migration leaves them so;
+        # the root required failure of the declared break must not vouch for it.
+        self.required_break({'op': 'replace', 'path': '/properties/causation_id', 'value': False})
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['optional-made-required']
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn('event.schema.json#/properties/causation_id: now rejects every value', result['setup']['detail'])
+
+    def test_declared_break_does_not_vouch_for_a_root_rule_beside_it(self):
+        self.required_break({'op': 'add', 'path': '/not', 'value': {'required': ['causation_id']}})
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['optional-made-required']
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn('event.schema.json#/not: added', result['setup']['detail'])
+
     def test_two_outputs_of_one_kind_are_a_setup_failure(self):
         # Otherwise a second, correct resource estimate would replace the scaled one in the
         # domain bundle and the candidate would read as compatible.
@@ -659,6 +692,33 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(cc.apply_patch({'a': [1, 2, 3]}, [{'op': 'remove', 'path': '/a/*'}]), {'a': []})
         with self.assertRaises(ValueError):
             cc.apply_patch({'a': []}, [{'op': 'remove', 'path': '/a/*'}])
+
+    def test_vouching_needs_a_failure_at_the_narrowed_rule_itself(self):
+        def cell(pointer, message):
+            return {'failures': [{'schema_path': f'event.schema.json#{pointer}', 'message': message}]}
+        required = cell('/required', "'subject_version' is a required property")
+        # The failure at /required shows a new subject_version requirement, but not a second
+        # member required beside it, a banned sibling or a root rule on the same object.
+        self.assertTrue(cc.shown_by(('event.schema.json', '/required',
+                                     'event.schema.json#/required: now requires subject_version'), [required]))
+        self.assertFalse(cc.shown_by(('event.schema.json', '/required', 'event.schema.json#/required: '
+                                      'now requires subject_version, correlation_id'), [required]))
+        self.assertFalse(cc.shown_by(('event.schema.json', '/properties/causation_id', 'event.schema.json#'
+                                      '/properties/causation_id: now rejects every value'), [required]))
+        self.assertFalse(cc.shown_by(('event.schema.json', '/not', 'event.schema.json#/not: added'), [required]))
+        # A failure at or inside the narrowed subschema does vouch for it.
+        self.assertTrue(cc.shown_by(('event.schema.json', '/properties/causation_id', 'event.schema.json#'
+                                     '/properties/causation_id: now rejects every value'),
+                                    [cell('/properties/causation_id', 'False schema does not allow 1')]))
+        self.assertTrue(cc.shown_by(('event.schema.json', '/not', 'event.schema.json#/not: added'),
+                                    [cell('/not', 'should not be valid')]))
+        # A removed member of a closed object is shown only by a failure that names it.
+        removed = ('event.schema.json', '/properties/causation_id',
+                   'event.schema.json#/properties/causation_id: property removed')
+        self.assertTrue(cc.shown_by(removed, [cell('/additionalProperties',
+                                                   "Additional properties are not allowed ('causation_id' was unexpected)")]))
+        self.assertFalse(cc.shown_by(removed, [cell('/additionalProperties',
+                                                    "Additional properties are not allowed ('other' was unexpected)")]))
 
     def test_narrowing_pass_separates_widening_from_narrowing(self):
         base = {'type': 'object', 'additionalProperties': False, 'required': ['a'],

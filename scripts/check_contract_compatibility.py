@@ -834,18 +834,42 @@ def _enclosing(pointer):
     return '/'.join(parts)
 
 
+def _member(pointer):
+    """The member name a pointer's last segment names, unescaped."""
+    return pointer.rsplit('/', 1)[-1].replace('~1', '/').replace('~0', '~')
+
+
 def shown_by(narrowing, failed_cells):
-    """Whether a failing D1 cell rejected a baseline record at the narrowed schema object."""
-    file, pointer, _ = narrowing
-    where = _enclosing(pointer)
-    for cell in failed_cells:
-        for failure in cell['failures']:
-            fail_file, _, fail_pointer = failure.get('schema_path', '').partition('#')
-            fail_pointer = '/' + fail_pointer.lstrip('/')
-            # Only a failure at the narrowed object itself counts; one deeper inside it (such as
-            # the rename a declared break migrates) says nothing about this rule.
-            if fail_file == file and _enclosing(fail_pointer) == where:
-                return True
+    """Whether a failing D1 cell rejected a baseline record because of this narrowing itself.
+
+    The failure has to sit at the narrowed keyword or subschema, not merely on the same object:
+    otherwise a declared break (such as a new required member its migration adds) would vouch
+    for an unrelated rule beside it that the migration does not cover.
+    """
+    file, pointer, text = narrowing
+    failures = [f for cell in failed_cells for f in cell['failures']]
+
+    def at(failure):
+        fail_file, _, fail_pointer = failure.get('schema_path', '').partition('#')
+        return fail_file, '/' + fail_pointer.lstrip('/')
+
+    if text.endswith(': property removed'):
+        # A removed member of a closed object fails at that object's additionalProperties or
+        # unevaluatedProperties, and the message names the member.
+        where, member = _enclosing(pointer), _member(pointer)
+        keywords = {f'{where}/additionalProperties', f'{where}/unevaluatedProperties'}
+        return any(at(f) in {(file, k) for k in keywords} and repr(member) in f.get('message', '')
+                   for f in failures)
+    if ': now requires ' in text:
+        # Every newly required member needs its own failing record, or a migrated one would
+        # vouch for another added beside it.
+        members = text.split(': now requires ', 1)[1].split(', ')
+        return all(any(at(f) == (file, pointer) and f"{m!r} is a required property" in f.get('message', '')
+                       for f in failures) for m in members)
+    for failure in failures:
+        fail_file, fail_pointer = at(failure)
+        if fail_file == file and (fail_pointer == (pointer or '/') or fail_pointer.startswith(pointer + '/')):
+            return True
     return False
 
 
