@@ -37,12 +37,9 @@ jobs:
           --source-revision "$SOURCE_REVISION"
       - name: Name the test merge commit on pull requests
         if: always() && github.event_name == 'pull_request'
-        env:
-          MERGE_REVISION: ${{ github.sha }}
-          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
         run: >-
           printf -- '- Ran on the test merge of that head into main at `%s` (merge commit `%s`).\n'
-          "$BASE_REVISION" "$MERGE_REVISION" >> "$GITHUB_STEP_SUMMARY"
+          "$(git rev-parse HEAD^1)" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the evidence document
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
