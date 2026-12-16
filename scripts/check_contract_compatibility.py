@@ -484,7 +484,8 @@ def check_price_reconciliation(bundle):
 
     Models contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile and part of
     the pricebook and cost rules in docs/PRICING_AND_GATES.md, for a quote that cites the
-    bundled pricebook: each line names an enabled build selection and a rate for the same
+    bundled pricebook (``price_reconciliation_gap`` reports any other quote as a coverage gap):
+    each line names an enabled build selection and a rate for the same
     catalog item and version, on the same meter, at the same unit price; every amount is in the
     quote currency (v1 defines no exchange-rate policy); ``line.amount = quantity x unit_price``;
     subtotal is the sum of line amounts; total is subtotal plus tax; and a ``complete`` quote
@@ -584,6 +585,30 @@ def check_price_reconciliation(bundle):
     if estimate.get('coverage') == 'complete' and estimate.get('unpriced_selection_ids') != []:
         out.append(('cost-estimate', '/unpriced_selection_ids', 'a complete quote must list no unpriced selection'))
     return out
+
+
+def price_reconciliation_gap(bundle):
+    """Why ``check_price_reconciliation`` compared nothing for this bundle, or None.
+
+    The bundle has one pricebook slot, so a quote that cites another pricebook ID cannot be
+    reconciled. That is not evidence that the quote reconciles, so it is reported as a coverage
+    gap rather than an accepted read. The reference test would fail it outright; the gap keeps a
+    republished pricebook from reading as either compatible or broken.
+    """
+    estimate = bundle.get('cost-estimate')
+    pricebook = bundle.get('pricebook')
+    if not isinstance(estimate, dict) or not isinstance(pricebook, dict):
+        return None
+    if _id(estimate.get('pricebook_id')) is None or estimate.get('pricebook_id') != pricebook.get('id'):
+        return (f'the cost estimate cites pricebook {estimate.get("pricebook_id")!r} '
+                f'but the bundle carries {pricebook.get("id")!r}')
+    return None
+
+
+# Checks that can find nothing to compare; each returns the reason, or None.
+DOMAIN_GAPS = {
+    'price-reconciliation': price_reconciliation_gap,
+}
 
 
 DOMAIN_CHECKS = {
@@ -1118,6 +1143,7 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
 
     # D2: candidate outputs read by each enrolled consumer at its pinned baseline.
     v1_readers = {}
+    domain_gaps = []
     out_bundle = bundle_with(corpus, records, {o['kind']: o['doc'] for o in outputs})
     for consumer in consumers:
         if not consumer.get('enrolled'):
@@ -1131,6 +1157,10 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
         if consumer.get('domain_checks') and outputs:
             cell(D2, consumer['id'], revision, behaviour, candidate['id'] + ':bundle', None,
                  run_domain(consumer['domain_checks'], out_bundle, expectations), domain=True)
+            for name in consumer['domain_checks']:
+                reason = DOMAIN_GAPS[name](out_bundle) if name in DOMAIN_GAPS else None
+                if reason:
+                    domain_gaps.append(f'{consumer["id"]}: {reason}, so {name} compared nothing ({D2})')
 
     failed = [c for c in cells if c['observed'] != c['expected']]
     # What producer-only validation would report: the jsonschema producer readers, no strict
@@ -1200,6 +1230,8 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
              for name in sorted(set(baseline_files) | set(cand_files))
              if baseline_files.get(name) != cand_files.get(name)]
     schemas_changed = bool(gaps) or cand_schemas != baseline_schemas
+    # A domain check that found nothing to compare is no evidence of a passing read.
+    gaps += domain_gaps
     exercised = {c['consumer'] for c in cells if c['direction'] == D2}
     gaps += [f'{c["id"]}: no candidate output was read ({D2})'
              for c in consumers if c.get('enrolled') and c['id'] not in exercised]

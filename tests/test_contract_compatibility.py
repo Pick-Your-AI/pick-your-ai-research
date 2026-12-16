@@ -903,7 +903,7 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertIn(f'- Merged into base: `{BASE}`', text)
         self.assertIn(f'- Tested commit: `{MERGE}`', text)
         self.assertIn(f'- Tested tree: `{TREE}`', text)
-        self.assertIn('- Classifications: compatible 5, intentionally-breaking-with-migration 1, incompatible 11', text)
+        self.assertIn('- Classifications: compatible 4, intentionally-breaking-with-migration 1, incompatible 11', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
         # The matrix and the failing cells are the same as on stdout.
@@ -1061,17 +1061,50 @@ class PriceReconciliationTest(unittest.TestCase):
         self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [('cost-estimate', '/build_id')])
 
     def test_only_a_quote_citing_the_bundled_pricebook_is_reconciled(self):
-        # A rate changed under the same id breaks the stored quote; the same change under a new
-        # pricebook id leaves the cited pricebook unchanged, so there is nothing to compare.
         pricebook = json.loads(json.dumps(self.records['rec.pricebook']['doc']))
         pricebook['rates'][0]['unit_price']['amount'] = '0.90'
         self.assertEqual(self.found(self.bundle(pricebook=pricebook)), [('cost-estimate', '/line_items/0/unit_price')])
+        self.assertIsNone(cc.price_reconciliation_gap(self.bundle(pricebook=pricebook)))
         pricebook['id'] = 'prices.fixture.2'
         self.assertEqual(self.found(self.bundle(pricebook=pricebook)), [])
-        self.assertEqual(self.results['pricebook-republished-under-new-id']['classification'], 'compatible')
+        self.assertIn("cites pricebook 'prices.fixture.1' but the bundle carries 'prices.fixture.2'",
+                      cc.price_reconciliation_gap(self.bundle(pricebook=pricebook)))
         quote = self.quote()
         quote['pricebook_id'] = ['prices.fixture.1']
         self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})), [])
+        self.assertIsNotNone(cc.price_reconciliation_gap(self.bundle(**{'cost-estimate': quote})))
+        self.assertIsNone(cc.price_reconciliation_gap({'cost-estimate': None, 'pricebook': None}))
+
+    def run_extra(self, *candidates):
+        corpus = json.loads(json.dumps(self.corpus))
+        corpus['candidates'] = list(candidates)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            return by_id(cc.run(path, BASELINE))
+
+    def test_a_quote_the_bundle_cannot_reconcile_is_unverified_not_compatible(self):
+        # One pricebook slot cannot hold the old and the new pricebook, so a republish under a new
+        # ID, or a broken quote that cites another ID, is a coverage gap, never a passing read.
+        output = {'id': 'out.pricebook', 'kind': 'pricebook', 'schema': 'pricebook.schema.json', 'base': 'rec.pricebook',
+                  'patches': [{'op': 'replace', 'path': '/id', 'value': 'prices.fixture.2'},
+                              {'op': 'replace', 'path': '/rates/0/unit_price/amount', 'value': '0.90'}]}
+        broken = {'id': 'out.cost-estimate', 'kind': 'cost-estimate', 'schema': 'cost-estimate.schema.json',
+                  'base': 'rec.cost-estimate',
+                  'patches': [{'op': 'replace', 'path': '/pricebook_id', 'value': 'prices.fixture.9'},
+                              {'op': 'replace', 'path': '/line_items/0/amount/amount', 'value': '567.00'}]}
+        results = self.run_extra(
+            {'id': 'republished', 'version': 'x', 'outputs': [output], 'expected_classification': 'unverified'},
+            {'id': 'broken-elsewhere', 'version': 'y', 'outputs': [broken], 'expected_classification': 'unverified'})
+        for cid, cited, carried in (('republished', 'prices.fixture.1', 'prices.fixture.2'),
+                                    ('broken-elsewhere', 'prices.fixture.9', 'prices.fixture.1')):
+            with self.subTest(candidate=cid):
+                result = results[cid]
+                self.assertEqual(result['classification'], 'unverified')
+                self.assertEqual(result['setup']['code'], 'uncovered-change')
+                self.assertEqual(result['coverage_gaps'], [
+                    f"research-reference-reconciliation: the cost estimate cites pricebook {cited!r} but the bundle "
+                    f"carries {carried!r}, so price-reconciliation compared nothing ({cc.D2})"])
 
     def test_rate_and_selection_ids_must_be_unique(self):
         pricebook = json.loads(json.dumps(self.records['rec.pricebook']['doc']))

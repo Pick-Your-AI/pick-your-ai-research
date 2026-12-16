@@ -840,32 +840,6 @@
         }
       ],
       "expected_classification": "incompatible"
-    },
-    {
-      "id": "pricebook-republished-under-new-id",
-      "version": "1.0.0+candidate.15",
-      "description": "Producer publishes the raised rate as a new pricebook id. Stored quotes still cite the old pricebook, which is unchanged, so nothing is re-priced.",
-      "outputs": [
-        {
-          "id": "out.pricebook",
-          "kind": "pricebook",
-          "schema": "pricebook.schema.json",
-          "base": "rec.pricebook",
-          "patches": [
-            {
-              "op": "replace",
-              "path": "/id",
-              "value": "prices.fixture.2"
-            },
-            {
-              "op": "replace",
-              "path": "/rates/0/unit_price/amount",
-              "value": "0.90"
-            }
-          ]
-        }
-      ],
-      "expected_classification": "compatible"
     }
   ]
 }
