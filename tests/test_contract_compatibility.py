@@ -302,6 +302,18 @@ class SetupDiagnosticsTest(unittest.TestCase):
                 self.assertIn(where, results[cid]['setup']['detail'])
         self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
 
+    def test_declared_break_does_not_vouch_for_an_unrelated_narrowing(self):
+        candidate = next(c for c in self.corpus['candidates'] if c['id'] == 'used-field-renamed-with-migration')
+        candidate['schema_patches'][0]['ops'].append(
+            {'op': 'remove', 'path': '/properties/estimates/items/properties/metric/enum/4'})
+        candidate['expected_classification'] = 'unverified'
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['used-field-renamed-with-migration']
+        self.assertTrue(result['migration']['passed'])
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('/metric/enum: removed "training.estimated_gpu_hours"', result['setup']['detail'])
+        # The rename itself is shown by the failing baseline records, so it is not listed.
+        self.assertNotIn('estimator_version', result['setup']['detail'])
+
     def test_two_outputs_of_one_kind_are_a_setup_failure(self):
         # Otherwise a second, correct resource estimate would replace the scaled one in the
         # domain bundle and the candidate would read as compatible.
@@ -660,6 +672,28 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(cc._narrowings(base, {**base, 'properties': {'a': base['properties']['a']}}, ''),
                          ['/properties/b: property removed'])
         self.assertEqual(cc._narrowings({'type': 'string'}, False, '/x'), ['/x: now rejects every value'])
+
+    def test_new_member_rules_on_open_objects_are_narrowings(self):
+        new = {'properties': {'kind': {'type': 'string'}}}
+        self.assertEqual(cc._narrowings({}, new, '/literal'),
+                         ['/literal/properties/kind: new property constrains a member v1 already allows'])
+        ref = {'$ref': 'common.schema.json#/$defs/extensions'}
+        self.assertTrue(cc._narrowings(ref, {**ref, **new}, '/extensions'))
+        self.assertTrue(cc._narrowings({'type': 'object'}, {'type': 'object', **new}, ''))
+        # A trivially accepting member, or a closed baseline object, cannot narrow.
+        self.assertEqual(cc._narrowings({}, {'properties': {'kind': {}}}, ''), [])
+        self.assertEqual(cc._narrowings({'additionalProperties': False}, {'additionalProperties': False, **new}, ''), [])
+        self.assertEqual(cc._narrowings({'unevaluatedProperties': False}, {'unevaluatedProperties': False, **new}, ''), [])
+
+    def test_one_of_not_if_and_null_const_changes_are_narrowings(self):
+        base = {'oneOf': [{'required': ['a']}, {'required': ['b']}]}
+        widened = {'oneOf': [{}, {'required': ['b']}]}
+        self.assertEqual(cc._narrowings(base, widened, ''), ['/oneOf: changed'])
+        self.assertEqual(cc._narrowings({'not': {'type': 'null'}}, {'not': {}}, ''), ['/not: changed'])
+        self.assertEqual(cc._narrowings({'if': {'required': ['a']}}, {'if': {}}, ''), ['/if: changed'])
+        self.assertEqual(cc._narrowings({}, {'const': None}, ''), ['/const: const added'])
+        # anyOf and allOf branches still compare one by one.
+        self.assertEqual(cc._narrowings({'anyOf': [{'type': 'string'}]}, {'anyOf': [{'type': ['string', 'null']}]}, ''), [])
 
     def test_tolerant_reader_only_drops_closed_objects(self):
         schema = {'type': 'object', 'additionalProperties': False, 'properties': {'p': {'additionalProperties': {'type': 'string'}}}}

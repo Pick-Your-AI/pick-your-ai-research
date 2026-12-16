@@ -718,7 +718,7 @@ def _narrowings(base, cand, path):
     for key in sorted(set(base) | set(cand)):
         b, c = base.get(key), cand.get(key)
         here = f'{path}/{key}'
-        if b == c or key in ANNOTATIONS:
+        if ((key in base) == (key in cand) and b == c) or key in ANNOTATIONS:
             continue
         if key == 'enum':
             if c is None:
@@ -729,7 +729,7 @@ def _narrowings(base, cand, path):
             elif removed:
                 out.append(f'{here}: removed {", ".join(json.dumps(v) for v in removed)}')
         elif key == 'const':
-            if c is not None:
+            if key in cand:
                 out.append(f'{here}: const {"added" if b is None else "changed"}')
         elif key == 'type':
             bt, ct = _types(b), _types(c)
@@ -765,13 +765,18 @@ def _narrowings(base, cand, path):
                 elif name not in bm:
                     if key in ('patternProperties', 'dependentSchemas'):
                         out.append(f'{sub}: added')
-                    elif key == 'properties' and base.get('additionalProperties', True) is not True:
-                        # A member the baseline rejected outright can only widen; when the baseline
-                        # constrained unknown members with a schema, the new one is a new rule.
-                        if base.get('additionalProperties') is not False:
-                            out.append(f'{sub}: new property overrides additionalProperties')
+                    elif key == 'properties' and cm[name] not in ({}, True) and \
+                            base.get('additionalProperties') is not False and base.get('unevaluatedProperties') is not False:
+                        # Unless the baseline rejected unknown members outright, a document could already
+                        # carry this member with any value (an open object, or one whose rules sit behind
+                        # a $ref or in additionalProperties), so the new rule can reject it.
+                        out.append(f'{sub}: new property constrains a member v1 already allows')
                 else:
                     out += _narrowings(bm[name], cm[name], sub)
+        elif key in ('not', 'if'):
+            # Widening either can narrow what the parent accepts, so any change counts.
+            if key in cand:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
         elif key in SUBSCHEMAS:
             if c is None:
                 continue
@@ -785,7 +790,8 @@ def _narrowings(base, cand, path):
         elif key in SCHEMA_LISTS:
             if c is None:
                 continue
-            if isinstance(b, list) and isinstance(c, list) and len(b) == len(c):
+            if key != 'oneOf' and isinstance(b, list) and isinstance(c, list) and len(b) == len(c):
+                # oneOf is excluded: widening one branch into overlap with another narrows it.
                 for i, (bi, ci) in enumerate(zip(b, c)):
                     out += _narrowings(bi, ci, f'{here}/{i}')
             else:
@@ -796,14 +802,37 @@ def _narrowings(base, cand, path):
 
 
 def narrowing_changes(baseline_schemas, candidate_schemas):
-    """Schema-level narrowings, by file and JSON pointer, whether or not any record hits them."""
+    """Schema-level narrowings as ``(file, pointer, text)``, whether or not any record hits them."""
     out = []
     for name in sorted(set(baseline_schemas) | set(candidate_schemas)):
         if name not in candidate_schemas:
-            out.append(f'{name}: removed')
+            out.append((name, '', f'{name}: removed'))
         elif name in baseline_schemas:
-            out += [f'{name}#{n}' for n in _narrowings(baseline_schemas[name], candidate_schemas[name], '')]
+            for n in _narrowings(baseline_schemas[name], candidate_schemas[name], ''):
+                pointer = n.split(': ', 1)[0]
+                out.append((name, '' if pointer == '/' else pointer, f'{name}#{n}'))
     return out
+
+
+def _enclosing(pointer):
+    """The schema object a narrowing at ``pointer`` belongs to."""
+    parts = pointer.split('/')[:-1]
+    if len(parts) > 1 and parts[-1] in SCHEMA_MAPS + SCHEMA_LISTS:
+        parts = parts[:-1]
+    return '/'.join(parts)
+
+
+def shown_by(narrowing, failed_cells):
+    """Whether a failing D1 cell rejected a baseline record at the narrowed schema object."""
+    file, pointer, _ = narrowing
+    where = _enclosing(pointer)
+    for cell in failed_cells:
+        for failure in cell['failures']:
+            fail_file, _, fail_pointer = failure.get('schema_path', '').partition('#')
+            fail_pointer = '/' + fail_pointer.lstrip('/')
+            if fail_file == file and (fail_pointer == where or fail_pointer.startswith(where + '/')):
+                return True
+    return False
 
 
 # ---------------------------------------------------------------- evaluation
@@ -959,11 +988,12 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     gaps = uncovered_changes(baseline_schemas, cand_schemas,
                              sorted({r['schema'] for r in records.values()}),
                              sorted({o['schema'] for o in outputs}))
-    if not any(c['direction'] == D1 for c in failed):
-        # A narrowing no stored record happens to hit would still reject records outside the
-        # corpus; only a D1 failure already shows it against real inputs.
-        gaps += [f'{n}: narrows what v1 records may contain, and no baseline record shows the effect ({D1})'
-                 for n in narrowing_changes(baseline_schemas, cand_schemas)]
+    # A narrowing no stored record happens to hit would still reject records outside the corpus.
+    # Only a D1 failure at the same schema object shows it; an unrelated failure, such as the
+    # rename a declared break migrates, does not vouch for it.
+    d1_failed = [c for c in failed if c['direction'] == D1]
+    gaps += [f'{n[2]}: narrows what v1 records may contain, and no baseline record shows the effect ({D1})'
+             for n in narrowing_changes(baseline_schemas, cand_schemas) if not shown_by(n, d1_failed)]
     baseline_files = baseline_files or {}
     cand_files = candidate.get('schema_files', baseline_files)
     gaps += [f'{name}: changed, and the checker does not evaluate this file'
