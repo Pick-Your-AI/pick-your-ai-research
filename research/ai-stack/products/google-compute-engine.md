@@ -9,7 +9,7 @@ maturity: GA (accelerator-optimized machine page lists A2 through A5X series, ac
 vendor: Google
 ---
 # Google Compute Engine (GPU machines)
-Google Compute Engine (GCE) is Google Cloud's virtual machine service; this page covers its accelerator-optimized machine families that carry NVIDIA GPUs. Google runs the data centers, networking and capacity; customers rent VMs and install the driver and serving stack (or use Google images). It is NOT a managed ML platform (Vertex AI is separate and not covered), and it is NOT where Google's TPUs live: TPUs are sold as Cloud TPU, a separate product (this split is stated in the brief; the Cloud TPU docs were not fetched, so see [Google TPU](google-tpu.md)).
+Google Compute Engine (GCE) is Google Cloud's virtual machine service; this page covers its accelerator-optimized machine families that carry NVIDIA GPUs. Google runs the data centers, networking and capacity; customers rent VMs and install the driver and serving stack (or use Google images). It is NOT a managed ML platform (Vertex AI is separate and not covered), and it is NOT where Google's TPUs live: TPUs are sold as Cloud TPU, a separate product (this split is from the research plan; the Cloud TPU docs were not fetched, so see [Google TPU](google-tpu.md)).
 
 ## Where it sits
 - Layer: [L14 Compute infrastructure](../layers/l14-compute-infrastructure.md)

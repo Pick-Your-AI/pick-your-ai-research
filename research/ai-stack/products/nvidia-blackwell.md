@@ -29,7 +29,7 @@ Blackwell is NVIDIA's data-centre GPU generation after Hopper. Parts: B200 (GPU 
 | Blackwell Ultra (GB300 NVL72) | 72 Blackwell Ultra GPUs + 36 Grace CPUs, 20 TB GPU memory (about 288 GB per GPU by division), up to 576 TB/s, NVLink 130 TB/s, liquid cooled | VERIFIED | https://www.nvidia.com/en-us/data-center/gb300-nvl72/ (2026-12-08) |
 | B300 in clouds | RunPod lists B300 as 288 GB, B200 as 180 GB | VERIFIED | https://docs.runpod.io/references/gpu-types (2026-12-08) |
 | Per-GPU TDP | Not stated on the pages read: unknown | UNVERIFIED | n/a |
-| Interconnect gen. | NVLink 5 named in the task brief; the 130 TB/s rack figure is stated, the generation label was not found on pages read | UNVERIFIED | https://www.nvidia.com/en-us/data-center/gb200-nvl72/ (2026-12-08) |
+| Interconnect gen. | NVLink 5 named in the research plan; the 130 TB/s rack figure is stated, the generation label was not found on pages read | UNVERIFIED | https://www.nvidia.com/en-us/data-center/gb200-nvl72/ (2026-12-08) |
 
 ## Limits and gotchas
 - Vendor figures are labelled "sparse | dense"; use the dense value (half) for realistic comparison.

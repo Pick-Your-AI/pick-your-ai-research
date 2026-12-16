@@ -31,7 +31,7 @@ Agent Skills is a file-and-folder format for packaging reusable instructions, sc
 | Hermes Agent | README: compatible with agentskills.io standard | VERIFIED | https://github.com/NousResearch/hermes-agent |
 | Gemini app skills | skills download as a .zip containing SKILL.md (Gems transition page) | VERIFIED | https://support.google.com/gemini/answer/18560919 |
 | OpenAI ChatGPT | GPT migration copies instructions into a "skill" | VERIFIED | https://help.openai.com/articles/20001519 |
-| Client showcase (site self-listing) | agentskills.io lists 46 clients, among them ChatGPT & Codex, Claude, Claude Code, Cursor, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, OpenClaw, Hermes Agent, Mistral AI Vibe, Roo Code, Junie, Kiro, Amp, Factory, OpenHands, Letta, Spring AI, Databricks Genie Code, Snowflake Cortex Code. Listed with a link to each client's own instructions; not independently checked per product | MARKETING (site self-listing) | https://agentskills.io/home (2026-12-08; read by area lead from the page's embedded client list) |
+| Client showcase (site self-listing) | agentskills.io lists 46 clients, among them ChatGPT & Codex, Claude, Claude Code, Cursor, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, OpenClaw, Hermes Agent, Mistral AI Vibe, Roo Code, Junie, Kiro, Amp, Factory, OpenHands, Letta, Spring AI, Databricks Genie Code, Snowflake Cortex Code. Listed with a link to each client's own instructions; not independently checked per product | MARKETING (site self-listing) | https://agentskills.io/home (2026-12-08; read from the page's embedded client list) |
 | Windsurf/Devin | `.devin/skills/<name>/SKILL.md` mentioned | VERIFIED (mention only) | https://docs.devin.ai/desktop/cascade/memories |
 
 ## Limits and gotchas

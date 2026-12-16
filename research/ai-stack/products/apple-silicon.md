@@ -29,7 +29,7 @@ Apple silicon is Apple's family of system-on-chip processors for Macs (M1 to M5 
 | M5 Pro memory | Up to 64 GB unified memory at up to 307 GB/s; M5 Max up to 128 GB at up to 614 GB/s (press summary of Apple release) | SECONDARY | https://www.macrumors.com/2026/03/03/apple-debuts-m5-pro-and-m5-max-chips/ (search snippet, 2026-12-08) |
 | Memory type | Spec pages say "unified memory"; DRAM type and package details not stated on pages read | UNVERIFIED | n/a |
 | TDP | Not published on the pages read: unknown | UNVERIFIED | n/a |
-| M4 Max / M3 Ultra | Earlier sizes (the 512 GB question in the brief) not read this pass; the M5 Ultra 512 GB option is read above | UNVERIFIED | n/a |
+| M4 Max / M3 Ultra | Earlier sizes (the 512 GB question in the research plan) not read this pass; the M5 Ultra 512 GB option is read above | UNVERIFIED | n/a |
 
 ## Limits and gotchas
 - Memory bandwidth is far below data-centre HBM parts (460 GB/s to 1.2 TB/s on the pages read, versus several TB/s on [H100/H200](nvidia-h100.md)), so token generation for large models is bandwidth-bound. Capacity (up to 512 GB on the M5 Ultra Studio) is the advantage.
@@ -58,7 +58,7 @@ Checked 2026-12-08 · pricing page: https://www.apple.com/shop/buy-mac/mac-studi
 **Tier gates:** memory is fixed at purchase (soldered); 512 GB only on the M5 Ultra 36-core/80-core GPU chip, per the secondary report.
 **Limits that act like prices:** memory is capped by the configurable maximum; no per-token or usage meter.
 **Idle / hidden costs:** power: idle 7-9 W, max 200 / 385 W (above). EC2 Mac hosts bill for the 24-hour minimum even if released earlier. Memory upgrade price jumps are large: $15,500 for 256 GB to 512 GB class jump per the secondary report.
-**Price history (last 12 months):** not checked: Wayback snapshots of the Mac Studio store page (20251201 to 20261208) contain no Mac Studio price text in static HTML (clerk price-hardware-h1).
+**Price history (last 12 months):** not checked: Wayback snapshots of the Mac Studio store page (20251201 to 20261208) contain no Mac Studio price text in static HTML.
 **Scenarios (CALCULATED; S1, S2 = n/a; S4 = S3):** S3 owned, 36-month straight-line plus power at USD 0.10/kWh, 720 h at max watts. M5 Max base: $2,499 / 36 = $69.42 per month; power 200 / 1000 x 720 x 0.10 = $14.40; total $83.82 per month. M5 Ultra 36/80 base: $6,799 / 36 = $188.86; 385 / 1000 x 720 x 0.10 = $27.72; total $216.58. M5 Ultra 512 GB (SECONDARY price): $22,299 / 36 = $619.42; + $27.72 = $647.14 per month. EC2 mac dedicated host x 720: n/a (rate UNVERIFIED).
 
 ## Sources

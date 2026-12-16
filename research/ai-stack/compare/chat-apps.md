@@ -19,7 +19,7 @@ Status as of 2026-12-08. Every cell comes from the linked product page, which ha
 | [Microsoft 365 Copilot](../products/microsoft-365-copilot.md) | Microsoft | panes in Word/Excel/PowerPoint/OneNote/Outlook, Teams, Copilot app (web, desktop, mobile), Edge | multi-vendor, router-selected; Anthropic Claude via subprocessor (on by default outside EU/EFTA/UK); OpenAI model names not stated | yes (agents, Cowork, Autopilot) | declarative agents, [Copilot Studio](../products/copilot-studio.md) agents (L6), plugins | declarative agents | proprietary |
 | [Perplexity](../products/perplexity.md) | Perplexity | web, desktop, mobile, Comet browser, voice | multi-vendor picker (OpenAI, Google, Anthropic, xAI, Moonshot, Zhipu, NVIDIA) | yes (Computer, Deep Research) | connectors, remote MCP, plugins | Projects (workspaces) | proprietary |
 
-Also on L1, not in the comparison brief: [Le Chat (now Mistral Vibe)](../products/le-chat.md) (renamed
+Also on L1, not in the comparison: [Le Chat (now Mistral Vibe)](../products/le-chat.md) (renamed
 2026-08-12), [Grok app](../products/grok.md) (partial page), and [Apple Intelligence](../products/apple-intelligence.md)
 (an OS-level assistant rather than a chat app; runs hybrid on-device + Private Cloud Compute).
 

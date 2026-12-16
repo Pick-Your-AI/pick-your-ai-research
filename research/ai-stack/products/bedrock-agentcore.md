@@ -84,7 +84,7 @@ Quote (VERIFIED): "Billing is calculated per second, using actual CPU and memory
 **Tier gates:** none found on the pricing page (no plan tiers; components are separate services). Runtime v2 and Harness are not in every region (see Capabilities).
 **Limits that act like prices:** sessions end after 15 min idle or 8 h total (docs, see Capabilities); service quotas not read (UNVERIFIED).
 **Idle / hidden costs:** CPU idle in I/O wait is not billed; memory held for the session is billed at peak until idle reclamation after 120 s; Runtime instances bill EC2 + 12% fee and EBS while stopped; Observability goes to CloudWatch; Memory extraction models "billed separately"; Policy and Evaluations carry token charges.
-**Price history (last 12 months):** (read by the area lead 2026-12-08; VERIFIED-ARCHIVE)
+**Price history (last 12 months):** (read 2026-12-08; VERIFIED-ARCHIVE)
 | date | change | source |
 |---|---|---|
 | 2025-11-29 (baseline) | Runtime "Consumption based CPU Memory $0.0895 per vCPU-hour $0.00945 per GB-hour" (same rate as Browser and Code Interpreter); Gateway "$0.005 per 1,000 invocations", Search API "$0.025 per 1,000", Tool Indexing "$0.02 per 100 tools indexed per month" | http://web.archive.org/web/20251129132810/https://aws.amazon.com/bedrock/agentcore/pricing/ |

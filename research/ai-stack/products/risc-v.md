@@ -51,7 +51,7 @@ The ISA is an open standard: free to implement. The specification text is under 
 **Tier gates:** membership tiers gate working-group voting and board seats, not the right to implement; trademark use is a membership question (page FAQ mentions it; not read in detail).
 **Limits that act like prices:** n/a.
 **Idle / hidden costs:** third-party core IP and tools are priced by their vendors.
-**Price history (last 12 months):** membership fee tiers: no fee change found; the join FAQ changed between 20251221 and 20261103 (a "$0 (USD) Individuals" line was replaced by a line on the $2,000 Strategic Startup tier) | https://web.archive.org/web/20251221224724/https://riscv.org/members/join/ (Wayback via clerk price-hardware-h1).
+**Price history (last 12 months):** membership fee tiers: no fee change found; the join FAQ changed between 20251221 and 20261103 (a "$0 (USD) Individuals" line was replaced by a line on the $2,000 Strategic Startup tier) | https://web.archive.org/web/20251221224724/https://riscv.org/members/join/ (Wayback).
 **Scenarios:** S1-S4 = n/a.
 
 ## Sources

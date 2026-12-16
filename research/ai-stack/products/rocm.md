@@ -11,7 +11,7 @@ vendor: AMD
 # AMD ROCm (including HIP)
 ROCm is AMD's open GPU compute platform: runtime, compiler toolchain, HIP programming interface, libraries and profilers. HIP is a CUDA-like C++ language and runtime API inside ROCm; the HIPIFY tools translate CUDA source to HIP. AMD develops it; you install and run it on your own machine (operated_by: local). It is not a kernel driver (the amdgpu driver is L13), not an inference server, and not a framework: [PyTorch](pytorch.md), [JAX](jax.md) and [vLLM](vllm.md) run on top of it.
 
-Naming note: the task brief expected a 7.x line. The current docs show "ROCm Core SDK 10.2.0", and say that since ROCm 7.14 ROCm is built and released with TheRock. The GitHub "latest release" API still returned rocm-7.14.0 (published 2026-07-16), so the GitHub release page lags the docs version.
+Naming note: the research plan expected a 7.x line. The current docs show "ROCm Core SDK 10.2.0", and say that since ROCm 7.14 ROCm is built and released with TheRock. The GitHub "latest release" API still returned rocm-7.14.0 (published 2026-07-16), so the GitHub release page lags the docs version.
 
 ## Where it sits
 - Layer: [L12 GPU runtime / compiler](../layers/l12-gpu-runtime-compiler.md) (math libraries such as rocBLAS, hipBLASLt, rocSPARSE are L11)
@@ -36,7 +36,7 @@ Naming note: the task brief expected a 7.x line. The current docs show "ROCm Cor
 - Support is per GPU model and per Linux distribution; many Radeon and APU parts are unsupported or limited. Check the support matrix before buying.
 - Windows is listed for the release, but which components work there is not checked.
 - The GitHub release tag (7.14.0) and docs version (10.2.0) differ; cite the docs for current state.
-- Licence per component not verified; the brief's "mostly MIT/open" is unconfirmed.
+- Licence per component not verified; the research plan's "mostly MIT/open" is unconfirmed.
 - Not a drop-in CUDA replacement: HIPIFY output usually needs manual work, and performance libraries differ.
 
 ## Run it locally?

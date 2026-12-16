@@ -25,7 +25,7 @@ opencode ("OpenCode, the open source AI coding agent") is a terminal-first codin
 | Providers | Docs page connects it to providers such as OpenCode Go, ChatGPT, Amazon Bedrock, Google Vertex, GitHub Copilot, Ollama, or a custom one; list is tied to models.dev | VERIFIED (page description and link) | https://opencode.ai/docs/providers/ (2026-12-08) |
 | MCP | Local and remote MCP servers via `opencode mcp add` or config, including OAuth sign-in | VERIFIED | https://opencode.ai/docs/mcp-servers/ (2026-12-08) |
 | ACP | Docs page for Agent Client Protocol; shows adding opencode to Zed | VERIFIED | https://opencode.ai/docs/acp/ (2026-12-08) |
-| AGENTS.md | "Add an AGENTS.md file to give OpenCode persistent project guidance"; the rules page also documents a CLAUDE.md fallback | VERIFIED | https://opencode.ai/docs/rules/ (2026-12-08, checked by area lead) |
+| AGENTS.md | "Add an AGENTS.md file to give OpenCode persistent project guidance"; the rules page also documents a CLAUDE.md fallback | VERIFIED | https://opencode.ai/docs/rules/ (2026-12-08) |
 | License | MIT, "Copyright (c) 2025 opencode" | VERIFIED | https://raw.githubusercontent.com/anomalyco/opencode/dev/LICENSE (2026-12-08) |
 | Install | `curl ... opencode.ai/v2/install`, npm `@opencode/cli`, brew, pacman, nix | VERIFIED | README (2026-12-08) |
 

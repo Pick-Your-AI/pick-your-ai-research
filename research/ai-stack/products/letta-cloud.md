@@ -69,7 +69,7 @@ Checked 2026-12-08 · pricing page: https://www.letta.com/pricing (redirects to 
 **Tier gates:** adding members needs Teams Pro; RBAC, SAML/OIDC SSO, dedicated support, volume pricing: Enterprise (contact us). Stateful agent caps: 3 / 20 (Free / Pro).
 **Limits that act like prices:** Pro credits are a $20 allowance; "When your included credits run out, you can keep going by purchasing more credits or enabling auto top-up". Agent caps (3 / 20). Docs estimate: casual coding "~$100/mo+", power users "$200+/mo".
 **Idle / hidden costs:** Sandbox idle: billed only "per running hour"; stopped sandbox storage free. Whether an idle but running sandbox stops automatically: not stated. Quote: "Runtime is prorated by running time, with no included free runtime allowance." No minimum billable unit found. Web search fee unpublished.
-**Price history (last 12 months):** (clerk price-platforms-h2, VERIFIED-ARCHIVE text, 2026-12-08; dates are brackets, not pinned)
+**Price history (last 12 months):** (VERIFIED-ARCHIVE text, 2026-12-08; dates are brackets, not pinned)
 | date | change | source |
 |---|---|---|
 | 2025-12-06 (baseline) | plans Free / Pro / Enterprise; "Pro $20 / month / 20,000 monthly credits" | http://web.archive.org/web/20251206025752/https://www.letta.com/pricing |

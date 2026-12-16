@@ -32,7 +32,7 @@ LangChain is an open-source framework (Python and JS/TS) for building agents and
 | Tracing | Via LangSmith (separate product, works with any of the frameworks) | VERIFIED | https://docs.langchain.com/oss/python/langchain/overview.md , accessed 2026-12-08 |
 
 ## Limits and gotchas
-- Relation to LangGraph: LangChain's agents are described as the higher-level harness and LangGraph as "our low-level orchestration framework". The brief's claim that `create_agent` is built on LangGraph is consistent with the docs' structure (Deep Agents is built on LangChain agents) but I did not find the sentence in the pages read: UNVERIFIED here.
+- Relation to LangGraph: LangChain's agents are described as the higher-level harness and LangGraph as "our low-level orchestration framework". the research plan's claim that `create_agent` is built on LangGraph is consistent with the docs' structure (Deep Agents is built on LangChain agents) but I did not find the sentence in the pages read: UNVERIFIED here.
 - LangChain 0.x to 1.0 changed the surface (`create_agent` and middleware replaced older agent helpers); old tutorials break. The integration catalogue is split into many packages that version separately.
 - Repo description reads "The agent engineering platform"; the company also sells LangSmith, which is a different product and layer.
 - Docs examples contain model names I could not confirm exist; take model ids from the provider, not the docs.

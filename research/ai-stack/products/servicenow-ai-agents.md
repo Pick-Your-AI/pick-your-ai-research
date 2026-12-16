@@ -10,7 +10,7 @@ vendor: ServiceNow
 l6_test: unresolved
 ---
 # ServiceNow AI Agents (stub)
-Stub page. ServiceNow offers AI agents inside its workflow platform (the brief names AI Agent Studio, AI Agent Orchestrator and AI Control Tower). On 2026-12-08 the primary documentation could not be read: https://www.servicenow.com/docs/ returned only an 8 KB JavaScript shell, a docs-bundle URL returned the same shell, and https://www.servicenow.com/products/ai-agents.html returned HTTP 403. Per the rules this is UNVERIFIED, not "unsupported". Nothing below is a capability claim.
+Stub page. ServiceNow offers AI agents inside its workflow platform (the research plan names AI Agent Studio, AI Agent Orchestrator and AI Control Tower). On 2026-12-08 the primary documentation could not be read: https://www.servicenow.com/docs/ returned only an 8 KB JavaScript shell, a docs-bundle URL returned the same shell, and https://www.servicenow.com/products/ai-agents.html returned HTTP 403. Per the rules this is UNVERIFIED, not "unsupported". Nothing below is a capability claim.
 
 ## Where it sits
 - Layer: provisional [L1 Application](../layers/l1-application.md) (enterprise suite), possibly [L6](../layers/l6-managed-agent-platform.md) if customers can build and invoke their own agents by API. Unresolved.
@@ -32,7 +32,7 @@ Verdict: unresolved
 
 ## Limits and gotchas
 - Docs site is client-rendered; a browser-capable fetch or the product's REST API reference is needed.
-- Product names (AI Agent Studio, Orchestrator, Control Tower) come from the research brief and are not confirmed here.
+- Product names (AI Agent Studio, Orchestrator, Control Tower) come from the research plan and are not confirmed here.
 
 ## Run it locally?
 Unknown; presumed SaaS (and customer-hosted instances), not checked.

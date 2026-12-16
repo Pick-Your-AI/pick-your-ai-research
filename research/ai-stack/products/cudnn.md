@@ -29,7 +29,7 @@ cuDNN (CUDA Deep Neural Network library) is NVIDIA's library of GPU primitives f
 | Frontend licence | Apache-2.0 badge and LICENSE.txt (copyright 2020-2026 NVIDIA) | VERIFIED | https://raw.githubusercontent.com/NVIDIA/cudnn-frontend/main/LICENSE.txt (2026-12-08) |
 
 ## Limits and gotchas
-- NVIDIA GPUs only. The brief expected the frontend to be MIT; the repository shows Apache-2.0.
+- NVIDIA GPUs only. The research plan expected the frontend to be MIT; the repository shows Apache-2.0.
 - The backend is closed; only the frontend and its listed kernels can be read and changed.
 - Some engines return CUDNN_STATUS_NOT_SUPPORTED for shapes with tensor strides of 2^31 elements or more (release notes).
 - Frontend version number and date: unknown (GitHub API was rate limited; releases page not read).

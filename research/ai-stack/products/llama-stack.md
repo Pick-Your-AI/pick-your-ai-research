@@ -35,7 +35,7 @@ It is a self-hosted server you run, not a library you import into your loop: one
 | Multi-agent / tracing | Not described in the README; the old Agents/Safety APIs of Llama Stack 0.x are not mentioned there either (UNVERIFIED whether still present). Multi-SDK: Anthropic `/v1/messages` and Google GenAI `/v1alpha/interactions` | VERIFIED (multi-SDK) / UNVERIFIED (rest) | https://ogx-ai.github.io/blog/from-llama-stack-to-ogx , accessed 2026-12-08 |
 
 ## Limits and gotchas
-- The brief expected Agents/Inference/Safety/VectorIO APIs. The 2026 README instead lists Responses, Chat Completions, Vector Stores and Skills (`/v1alpha/skills`, alpha). Do not assume the 0.x API set.
+- The research plan expected Agents/Inference/Safety/VectorIO APIs. The 2026 README instead lists Responses, Chat Completions, Vector Stores and Skills (`/v1alpha/skills`, alpha). Do not assume the 0.x API set.
 - Rename churn: package, import paths (the rename touched 1,696 files), repo and docs URLs all changed; old tutorials say `llama stack run`, new README uses `ogx go`. Major version jumped to 2.0.0 within months.
 - Requires Python 3.13+ for `ogx` 2.0.0.
 - It is a server: running it means operating a service, a provider config, and the backends behind it.

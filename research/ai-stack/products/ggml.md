@@ -13,7 +13,7 @@ ggml is a tensor library for machine learning, written in plain C/C++ with no de
 
 ## Where it sits
 - Layer: [L11 Kernels and libraries](../layers/l11-kernels-libraries.md)
-- Runs on: CPU ([x86-64](x86-64.md), [arm64](arm64.md)) and GPU runtimes: [CUDA](cuda.md), [Metal](metal.md), [Vulkan](vulkan.md), [ROCm/HIP](rocm.md), [SYCL](sycl-oneapi.md) (per the brief; README says only "CPU, GPU, NPU, and browser")
+- Runs on: CPU ([x86-64](x86-64.md), [arm64](arm64.md)) and GPU runtimes: [CUDA](cuda.md), [Metal](metal.md), [Vulkan](vulkan.md), [ROCm/HIP](rocm.md), [SYCL](sycl-oneapi.md) (per the research plan; README says only "CPU, GPU, NPU, and browser")
 - Called by: [llama.cpp](llama-cpp.md) (core changes go through the llama.cpp repo, per the ggml README), [Ollama](ollama.md) (SECONDARY, general knowledge)
 - Alternatives (same layer): [oneDNN](onednn.md) (CPU/GPU primitives), [cuBLAS](cublas.md) (GEMM on NVIDIA). MLX is a whole L10 framework, not a peer
 

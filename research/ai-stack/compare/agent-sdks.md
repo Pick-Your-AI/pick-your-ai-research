@@ -39,7 +39,7 @@ Products: the five vendor agent SDKs, plus the independent frameworks people mos
 | Mastra | tools, MCP | unknown | memory types (observational memory etc.), compaction unknown | suspend/resume HITL | hierarchical spans |
 | Agno | tools, MCP | unknown | unknown | human approval | OpenTelemetry, stored in DB or exported |
 
-Sources for Table 2 beyond the product pages (read by the area lead 2026-12-08, VERIFIED):
+Sources for Table 2 beyond the product pages (read 2026-12-08, VERIFIED):
 https://raw.githubusercontent.com/openai/openai-agents-python/main/README.md (sandbox agents, guardrails, tracing);
 https://code.claude.com/docs/en/agent-sdk/agent-loop.md (compaction); https://code.claude.com/docs/en/agent-sdk/observability.md (OTel);
 https://raw.githubusercontent.com/google/adk-python/main/README.md (tool confirmation);

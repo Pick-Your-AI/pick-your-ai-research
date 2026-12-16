@@ -41,7 +41,7 @@ Foundry Models is the model-serving part of Microsoft Foundry, Azure's platform 
 No for the hosted service. A separate "Foundry Local" product runs LLMs on a device (named in the docs nav, not read).
 
 ## Pricing
-Checked 2026-12-08 · pricing page: https://azure.microsoft.com/en-us/pricing/details/azure-openai/ (the brief's URL .../pricing/details/ai-foundry-models/ returned HTTP 404). The page text is read, but its price cells show "$-" without JavaScript, so the numbers below come from Microsoft's public Azure Retail Prices API (https://prices.azure.com/api/retail/prices, filter serviceName 'Foundry Models', region eastus, effectiveStartDate 2026-11-01), which feeds the pricing page: evidence VERIFIED (vendor price API). USD, East US meters. SKU codes: Gl = Global, DZ = Data Zone, Std = Standard, ShCo = short context, LoCo = long context, Inp / Opt / Cd Inp / Cd Wr = input / output / cached input / cache write.
+Checked 2026-12-08 · pricing page: https://azure.microsoft.com/en-us/pricing/details/azure-openai/ (the planned URL .../pricing/details/ai-foundry-models/ returned HTTP 404). The page text is read, but its price cells show "$-" without JavaScript, so the numbers below come from Microsoft's public Azure Retail Prices API (https://prices.azure.com/api/retail/prices, filter serviceName 'Foundry Models', region eastus, effectiveStartDate 2026-11-01), which feeds the pricing page: evidence VERIFIED (vendor price API). USD, East US meters. SKU codes: Gl = Global, DZ = Data Zone, Std = Standard, ShCo = short context, LoCo = long context, Inp / Opt / Cd Inp / Cd Wr = input / output / cached input / cache write.
 
 | meter (what is counted) | function it measures | rate | granularity / minimum | evidence | source |
 |---|---|---|---|---|---|

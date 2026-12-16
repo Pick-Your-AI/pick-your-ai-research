@@ -32,7 +32,7 @@ NCCL (pronounced "Nickel", NVIDIA Collective Communications Library) is a stand-
 - NVIDIA GPUs only; AMD systems use RCCL instead.
 - Performance depends on topology (NVLink, NVSwitch, network cards); the README does not give numbers.
 - Release notes version (2.32.7) is the first match in the page; whether it is the newest release was not cross-checked, and its date is unknown.
-- Brief expected NVLink/InfiniBand mentions: confirmed. Per-release feature lists were not read.
+- The research plan expected NVLink/InfiniBand mentions: confirmed. Per-release feature lists were not read.
 
 ## Run it locally?
 Yes, if you have two or more NVIDIA GPUs (or one for testing). Install the packages from NVIDIA or the PyTorch wheels bundle; building from source is also documented.
@@ -41,7 +41,7 @@ Yes, if you have two or more NVIDIA GPUs (or one for testing). Install the packa
 Checked 2026-12-08 · pricing page: none (open source); paid support via NVIDIA AI Enterprise, see [CUDA](cuda.md) (https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/pricing)
 | meter (what is counted) | function it measures | rate | granularity / minimum | evidence | source |
 |---|---|---|---|---|---|
-| none (software licence) | open-source use | "Most of this project is licensed under the Apache-2 license"; "Parts of the project retain their original BSD license" (the brief expected BSD-3; the file read today says Apache-2) | n/a | VERIFIED | https://raw.githubusercontent.com/NVIDIA/nccl/master/LICENSE.txt (2026-12-08) |
+| none (software licence) | open-source use | "Most of this project is licensed under the Apache-2 license"; "Parts of the project retain their original BSD license" (the research plan expected BSD-3; the file read today says Apache-2) | n/a | VERIFIED | https://raw.githubusercontent.com/NVIDIA/nccl/master/LICENSE.txt (2026-12-08) |
 | NVIDIA AI Enterprise (optional support) | per-GPU subscription | headline: "$4,500 / GPU" for 1 year; "$1 / hour / GPU + CSP Instance Cost(s)" on cloud marketplaces; details on the CUDA page | per GPU | VERIFIED | https://docs.nvidia.com/ai-enterprise/planning-resource/licensing-guide/pricing (2026-12-08) |
 **Modifiers:** none.
 **Free tier and credits:** free; AI Enterprise "90-day trial license".

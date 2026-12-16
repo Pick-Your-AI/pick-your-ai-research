@@ -24,7 +24,7 @@ Triton is a Python-embedded language and compiler for writing GPU kernels for de
 | Supported hardware | NVIDIA GPUs with compute capability 8.0+; AMD GPUs with ROCm 6.2+; CPUs "under development" | VERIFIED | same README (2026-12-08) |
 | Platform | Linux | VERIFIED | same README (2026-12-08) |
 | Code generation | Uses LLVM to generate code for GPUs and CPUs; the build downloads a prebuilt LLVM or can use a custom one at a pinned hash | VERIFIED | same README (2026-12-08) |
-| MLIR / PTX / AMDGCN path | Described in the brief (MLIR -> LLVM -> PTX / AMDGCN); README confirms LLVM only | SECONDARY | https://triton-lang.org/ (not read) |
+| MLIR / PTX / AMDGCN path | Described in the research plan (MLIR -> LLVM -> PTX / AMDGCN); README confirms LLVM only | SECONDARY | https://triton-lang.org/ (not read) |
 | Install | `pip install triton`; wheels for CPython 3.10-3.14; nightly wheels | VERIFIED | same README (2026-12-08) |
 | Licence | MIT-style permission text, copyright Philippe Tillet and OpenAI | VERIFIED | https://raw.githubusercontent.com/triton-lang/triton/main/LICENSE (2026-12-08) |
 | Origin | MAPL 2019 paper "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations" | VERIFIED | same README (2026-12-08) |

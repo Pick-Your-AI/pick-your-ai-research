@@ -16,6 +16,10 @@ Every capability row gives a source URL, an access date and one of these levels:
 | MARKETING | A vendor claim with no technical document behind it. |
 | UNVERIFIED | The source failed to load (404, block, timeout) or none was found. It never means "not supported". |
 
+**Grade mapping:** VERIFIED here means "source read by an agent". Under `docs/RESEARCH_WORKFLOW.md` and `GLOSSARY.md` it maps to `unverified`, so no row may be carried into a catalog or pricebook proposal at a higher grade without a human check.
+
+**Dates:** the snapshot is dated 2026-12-08. Rows dated 2026-12-14 are the seven rows re-checked in the re-verification below; every other row keeps its 2026-12-08 access date.
+
 Products in this field are renamed, merged and retired often. Read the date on each claim, and re-check a citation before relying on it.
 
 ## Rules the pages follow

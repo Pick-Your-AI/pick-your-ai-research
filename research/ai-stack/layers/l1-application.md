@@ -43,7 +43,7 @@ Cursor, Claude Code, Open WebUI and LM Studio are L1.
 | General local agent | desktop + CLI | goose |
 
 ## Comparison table
-Columns fixed by the area brief. Models: "fixed" = only the vendor's own models; "any API" = bring an API key or
+Columns fixed in the research plan. Models: "fixed" = only the vendor's own models; "any API" = bring an API key or
 endpoint from several vendors ([L7](l7-model-api-gateway.md)); "local" = can use a local inference
 server ([L8](l8-inference-server.md)). Every cell is sourced on the product page.
 

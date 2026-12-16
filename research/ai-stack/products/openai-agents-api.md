@@ -10,7 +10,7 @@ vendor: OpenAI
 l6_test: met
 ---
 # OpenAI Agents API
-The Agents API is an OpenAI-operated service that runs the Codex harness as a managed agent. You send tasks to a durable session; OpenAI runs the model and tool loop, keeps session state, compacts context and recovers failures. The sandbox can be OpenAI-hosted, self-hosted (you connect an executor) or absent. It is the hosted-agent product that replaced the retired Agent Builder (see [OpenAI AgentKit](openai-agentkit.md)). It is not the [OpenAI Agents SDK](openai-agents-sdk.md) (library in your app, L3) and not the Responses API ([Responses API](openai-responses-api.md), L7). This page was added because the brief did not list it; found while checking AgentKit.
+The Agents API is an OpenAI-operated service that runs the Codex harness as a managed agent. You send tasks to a durable session; OpenAI runs the model and tool loop, keeps session state, compacts context and recovers failures. The sandbox can be OpenAI-hosted, self-hosted (you connect an executor) or absent. It is the hosted-agent product that replaced the retired Agent Builder (see [OpenAI AgentKit](openai-agentkit.md)). It is not the [OpenAI Agents SDK](openai-agents-sdk.md) (library in your app, L3) and not the Responses API ([Responses API](openai-responses-api.md), L7). This page was added because the research plan did not list it; found while checking AgentKit.
 
 ## Where it sits
 - Layer: [L6 Managed agent platform](../layers/l6-managed-agent-platform.md)

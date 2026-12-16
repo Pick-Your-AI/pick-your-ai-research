@@ -69,6 +69,6 @@ Checked 2026-12-08 · pricing page: https://platform.claude.com/docs/en/about-cl
 - https://github.com/anthropics/claude-agent-sdk-python (README, LICENSE), accessed 2026-12-08
 - https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.190 , accessed 2026-12-08
 - https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk/latest , accessed 2026-12-08
-- https://code.claude.com/docs/en/agent-sdk/agent-loop.md , https://code.claude.com/docs/en/agent-sdk/observability.md , https://code.claude.com/docs/en/agent-sdk/quickstart.md (docs now served from code.claude.com; platform.claude.com URLs redirect there), accessed 2026-12-08 (added by area lead)
+- https://code.claude.com/docs/en/agent-sdk/agent-loop.md , https://code.claude.com/docs/en/agent-sdk/observability.md , https://code.claude.com/docs/en/agent-sdk/quickstart.md (docs now served from code.claude.com; platform.claude.com URLs redirect there), accessed 2026-12-08
 1. https://platform.claude.com/docs/en/about-claude/pricing (2026-12-08) - tool use pricing, web search, code execution, token overheads
 2. https://api.github.com/repos/anthropics/claude-agent-sdk-python/license (2026-12-08)

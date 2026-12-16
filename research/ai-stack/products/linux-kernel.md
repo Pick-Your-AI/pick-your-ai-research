@@ -26,7 +26,7 @@ The Linux kernel is the operating-system kernel under nearly all AI servers, clo
 | Accel vs GPU separation | Accelerators get a new major number (261) so graphics user space does not treat them as GPUs; CONFIG_DRM_ACCEL must be enabled | VERIFIED | same page (2026-12-08) |
 | User-space stacks | Docs state accelerators typically have different, hardware-tailored runtime stacks and a compiler; the common user-space layer is DL frameworks such as PyTorch and TensorFlow | VERIFIED | same page (2026-12-08) |
 | Container primitives | cgroups and namespaces are the kernel features Docker and Kubernetes use for isolation | SECONDARY | https://docs.docker.com/ (see [Docker](docker.md), 2026-12-08) |
-| amdgpu/amdkfd, HMM | Listed as AI-relevant in the brief (AMD GPU drivers, heterogeneous memory management); not read in this pass | UNVERIFIED | https://docs.kernel.org/ (not fetched) |
+| amdgpu/amdkfd, HMM | Listed as AI-relevant in the research plan (AMD GPU drivers, heterogeneous memory management); not read in this pass | UNVERIFIED | https://docs.kernel.org/ (not fetched) |
 
 ## Limits and gotchas
 - A new kernel can break out-of-tree modules (NVIDIA proprietary, DKMS builds); forum reports of driver problems on new kernels exist (SECONDARY).

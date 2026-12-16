@@ -11,7 +11,7 @@ vendor: deepset
 # Haystack
 Haystack is deepset's open-source Python framework for building LLM applications as explicit, modular pipelines (components connected into a graph, with branches and loops) and as agents (an `Agent` component that runs a tool-calling loop). It is used for RAG, semantic search, question answering and tool-using agents where the developer wants control over retrieval, routing, memory and generation. It is a library you import, not the hosted service: deepset's commercial offerings (the deepset AI Platform and "Haystack Enterprise Starter" support and templates) are separate products, mentioned only; I did not read their documentation.
 
-**Version note:** the brief expected 2.x. As of 2026-12-08 PyPI `haystack-ai` is at 3.5.0 (released 2026-11-10). 3.0.0 was published 2026-07-20, and a 2.x maintenance line continues in parallel (v2.31.1 on 2026-11-03). What changed in 3.0 I did not read; check the release notes before upgrading.
+**Version note:** the research plan expected 2.x. As of 2026-12-08 PyPI `haystack-ai` is at 3.5.0 (released 2026-11-10). 3.0.0 was published 2026-07-20, and a 2.x maintenance line continues in parallel (v2.31.1 on 2026-11-03). What changed in 3.0 I did not read; check the release notes before upgrading.
 
 ## Where it sits
 - Layer: [L3 Orchestration framework](../layers/l3-orchestration-framework.md)

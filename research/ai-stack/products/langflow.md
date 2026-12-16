@@ -33,7 +33,7 @@ operated_by is `hybrid`: self-install is the main path, with vendor-hosted optio
 | Latest version | PyPI `langflow` 1.13.5 is the latest published package; GitHub releases feed shows a v1.14.0 entry dated 2026-12-08 (not yet on PyPI at fetch; stable status unknown). | VERIFIED | https://pypi.org/pypi/langflow/json ; https://github.com/langflow-ai/langflow/releases.atom (2026-12-08) |
 
 ## Limits and gotchas
-- Licence: the repo's LICENSE file is the MIT License, "Copyright (c) 2024 Langflow" (https://raw.githubusercontent.com/langflow-ai/langflow/main/LICENSE, read 2026-12-08 by the area lead; VERIFIED).
+- Licence: the repo's LICENSE file is the MIT License, "Copyright (c) 2024 Langflow" (https://raw.githubusercontent.com/langflow-ai/langflow/main/LICENSE, read 2026-12-08; VERIFIED).
 - Ownership moved from DataStax to IBM in 2025; the GitHub org remains langflow-ai. Branding and support packaging (IBM "Elite Support") may change.
 - The 1.14.0 release entry is titled as a docs version bump; check it before upgrading.
 - Visual flows are harder to diff and review than code; export JSON for version control.

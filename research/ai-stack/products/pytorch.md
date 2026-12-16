@@ -58,4 +58,4 @@ Checked 2026-12-08 · pricing page: none (free software); licence: https://githu
 2. https://dev-discuss.pytorch.org/t/pytorch-2-15-0-general-availability/3470 (search result only)
 3. https://pytorch.org/blog/pytorch-2.10-release/ (search result only)
 4. https://pytorch.org/docs/stable/torch.compiler.html (listed, not read)
-5. https://github.com/pytorch/pytorch/releases (latest release read via GitHub API by area lead, 2026-12-08)
+5. https://github.com/pytorch/pytorch/releases (latest release read via GitHub API, 2026-12-08)
