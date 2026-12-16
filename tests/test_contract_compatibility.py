@@ -245,10 +245,84 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertEqual(results['cost-only']['classification'], 'unverified')
         self.assertEqual(results['cost-only']['setup']['code'], 'uncovered-change')
         self.assertIn('cost-estimate.schema.json', results['cost-only']['setup']['detail'])
-        # A change reached through $ref from exercised schemas counts as covered.
+        # A new definition that no schema references cannot change any v1 document.
         self.assertEqual(results['common-change']['classification'], 'compatible')
         self.assertEqual(results['no-outputs']['classification'], 'unverified')
         self.assertIn('no candidate output was read', results['no-outputs']['setup']['detail'])
+
+    def test_coverage_is_tracked_per_definition_not_per_file(self):
+        # Exercised schemas reference common.schema.json, but only cost estimates and
+        # pricebooks reference $defs/money, and the corpus reads neither.
+        self.corpus['candidates'] = [{
+            'id': 'money-broken', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'common.schema.json', 'ops': [{'op': 'replace', 'path': '/$defs/money', 'value': {'type': 'null'}}]}],
+            'outputs': [{'id': 'o', 'kind': 'resource-estimate', 'schema': 'resource-estimate.schema.json', 'base': 'rec.resource-estimate'}],
+        }, {
+            'id': 'shared-tightened', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'common.schema.json', 'ops': [{'op': 'replace', 'path': '/$defs/id/maxLength', 'value': 200}]}],
+            'outputs': [{'id': 'o', 'kind': 'resource-estimate', 'schema': 'resource-estimate.schema.json', 'base': 'rec.resource-estimate'}],
+        }]
+        results = by_id(cc.run(self.write_corpus(), BASELINE))
+        money = results['money-broken']
+        self.assertEqual(money['classification'], 'unverified')
+        self.assertEqual(money['setup']['code'], 'uncovered-change')
+        self.assertIn('common.schema.json#/$defs/money', money['setup']['detail'])
+        self.assertIn('cost-estimate.schema.json', money['setup']['detail'])
+        self.assertIn('pricebook.schema.json', money['setup']['detail'])
+        # A shared definition read by exercised and unexercised schemas alike is still a gap.
+        self.assertEqual(results['shared-tightened']['classification'], 'unverified')
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
+
+    def test_two_outputs_of_one_kind_are_a_setup_failure(self):
+        # Otherwise a second, correct resource estimate would replace the scaled one in the
+        # domain bundle and the candidate would read as compatible.
+        candidate = next(c for c in self.corpus['candidates'] if c['id'] == 'unit-scale-changed')
+        candidate['outputs'].append({'id': 'second-estimate', 'kind': 'resource-estimate',
+                                     'schema': 'resource-estimate.schema.json', 'base': 'rec.resource-estimate'})
+        result = by_id(cc.run(self.write_corpus(), BASELINE))['unit-scale-changed']
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('resource-estimate', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus()), '--candidate', 'unit-scale-changed'])[0], 2)
+
+    def test_unexpected_errors_are_setup_failures(self):
+        original = cc.DOMAIN_CHECKS['metric-units']
+
+        def explode(bundle):
+            raise RuntimeError('boom')
+        self.corpus['candidates'] = [c for c in self.corpus['candidates'] if c['id'] == 'unchanged-baseline']
+        path = self.write_corpus()
+        # Fixtures are checked with the real functions first; break the check only afterwards.
+        real_check_fixtures = cc.check_fixtures
+
+        def check_then_break(*args):
+            real_check_fixtures(*args)
+            cc.DOMAIN_CHECKS['metric-units'] = explode
+        cc.check_fixtures = check_then_break
+        try:
+            report = cc.run(path, BASELINE)
+        finally:
+            cc.check_fixtures = real_check_fixtures
+            cc.DOMAIN_CHECKS['metric-units'] = original
+        result = by_id(report)['unchanged-baseline']
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('boom', result['setup']['detail'])
+
+    def test_missing_import_manifest_is_baseline_unavailable(self):
+        copy = self.tmp / 'v1'
+        shutil.copytree(BASELINE, copy)
+        (copy / 'IMPORT_MANIFEST.json').unlink()
+        report = cc.run(CORPUS, copy)
+        self.assertEqual([d['code'] for d in report['diagnostics']], ['baseline-unavailable'])
+        self.assertEqual(report['candidates'], [])
+        self.assertEqual(quiet_main(['--baseline', str(copy)])[0], 2)
+
+    def test_corpus_without_candidates_is_a_setup_failure(self):
+        self.corpus['candidates'] = []
+        report = cc.run(self.write_corpus(), BASELINE)
+        self.assertEqual([d['code'] for d in report['diagnostics']], ['fixture-invalid'])
+        self.assertEqual(quiet_main(['--corpus', str(self.write_corpus())])[0], 2)
 
     def test_malformed_inputs_are_setup_failures_not_crashes(self):
         bad = self.tmp / 'bad.json'
@@ -339,6 +413,81 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertEqual(result['ignored_outputs'], ['catalog.json'])
         self.assertEqual(result['classification'], 'unverified')
         self.assertIn('catalog.json', result['setup']['detail'])
+
+    def edit_schema(self, name, change):
+        path = self.tmp / 'schemas' / name
+        schema = json.loads(path.read_text())
+        change(schema)
+        path.write_text(json.dumps(schema))
+
+    def test_changed_definition_used_only_by_unread_schemas_is_unverified(self):
+        def break_money(schema):
+            schema['$defs']['money'] = {'type': 'null'}
+        self.edit_schema('common.schema.json', break_money)
+        report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('common.schema.json#/$defs/money', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+        # Shipping a cost estimate does not help: it is outside the corpus kinds, and the
+        # candidate's own producer now rejects it.
+        shutil.copy(BASELINE / 'examples/cost-estimate.json', self.tmp / 'examples/cost-estimate.json')
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'invalid-candidate')
+        self.assertIn('cost-estimate.json', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_ignored_outputs_are_a_gap_whenever_schemas_change(self):
+        shutil.copy(BASELINE / 'examples/cost-estimate.json', self.tmp / 'examples/cost-estimate.json')
+
+        def narrow(schema):
+            schema['properties']['lifecycle']['enum'].append('retired')
+        self.edit_schema('build.schema.json', narrow)
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('cost-estimate.json', result['setup']['detail'])
+        self.assertEqual(result['coverage_gaps'][-1].split(':')[0], 'outputs ignored because the corpus has no bundle slot for their kind')
+
+    def test_loosened_types_do_not_crash_the_domain_checks(self):
+        def nullable_metric(schema):
+            schema['properties']['estimates']['items']['properties']['metric'] = {'type': ['string', 'null']}
+        self.edit_schema('resource-estimate.schema.json', nullable_metric)
+        path = self.tmp / 'examples/resource-estimate.json'
+        doc = json.loads(path.read_text())
+        doc['estimates'][0]['metric'] = None
+        path.write_text(json.dumps(doc))
+        report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
+        result = report['candidates'][0]
+        self.assertNotIn('setup', result)
+        self.assertEqual(result['classification'], 'incompatible')
+        self.assertIn('structural', result['failure_types'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 1)
+        bundle = {'build': None, 'resource-estimate': {'estimates': [None, {'metric': 3}], 'build_id': None},
+                  'event': {'payload': None}, 'ruleset': [], 'dependency-graph': 'x'}
+        for check in cc.DOMAIN_CHECKS.values():
+            if check is cc.check_expected_quantities:
+                self.assertEqual(check(bundle, {}), [])
+            else:
+                self.assertEqual(check(bundle), [])
+        self.assertEqual(cc.check_revision_locks({'build': {'locks': None}}), [])
+
+    def test_other_files_under_schemas_are_compared(self):
+        path = self.tmp / 'schemas/component-registry.json'
+        registry = json.loads(path.read_text())
+        del registry['kinds']['workload']
+        path.write_text(json.dumps(registry))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn('component-registry.json', result['setup']['detail'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
+
+    def test_unreadable_example_is_an_invalid_candidate(self):
+        (self.tmp / 'examples/build.json').write_text('{not json')
+        report = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)
+        self.assertEqual(report['diagnostics'][-1]['code'], 'invalid-candidate')
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
 
     def test_unusable_package_is_a_setup_failure(self):
         shutil.rmtree(self.tmp / 'schemas')

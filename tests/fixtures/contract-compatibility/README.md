@@ -14,7 +14,7 @@ python scripts/check_contract_compatibility.py --candidate-dir path/to/staged-ca
 python -m unittest discover -s tests -p "test_contract_compatibility.py" -v
 ```
 
-The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs. Other example files are listed under `ignored_outputs`, and a change they alone would exercise is reported `unverified`.
+The default run evaluates every candidate in [corpus.json](corpus.json) and prints a matrix plus one line per failing cell. `--json` writes the full evidence document; two runs with the same corpus, baseline and pins produce byte-identical output. `--candidate-dir` evaluates a staged package that has `schemas/*.schema.json` and optional `examples/{build,event,resource-estimate,ruleset,dependency-graph}.json` outputs. Other example files are listed under `ignored_outputs`. They are still checked against the candidate's own producer validator where the package has a matching `<kind>.schema.json`, and any schema change in a package that ships them is reported `unverified`. Every other file under `schemas/`, such as `component-registry.json`, is compared with the baseline, and a changed one is reported `unverified` because the checker does not evaluate it.
 
 Exit status: `0` when every result matches the corpus expectation (or, with `--candidate-dir`, the candidate is compatible), `1` when a result differs or the candidate is not compatible, `2` when any setup problem is reported, including a stale pin or an unexercised change, even if the classification matches. The unit tests run in the existing `Research validation` workflow; no workflow or required-check setting is changed here.
 
@@ -38,7 +38,9 @@ Domain checks run over a bundle of build, event, resource estimate, ruleset and 
 
 Each candidate gets one of the four classifications proposed for [#588](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/588): `compatible`, `intentionally-breaking-with-migration`, `incompatible` or `unverified`. The report also gives `producer_only`, the verdict that producer validation alone would reach, so a producer-only pass is never mistaken for a consumer pass.
 
-Setup problems are reported as their own codes and never produce a `compatible` result: `stale-pin` (an enrolled consumer's pinned manifest or schema digest differs from the baseline; its cells are skipped and compatible results become `unverified`), `fixture-unavailable`, `fixture-invalid`, `baseline-not-frozen`, `invalid-candidate`, `unresolved-reference` and `uncovered-change`. A candidate that changes a schema no baseline record or candidate output exercises (directly or through `$ref`), or that leaves an enrolled consumer with no output to read, is `unverified` unless a failure already shows it incompatible.
+Setup problems are reported as their own codes and never produce a `compatible` result: `stale-pin` (an enrolled consumer's pinned manifest or schema digest differs from the baseline; its cells are skipped and compatible results become `unverified`), `fixture-unavailable`, `fixture-invalid` (including a corpus with no candidates), `baseline-unavailable` (no `IMPORT_MANIFEST.json` in the baseline), `baseline-not-frozen`, `invalid-candidate` (including two outputs of one kind, which would share one domain bundle slot, and any error raised while evaluating a candidate), `unresolved-reference` and `uncovered-change`.
+
+Coverage is tracked per definition. Each schema file is split into its root and its `$defs` entries, and a changed root or entry counts as exercised in a direction only when every schema that reaches it through `$ref` is read in that direction. So a change to `common.schema.json#/$defs/money` stays `unverified` while the corpus reads no cost estimate or pricebook, even though exercised schemas reference other parts of `common.schema.json`. A candidate with such a gap, or that leaves an enrolled consumer with no output to read, is `unverified` unless a failure already shows it incompatible.
 
 Each failing cell records the direction, consumer and revision, reader, fixture, schema file and JSON pointer, expected and observed outcome, and failure type (`structural`, `format` or `domain`).
 
@@ -48,7 +50,7 @@ Each failing cell records the direction, consumer and revision, reader, fixture,
 | --- | --- | --- |
 | `unchanged-baseline` | compatible | Frozen v1 reproduces. |
 | `optional-field-added-not-emitted` | compatible | An optional addition passes both directions while producers do not emit it. |
-| `optional-field-added-emitted` | incompatible | Once emitted, the tolerant reader accepts it and the strict website gate rejects it. |
+| `optional-field-added-emitted` | incompatible | Once emitted, the unchanged producer validator and the strict website gate reject it; only the tolerant reader accepts it. |
 | `used-field-removed` | incompatible | Fails both directions. |
 | `used-field-renamed-with-migration` | intentionally breaking with migration | Unchanged consumers fail; migrated records and rebuilt readers pass. |
 | `optional-made-required` | incompatible | Stored events without `subject_version` are rejected. |
@@ -65,7 +67,7 @@ Every v1 object is closed (`additionalProperties: false`) and every record pins 
 
 The baseline is `contracts/v1` at Research `d4bdca479f78439b3b98e7418b37acbaccbaa63c`, contract `1.0.0`, manifest SHA-256 `ef6d5801…7f554`. `schemas_sha256` is the SHA-256 of the sorted `<path> <sha256>` lines for `contracts/v1/schemas`, and it is identical at that commit and on current main. Documentation-only drift, such as the later `ADOPTION.md` link change, does not count as a stale pin. Example records are pinned by their own SHA-256.
 
-The website pin (`5430228e2e23a8fd18dd525b789071aa48313d41`, vendoring Research `d4bdca479f78`) is copied from the #588 policy proposal and the #587 assessment; this check does not read the website repository.
+The website pin (`5430228e2e23a8fd18dd525b789071aa48313d41`, vendoring Research `d4bdca479f78`) is copied from a comment on [#588](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/588); this check does not read the website repository.
 
 | Consumer | Status | Owner (proposed) |
 | --- | --- | --- |

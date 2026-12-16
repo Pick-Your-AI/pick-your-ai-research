@@ -302,7 +302,7 @@
     {
       "id": "optional-field-added-emitted",
       "version": "1.0.0+candidate.2",
-      "description": "Same optional note, now emitted. Tolerant readers accept it; the strict website gate rejects the unknown member.",
+      "description": "Same optional note, now emitted. The unchanged producer validator and the strict website gate reject the unknown member; only the tolerant reader accepts it.",
       "schema_patches": [
         {
           "file": "resource-estimate.schema.json",

@@ -324,23 +324,33 @@ METRIC_UNITS = (
 )
 
 
+def _obj(value):
+    """A loosened candidate schema can emit null or another type where v1 has an object."""
+    return value if isinstance(value, dict) else {}
+
+
+def _items(value):
+    """Yield ``(index, item)`` for a list, or nothing when the member is not a list."""
+    return enumerate(value) if isinstance(value, list) else ()
+
+
 def check_selection_refs(bundle):
     build = bundle.get('build')
-    if build is None:
+    if not isinstance(build, dict):
         return []
-    known = {s.get('id') for s in build.get('selections', [])}
+    known = {_obj(s).get('id') for _, s in _items(build.get('selections'))}
     out = []
-    for i, link in enumerate(build.get('links', [])):
+    for i, link in _items(build.get('links')):
         for side in ('from_selection_id', 'to_selection_id'):
-            if link.get(side) not in known:
-                out.append(('build', f'/links/{i}/{side}', f'unknown selection {link.get(side)!r}'))
-    estimate = bundle.get('resource-estimate') or {}
-    for i, item in enumerate(estimate.get('estimates', [])):
-        for j, sel in enumerate(item.get('selection_ids', [])):
+            if _obj(link).get(side) not in known:
+                out.append(('build', f'/links/{i}/{side}', f'unknown selection {_obj(link).get(side)!r}'))
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        for j, sel in _items(_obj(item).get('selection_ids')):
             if sel not in known:
                 out.append(('resource-estimate', f'/estimates/{i}/selection_ids/{j}', f'unknown selection {sel!r}'))
-    event = bundle.get('event') or {}
-    sel = (event.get('payload') or {}).get('selection_id')
+    event = _obj(bundle.get('event'))
+    sel = _obj(event.get('payload')).get('selection_id')
     if sel is not None and sel not in known:
         out.append(('event', '/payload/selection_id', f'unknown selection {sel!r}'))
     return out
@@ -348,32 +358,35 @@ def check_selection_refs(bundle):
 
 def check_revision_locks(bundle):
     build = bundle.get('build')
-    if build is None:
+    if not isinstance(build, dict):
         return []
-    locks = build.get('locks', {})
+    locks = _obj(build.get('locks'))
     out = []
     ruleset = bundle.get('ruleset')
-    if ruleset is not None and locks.get('ruleset_id') == ruleset.get('id') and locks.get('ruleset_version') != ruleset.get('version'):
+    if isinstance(ruleset, dict) and locks.get('ruleset_id') == ruleset.get('id') and locks.get('ruleset_version') != ruleset.get('version'):
         out.append(('build', '/locks/ruleset_version',
                     f'locks {locks.get("ruleset_version")!r} but ruleset {ruleset.get("id")!r} is {ruleset.get("version")!r}'))
     graph = bundle.get('dependency-graph')
-    if graph is not None and locks.get('dependency_graph_id') == graph.get('id') and locks.get('dependency_graph_revision') != graph.get('revision'):
+    if isinstance(graph, dict) and locks.get('dependency_graph_id') == graph.get('id') and locks.get('dependency_graph_revision') != graph.get('revision'):
         out.append(('build', '/locks/dependency_graph_revision',
                     f'locks {locks.get("dependency_graph_revision")!r} but graph is {graph.get("revision")!r}'))
     estimate = bundle.get('resource-estimate')
-    if estimate is not None and (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
+    if isinstance(estimate, dict) and (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
         out.append(('resource-estimate', '/build_revision', 'estimate is not locked to the bundled build revision'))
     event = bundle.get('event')
-    if event is not None and event.get('subject_type') == 'build' and (event.get('subject_id'), event.get('subject_revision')) != (build.get('id'), build.get('revision')):
+    if isinstance(event, dict) and event.get('subject_type') == 'build' and (event.get('subject_id'), event.get('subject_revision')) != (build.get('id'), build.get('revision')):
         out.append(('event', '/subject_revision', 'event is not locked to the bundled build revision'))
     return out
 
 
 def check_metric_units(bundle):
     out = []
-    estimate = bundle.get('resource-estimate') or {}
-    for i, item in enumerate(estimate.get('estimates', [])):
-        metric, unit = item.get('metric', ''), item.get('unit')
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        metric, unit = _obj(item).get('metric'), _obj(item).get('unit')
+        if not isinstance(metric, str):
+            # Not a metric name the website maps to a unit; the schema readers judge its type.
+            continue
         for suffix, expected in METRIC_UNITS:
             if metric.endswith(suffix) and unit != expected:
                 out.append(('resource-estimate', f'/estimates/{i}/unit', f'{metric} reported in {unit!r}, expected {expected!r}'))
@@ -383,14 +396,16 @@ def check_metric_units(bundle):
 def check_expected_quantities(bundle, expectations):
     """Decode each estimate and compare it with the fixture's recorded quantity and unit."""
     out = []
-    estimate = bundle.get('resource-estimate') or {}
-    for i, item in enumerate(estimate.get('estimates', [])):
-        want = expectations.get(item.get('metric'))
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        item = _obj(item)
+        metric = item.get('metric')
+        want = expectations.get(metric) if isinstance(metric, str) else None
         if want is None:
             continue
         try:
             got = Decimal(item.get('value'))
-        except (InvalidOperation, TypeError):
+        except (InvalidOperation, TypeError, ValueError):
             out.append(('resource-estimate', f'/estimates/{i}/value', 'value does not decode as a decimal'))
             continue
         if item.get('unit') != want['unit'] or got != Decimal(want['value']):
@@ -469,6 +484,18 @@ def load_schemas(directory):
     return schemas
 
 
+def load_schema_files(directory):
+    """Bytes of every file under ``directory`` that is not a top-level ``*.schema.json``.
+
+    These files (such as ``component-registry.json``) are part of the frozen schema digest
+    but are not JSON Schemas the checker evaluates, so a change to one is never covered.
+    """
+    base = Path(directory)
+    return {p.relative_to(base).as_posix(): p.read_bytes()
+            for p in sorted(base.rglob('*'))
+            if p.is_file() and not (p.parent == base and p.name.endswith('.schema.json'))}
+
+
 def resolve_records(corpus, baseline_dir):
     """Materialise every corpus record (pinned example or patched derivative)."""
     records = {}
@@ -533,54 +560,110 @@ def check_pin(consumer, baseline):
 
 # ---------------------------------------------------------------- coverage
 
-def _ref_targets(node, own_file):
+def _unescape(token):
+    return token.replace('~1', '/').replace('~0', '~')
+
+
+def _ref_node(ref, own_file):
+    """The ``(file, $defs entry or None)`` node a ``$ref`` depends on."""
+    target, _, fragment = ref.partition('#')
+    file = target.rsplit('/', 1)[-1] or own_file
+    parts = fragment[1:].split('/') if fragment.startswith('/') else []
+    if len(parts) >= 2 and parts[0] == '$defs':
+        return (file, _unescape(parts[1]))
+    return (file, None)
+
+
+def _refs(node, own_file):
     found = set()
     if isinstance(node, dict):
         ref = node.get('$ref')
         if isinstance(ref, str):
-            target = ref.split('#', 1)[0].rsplit('/', 1)[-1]
-            found.add(target or own_file)
+            found.add(_ref_node(ref, own_file))
         for value in node.values():
-            found |= _ref_targets(value, own_file)
+            found |= _refs(value, own_file)
     elif isinstance(node, list):
         for value in node:
-            found |= _ref_targets(value, own_file)
+            found |= _refs(value, own_file)
     return found
 
 
-def ref_closure(schemas, start):
-    """Schema files reachable from ``start`` through ``$ref`` (including ``start``)."""
+def schema_nodes(schemas):
+    """Split each schema file into its root (everything but ``$defs``) and one node per ``$defs`` entry.
+
+    Returns ``(contents, edges)``. A ``$defs`` entry also depends on its file's root, which
+    carries the ``$id`` and dialect that every reference into the file resolves through.
+    """
+    contents, edges = {}, {}
+    for name, schema in schemas.items():
+        if not isinstance(schema, dict):
+            contents[(name, None)] = schema
+            edges[(name, None)] = set()
+            continue
+        root = {k: v for k, v in schema.items() if k != '$defs'}
+        contents[(name, None)] = root
+        edges[(name, None)] = _refs(root, name)
+        defs = schema.get('$defs')
+        for key, value in (defs.items() if isinstance(defs, dict) else ()):
+            contents[(name, key)] = value
+            edges[(name, key)] = _refs(value, name) | {(name, None)}
+    return contents, edges
+
+
+def node_closure(edges, start):
+    """Nodes reachable from ``start`` through ``$ref`` (including ``start``)."""
     seen, todo = set(), [start]
     while todo:
-        name = todo.pop()
-        if name in seen or name not in schemas:
+        node = todo.pop()
+        if node in seen:
             continue
-        seen.add(name)
-        todo.extend(_ref_targets(schemas[name], name))
+        seen.add(node)
+        todo.extend(edges.get(node, ()))
     return seen
 
 
-def changed_schemas(baseline_schemas, candidate_schemas):
-    names = set(baseline_schemas) | set(candidate_schemas)
-    return sorted(n for n in names if baseline_schemas.get(n) != candidate_schemas.get(n))
+def node_label(node):
+    name, key = node
+    return name if key is None else f'{name}#/$defs/{key}'
 
 
-def uncovered_changes(changed, candidate_schemas, record_schemas, output_schemas):
-    """Changed schema files that no record (D1) or no output (D2) actually exercises."""
-    d1 = set().union(*(ref_closure(candidate_schemas, s) for s in record_schemas)) if record_schemas else set()
-    d2 = set().union(*(ref_closure(candidate_schemas, s) for s in output_schemas)) if output_schemas else set()
+def changed_nodes(baseline_schemas, candidate_schemas):
+    """Schema roots and ``$defs`` entries whose content differs between baseline and candidate."""
+    base, _ = schema_nodes(baseline_schemas)
+    cand, _ = schema_nodes(candidate_schemas)
+    missing = object()
+    return sorted((n for n in set(base) | set(cand) if base.get(n, missing) != cand.get(n, missing)),
+                  key=lambda n: (n[0], n[1] or ''))
+
+
+def uncovered_changes(baseline_schemas, candidate_schemas, record_schemas, output_schemas):
+    """Changed schema nodes that some schema using them leaves unexercised in D1 or D2.
+
+    A change counts as exercised in a direction only when every schema document that reaches
+    it through ``$ref``, in the baseline or the candidate, is itself read in that direction.
+    So a change to ``common.schema.json#/$defs/money`` stays a gap while no cost estimate or
+    pricebook is read, even though exercised schemas reference other parts of that file.
+    """
+    users = {}
+    for schemas in (baseline_schemas, candidate_schemas):
+        _, edges = schema_nodes(schemas)
+        for root in schemas:
+            for node in node_closure(edges, (root, None)):
+                users.setdefault(node, set()).add(root)
     gaps = []
-    for name in changed:
-        if name not in d1:
-            gaps.append(f'{name}: no baseline record exercises it ({D1})')
-        if name not in d2:
-            gaps.append(f'{name}: no candidate output exercises it ({D2})')
+    for node in changed_nodes(baseline_schemas, candidate_schemas):
+        who = users.get(node, set())
+        for direction, exercised, what in ((D1, set(record_schemas), 'baseline record'),
+                                           (D2, set(output_schemas), 'candidate output')):
+            unread = sorted(who - exercised)
+            if unread:
+                gaps.append(f'{node_label(node)}: no {what} reads {", ".join(unread)} ({direction})')
     return gaps
 
 
 # ---------------------------------------------------------------- evaluation
 
-def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline):
+def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline, baseline_files=None):
     cells = []
     expectations = {}
     for rec in records.values():
@@ -617,13 +700,21 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
             except (KeyError, IndexError, ValueError) as exc:
                 raise SetupError('invalid-candidate', f'{candidate["id"]}/{out["id"]}: patch failed: {exc}')
         outputs.append({'id': out['id'], 'kind': out['kind'], 'schema': out['schema'], 'doc': doc})
+    kinds = [o['kind'] for o in outputs]
+    duplicates = sorted({k for k in kinds if kinds.count(k) > 1})
+    if duplicates:
+        # The domain bundle has one slot per kind, so a second output would hide the first.
+        raise SetupError('invalid-candidate', f'{candidate["id"]}: more than one output of kind {", ".join(duplicates)}; '
+                                              'give each its own candidate')
 
     cand_producer = Reader('candidate-producer', cand_schemas, 'producer')
     cand_strict = Reader('candidate-strict', cand_schemas, 'strict')
     cand_tolerant = Reader('candidate-tolerant', cand_schemas, 'tolerant')
 
-    # Producer self-check: the candidate's own validator must accept its outputs.
-    for out in outputs:
+    # Producer self-check: the candidate's own validator must accept its outputs, including
+    # outputs outside the corpus kinds whose schema the package names.
+    checked = outputs + [o for o in candidate.get('extra_outputs', []) if o['schema'] in cand_schemas]
+    for out in checked:
         fails = cand_producer.validate(out['schema'], out['doc'])
         if fails:
             raise SetupError('invalid-candidate', f'{candidate["id"]}/{out["id"]} fails its own producer validator: {fails[0]["message"]}')
@@ -720,14 +811,20 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     # A verdict needs evidence: every change must be exercised in both directions and every
     # enrolled consumer must have read at least one candidate output. A detected incompatibility
     # stands on its own; anything that would otherwise pass becomes unverified.
-    gaps = uncovered_changes(changed_schemas(baseline_schemas, cand_schemas), cand_schemas,
+    gaps = uncovered_changes(baseline_schemas, cand_schemas,
                              sorted({r['schema'] for r in records.values()}),
                              sorted({o['schema'] for o in outputs}))
+    baseline_files = baseline_files or {}
+    cand_files = candidate.get('schema_files', baseline_files)
+    gaps += [f'{name}: changed, and the checker does not evaluate this file'
+             for name in sorted(set(baseline_files) | set(cand_files))
+             if baseline_files.get(name) != cand_files.get(name)]
+    schemas_changed = bool(gaps) or cand_schemas != baseline_schemas
     exercised = {c['consumer'] for c in cells if c['direction'] == D2}
     gaps += [f'{c["id"]}: no candidate output was read ({D2})'
              for c in consumers if c.get('enrolled') and c['id'] not in exercised]
     ignored = candidate.get('ignored_outputs', [])
-    if gaps and ignored:
+    if schemas_changed and ignored:
         gaps.append('outputs ignored because the corpus has no bundle slot for their kind: ' + ', '.join(ignored))
     setup = None
     if gaps and classification != 'incompatible':
@@ -786,6 +883,7 @@ def _run(report, corpus, baseline_dir, candidate_ids, candidate_dir):
         baseline = verify_baseline(baseline_dir, corpus['baseline'])
         report['baseline'] = dict(baseline, path=corpus['baseline']['path'], commit=corpus['baseline']['commit'])
         baseline_schemas = load_schemas(Path(baseline_dir) / 'schemas')
+        baseline_files = load_schema_files(Path(baseline_dir) / 'schemas')
         records = resolve_records(corpus, baseline_dir)
         check_fixtures(corpus, records, baseline_schemas)
     except SetupError as exc:
@@ -819,12 +917,15 @@ def _run(report, corpus, baseline_dir, candidate_ids, candidate_dir):
         unknown = set(candidate_ids or ()) - {c['id'] for c in candidates}
         for cid in sorted(unknown):
             report['diagnostics'].append({'code': 'fixture-unavailable', 'detail': f'unknown candidate {cid}'})
+        if not candidates and not unknown:
+            report['diagnostics'].append({'code': 'fixture-invalid', 'detail': 'the corpus has no candidates to evaluate'})
 
     for candidate in candidates:
         try:
-            result = evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline)
-        except (SetupError, KeyError, TypeError) as exc:
-            code, detail = (exc.code, exc.detail) if isinstance(exc, SetupError) else ('invalid-candidate', f'malformed candidate: {exc!r}')
+            result = evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline, baseline_files)
+        except Exception as exc:  # noqa: BLE001 - every failure here is a setup problem, never a verdict
+            code, detail = ((exc.code, exc.detail) if isinstance(exc, SetupError)
+                            else ('invalid-candidate', f'candidate could not be evaluated: {exc!r}'))
             result = {'id': candidate.get('id', '?'), 'description': candidate.get('description', ''),
                       'classification': 'unverified', 'setup': {'code': code, 'detail': detail},
                       'cells': []}
@@ -840,21 +941,26 @@ def _run(report, corpus, baseline_dir, candidate_ids, candidate_dir):
 def load_candidate_dir(directory):
     directory = Path(directory)
     schemas = load_schemas(directory / 'schemas')
+    files = load_schema_files(directory / 'schemas')
     outputs = []
+    extra = []
     ignored = []
     for path in sorted((directory / 'examples').glob('*.json')) if (directory / 'examples').is_dir() else []:
+        doc = load_json(path, 'invalid-candidate')
         schema = SAMPLE_SCHEMAS.get(path.name)
         if schema is None:
             ignored.append(path.name)
+            extra.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': f'{path.stem}.schema.json', 'doc': doc})
             continue
-        outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': load_json(path)})
+        outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': doc})
     manifest = directory / 'IMPORT_MANIFEST.json'
     version = 'candidate'
     if manifest.is_file():
         data = load_json(manifest, 'invalid-candidate')
         version = data.get('contract_version', 'candidate') if isinstance(data, dict) else 'candidate'
     return {'id': f'dir:{directory.name}', 'description': f'staged candidate package {directory.name}',
-            'version': version, 'schemas': schemas, 'outputs': outputs, 'ignored_outputs': ignored}
+            'version': version, 'schemas': schemas, 'schema_files': files, 'outputs': outputs,
+            'extra_outputs': extra, 'ignored_outputs': ignored}
 
 
 SAMPLE_SCHEMAS = {
