@@ -90,11 +90,11 @@ Each run publishes:
 - **Job summary**: written with `--summary "$GITHUB_STEP_SUMMARY"`. It opens with the exit status and its meaning, the Research revision checked and the count of each classification, then the same matrix and failing cells as the command's output.
 - **Evidence artifact** `compatibility-evidence`: the `--json` document, uploaded even when the check fails and kept for 30 days. Per-run evidence stays an artifact; nothing is committed back.
 
-`--source-revision` adds `source.revision` to the evidence. CI passes `github.sha`, which on a pull request is GitHub's test merge commit, not the branch head. Without the flag the document holds no checkout-specific field, so it stays byte-identical across runs with the same corpus, baseline and pins.
+`--source-revision` adds `source.revision` to the evidence. On a push to `main` CI passes the pushed commit. On a pull request it passes the branch head, because the check runs on GitHub's test merge commit, which is replaced on the next push and cannot be checked out later; the summary also names the `main` revision and the merge commit of that run. Without the flag the document holds no checkout-specific field, so it stays byte-identical across runs with the same corpus, baseline and pins.
 
 Each failing cell in the evidence names the version pair (on its candidate), direction, consumer and revision, reader, fixture, schema file and JSON pointer, expected and observed outcome, and failure type.
 
-To reproduce a CI result, check out the revision named in the summary and run the same command locally with the pinned requirements. The output matches the artifact exactly, apart from `source.revision` when you leave the flag out.
+To reproduce a CI result, check out the revision named in the summary (for a pull request run, merge that head into the `main` revision the summary names) and run the same command locally with the pinned requirements. The output matches the artifact exactly, apart from `source.revision` when you leave the flag out.
 
 To evaluate a migration, add the candidate to the corpus with `breaking: true` and a `migration` (a description and the operations to apply to stored records); a staged `--candidate-dir` package cannot declare one. The checker then adds the `migrated-baseline-records->rebuilt-consumer` and `candidate-outputs->rebuilt-consumer` directions. The candidate is `intentionally-breaking-with-migration` only when it fails without the migration, every cell in both rebuilt directions passes and no change is left unexercised; otherwise a failure is `incompatible`. `used-field-renamed-with-migration` is the worked example.
 

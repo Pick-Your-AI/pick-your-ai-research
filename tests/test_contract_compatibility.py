@@ -878,6 +878,8 @@ class EvidencePublicationTest(unittest.TestCase):
                      '--source-revision "$SOURCE_REVISION"'):
             self.assertIn(flag, run['run'])
         self.assertNotIn('||', run['run'])
+        # A pull request run records its branch head, not the short-lived test merge commit.
+        self.assertEqual(run['env']['SOURCE_REVISION'], '${{ github.event.pull_request.head.sha || github.sha }}')
         upload = next(s for s in steps if s.get('uses', '').startswith('actions/upload-artifact@'))
         self.assertEqual(upload['if'], 'always()')
         self.assertEqual(upload['with']['name'], 'compatibility-evidence')

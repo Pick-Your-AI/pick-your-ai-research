@@ -27,12 +27,22 @@ jobs:
       - run: python -m pip install -r requirements-research.txt
       - name: Run the offline two-way compatibility check
         env:
-          SOURCE_REVISION: ${{ github.sha }}
+          # On a pull request, record the branch head: GitHub's test merge commit
+          # (github.sha) is replaced on the next push and cannot be checked out later.
+          SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: >-
           python scripts/check_contract_compatibility.py
           --json "$RUNNER_TEMP/compatibility-evidence.json"
           --summary "$GITHUB_STEP_SUMMARY"
           --source-revision "$SOURCE_REVISION"
+      - name: Name the test merge commit on pull requests
+        if: always() && github.event_name == 'pull_request'
+        env:
+          MERGE_REVISION: ${{ github.sha }}
+          BASE_REVISION: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          printf -- '- Ran on the test merge of that head into main at `%s` (merge commit `%s`).\n'
+          "$BASE_REVISION" "$MERGE_REVISION" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the evidence document
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
