@@ -837,6 +837,8 @@ class EvidencePublicationTest(unittest.TestCase):
             ['--source-revision', REVISION, '--base-revision', BASE],
             ['--base-revision', BASE, '--tested-revision', MERGE, '--tested-tree', TREE],
             ['--tested-revision', MERGE, '--tested-tree', TREE],
+            # Neither a push (tested commit is the head) nor a test merge (base given).
+            ['--source-revision', REVISION, '--tested-revision', MERGE, '--tested-tree', TREE],
         ]
         for argv in partial:
             with self.subTest(argv=argv), contextlib.redirect_stderr(io.StringIO()):

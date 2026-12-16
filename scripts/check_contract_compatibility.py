@@ -1302,13 +1302,16 @@ def object_id(value):
 
 def source_record(args, parser):
     """The checkout provenance, or None. Every field needs the head, and the checked-out commit
-    and its tree go together; a base is only meaningful for a test merge."""
+    and its tree go together. A base is only meaningful for a test merge; without one the
+    checked-out commit is the head itself (a push run)."""
     if (args.tested_revision is None) != (args.tested_tree is None):
         parser.error('--tested-revision and --tested-tree must be given together')
     if args.base_revision and not args.tested_revision:
         parser.error('--base-revision needs --tested-revision and --tested-tree')
     if (args.tested_revision or args.base_revision) and not args.source_revision:
         parser.error('--base-revision, --tested-revision and --tested-tree need --source-revision')
+    if args.tested_revision and not args.base_revision and args.tested_revision != args.source_revision:
+        parser.error('without --base-revision the tested commit must be the --source-revision itself')
     if not args.source_revision:
         return None
     source = {'revision': args.source_revision}
