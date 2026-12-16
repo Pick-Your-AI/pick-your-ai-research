@@ -1,0 +1,1262 @@
+#!/usr/bin/env python3
+"""Offline two-way compatibility check for shared contract candidates.
+
+Run from the Research root:
+
+    python scripts/check_contract_compatibility.py
+    python scripts/check_contract_compatibility.py --json compatibility-evidence.json
+    python scripts/check_contract_compatibility.py --candidate-dir path/to/candidate-package
+
+The default run evaluates every synthetic candidate in the versioned fixture
+corpus (tests/fixtures/contract-compatibility/corpus.json) against the frozen
+contracts/v1 baseline. ``--candidate-dir`` evaluates a staged candidate package
+(``schemas/*.schema.json`` plus optional ``examples/*.json`` outputs) instead.
+
+Everything is local: schema ``$id`` values resolve only from the loaded files,
+remote retrieval is disabled, and no consumer code is fetched or executed.
+The consumer readers here are Python models of enrolled consumers. They are
+evidence about those models, not about the real consumer runtime; see the
+corpus README for what remains unverified.
+
+Exit status: 0 when every result matches the corpus expectation (or, with
+``--candidate-dir``, the candidate is compatible), 1 when a result differs or
+the candidate is not compatible, 2 when setup fails.
+"""
+import argparse
+import copy
+import hashlib
+import ipaddress
+import json
+import re
+import sys
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import SchemaError
+from referencing import Registry, Resource
+from referencing.jsonschema import UnknownDialect
+from referencing.exceptions import CannotDetermineSpecification, NoSuchResource, Unresolvable
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CORPUS = ROOT / 'tests/fixtures/contract-compatibility/corpus.json'
+DEFAULT_BASELINE = ROOT / 'contracts/v1'
+
+CLASSIFICATIONS = ('compatible', 'intentionally-breaking-with-migration', 'incompatible', 'unverified')
+D1 = 'baseline-records->candidate-reader'
+D2 = 'candidate-outputs->unchanged-consumer'
+D3_OLD = 'migrated-baseline-records->rebuilt-consumer'
+D3_NEW = 'candidate-outputs->rebuilt-consumer'
+
+
+class SetupError(Exception):
+    """A missing input, stale pin or unusable candidate. Never a compatibility verdict."""
+
+    def __init__(self, code, detail):
+        super().__init__(f'{code}: {detail}')
+        self.code = code
+        self.detail = detail
+
+
+# ---------------------------------------------------------------- digests
+
+def shown(path):
+    """A path relative to the Research root where possible, so evidence is machine-independent."""
+    path = Path(path)
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def tree_digest(root, subdir):
+    """SHA-256 over sorted ``<path> <sha256>`` lines for every file under ``subdir``."""
+    base = Path(root)
+    files = sorted(p for p in (base / subdir).rglob('*') if p.is_file())
+    lines = ''.join(f'{p.relative_to(base).as_posix()} {sha256_bytes(p.read_bytes())}\n' for p in files)
+    return sha256_bytes(lines.encode())
+
+
+# ---------------------------------------------------------------- JSON pointer patches
+
+def _tokens(pointer):
+    if pointer == '':
+        return []
+    if not pointer.startswith('/'):
+        raise ValueError(f'invalid JSON pointer {pointer!r}')
+    return [t.replace('~1', '/').replace('~0', '~') for t in pointer[1:].split('/')]
+
+
+def _expand(doc, tokens, prefix=()):
+    """Expand ``*`` tokens over array items/object members; yields concrete token tuples."""
+    if not tokens:
+        yield prefix
+        return
+    head, rest = tokens[0], tokens[1:]
+    if head == '*':
+        if isinstance(doc, list):
+            keys = [str(i) for i in range(len(doc))]
+        elif isinstance(doc, dict):
+            keys = sorted(doc)
+        else:
+            raise ValueError('wildcard on a scalar')
+        for key in keys:
+            yield from _expand(_get(doc, [key]), rest, prefix + (key,))
+        return
+    if not rest:
+        yield prefix + (head,)
+        return
+    yield from _expand(_get(doc, [head]), rest, prefix + (head,))
+
+
+def _get(doc, tokens):
+    for tok in tokens:
+        if isinstance(doc, list):
+            doc = doc[int(tok)]
+        elif isinstance(doc, dict):
+            doc = doc[tok]
+        else:
+            raise KeyError(tok)
+    return doc
+
+
+def _parent(doc, tokens):
+    if not tokens:
+        raise ValueError('cannot patch the document root')
+    return _get(doc, tokens[:-1]), tokens[-1]
+
+
+def apply_patch(document, ops):
+    """Apply an RFC 6902 subset (add, remove, replace, move) with ``*`` expansion."""
+    doc = copy.deepcopy(document)
+    for op in ops:
+        kind = op['op']
+        if kind == 'move':
+            src_tokens = _tokens(op['from'])
+            dest_tokens = _tokens(op['path'])
+            if '*' in src_tokens or '*' in dest_tokens:
+                # Rename a member in each expanded container: from/path differ only in the last token.
+                if src_tokens[:-1] != dest_tokens[:-1]:
+                    raise ValueError('wildcard move must keep the same parent')
+                moved = 0
+                for concrete in list(_expand(doc, src_tokens[:-1])):
+                    parent = _get(doc, list(concrete))
+                    if not isinstance(parent, dict):
+                        raise ValueError('wildcard move renames object members only')
+                    if src_tokens[-1] in parent:
+                        parent[dest_tokens[-1]] = parent.pop(src_tokens[-1])
+                        moved += 1
+                if not moved:
+                    raise ValueError(f'wildcard move matched nothing at {op["from"]}')
+                continue
+            container, key = _parent(doc, src_tokens)
+            value = container.pop(int(key)) if isinstance(container, list) else container.pop(key)
+            dest, dkey = _parent(doc, dest_tokens)
+            _put(dest, dkey, value, insert=True)
+            continue
+        tokens = _tokens(op['path'])
+        targets = list(_expand(doc, tokens)) if '*' in tokens else [tuple(tokens)]
+        if not targets:
+            raise ValueError(f'wildcard matched nothing at {op["path"]}')
+        if kind == 'remove':
+            # Remove later list items first so earlier indices stay valid.
+            targets.sort(key=lambda t: [int(x) if x.isdigit() else -1 for x in t], reverse=True)
+        for concrete in targets:
+            container, key = _parent(doc, list(concrete))
+            if kind == 'add':
+                _put(container, key, copy.deepcopy(op['value']), insert=True)
+            elif kind == 'replace':
+                _get(container, [key])  # must exist
+                _put(container, key, copy.deepcopy(op['value']), insert=False)
+            elif kind == 'remove':
+                if isinstance(container, list):
+                    container.pop(int(key))
+                else:
+                    del container[key]
+            else:
+                raise ValueError(f'unsupported op {kind!r}')
+    return doc
+
+
+def _put(container, key, value, insert):
+    if isinstance(container, list):
+        if key == '-':
+            container.append(value)
+        elif insert:
+            container.insert(int(key), value)
+        else:
+            container[int(key)] = value
+    else:
+        container[key] = value
+
+
+# ---------------------------------------------------------------- readers
+
+RFC3339 = re.compile(
+    r'([0-9]{4})-([0-9]{2})-([0-9]{2})[Tt]([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?'
+    r'(?:[Zz]|[+-]([0-9]{2}):([0-9]{2}))'
+)
+URI_SCHEME = re.compile(r'^[A-Za-z][A-Za-z0-9+.\-]*:')
+URI_FORBIDDEN = re.compile(r'[\s<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
+
+
+def strict_date_time(value):
+    if not isinstance(value, str):
+        return True
+    match = RFC3339.fullmatch(value)
+    if not match:
+        return False
+    year, month, day, hour, minute, second = (int(match.group(i)) for i in range(1, 7))
+    if hour > 23 or minute > 59 or second > 60:
+        return False
+    if match.group(7) is not None and (int(match.group(7)) > 23 or int(match.group(8)) > 59):
+        return False
+    try:
+        datetime(year, month, day)
+    except ValueError:
+        return False
+    return True
+
+
+def strict_uri(value):
+    """Absolute URI per RFC 3986 shape: scheme, no whitespace or unescaped delimiters."""
+    if not isinstance(value, str):
+        return True
+    if not value.isascii() or not URI_SCHEME.match(value) or URI_FORBIDDEN.search(value):
+        return False
+    rest = value.split(':', 1)[1]
+    if rest.startswith('//'):
+        authority = rest[2:].split('/', 1)[0].split('?', 1)[0].split('#', 1)[0]
+        hostport = authority.rsplit('@', 1)[-1]
+        if hostport.startswith('['):
+            if ']' not in hostport:
+                return False
+            try:
+                ipaddress.IPv6Address(hostport[1:hostport.index(']')])
+            except ValueError:
+                return False
+            port = hostport[hostport.index(']') + 1:]
+            if port and not (port.startswith(':') and port[1:].isdigit() or port == ':'):
+                return False
+        elif ':' in hostport:
+            port = hostport.split(':', 1)[1]
+            if port and not port.isdigit():
+                return False
+    return True
+
+
+def strict_format_checker():
+    """Formats enforced as assertions, modelled on the website's Ajv + ajv-formats gate."""
+    checker = FormatChecker()
+    checker.checks('date-time')(strict_date_time)
+    checker.checks('uri')(strict_uri)
+    return checker
+
+
+def without_additional_properties(node):
+    """A tolerant reader ignores unknown members: drop ``additionalProperties: false``."""
+    if isinstance(node, dict):
+        return {k: without_additional_properties(v) for k, v in node.items()
+                if not (k == 'additionalProperties' and v is False)}
+    if isinstance(node, list):
+        return [without_additional_properties(v) for v in node]
+    return node
+
+
+def _no_remote(uri):
+    raise NoSuchResource(ref=uri)
+
+
+DIALECT = 'https://json-schema.org/draft/2020-12/schema'
+
+
+def build_registry(schemas):
+    try:
+        resources = [(s['$id'], Resource.from_contents(s)) for s in schemas.values()]
+    except (KeyError, TypeError, CannotDetermineSpecification, UnknownDialect) as exc:
+        raise SetupError('invalid-candidate', f'schema without a usable $id or $schema: {exc!r}')
+    owners = {}
+    for name, schema in sorted(schemas.items()):
+        if schema.get('$schema') != DIALECT:
+            # Every reader validates as Draft 2020-12, so another dialect would be read wrongly.
+            raise SetupError('invalid-candidate', f'{name}: $schema is {schema.get("$schema")!r}, expected {DIALECT}')
+        if schema['$id'] in owners:
+            # The registry would keep one of them, so a consumer resolving by $id could get the wrong schema.
+            raise SetupError('invalid-candidate', f'{name} and {owners[schema["$id"]]} both claim $id {schema["$id"]}')
+        owners[schema['$id']] = name
+    return Registry(retrieve=_no_remote).with_resources(resources)
+
+
+class Reader:
+    """Validates records against one schema set with one reader behaviour."""
+
+    def __init__(self, name, schemas, behaviour):
+        self.name = name
+        self.behaviour = behaviour
+        if behaviour == 'tolerant':
+            schemas = {k: without_additional_properties(v) for k, v in schemas.items()}
+        self.schemas = schemas
+        self.registry = build_registry(schemas)
+        self.format_checker = FormatChecker() if behaviour == 'producer' else strict_format_checker()
+
+    def validate(self, schema_file, record):
+        if schema_file not in self.schemas:
+            raise SetupError('fixture-unavailable', f'{self.name}: no schema {schema_file}')
+        validator = Draft202012Validator(self.schemas[schema_file], registry=self.registry,
+                                         format_checker=self.format_checker)
+        failures = []
+        try:
+            errors = sorted(validator.iter_errors(record),
+                            key=lambda e: ('/'.join(map(str, e.absolute_path)), e.validator))
+            for err in errors:
+                failures.append({
+                    'failure_type': 'format' if err.validator == 'format' else 'structural',
+                    'instance_path': '/' + '/'.join(map(str, err.absolute_path)),
+                    'schema_path': schema_file + '#/' + '/'.join(map(str, err.absolute_schema_path)),
+                    'keyword': err.validator,
+                    'message': err.message[:200],
+                })
+        except Unresolvable as exc:
+            raise SetupError('unresolved-reference', f'{self.name}: {schema_file}: {exc}')
+        return failures
+
+
+# ---------------------------------------------------------------- domain checks
+
+METRIC_UNITS = (
+    ('_vram_gb', 'gb'),
+    ('_tokens_per_second', 'tokens_per_second'),
+    ('_power_w', 'watt'),
+    ('_gpu_hours', 'gpu_hour'),
+)
+
+
+def _obj(value):
+    """A loosened candidate schema can emit null or another type where v1 has an object."""
+    return value if isinstance(value, dict) else {}
+
+
+def _items(value):
+    """Yield ``(index, item)`` for a list, or nothing when the member is not a list."""
+    return enumerate(value) if isinstance(value, list) else ()
+
+
+def check_selection_refs(bundle):
+    build = bundle.get('build')
+    if not isinstance(build, dict):
+        return []
+    known = {_obj(s).get('id') for _, s in _items(build.get('selections'))}
+    out = []
+    for i, link in _items(build.get('links')):
+        for side in ('from_selection_id', 'to_selection_id'):
+            if _obj(link).get(side) not in known:
+                out.append(('build', f'/links/{i}/{side}', f'unknown selection {_obj(link).get(side)!r}'))
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        for j, sel in _items(_obj(item).get('selection_ids')):
+            if sel not in known:
+                out.append(('resource-estimate', f'/estimates/{i}/selection_ids/{j}', f'unknown selection {sel!r}'))
+    event = _obj(bundle.get('event'))
+    sel = _obj(event.get('payload')).get('selection_id')
+    if sel is not None and sel not in known:
+        out.append(('event', '/payload/selection_id', f'unknown selection {sel!r}'))
+    return out
+
+
+def check_revision_locks(bundle):
+    build = bundle.get('build')
+    if not isinstance(build, dict):
+        return []
+    locks = _obj(build.get('locks'))
+    out = []
+    ruleset = bundle.get('ruleset')
+    if isinstance(ruleset, dict) and locks.get('ruleset_id') == ruleset.get('id') and locks.get('ruleset_version') != ruleset.get('version'):
+        out.append(('build', '/locks/ruleset_version',
+                    f'locks {locks.get("ruleset_version")!r} but ruleset {ruleset.get("id")!r} is {ruleset.get("version")!r}'))
+    graph = bundle.get('dependency-graph')
+    if isinstance(graph, dict) and locks.get('dependency_graph_id') == graph.get('id') and locks.get('dependency_graph_revision') != graph.get('revision'):
+        out.append(('build', '/locks/dependency_graph_revision',
+                    f'locks {locks.get("dependency_graph_revision")!r} but graph is {graph.get("revision")!r}'))
+    estimate = bundle.get('resource-estimate')
+    if isinstance(estimate, dict) and (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
+        out.append(('resource-estimate', '/build_revision', 'estimate is not locked to the bundled build revision'))
+    event = bundle.get('event')
+    if isinstance(event, dict) and event.get('subject_type') == 'build' and (event.get('subject_id'), event.get('subject_revision')) != (build.get('id'), build.get('revision')):
+        out.append(('event', '/subject_revision', 'event is not locked to the bundled build revision'))
+    return out
+
+
+def check_metric_units(bundle):
+    out = []
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        metric, unit = _obj(item).get('metric'), _obj(item).get('unit')
+        if not isinstance(metric, str):
+            # Not a metric name the website maps to a unit; the schema readers judge its type.
+            continue
+        for suffix, expected in METRIC_UNITS:
+            if metric.endswith(suffix) and unit != expected:
+                out.append(('resource-estimate', f'/estimates/{i}/unit', f'{metric} reported in {unit!r}, expected {expected!r}'))
+    return out
+
+
+def check_expected_quantities(bundle, expectations):
+    """Decode each estimate and compare it with the fixture's recorded quantity and unit."""
+    out = []
+    estimate = _obj(bundle.get('resource-estimate'))
+    for i, item in _items(estimate.get('estimates')):
+        item = _obj(item)
+        metric = item.get('metric')
+        want = expectations.get(metric) if isinstance(metric, str) else None
+        if want is None:
+            continue
+        try:
+            got = Decimal(item.get('value'))
+        except (InvalidOperation, TypeError, ValueError):
+            out.append(('resource-estimate', f'/estimates/{i}/value', 'value does not decode as a decimal'))
+            continue
+        if item.get('unit') != want['unit'] or got != Decimal(want['value']):
+            out.append(('resource-estimate', f'/estimates/{i}/value',
+                        f'decoded {got} {item.get("unit")}, fixture records {want["value"]} {want["unit"]}'))
+    return out
+
+
+DOMAIN_CHECKS = {
+    'selection-refs': check_selection_refs,
+    'revision-locks': check_revision_locks,
+    'metric-units': check_metric_units,
+    'expected-quantities': check_expected_quantities,
+}
+
+
+def run_domain(checks, bundle, expectations):
+    failures = []
+    for name in checks:
+        found = (check_expected_quantities(bundle, expectations) if name == 'expected-quantities'
+                 else DOMAIN_CHECKS[name](bundle))
+        for kind, pointer, message in found:
+            failures.append({'failure_type': 'domain', 'check': name, 'kind': kind,
+                             'instance_path': pointer, 'message': message})
+    return failures
+
+
+# ---------------------------------------------------------------- corpus loading
+
+def load_json(path, code='fixture-unavailable'):
+    try:
+        return json.loads(Path(path).read_text())
+    except FileNotFoundError:
+        raise SetupError(code, f'missing {shown(path)}')
+    except OSError as exc:
+        raise SetupError(code, f'unreadable {shown(path)}: {exc.strerror or exc!r}')
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise SetupError(code, f'unreadable JSON {shown(path)}: {exc}')
+
+
+def verify_baseline(baseline_dir, expected):
+    """The frozen baseline must match its import manifest and the corpus pin."""
+    manifest_path = Path(baseline_dir) / 'IMPORT_MANIFEST.json'
+    if not manifest_path.is_file():
+        raise SetupError('baseline-unavailable', f'missing {shown(manifest_path)}')
+    data = manifest_path.read_bytes()
+    try:
+        manifest = json.loads(data)
+        files, version = manifest['files'], manifest['contract_version']
+    except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError) as exc:
+        raise SetupError('baseline-not-frozen', f'unreadable IMPORT_MANIFEST.json: {exc!r}')
+    for item in files:
+        path = Path(baseline_dir) / item['path']
+        if not path.is_file() or sha256_bytes(path.read_bytes()) != item['sha256']:
+            raise SetupError('baseline-not-frozen', f'{item["path"]} differs from IMPORT_MANIFEST.json')
+    observed = {
+        'version': version,
+        'manifest_sha256': sha256_bytes(data),
+        'schemas_sha256': tree_digest(baseline_dir, 'schemas'),
+    }
+    for key, value in observed.items():
+        if expected.get(key) != value:
+            raise SetupError('baseline-not-frozen', f'baseline {key} is {value}, corpus records {expected.get(key)}')
+    return observed
+
+
+def load_schemas(directory):
+    schemas = {}
+    for path in sorted(p for p in Path(directory).glob('*.schema.json') if p.is_file()):
+        schemas[path.name] = load_json(path, 'invalid-candidate')
+    if not schemas:
+        raise SetupError('invalid-candidate', f'no *.schema.json under {shown(directory)}')
+    for name, schema in schemas.items():
+        try:
+            Draft202012Validator.check_schema(schema)
+        except SchemaError as exc:
+            raise SetupError('invalid-candidate', f'{name}: {exc.message}')
+    return schemas
+
+
+def load_schema_files(directory):
+    """Bytes of every file under ``directory`` that is not a top-level ``*.schema.json``.
+
+    These files (such as ``component-registry.json``) are part of the frozen schema digest
+    but are not JSON Schemas the checker evaluates, so a change to one is never covered.
+    """
+    base = Path(directory)
+    return {p.relative_to(base).as_posix(): p.read_bytes()
+            for p in sorted(base.rglob('*'))
+            if p.is_file() and not (p.parent == base and p.name.endswith('.schema.json'))}
+
+
+def resolve_records(corpus, baseline_dir):
+    """Materialise every corpus record (pinned example or patched derivative)."""
+    records = {}
+    for entry in corpus['records']:
+        if 'source' in entry:
+            path = Path(baseline_dir) / entry['source']
+            if not path.is_file():
+                raise SetupError('fixture-unavailable', f'record {entry["id"]}: missing {entry["source"]}')
+            data = path.read_bytes()
+            if sha256_bytes(data) != entry['sha256']:
+                raise SetupError('fixture-unavailable', f'record {entry["id"]}: {entry["source"]} does not match its pinned sha256')
+            try:
+                doc = json.loads(data)
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                raise SetupError('fixture-unavailable', f'record {entry["id"]}: unreadable JSON: {exc}')
+        else:
+            if entry.get('base') not in records:
+                raise SetupError('fixture-unavailable', f'record {entry["id"]}: unknown base {entry.get("base")!r}')
+            try:
+                doc = apply_patch(records[entry['base']]['doc'], entry.get('patches', []))
+            except (KeyError, IndexError, ValueError) as exc:
+                raise SetupError('fixture-unavailable', f'record {entry["id"]}: patch failed: {exc}')
+        base = records.get(entry.get('base'), {})
+        records[entry['id']] = {
+            'id': entry['id'],
+            'kind': entry['kind'],
+            'schema': entry['schema'],
+            'doc': doc,
+            'expected_quantities': entry.get('expected_quantities', base.get('expected_quantities', {})),
+        }
+    return records
+
+
+def check_fixtures(corpus, records, baseline_schemas):
+    """Every baseline record must pass the strict v1 reader and every domain check in its bundle."""
+    strict = Reader('baseline-strict', baseline_schemas, 'strict')
+    expectations = {}
+    for rec in records.values():
+        expectations.update(rec['expected_quantities'])
+    for rec in records.values():
+        fails = strict.validate(rec['schema'], rec['doc'])
+        fails += run_domain(sorted(DOMAIN_CHECKS), bundle_with(corpus, records, {rec['kind']: rec['doc']}), expectations)
+        if fails:
+            raise SetupError('fixture-invalid', f'baseline record {rec["id"]}: {fails[0]["message"]}')
+
+
+def bundle_with(corpus, records, substitutions):
+    base_ids = corpus['bundles'][corpus['default_bundle']]
+    bundle = {kind: records[rid]['doc'] for kind, rid in base_ids.items()}
+    bundle.update(substitutions)
+    return bundle
+
+
+def check_pin(consumer, baseline):
+    pin = consumer.get('pin') or {}
+    for key in ('manifest_sha256', 'schemas_sha256'):
+        if pin.get(key) != baseline[key]:
+            return {'code': 'stale-pin', 'consumer': consumer['id'],
+                    'detail': f'pinned {key} {pin.get(key)} differs from baseline {baseline[key]}'}
+    return None
+
+
+# ---------------------------------------------------------------- coverage
+
+def _unescape(token):
+    return token.replace('~1', '/').replace('~0', '~')
+
+
+def _ref_node(ref, own_file):
+    """The ``(file, $defs entry or None)`` node a ``$ref`` depends on."""
+    target, _, fragment = ref.partition('#')
+    file = target.rsplit('/', 1)[-1] or own_file
+    parts = fragment[1:].split('/') if fragment.startswith('/') else []
+    if len(parts) >= 2 and parts[0] == '$defs':
+        return (file, _unescape(parts[1]))
+    return (file, None)
+
+
+def _refs(node, own_file):
+    found = set()
+    if isinstance(node, dict):
+        ref = node.get('$ref')
+        if isinstance(ref, str):
+            found.add(_ref_node(ref, own_file))
+        for value in node.values():
+            found |= _refs(value, own_file)
+    elif isinstance(node, list):
+        for value in node:
+            found |= _refs(value, own_file)
+    return found
+
+
+def schema_nodes(schemas):
+    """Split each schema file into its root (everything but ``$defs``) and one node per ``$defs`` entry.
+
+    Returns ``(contents, edges)``. A ``$defs`` entry also depends on its file's root, which
+    carries the ``$id`` and dialect that every reference into the file resolves through.
+    """
+    contents, edges = {}, {}
+    for name, schema in schemas.items():
+        if not isinstance(schema, dict):
+            contents[(name, None)] = schema
+            edges[(name, None)] = set()
+            continue
+        root = {k: v for k, v in schema.items() if k != '$defs'}
+        contents[(name, None)] = root
+        edges[(name, None)] = _refs(root, name)
+        defs = schema.get('$defs')
+        for key, value in (defs.items() if isinstance(defs, dict) else ()):
+            contents[(name, key)] = value
+            edges[(name, key)] = _refs(value, name) | {(name, None)}
+    return contents, edges
+
+
+def node_closure(edges, start):
+    """Nodes reachable from ``start`` through ``$ref`` (including ``start``)."""
+    seen, todo = set(), [start]
+    while todo:
+        node = todo.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        todo.extend(edges.get(node, ()))
+    return seen
+
+
+def node_label(node):
+    name, key = node
+    return name if key is None else f'{name}#/$defs/{key}'
+
+
+def changed_nodes(baseline_schemas, candidate_schemas):
+    """Schema roots and ``$defs`` entries whose content differs between baseline and candidate."""
+    base, _ = schema_nodes(baseline_schemas)
+    cand, _ = schema_nodes(candidate_schemas)
+    missing = object()
+    return sorted((n for n in set(base) | set(cand) if base.get(n, missing) != cand.get(n, missing)),
+                  key=lambda n: (n[0], n[1] or ''))
+
+
+def uncovered_changes(baseline_schemas, candidate_schemas, record_schemas, output_schemas):
+    """Changed schema nodes that some schema using them leaves unexercised in D1 or D2.
+
+    A change counts as exercised in a direction only when every schema document that reaches
+    it through ``$ref``, in the baseline or the candidate, is itself read in that direction.
+    So a change to ``common.schema.json#/$defs/money`` stays a gap while no cost estimate or
+    pricebook is read, even though exercised schemas reference other parts of that file.
+    """
+    users = {}
+    for schemas in (baseline_schemas, candidate_schemas):
+        _, edges = schema_nodes(schemas)
+        for root in schemas:
+            for node in node_closure(edges, (root, None)):
+                users.setdefault(node, set()).add(root)
+    base_nodes, _ = schema_nodes(baseline_schemas)
+    gaps = []
+    for node in changed_nodes(baseline_schemas, candidate_schemas):
+        who = users.get(node, set())
+        if not who and node in base_nodes:
+            # Still exported contract surface: a consumer outside this corpus may reference it.
+            gaps.append(f'{node_label(node)}: no schema reads this definition, so no record or output exercises the change')
+            continue
+        for direction, exercised, what in ((D1, set(record_schemas), 'baseline record'),
+                                           (D2, set(output_schemas), 'candidate output')):
+            unread = sorted(who - exercised)
+            if unread:
+                gaps.append(f'{node_label(node)}: no {what} reads {", ".join(unread)} ({direction})')
+    return gaps
+
+
+ANNOTATIONS = {'title', 'description', '$comment', 'examples', 'default', 'deprecated', 'readOnly',
+               'writeOnly', '$id', '$schema', '$anchor', 'contentMediaType', 'contentEncoding'}
+LOWER_BOUNDS = ('minimum', 'exclusiveMinimum', 'minLength', 'minItems', 'minProperties', 'minContains')
+UPPER_BOUNDS = ('maximum', 'exclusiveMaximum', 'maxLength', 'maxItems', 'maxProperties', 'maxContains')
+SCHEMA_MAPS = ('properties', 'patternProperties', '$defs', 'dependentSchemas')
+SUBSCHEMAS = ('items', 'additionalProperties', 'unevaluatedProperties', 'unevaluatedItems', 'contains',
+              'propertyNames', 'not', 'if', 'then', 'else')
+SCHEMA_LISTS = ('allOf', 'anyOf', 'oneOf', 'prefixItems')
+
+
+def _types(value):
+    if value is None:
+        return None
+    types = {value} if isinstance(value, str) else set(value) if isinstance(value, list) else {repr(value)}
+    if 'number' in types:
+        types.add('integer')
+    return types
+
+
+def _pattern_allows(patterns, name):
+    """Whether a baseline ``patternProperties`` key already lets ``name`` through a closed object."""
+    for pattern in (patterns if isinstance(patterns, dict) else {}):
+        try:
+            if re.search(pattern, name):
+                return True
+        except re.error:
+            return True  # An unreadable pattern might match; stay conservative.
+    return False
+
+
+def _narrowings(base, cand, path):
+    """Changes that can make the candidate reject a document the baseline accepts.
+
+    Conservative: anything not known to keep or widen the accepted set is reported.
+    """
+    if base == cand:
+        return []
+    if cand is False:
+        return [f'{path or "/"}: now rejects every value']
+    if cand is True or base is False:
+        return []
+    if not isinstance(cand, dict):
+        return [f'{path or "/"}: changed to a non-schema value']
+    if base is True or not isinstance(base, dict):
+        base = {}
+    out = []
+    for key in sorted(set(base) | set(cand)):
+        b, c = base.get(key), cand.get(key)
+        here = f'{path}/{key}'
+        if ((key in base) == (key in cand) and b == c) or key in ANNOTATIONS:
+            continue
+        if key == 'enum':
+            if c is None:
+                continue
+            removed = [v for v in (b or []) if v not in c] if b is not None else None
+            if removed is None:
+                out.append(f'{here}: enum added')
+            elif removed:
+                out.append(f'{here}: removed {", ".join(json.dumps(v) for v in removed)}')
+        elif key == 'const':
+            if key in cand:
+                out.append(f'{here}: const {"added" if b is None else "changed"}')
+        elif key == 'type':
+            bt, ct = _types(b), _types(c)
+            if ct is not None and (bt is None or not bt <= ct):
+                out.append(f'{here}: type narrowed from {json.dumps(b)} to {json.dumps(c)}')
+        elif key == 'required':
+            added = sorted(set(c or []) - set(b or []))
+            if added:
+                out.append(f'{here}: now requires {", ".join(added)}')
+        elif key in LOWER_BOUNDS + UPPER_BOUNDS:
+            if c is None:
+                continue
+            tighter = b is None or (c > b if key in LOWER_BOUNDS else c < b)
+            if tighter:
+                out.append(f'{here}: {"added" if b is None else "tightened"} to {c}')
+        elif key in ('pattern', 'format', 'multipleOf', 'dependentRequired', '$ref', '$dynamicRef'):
+            if c is not None:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
+        elif key == 'uniqueItems':
+            if c is True:
+                out.append(f'{here}: now true')
+        elif key in SCHEMA_MAPS:
+            bm, cm = b if isinstance(b, dict) else {}, c if isinstance(c, dict) else {}
+            for name in sorted(set(bm) | set(cm)):
+                sub = f'{here}/{name}'
+                if name not in cm:
+                    if key == 'properties':
+                        # additionalProperties: false then rejects records that carry it.
+                        if cand.get('additionalProperties', True) is not True:
+                            out.append(f'{sub}: property removed')
+                    elif key != 'dependentSchemas':
+                        out.append(f'{sub}: removed')
+                elif name not in bm:
+                    if key in ('patternProperties', 'dependentSchemas'):
+                        out.append(f'{sub}: added')
+                    elif key == 'properties' and cm[name] not in ({}, True) and (
+                            (base.get('additionalProperties') is not False and base.get('unevaluatedProperties') is not False)
+                            or _pattern_allows(base.get('patternProperties'), name)):
+                        # Unless the baseline rejected unknown members outright, a document could already
+                        # carry this member with any value (an open object, or one whose rules sit behind
+                        # a $ref or in additionalProperties), so the new rule can reject it.
+                        out.append(f'{sub}: new property constrains a member v1 already allows')
+                else:
+                    out += _narrowings(bm[name], cm[name], sub)
+        elif key in ('not', 'if'):
+            # Widening either can narrow what the parent accepts, so any change counts.
+            if key in cand:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
+        elif key in SUBSCHEMAS:
+            if c is None:
+                continue
+            if b is None and key in ('additionalProperties', 'items', 'unevaluatedProperties', 'unevaluatedItems',
+                                     'propertyNames'):
+                b = True
+            if b is None:
+                out.append(f'{here}: added')
+            else:
+                out += _narrowings(b, c, here)
+        elif key in SCHEMA_LISTS:
+            if c is None:
+                continue
+            if key != 'oneOf' and isinstance(b, list) and isinstance(c, list) and len(b) == len(c):
+                # oneOf is excluded: widening one branch into overlap with another narrows it.
+                for i, (bi, ci) in enumerate(zip(b, c)):
+                    out += _narrowings(bi, ci, f'{here}/{i}')
+            else:
+                out.append(f'{here}: {"added" if b is None else "changed"}')
+        else:
+            out.append(f'{here}: changed')
+    return out
+
+
+def narrowing_changes(baseline_schemas, candidate_schemas):
+    """Schema-level narrowings as ``(file, pointer, text)``, whether or not any record hits them."""
+    out = []
+    for name in sorted(set(baseline_schemas) | set(candidate_schemas)):
+        if name not in candidate_schemas:
+            out.append((name, '', f'{name}: removed'))
+        elif name in baseline_schemas:
+            for n in _narrowings(baseline_schemas[name], candidate_schemas[name], ''):
+                pointer = n.split(': ', 1)[0]
+                out.append((name, '' if pointer == '/' else pointer, f'{name}#{n}'))
+    return out
+
+
+def _enclosing(pointer):
+    """The schema object a narrowing at ``pointer`` belongs to."""
+    parts = pointer.split('/')[:-1]
+    if len(parts) > 1 and parts[-1] in SCHEMA_MAPS + SCHEMA_LISTS:
+        parts = parts[:-1]
+    return '/'.join(parts)
+
+
+def _member(pointer):
+    """The member name a pointer's last segment names, unescaped."""
+    return pointer.rsplit('/', 1)[-1].replace('~1', '/').replace('~0', '~')
+
+
+def shown_by(narrowing, failed_cells):
+    """Whether a failing D1 cell rejected a baseline record because of this narrowing itself.
+
+    The failure has to sit at the narrowed keyword or subschema, not merely on the same object:
+    otherwise a declared break (such as a new required member its migration adds) would vouch
+    for an unrelated rule beside it that the migration does not cover.
+    """
+    file, pointer, text = narrowing
+    failures = [f for cell in failed_cells for f in cell['failures']]
+
+    def at(failure):
+        fail_file, _, fail_pointer = failure.get('schema_path', '').partition('#')
+        return fail_file, '/' + fail_pointer.lstrip('/')
+
+    if text.endswith(': property removed'):
+        # A removed member of a closed object fails at that object's additionalProperties or
+        # unevaluatedProperties, and the message names the member.
+        where, member = _enclosing(pointer), _member(pointer)
+        keywords = {f'{where}/additionalProperties', f'{where}/unevaluatedProperties'}
+        return any(at(f) in {(file, k) for k in keywords} and repr(member) in f.get('message', '')
+                   for f in failures)
+    if ': now requires ' in text:
+        # Every newly required member needs its own failing record, or a migrated one would
+        # vouch for another added beside it.
+        members = text.split(': now requires ', 1)[1].split(', ')
+        return all(any(at(f) == (file, pointer) and f"{m!r} is a required property" in f.get('message', '')
+                       for f in failures) for m in members)
+    for failure in failures:
+        fail_file, fail_pointer = at(failure)
+        if fail_file == file and (fail_pointer == (pointer or '/') or fail_pointer.startswith(pointer + '/')):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------- evaluation
+
+def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline, baseline_files=None):
+    cells = []
+    expectations = {}
+    for rec in records.values():
+        expectations.update(rec['expected_quantities'])
+
+    # Candidate schema set.
+    if 'schemas' in candidate:
+        cand_schemas = candidate['schemas']
+    else:
+        cand_schemas = copy.deepcopy(baseline_schemas)
+        for patch in candidate.get('schema_patches', []):
+            if patch['file'] not in cand_schemas:
+                raise SetupError('invalid-candidate', f'{candidate["id"]}: no schema {patch["file"]}')
+            try:
+                cand_schemas[patch['file']] = apply_patch(cand_schemas[patch['file']], patch['ops'])
+            except (KeyError, IndexError, ValueError) as exc:
+                raise SetupError('invalid-candidate', f'{candidate["id"]}: schema patch failed: {exc}')
+        for name, schema in cand_schemas.items():
+            try:
+                Draft202012Validator.check_schema(schema)
+            except SchemaError as exc:
+                raise SetupError('invalid-candidate', f'{candidate["id"]}: {name}: {exc.message}')
+
+    # Candidate outputs.
+    outputs = []
+    for out in candidate.get('outputs', []):
+        if 'doc' in out:
+            doc = out['doc']
+        else:
+            if out.get('base') not in records:
+                raise SetupError('fixture-unavailable', f'{candidate["id"]}/{out["id"]}: unknown base {out.get("base")!r}')
+            try:
+                doc = apply_patch(records[out['base']]['doc'], out.get('patches', []))
+            except (KeyError, IndexError, ValueError) as exc:
+                raise SetupError('invalid-candidate', f'{candidate["id"]}/{out["id"]}: patch failed: {exc}')
+        outputs.append({'id': out['id'], 'kind': out['kind'], 'schema': out['schema'], 'doc': doc})
+    kinds = [o['kind'] for o in outputs]
+    duplicates = sorted({k for k in kinds if kinds.count(k) > 1})
+    if duplicates:
+        # The domain bundle has one slot per kind, so a second output would hide the first.
+        raise SetupError('invalid-candidate', f'{candidate["id"]}: more than one output of kind {", ".join(duplicates)}; '
+                                              'give each its own candidate')
+
+    cand_producer = Reader('candidate-producer', cand_schemas, 'producer')
+    cand_strict = Reader('candidate-strict', cand_schemas, 'strict')
+    cand_tolerant = Reader('candidate-tolerant', cand_schemas, 'tolerant')
+
+    # Producer self-check: the candidate's own validator must accept its outputs, including
+    # outputs outside the corpus kinds whose schema the package names.
+    checked = outputs + [o for o in candidate.get('extra_outputs', []) if o['schema'] in cand_schemas]
+    for out in checked:
+        fails = cand_producer.validate(out['schema'], out['doc'])
+        if fails:
+            raise SetupError('invalid-candidate', f'{candidate["id"]}/{out["id"]} fails its own producer validator: {fails[0]["message"]}')
+
+    def cell(direction, consumer, revision, reader, fixture, schema_file, failures, domain=False):
+        cells.append({
+            'direction': direction,
+            'consumer': consumer,
+            'consumer_revision': revision,
+            'reader': reader,
+            'fixture': fixture,
+            'schema': schema_file,
+            'expected': 'accept',
+            'observed': 'reject' if failures else 'accept',
+            'failures': failures,
+            'domain': domain,
+        })
+
+    candidate_rev = candidate.get('version', 'candidate')
+    baseline_rev = baseline['version']
+
+    # D1: established inputs read by the candidate validator (producer and strict-format readers).
+    for rec in records.values():
+        for reader in (cand_producer, cand_strict):
+            cell(D1, reader.name, candidate_rev, reader.behaviour, rec['id'], rec['schema'],
+                 reader.validate(rec['schema'], rec['doc']))
+
+    # D2: candidate outputs read by each enrolled consumer at its pinned baseline.
+    v1_readers = {}
+    out_bundle = bundle_with(corpus, records, {o['kind']: o['doc'] for o in outputs})
+    for consumer in consumers:
+        if not consumer.get('enrolled'):
+            continue
+        behaviour = consumer['reader']
+        reader = v1_readers.setdefault(behaviour, Reader(consumer['id'], baseline_schemas, behaviour))
+        revision = (consumer.get('pin') or {}).get('commit', baseline_rev)
+        for out in outputs:
+            cell(D2, consumer['id'], revision, behaviour, out['id'], out['schema'],
+                 reader.validate(out['schema'], out['doc']))
+        if consumer.get('domain_checks') and outputs:
+            cell(D2, consumer['id'], revision, behaviour, candidate['id'] + ':bundle', None,
+                 run_domain(consumer['domain_checks'], out_bundle, expectations), domain=True)
+
+    failed = [c for c in cells if c['observed'] != c['expected']]
+    # What producer-only validation would report: the jsonschema producer readers, no strict
+    # formats and no domain behaviour.
+    producer_only = 'incompatible' if any(c['reader'] == 'producer' and not c['domain'] for c in failed) else 'compatible'
+
+    migration_result = None
+    migration = candidate.get('migration')
+    if migration:
+        migration_cells = []
+        migrated_docs = {}
+        for rec in records.values():
+            ops = migration.get('ops', {}).get(rec['kind'], [])
+            try:
+                migrated = apply_patch(rec['doc'], ops)
+            except (KeyError, IndexError, ValueError) as exc:
+                raise SetupError('invalid-candidate', f'{candidate["id"]}: migration failed on {rec["id"]}: {exc}')
+            migrated_docs[rec['id']] = migrated
+            for reader in (cand_strict, cand_tolerant):
+                fails = reader.validate(rec['schema'], migrated)
+                migration_cells.append({'direction': D3_OLD, 'reader': reader.name, 'fixture': rec['id'],
+                                        'observed': 'reject' if fails else 'accept', 'failures': fails})
+        for out in outputs:
+            for reader in (cand_strict, cand_tolerant):
+                fails = reader.validate(out['schema'], out['doc'])
+                migration_cells.append({'direction': D3_NEW, 'reader': reader.name, 'fixture': out['id'],
+                                        'observed': 'reject' if fails else 'accept', 'failures': fails})
+        domain_consumers = [c for c in consumers if c.get('enrolled') and c.get('domain_checks')]
+        base_ids = corpus['bundles'][corpus['default_bundle']]
+        migrated_bundle = {kind: migrated_docs[rid] for kind, rid in base_ids.items()}
+        for consumer in domain_consumers:
+            for direction, bundle in ((D3_OLD, migrated_bundle), (D3_NEW, out_bundle)):
+                fails = run_domain(consumer['domain_checks'], bundle, expectations)
+                migration_cells.append({'direction': direction, 'reader': consumer['id'] + ':domain',
+                                        'fixture': candidate['id'] + ':bundle',
+                                        'observed': 'reject' if fails else 'accept', 'failures': fails})
+        migration_result = {
+            'description': migration.get('description', ''),
+            'passed': all(c['observed'] == 'accept' for c in migration_cells),
+            'cells': migration_cells,
+        }
+
+    failing_readers = sorted({c['consumer'] for c in failed})
+    affected = sorted({c['consumer'] for c in failed if c['direction'] == D2})
+    if not failed:
+        classification = 'compatible'
+    elif candidate.get('breaking') and migration_result and migration_result['passed']:
+        classification = 'intentionally-breaking-with-migration'
+    else:
+        classification = 'incompatible'
+
+    # A verdict needs evidence: every change must be exercised in both directions and every
+    # enrolled consumer must have read at least one candidate output. A detected incompatibility
+    # stands on its own; anything that would otherwise pass becomes unverified.
+    gaps = uncovered_changes(baseline_schemas, cand_schemas,
+                             sorted({r['schema'] for r in records.values()}),
+                             sorted({o['schema'] for o in outputs}))
+    # A narrowing no stored record happens to hit would still reject records outside the corpus.
+    # Only a D1 failure at the same schema object shows it; an unrelated failure, such as the
+    # rename a declared break migrates, does not vouch for it.
+    d1_failed = [c for c in failed if c['direction'] == D1]
+    gaps += [f'{n[2]}: narrows what v1 records may contain, and no baseline record shows the effect ({D1})'
+             for n in narrowing_changes(baseline_schemas, cand_schemas) if not shown_by(n, d1_failed)]
+    baseline_files = baseline_files or {}
+    cand_files = candidate.get('schema_files', baseline_files)
+    gaps += [f'{name}: changed, and the checker does not evaluate this file'
+             for name in sorted(set(baseline_files) | set(cand_files))
+             if baseline_files.get(name) != cand_files.get(name)]
+    schemas_changed = bool(gaps) or cand_schemas != baseline_schemas
+    exercised = {c['consumer'] for c in cells if c['direction'] == D2}
+    gaps += [f'{c["id"]}: no candidate output was read ({D2})'
+             for c in consumers if c.get('enrolled') and c['id'] not in exercised]
+    ignored = candidate.get('ignored_outputs', [])
+    # Ignored outputs whose schema the package has were producer-checked above, and per-definition
+    # coverage already fails any change their schemas reach. Only outputs with no schema at all
+    # stay unchecked, so only they keep a schema change from reading as compatible.
+    unchecked = [o['id'].split(':', 1)[-1] for o in candidate.get('extra_outputs', []) if o['schema'] not in cand_schemas]
+    if schemas_changed and unchecked:
+        gaps.append('outputs not checked against any schema in the package: ' + ', '.join(unchecked))
+    setup = None
+    if gaps and classification != 'incompatible':
+        classification = 'unverified'
+        setup = {'code': 'uncovered-change', 'detail': '; '.join(gaps)}
+
+    return {
+        'id': candidate['id'],
+        'description': candidate.get('description', ''),
+        'version_pair': f'{baseline_rev} -> {candidate_rev}',
+        'classification': classification,
+        'producer_only': producer_only,
+        'affected_consumers': affected,
+        'failing_readers': failing_readers,
+        'failing_directions': sorted({c['direction'] for c in failed}),
+        'failure_types': sorted({f['failure_type'] for c in failed for f in c['failures']}),
+        'migration': migration_result,
+        'coverage_gaps': gaps,
+        'ignored_outputs': ignored,
+        **({'setup': setup} if setup else {}),
+        'cells': cells,
+    }
+
+
+def run(corpus_path=DEFAULT_CORPUS, baseline_dir=DEFAULT_BASELINE, candidate_ids=None, candidate_dir=None):
+    """Return the evidence document. Setup problems are reported, never classified as compatible."""
+    corpus_path = Path(corpus_path)
+    report = {
+        'tool': 'scripts/check_contract_compatibility.py',
+        'corpus': None,
+        'baseline': None,
+        'consumers': [],
+        'diagnostics': [],
+        'candidates': [],
+    }
+    try:
+        corpus_bytes = corpus_path.read_bytes()
+    except FileNotFoundError:
+        report['diagnostics'].append({'code': 'fixture-unavailable', 'detail': f'missing {shown(corpus_path)}'})
+        return report
+    try:
+        corpus = json.loads(corpus_bytes)
+        report['corpus'] = {'path': corpus_path.name, 'version': corpus['corpus_version'], 'sha256': sha256_bytes(corpus_bytes)}
+    except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError) as exc:
+        report['diagnostics'].append({'code': 'fixture-invalid', 'detail': f'unreadable corpus: {exc!r}'})
+        return report
+    try:
+        return _run(report, corpus, baseline_dir, candidate_ids, candidate_dir)
+    except (KeyError, TypeError, ValueError, AttributeError) as exc:
+        report['diagnostics'].append({'code': 'fixture-invalid', 'detail': f'corpus is missing or has a malformed field: {exc!r}'})
+        return report
+
+
+def _run(report, corpus, baseline_dir, candidate_ids, candidate_dir):
+    try:
+        baseline = verify_baseline(baseline_dir, corpus['baseline'])
+        report['baseline'] = dict(baseline, path=corpus['baseline']['path'], commit=corpus['baseline']['commit'])
+        baseline_schemas = load_schemas(Path(baseline_dir) / 'schemas')
+        baseline_files = load_schema_files(Path(baseline_dir) / 'schemas')
+        records = resolve_records(corpus, baseline_dir)
+        check_fixtures(corpus, records, baseline_schemas)
+    except SetupError as exc:
+        report['diagnostics'].append({'code': exc.code, 'detail': exc.detail})
+        return report
+
+    consumers = []
+    for consumer in corpus['consumers']:
+        consumer = dict(consumer)
+        status = 'enrolled' if consumer.get('enrolled') else 'unsupported'
+        if consumer.get('enrolled'):
+            stale = check_pin(consumer, baseline)
+            if stale:
+                report['diagnostics'].append(stale)
+                consumer['enrolled'] = False
+                status = 'unverified (stale pin)'
+        consumers.append(consumer)
+        report['consumers'].append({'id': consumer['id'], 'status': status, 'reader': consumer.get('reader'),
+                                    'models': consumer.get('models'), 'revision': (consumer.get('pin') or {}).get('commit'),
+                                    'owner': consumer.get('owner'), 'note': consumer.get('note')})
+    stale_pins = any(d['code'] == 'stale-pin' for d in report['diagnostics'])
+
+    if candidate_dir is not None:
+        try:
+            candidates = [load_candidate_dir(candidate_dir)]
+        except SetupError as exc:
+            report['diagnostics'].append({'code': exc.code, 'detail': exc.detail})
+            return report
+    else:
+        candidates = [c for c in corpus['candidates'] if not candidate_ids or c['id'] in candidate_ids]
+        unknown = set(candidate_ids or ()) - {c['id'] for c in candidates}
+        for cid in sorted(unknown):
+            report['diagnostics'].append({'code': 'fixture-unavailable', 'detail': f'unknown candidate {cid}'})
+        if not candidates and not unknown:
+            report['diagnostics'].append({'code': 'fixture-invalid', 'detail': 'the corpus has no candidates to evaluate'})
+
+    for candidate in candidates:
+        try:
+            result = evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, baseline, baseline_files)
+        except Exception as exc:  # noqa: BLE001 - every failure here is a setup problem, never a verdict
+            code, detail = ((exc.code, exc.detail) if isinstance(exc, SetupError)
+                            else ('invalid-candidate', f'candidate could not be evaluated: {exc!r}'))
+            result = {'id': candidate.get('id', '?'), 'description': candidate.get('description', ''),
+                      'classification': 'unverified', 'setup': {'code': code, 'detail': detail},
+                      'cells': []}
+        if stale_pins and result['classification'] == 'compatible':
+            # A consumer we could not exercise never contributes to a compatible verdict.
+            result['classification'] = 'unverified'
+            result['setup'] = {'code': 'stale-pin', 'detail': 'an enrolled consumer pin is stale'}
+        result['expected_classification'] = candidate.get('expected_classification')
+        report['candidates'].append(result)
+    return report
+
+
+def load_candidate_dir(directory):
+    directory = Path(directory)
+    schemas = load_schemas(directory / 'schemas')
+    files = load_schema_files(directory / 'schemas')
+    outputs = []
+    extra = []
+    ignored = []
+    examples = directory / 'examples'
+    for path in sorted(p for p in examples.glob('*.json') if p.is_file()) if examples.is_dir() else []:
+        doc = load_json(path, 'invalid-candidate')
+        schema = SAMPLE_SCHEMAS.get(path.name)
+        if schema is None:
+            ignored.append(path.name)
+            extra.append({'id': f'candidate:{path.name}', 'kind': path.stem,
+                          'schema': EXTRA_SCHEMAS.get(path.name, f'{path.stem}.schema.json'), 'doc': doc})
+            continue
+        outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': doc})
+    manifest = directory / 'IMPORT_MANIFEST.json'
+    version = 'candidate'
+    if manifest.is_file():
+        data = load_json(manifest, 'invalid-candidate')
+        version = data.get('contract_version', 'candidate') if isinstance(data, dict) else 'candidate'
+    return {'id': f'dir:{directory.name}', 'description': f'staged candidate package {directory.name}',
+            'version': version, 'schemas': schemas, 'schema_files': files, 'outputs': outputs,
+            'extra_outputs': extra, 'ignored_outputs': ignored}
+
+
+# Examples outside the corpus kinds whose schema is not named after the file.
+EXTRA_SCHEMAS = {'catalog.json': 'catalog-snapshot.schema.json'}
+
+SAMPLE_SCHEMAS = {
+    'build.json': 'build.schema.json',
+    'event.json': 'event.schema.json',
+    'resource-estimate.json': 'resource-estimate.schema.json',
+    'ruleset.json': 'ruleset.schema.json',
+    'dependency-graph.json': 'dependency-graph.schema.json',
+}
+
+
+# ---------------------------------------------------------------- output
+
+def exit_status(report, candidate_dir=None):
+    # Any setup problem (including a stale pin or an unexercised change) is exit 2, even when
+    # the resulting classification happens to match the corpus expectation.
+    if report['baseline'] is None or report['diagnostics'] or any(c.get('setup') for c in report['candidates']):
+        return 2
+    if candidate_dir is not None:
+        return 0 if report['candidates'][0]['classification'] == 'compatible' else 1
+    return 0 if all(c['classification'] == c.get('expected_classification') for c in report['candidates']) else 1
+
+
+def render_summary(report):
+    lines = []
+    if report['baseline']:
+        b = report['baseline']
+        lines.append(f'Baseline {b["path"]} {b["version"]} (manifest {b["manifest_sha256"][:12]}, schemas {b["schemas_sha256"][:12]})')
+    for consumer in report['consumers']:
+        lines.append(f'Consumer {consumer["id"]}: {consumer["status"]}')
+    for diag in report['diagnostics']:
+        lines.append(f'SETUP {diag["code"]}: {diag["detail"]}')
+    lines.append('')
+    lines.append('| Candidate | Version pair | Classification | Expected | Producer-only | Failing directions | Affected consumers | Failure types |')
+    lines.append('| --- | --- | --- | --- | --- | --- | --- | --- |')
+    for c in report['candidates']:
+        lines.append('| {id} | {vp} | {cls} | {exp} | {po} | {dirs} | {aff} | {ft} |'.format(
+            id=c['id'], vp=c.get('version_pair', ''), cls=c['classification'],
+            exp=c.get('expected_classification') or '-', po=c.get('producer_only', '-'),
+            dirs=', '.join(c.get('failing_directions', [])) or '-',
+            aff=', '.join(c.get('affected_consumers', [])) or '-',
+            ft=', '.join(c.get('failure_types', [])) or (c['setup']['code'] if c.get('setup') else '-')))
+    for c in report['candidates']:
+        for cell in c.get('cells', []):
+            if cell['observed'] == cell['expected']:
+                continue
+            first = cell['failures'][0]
+            lines.append(f'- {c["id"]} [{cell["direction"]}] {cell["consumer"]}@{cell["consumer_revision"]} '
+                         f'{cell["fixture"]}: {first["failure_type"]} at {first["instance_path"]}'
+                         f'{" (" + first["schema_path"] + ")" if "schema_path" in first else ""}: {first["message"]}')
+        if c.get('setup'):
+            lines.append(f'- {c["id"]} SETUP {c["setup"]["code"]}: {c["setup"]["detail"]}')
+    return '\n'.join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    parser.add_argument('--corpus', type=Path, default=DEFAULT_CORPUS)
+    parser.add_argument('--baseline', type=Path, default=DEFAULT_BASELINE)
+    parser.add_argument('--candidate', action='append', dest='candidates', help='candidate id from the corpus (repeatable)')
+    parser.add_argument('--candidate-dir', type=Path, help='staged candidate package with schemas/ and optional examples/')
+    parser.add_argument('--json', type=Path, help='write the evidence document here')
+    args = parser.parse_args(argv)
+    report = run(args.corpus, args.baseline, args.candidates, args.candidate_dir)
+    if args.json:
+        args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    print(render_summary(report))
+    return exit_status(report, args.candidate_dir)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
