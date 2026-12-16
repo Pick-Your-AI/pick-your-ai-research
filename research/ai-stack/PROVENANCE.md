@@ -33,5 +33,5 @@ Seven rows were labelled VERIFIED on the strength of search snippets: Arize Phoe
 - Not included: raw pricing pulls, agent run logs and drafts.
 
 ## What's next
-- **Round 2** (planned for the week of 2026-12-14) adds this PR's missing pages: consumer GPUs (L16), AMD GPU ISA (L15), Slurm/Kata/GPU Operator (L13), more L14 providers, and vendor pages for Cognition, IBM, Alibaba, ClickHouse and the Linux Foundation/AAIF. It also fills out 8 thin pages and re-checks blocked low-layer sources in a real browser.
+- **Round 2** will come in a separate follow-up PR after this snapshot merges. It adds the missing pages: consumer GPUs (L16), AMD GPU ISA (L15), Slurm/Kata/GPU Operator (L13), more L14 providers, and vendor pages for Cognition, IBM, Alibaba, ClickHouse and the Linux Foundation/AAIF. It also fills out 8 thin pages and re-checks blocked low-layer sources in a real browser.
 - How the stack layers (L0–L16) map to the contract tiers (T0–T6) is proposed in [Knowledge-Base#60](https://github.com/Pick-Your-AI/Knowledge-Base/pull/60). Adding a `stack_layer` field to the component registry is proposed in [#582](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/582).
