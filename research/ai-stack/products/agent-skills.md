@@ -9,7 +9,7 @@ maturity: open standard, adopted by multiple products (spec pages carry no dates
 vendor: Anthropic
 ---
 # Agent Skills (SKILL.md format)
-Agent Skills is a file-and-folder format for packaging reusable instructions, scripts and resources that an agent loads only when relevant. A skill is a directory with a `SKILL.md` file (YAML frontmatter plus Markdown body). agentskills.io says the format was "originally developed by Anthropic, released as an open standard, and has been adopted by a growing number of agent products." It is NOT a wire protocol and not a runtime; it does not define how a tool executes scripts. The task brief gave Oct 2025 (origin) and Dec 2025 (open standard); the fetched pages show no dates, so those stay unverified here. No steward or governance body was named on the pages read.
+Agent Skills is a file-and-folder format for packaging reusable instructions, scripts and resources that an agent loads only when relevant. A skill is a directory with a `SKILL.md` file (YAML frontmatter plus Markdown body). agentskills.io says the format was "originally developed by Anthropic, released as an open standard, and has been adopted by a growing number of agent products." It is NOT a wire protocol and not a runtime; it does not define how a tool executes scripts. The research plan gave Oct 2025 (origin) and Dec 2025 (open standard); the fetched pages show no dates, so those stay unverified here. No steward or governance body was named on the pages read.
 
 ## Where it sits
 - Layer: [L2 Agent definition](../layers/l2-agent-definition.md)
