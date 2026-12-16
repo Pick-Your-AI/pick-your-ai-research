@@ -790,6 +790,10 @@ class HelperTest(unittest.TestCase):
 
 WORKFLOW = ROOT / '.github/workflows/contract-compatibility.yml'
 REVISION = '0123456789abcdef0123456789abcdef01234567'
+BASE = 'fad70f5a05c0ff99f5f77ea70bc1d482c42bf0b2'
+MERGE = '4ee8a19000000000000000000000000000000000'
+TREE = '6013c11b273fb49aa084bfb9dfeff40e1fa17c15'
+MERGE_ARGS = ['--source-revision', REVISION, '--base-revision', BASE, '--tested-revision', MERGE, '--tested-tree', TREE]
 
 
 class EvidencePublicationTest(unittest.TestCase):
@@ -809,6 +813,45 @@ class EvidencePublicationTest(unittest.TestCase):
         # Apart from the stamp, the evidence is the same document.
         self.assertEqual(stamped_doc, plain_doc)
 
+    def test_pull_request_provenance_is_recorded_as_distinct_fields(self):
+        plain, stamped = self.tmp / 'plain.json', self.tmp / 'pr.json'
+        self.assertEqual(quiet_main(['--json', str(plain)])[0], 0)
+        self.assertEqual(quiet_main(['--json', str(stamped)] + MERGE_ARGS)[0], 0)
+        doc = json.loads(stamped.read_text())
+        self.assertEqual(doc.pop('source'), {'revision': REVISION, 'base_revision': BASE,
+                                             'tested_revision': MERGE, 'tested_tree': TREE})
+        self.assertEqual(doc, json.loads(plain.read_text()))
+
+    def test_push_provenance_tests_the_head_itself_and_has_no_base(self):
+        path = self.tmp / 'push.json'
+        argv = ['--json', str(path), '--source-revision', REVISION, '--tested-revision', REVISION, '--tested-tree', TREE]
+        self.assertEqual(quiet_main(argv)[0], 0)
+        source = json.loads(path.read_text())['source']
+        self.assertEqual(source, {'revision': REVISION, 'tested_revision': REVISION, 'tested_tree': TREE})
+        self.assertNotIn('base_revision', source)
+
+    def test_provenance_flags_need_their_partners_and_full_shas(self):
+        partial = [
+            ['--source-revision', REVISION, '--tested-revision', MERGE],
+            ['--source-revision', REVISION, '--tested-tree', TREE],
+            ['--source-revision', REVISION, '--base-revision', BASE],
+            ['--base-revision', BASE, '--tested-revision', MERGE, '--tested-tree', TREE],
+            ['--tested-revision', MERGE, '--tested-tree', TREE],
+        ]
+        for argv in partial:
+            with self.subTest(argv=argv), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    quiet_main(argv)
+                self.assertEqual(raised.exception.code, 2)
+        for flag in ('--base-revision', '--tested-revision', '--tested-tree'):
+            for bad in ('HEAD^1', BASE[:7], BASE.upper()):
+                argv = list(MERGE_ARGS)
+                argv[argv.index(flag) + 1] = bad
+                with self.subTest(flag=flag, value=bad), contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as raised:
+                        quiet_main(argv)
+                    self.assertEqual(raised.exception.code, 2)
+
     def test_source_revision_must_be_a_full_lowercase_sha(self):
         for bad in ('fad70f5', REVISION.upper(), REVISION + '0', 'main', ''):
             with self.subTest(value=bad), contextlib.redirect_stderr(io.StringIO()):
@@ -819,12 +862,15 @@ class EvidencePublicationTest(unittest.TestCase):
     def test_summary_is_appended_and_leads_with_the_outcome(self):
         summary = self.tmp / 'summary.md'
         summary.write_text('earlier step\n')
-        status, stdout = quiet_main(['--summary', str(summary), '--source-revision', REVISION])
+        status, stdout = quiet_main(['--summary', str(summary)] + MERGE_ARGS)
         self.assertEqual(status, 0)
         text = summary.read_text()
         self.assertTrue(text.startswith('earlier step\n## Contract compatibility (advisory)\n'))
         self.assertIn('Exit 0: ' + cc.EXIT_MEANINGS[0], text)
-        self.assertIn(f'- Research revision checked: `{REVISION}`', text)
+        self.assertIn(f'- Research revision under review: `{REVISION}`', text)
+        self.assertIn(f'- Merged into base: `{BASE}`', text)
+        self.assertIn(f'- Tested commit: `{MERGE}`', text)
+        self.assertIn(f'- Tested tree: `{TREE}`', text)
         self.assertIn('- Classifications: compatible 3, intentionally-breaking-with-migration 1, incompatible 8', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
@@ -846,7 +892,7 @@ class EvidencePublicationTest(unittest.TestCase):
         text = summary.read_text()
         self.assertIn('Exit 2: ' + cc.EXIT_MEANINGS[2], text)
         self.assertIn('stale-pin', text)
-        self.assertNotIn('Research revision checked', text)
+        self.assertNotIn('Research revision under review', text)
 
     def test_every_exit_status_has_a_meaning(self):
         self.assertEqual(set(cc.EXIT_MEANINGS), {0, 1, 2})
@@ -878,13 +924,20 @@ class EvidencePublicationTest(unittest.TestCase):
                      '--source-revision "$SOURCE_REVISION"'):
             self.assertIn(flag, run['run'])
         self.assertNotIn('||', run['run'])
-        merge_step = next(s for s in steps if 'test merge' in s.get('run', ''))
-        # The shallow checkout has no parent commits, so the main revision comes from the raw
-        # merge commit, and a failure to read it fails the step instead of printing a placeholder.
-        self.assertIn('set -euo pipefail', merge_step['run'])
-        self.assertIn('git cat-file -p', merge_step['run'])
-        self.assertNotIn('HEAD^', merge_step['run'])
-        self.assertNotIn('$(', merge_step['run'].split('printf', 1)[1])
+        self.assertNotIn('2>/dev/null', run['run'])
+        # The shallow test merge has no parent commits, so its parents come from the raw object,
+        # under a strict shell, and the merge must contain the head that is recorded.
+        script = run['run']
+        self.assertIn('set -euo pipefail', script)
+        self.assertIn('git cat-file -p', script)
+        self.assertNotIn('HEAD^1', script)
+        self.assertIn('"$merged" != "$SOURCE_REVISION"', script)
+        self.assertIn('"$tested" != "$SOURCE_REVISION"', script)
+        for flag in ('--base-revision "$base"', '--tested-revision "$tested"', '--tested-tree "$tree"'):
+            self.assertIn(flag, script)
+        # Provenance is read before the checker runs, and the checker is the step's last command.
+        self.assertLess(script.index('--tested-tree "$tree"'), script.index('python scripts/check_contract_compatibility.py'))
+        self.assertTrue(script.rstrip().endswith('python scripts/check_contract_compatibility.py "${args[@]}"'))
         # A pull request run records its branch head, not the short-lived test merge commit.
         self.assertEqual(run['env']['SOURCE_REVISION'], '${{ github.event.pull_request.head.sha || github.sha }}')
         upload = next(s for s in steps if s.get('uses', '').startswith('actions/upload-artifact@'))
