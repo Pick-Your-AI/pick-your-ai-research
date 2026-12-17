@@ -1,0 +1,262 @@
+openapi: 3.1.0
+info:
+  title: Planner catalog and capacity evidence proposal
+  version: 0.1.0-proposal
+  description: Candidate operations for review. The server path is a local proposal convention.
+servers:
+- url: /proposed
+security:
+- bearerAuth: []
+paths:
+  /builds/{build_id}/resource-estimates:
+    get:
+      operationId: listBuildResourceEstimates
+      summary: Read retained capacity evidence for a specific authorized build revision
+      description: An authorized revision with no retained evidence returns an empty items array. The
+        service cannot substitute a different revision or choose estimate eligibility.
+      parameters:
+      - name: build_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Identifier'
+      - name: build_revision
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque token applying only to the original build and revision.
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: A revision-scoped page of immutable estimates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceEstimatePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /catalog/activation:
+    get:
+      operationId: getCurrentCatalogActivation
+      summary: Discover the exact snapshot selected for current catalog reads
+      description: Resolve the returned snapshot ID at the existing authenticated immutable snapshot endpoint.
+        Current discovery does not modify saved build pins.
+      responses:
+        '200':
+          description: An eligible active snapshot pointer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activation'
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Quoted current activation identifier.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /ingest/catalog-snapshots:
+    post:
+      operationId: ingestCatalogSnapshot
+      summary: Register a qualified immutable catalog artifact
+      description: Requires ingest authority in addition to authentication. The service computes the submitted-byte
+        digest and retains the snapshot. Registration leaves the current pointer unchanged.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description: Required request identifier. The local prototype uses the snapshot ID and exact bytes
+          as replay identity. Production key scope and receipts require adoption.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../../../contracts/v1/schemas/catalog-snapshot.schema.json
+      responses:
+        '200':
+          description: Previously registered immutable artifact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionReceipt'
+        '201':
+          description: Newly registered immutable artifact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestionReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '422':
+          $ref: '#/components/responses/InvalidArtifact'
+        '415':
+          description: Media type must be application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Identifier:
+      type: string
+      pattern: ^[a-z][a-z0-9._:-]{2,119}$
+    Sha256:
+      type: string
+      pattern: ^[0-9a-f]{64}$
+    ResourceEstimatePage:
+      type: object
+      additionalProperties: false
+      required:
+      - build_id
+      - build_revision
+      - items
+      - next_cursor
+      properties:
+        build_id:
+          $ref: '#/components/schemas/Identifier'
+        build_revision:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: ../../../contracts/v1/schemas/resource-estimate.schema.json
+        next_cursor:
+          type:
+          - string
+          - 'null'
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        field_path:
+          type: string
+    Activation:
+      type: object
+      additionalProperties: false
+      required:
+      - activation_id
+      - snapshot_id
+      - snapshot_revision
+      - sha256
+      - activated_at
+      - previous_activation_id
+      - snapshot_path
+      properties:
+        activation_id:
+          $ref: '#/components/schemas/Identifier'
+        snapshot_id:
+          $ref: '#/components/schemas/Identifier'
+        snapshot_revision: &id001
+          type: integer
+          minimum: 1
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        activated_at:
+          type: string
+          format: date-time
+        previous_activation_id:
+          type:
+          - string
+          - 'null'
+        snapshot_path:
+          type: string
+          pattern: ^/v1/catalog/snapshots/
+    IngestionReceipt:
+      type: object
+      additionalProperties: false
+      required:
+      - snapshot_id
+      - revision
+      - sha256
+      - replayed
+      - activated
+      properties:
+        snapshot_id:
+          $ref: '#/components/schemas/Identifier'
+        revision: *id001
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        replayed:
+          type: boolean
+        activated:
+          const: false
+  responses:
+    BadRequest:
+      description: Missing or invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: The principal does not have ingest authority
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: No eligible pointer or accessible requested revision
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflicting reuse of an immutable artifact ID.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooLarge:
+      description: Request exceeded the configured byte limit
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InvalidArtifact:
+      description: The artifact violates its schema or a semantic constraint.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
