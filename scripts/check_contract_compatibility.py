@@ -879,8 +879,9 @@ def manifest_gap(bundle):
 
     The bundle has one slot per kind, so a manifest of the bundled build that cites a quality
     run, cost estimate, resource estimate or compatibility report by another ID cannot be
-    checked against it. Like a quote of another pricebook, that is a coverage gap, not an
-    accepted read. So is a cited report when the build locks another catalog snapshot or
+    checked against it, and evidence the bundle does not hold at all cannot be checked either.
+    Like a quote of another pricebook, that is a coverage gap, not an accepted read. So is a
+    cited report when the build locks another catalog snapshot or
     dependency graph than the bundled one: the report for that build state is not in the bundle.
     """
     manifest, build = _manifest_for_build(bundle)
@@ -889,7 +890,7 @@ def manifest_gap(bundle):
     for member, kind, label in MANIFEST_EVIDENCE:
         record = bundle.get(kind)
         if not isinstance(record, dict):
-            continue
+            return f'the manifest cites {label} {manifest.get(member)!r} but the bundle holds no {label}'
         if _id(manifest.get(member)) is None or manifest.get(member) != record.get('id'):
             return f'the manifest cites {label} {manifest.get(member)!r} but the bundle carries {record.get("id")!r}'
     if isinstance(bundle.get('evaluation-report'), dict):

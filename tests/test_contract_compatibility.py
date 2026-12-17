@@ -231,10 +231,13 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertEqual(report['diagnostics'][0]['code'], 'fixture-invalid')
 
     def test_change_no_fixture_exercises_is_unverified(self):
-        # Every v1 schema now has a fixture, so take the evaluation reports out to leave one unexercised.
-        self.corpus['records'] = [r for r in self.corpus['records'] if r['kind'] != 'evaluation-report']
+        # Every v1 schema now has a fixture, so take the evaluation reports out to leave one unexercised,
+        # with the manifests that cite them (a cited report the bundle lacks is a gap of its own).
+        dropped = ('evaluation-report', 'deployment-manifest')
+        self.corpus['records'] = [r for r in self.corpus['records'] if r['kind'] not in dropped]
         for bundle in self.corpus['bundles'].values():
-            bundle.pop('evaluation-report', None)
+            for kind in dropped:
+                bundle.pop(kind, None)
         self.corpus['candidates'] = [{
             'id': 'evaluation-only', 'version': 'x', 'expected_classification': 'unverified',
             'schema_patches': [{'file': 'evaluation-report.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
@@ -1726,6 +1729,27 @@ class DeploymentEvidenceTest(unittest.TestCase):
                     for i, f in enumerate(report['findings']) if named in f['selection_ids']]
         self.assertTrue(expected)
         self.assertEqual(self.found(self.bundle(build=build)), expected)
+
+    def test_cited_evidence_the_bundle_does_not_hold_is_a_gap(self):
+        # A manifest's cited evidence that the bundle holds no record of cannot be checked, so it
+        # is a coverage gap, never a passing read.
+        for member, kind, label in cc.MANIFEST_EVIDENCE:
+            bundle = self.bundle()
+            del bundle[kind]
+            with self.subTest(kind=kind):
+                self.assertEqual(cc.manifest_gap(bundle), f"the manifest cites {label} "
+                                 f"{self.doc('rec.deployment-manifest')[member]!r} but the bundle holds no {label}")
+        # Without a report slot the unchanged baseline reads unverified, not compatible.
+        corpus = json.loads(CORPUS.read_text())
+        del corpus['bundles'][corpus['default_bundle']]['evaluation-report']
+        corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            result = cc.run(path, BASELINE)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertTrue(any('but the bundle holds no compatibility report, so manifest-evidence compared nothing' in gap
+                            for gap in result['coverage_gaps']), result.get('coverage_gaps'))
 
     def test_a_report_cited_by_another_id_is_a_gap(self):
         manifest = self.doc('rec.deployment-manifest')
