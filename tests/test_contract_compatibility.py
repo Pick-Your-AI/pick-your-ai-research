@@ -1638,6 +1638,13 @@ class DeploymentEvidenceTest(unittest.TestCase):
         self.assertIn("the manifest cites quality run 'quality.fixture.2'", result['setup']['detail'])
         self.assertIn(cc.D3_OLD, result['setup']['detail'])
         self.assertEqual(cc.exit_status(report), 2)
+        # The migration itself is not shown to work: its migrated-records domain cell carries the
+        # gap, so the evidence never reads migration.passed while evidence is missing.
+        self.assertFalse(result['migration']['passed'])
+        gapped = [c for c in result['migration']['cells'] if c.get('gaps')]
+        self.assertEqual([(c['direction'], c['reader']) for c in gapped],
+                         [(cc.D3_OLD, 'research-reference-reconciliation:domain')])
+        self.assertIn("the manifest cites quality run 'quality.fixture.2'", gapped[0]['gaps'][0])
 
     def test_loosened_types_keep_the_verdict(self):
         for value in (['sel_deployment_target'], {'id': 'sel_deployment_target'}, None, 7):

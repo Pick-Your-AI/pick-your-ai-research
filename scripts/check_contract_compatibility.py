@@ -1407,15 +1407,21 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
         for consumer in domain_consumers:
             for direction, bundle in ((D3_OLD, migrated_bundle), (D3_NEW, out_bundle)):
                 fails = run_domain(consumer['domain_checks'], bundle, expectations)
+                domain_cell = {'direction': direction, 'reader': consumer['id'] + ':domain',
+                         'fixture': candidate['id'] + ':bundle',
+                         'observed': 'reject' if fails else 'accept', 'failures': fails}
                 if bundle is migrated_bundle:
                     # The candidate outputs were gap-checked in D2; the migrated records were not.
-                    domain_gaps += bundle_gaps(consumer, bundle, direction)
-                migration_cells.append({'direction': direction, 'reader': consumer['id'] + ':domain',
-                                        'fixture': candidate['id'] + ':bundle',
-                                        'observed': 'reject' if fails else 'accept', 'failures': fails})
+                    # A check that compared nothing there leaves the migration unshown, so the
+                    # cell carries the gap and the migration does not pass.
+                    gaps = bundle_gaps(consumer, bundle, direction)
+                    if gaps:
+                        domain_cell['gaps'] = gaps
+                        domain_gaps += gaps
+                migration_cells.append(domain_cell)
         migration_result = {
             'description': migration.get('description', ''),
-            'passed': all(c['observed'] == 'accept' for c in migration_cells),
+            'passed': all(c['observed'] == 'accept' and not c.get('gaps') for c in migration_cells),
             'cells': migration_cells,
         }
 
@@ -1423,7 +1429,10 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     affected = sorted({c['consumer'] for c in failed if c['direction'] == D2})
     if not failed:
         classification = 'compatible'
-    elif candidate.get('breaking') and migration_result and migration_result['passed']:
+    elif candidate.get('breaking') and migration_result and not any(
+            c['observed'] == 'reject' for c in migration_result['cells']):
+        # A migration that only has coverage gaps has not failed: the gaps below make the
+        # candidate unverified, while migration.passed stays false.
         classification = 'intentionally-breaking-with-migration'
     else:
         classification = 'incompatible'
