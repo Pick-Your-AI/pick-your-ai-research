@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.rag_pipeline.azure-ai-search",
+  "kind": "rag_pipeline",
+  "tier": "T3",
+  "name": "Azure AI Search (Foundry IQ) hybrid retrieval",
+  "version": "REST 2026-10-01",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "retrieval_mode": "hybrid",
+    "supports_rerank": true,
+    "supported_chunking": [
+      "fixed",
+      "semantic"
+    ]
+  },
+  "description": "Managed search: full-text (BM25) and vector queries run in parallel and merge with RRF; optional semantic ranker reranks the top 50 results (premium, usage-billed, select regions). Chunking via Text Split skill (pages or sentences; length 300-50000 characters, overlap) and semantic chunking through the Content Understanding skill, GA in REST API 2026-10-01. Native ACL enforcement features are preview (R11).",
+  "tags": [
+    "managed"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Parallel full-text and vector search merged with RRF; ms.date 2026-11-09. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://learn.microsoft.com/en-us/azure/search/semantic-search-overview",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Semantic ranker reranks top 50; premium feature; select regions. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"Semantic chunking is generally available in Search REST API 2026-10-01.\" Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://learn.microsoft.com/en-us/azure/search/cognitive-search-skill-textsplit",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "textSplitMode pages/sentences; maximumPageLength 300-50000, default 5000; pageOverlapLength. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T3 candidate row Azure AI Search (R10-R11). Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}
