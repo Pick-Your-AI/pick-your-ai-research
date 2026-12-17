@@ -1739,17 +1739,22 @@ class DeploymentEvidenceTest(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertEqual(cc.manifest_gap(bundle), f"the manifest cites {label} "
                                  f"{self.doc('rec.deployment-manifest')[member]!r} but the bundle holds no {label}")
-        # Without a report slot the unchanged baseline reads unverified, not compatible.
-        corpus = json.loads(CORPUS.read_text())
-        del corpus['bundles'][corpus['default_bundle']]['evaluation-report']
-        corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'corpus.json'
-            path.write_text(json.dumps(corpus))
-            result = cc.run(path, BASELINE)['candidates'][0]
-        self.assertEqual(result['classification'], 'unverified')
-        self.assertTrue(any('but the bundle holds no compatibility report, so manifest-evidence compared nothing' in gap
-                            for gap in result['coverage_gaps']), result.get('coverage_gaps'))
+        # Without one of those slots in the baseline bundle the unchanged baseline reads unverified,
+        # not compatible, even when one of its outputs fills the slot: the stored records alone
+        # were not checked (a baseline-bundle gap, independent of what the candidate emits).
+        for member, kind, label in cc.MANIFEST_EVIDENCE:
+            corpus = json.loads(CORPUS.read_text())
+            del corpus['bundles'][corpus['default_bundle']][kind]
+            corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / 'corpus.json'
+                path.write_text(json.dumps(corpus))
+                result = cc.run(path, BASELINE)['candidates'][0]
+            with self.subTest(baseline_without=kind):
+                self.assertEqual(result['classification'], 'unverified')
+                self.assertIn(f'research-reference-reconciliation: the manifest cites {label} '
+                              f"{self.doc('rec.deployment-manifest')[member]!r} but the bundle holds no {label}, "
+                              f'so manifest-evidence compared nothing ({cc.D1})', result['coverage_gaps'])
 
     def test_a_report_cited_by_another_id_is_a_gap(self):
         manifest = self.doc('rec.deployment-manifest')

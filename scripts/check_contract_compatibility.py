@@ -1454,9 +1454,14 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     v1_readers = {}
     domain_gaps = []
     out_bundle = bundle_with(corpus, records, {o['kind']: o['doc'] for o in outputs})
+    # The stored records alone, with no output substituted: an output must not fill a slot the
+    # baseline bundle leaves empty and so hide that the stored records could not be checked.
+    base_bundle = bundle_with(corpus, records, {})
     for consumer in consumers:
         if not consumer.get('enrolled'):
             continue
+        if consumer.get('domain_checks'):
+            domain_gaps += bundle_gaps(consumer, base_bundle, D1)
         behaviour = consumer['reader']
         reader = v1_readers.setdefault(behaviour, Reader(consumer['id'], baseline_schemas, behaviour))
         revision = (consumer.get('pin') or {}).get('commit', baseline_rev)
