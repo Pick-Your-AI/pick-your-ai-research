@@ -1,5 +1,5 @@
 {
-  "corpus_version": "1.1.0",
+  "corpus_version": "1.2.0",
   "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
   "owner": "Research contract owner (proposed)",
   "baseline": {
@@ -66,11 +66,13 @@
       "reader": "producer",
       "domain_checks": [
         "pricebook-locks",
-        "price-reconciliation"
+        "price-reconciliation",
+        "catalog-refs",
+        "billing-coverage"
       ],
       "owner": "Research contract owner (proposed)",
-      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics)",
-      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook and its build, plus the reference example-conformance read with the producer schemas. Not modelled: billing-class coverage (needs the catalog snapshot, outside the corpus), rate validity windows, rate uniqueness by item, meter and region, the 30-day period and rounding.",
+      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics)",
+      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build and the catalog snapshot the build locks, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period and rounding.",
       "pin": {
         "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
         "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
@@ -94,7 +96,8 @@
       "ruleset": "rec.ruleset",
       "dependency-graph": "rec.dependency-graph",
       "cost-estimate": "rec.cost-estimate",
-      "pricebook": "rec.pricebook"
+      "pricebook": "rec.pricebook",
+      "catalog": "rec.catalog"
     }
   },
   "records": [
@@ -199,6 +202,20 @@
       "covers": [
         "rates referenced by the quote",
         "optional valid_until omitted"
+      ]
+    },
+    {
+      "id": "rec.catalog",
+      "kind": "catalog",
+      "schema": "catalog-snapshot.schema.json",
+      "source": "examples/catalog.json",
+      "sha256": "2e9120db823faef3e1e330a7d2e8067b3ab064328e2faed699d15cf41880fbf8",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "catalog item the build selects for every kind",
+        "included and metered billing classes",
+        "optional item members omitted"
       ]
     },
     {
@@ -368,6 +385,48 @@
         "optional valid_until present",
         "optional conditions present",
         "price_type list"
+      ]
+    },
+    {
+      "id": "rec.catalog.unselected-unknown",
+      "kind": "catalog",
+      "schema": "catalog-snapshot.schema.json",
+      "base": "rec.catalog",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/items/-",
+          "value": {
+            "schema_version": "1.0.0",
+            "id": "cat.deployment_mode.unpriced",
+            "kind": "deployment_mode",
+            "tier": "T0",
+            "name": "FICTIONAL Unpriced Deployment Mode",
+            "version": "2026.10-demo",
+            "status": "preview",
+            "billing_class": "unknown",
+            "spec": {
+              "mode": "self_hosted",
+              "allowed_regions": [
+                "us-east-fixture"
+              ]
+            },
+            "provenance": [
+              {
+                "checked_at": "2026-10-16T09:00:00Z",
+                "verification_status": "user_supplied",
+                "notes": "FICTIONAL TEST FIXTURE. Not vendor specification or commercial pricing."
+              }
+            ],
+            "updated_at": "2026-10-16T09:00:00Z"
+          }
+        }
+      ],
+      "provenance": "synthetic; derived from rec.catalog",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "billing class unknown on an item no selection uses",
+        "status preview"
       ]
     }
   ],
@@ -835,6 +894,113 @@
               "op": "replace",
               "path": "/rates/0/unit_price/amount",
               "value": "0.90"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-item-added",
+      "version": "1.0.0+candidate.15",
+      "description": "Producer adds a catalog item that no build selects, with billing class unknown. Every reader accepts the snapshot and the locked build still resolves and bills.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/items/-",
+              "value": {
+                "schema_version": "1.0.0",
+                "id": "cat.deployment_mode.added",
+                "kind": "deployment_mode",
+                "tier": "T0",
+                "name": "FICTIONAL Unpriced Deployment Mode",
+                "version": "2026.10-demo",
+                "status": "preview",
+                "billing_class": "unknown",
+                "spec": {
+                  "mode": "self_hosted",
+                  "allowed_regions": [
+                    "us-east-fixture"
+                  ]
+                },
+                "provenance": [
+                  {
+                    "checked_at": "2026-10-16T09:00:00Z",
+                    "verification_status": "user_supplied",
+                    "notes": "FICTIONAL TEST FIXTURE. Not vendor specification or commercial pricing."
+                  }
+                ],
+                "updated_at": "2026-10-16T09:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "catalog-item-version-bumped-in-place",
+      "version": "1.0.0+candidate.16",
+      "description": "Producer republishes a selected item at a new version under the same snapshot id. The snapshot is valid on its own, but the stored build still locks the old item version.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/3/version",
+              "value": "2026.11-demo"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-included-item-becomes-metered",
+      "version": "1.0.0+candidate.17",
+      "description": "Producer reclassifies a selected included item as metered under the same snapshot id. The stored complete quote has no line for it, so it no longer covers every metered selection.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/3/billing_class",
+              "value": "metered"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-selected-item-billing-unknown",
+      "version": "1.0.0+candidate.18",
+      "description": "Producer marks a selected item billing class unknown under the same snapshot id. A complete quote cannot cover an unknown billing class.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/16/billing_class",
+              "value": "unknown"
             }
           ]
         }
