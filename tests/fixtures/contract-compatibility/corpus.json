@@ -1,5 +1,5 @@
 {
-  "corpus_version": "1.2.0",
+  "corpus_version": "1.3.0",
   "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
   "owner": "Research contract owner (proposed)",
   "baseline": {
@@ -68,11 +68,12 @@
         "pricebook-locks",
         "price-reconciliation",
         "catalog-refs",
-        "billing-coverage"
+        "billing-coverage",
+        "manifest-evidence"
       ],
       "owner": "Research contract owner (proposed)",
-      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics)",
-      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build and the catalog snapshot the build locks, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period and rounding.",
+      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, test_deployment_manifest_evidence_ids_match and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics, and the evidence a deployment manifest cites)",
+      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build, the catalog snapshot the build locks, and the deployment manifest with the quality, cost and resource evidence it cites, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period, rounding, the compatibility report a manifest cites and approval rules.",
       "pin": {
         "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
         "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
@@ -97,7 +98,9 @@
       "dependency-graph": "rec.dependency-graph",
       "cost-estimate": "rec.cost-estimate",
       "pricebook": "rec.pricebook",
-      "catalog": "rec.catalog"
+      "catalog": "rec.catalog",
+      "deployment-manifest": "rec.deployment-manifest",
+      "quality-evaluation-run": "rec.quality-evaluation-run"
     }
   },
   "records": [
@@ -216,6 +219,36 @@
         "catalog item the build selects for every kind",
         "included and metered billing classes",
         "optional item members omitted"
+      ]
+    },
+    {
+      "id": "rec.deployment-manifest",
+      "kind": "deployment-manifest",
+      "schema": "deployment-manifest.schema.json",
+      "source": "examples/deployment-manifest.json",
+      "sha256": "c05603388efc50a15274d1e6fa8e25dac3c205377a1989bfb5b3a3e64face8ab",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "evidence IDs for the bundled quality run, cost estimate and resource estimate",
+        "deployment target selection of the locked build",
+        "status proposed with a pending owner approval",
+        "optional rollback URI, deployment reference and approval time omitted"
+      ]
+    },
+    {
+      "id": "rec.quality-evaluation-run",
+      "kind": "quality-evaluation-run",
+      "schema": "quality-evaluation-run.schema.json",
+      "source": "examples/quality-evaluation-run.json",
+      "sha256": "bc0abc0b33e2b6bf77fc4609ac88a73981068eac6fabf604c255f58fec954a6d",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "quality run locked to the build revision the manifest names",
+        "evaluation suite selection of the locked build",
+        "status passed with one passing measurement",
+        "empty artifact list"
       ]
     },
     {
@@ -427,6 +460,109 @@
       "covers": [
         "billing class unknown on an item no selection uses",
         "status preview"
+      ]
+    },
+    {
+      "id": "rec.deployment-manifest.rejected",
+      "kind": "deployment-manifest",
+      "schema": "deployment-manifest.schema.json",
+      "base": "rec.deployment-manifest",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/approvals/0",
+          "value": {
+            "approver_ref": "user.fixture",
+            "decision": "rejected",
+            "approved_at": "2026-10-16T10:00:00Z",
+            "scope": "owner"
+          }
+        },
+        {
+          "op": "add",
+          "path": "/approvals/-",
+          "value": {
+            "approver_ref": "user.fixture.finance",
+            "decision": "pending",
+            "scope": "finance"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/rollout_strategy",
+          "value": "manual"
+        },
+        {
+          "op": "add",
+          "path": "/rollback_artifact_uri",
+          "value": "https://artifacts.example/rollback/build.fixture.1.r1"
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "rejected"
+        },
+        {
+          "op": "replace",
+          "path": "/notes",
+          "value": [
+            "FICTIONAL TEST FIXTURE. A rejected proposal; nothing was approved or deployed."
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.deployment-manifest",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "status and decision rejected",
+        "decision time recorded",
+        "a second approval scope",
+        "rollout strategy manual",
+        "optional rollback URI present"
+      ]
+    },
+    {
+      "id": "rec.quality-evaluation-run.failed",
+      "kind": "quality-evaluation-run",
+      "schema": "quality-evaluation-run.schema.json",
+      "base": "rec.quality-evaluation-run",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "failed"
+        },
+        {
+          "op": "replace",
+          "path": "/measurements/0",
+          "value": {
+            "metric": "answer_quality",
+            "observed": 0.8,
+            "threshold": 0.85,
+            "comparator": "gte",
+            "passed": false
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/artifacts",
+          "value": [
+            "https://artifacts.example/quality/quality.fixture.1/report.json"
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/notes",
+          "value": [
+            "TEST FIXTURE: synthetic failing score, not an actual evaluation."
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.quality-evaluation-run",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "status failed with a failing measurement",
+        "optional measurement unit omitted",
+        "an artifact URI"
       ]
     }
   ],
@@ -1001,6 +1137,124 @@
               "op": "replace",
               "path": "/items/16/billing_class",
               "value": "unknown"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "manifest-approval-recorded",
+      "version": "1.0.0+candidate.19",
+      "description": "Producer records a decided owner approval on the fixture manifest, with its decision time and a rollback URI. Every reader accepts it and the cited evidence still applies to the locked build revision.",
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/approvals/0",
+              "value": {
+                "approver_ref": "user.fixture",
+                "decision": "approved",
+                "approved_at": "2026-10-16T10:00:00Z",
+                "scope": "owner"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/rollback_artifact_uri",
+              "value": "https://artifacts.example/rollback/build.fixture.1.r1"
+            },
+            {
+              "op": "replace",
+              "path": "/status",
+              "value": "approved"
+            },
+            {
+              "op": "replace",
+              "path": "/notes",
+              "value": [
+                "FICTIONAL TEST FIXTURE. A recorded approval for contract testing only; nothing was deployed."
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "quality-run-locked-to-other-revision",
+      "version": "1.0.0+candidate.20",
+      "description": "Producer emits the cited quality run against build revision 2. Every schema reader accepts it, but the manifest now cites evidence for a revision it does not name.",
+      "outputs": [
+        {
+          "id": "out.quality-evaluation-run",
+          "kind": "quality-evaluation-run",
+          "schema": "quality-evaluation-run.schema.json",
+          "base": "rec.quality-evaluation-run",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/build_revision",
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "manifest-target-not-deployment-target",
+      "version": "1.0.0+candidate.21",
+      "description": "Producer points the manifest's deployment target at the build's evaluation suite selection. The ID is well formed and exists, so only the evidence check catches it.",
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/deployment_target_selection_id",
+              "value": "sel_evaluation_suite"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "deployment-reference-made-required",
+      "version": "1.0.0+candidate.22",
+      "description": "Makes DeploymentManifest.deployment_reference required. Stored proposed manifests, which have nothing deployed to reference, are rejected.",
+      "schema_patches": [
+        {
+          "file": "deployment-manifest.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/required/-",
+              "value": "deployment_reference"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/deployment_reference",
+              "value": "fixture-deployment-ref-1"
             }
           ]
         }

@@ -232,8 +232,8 @@ class SetupDiagnosticsTest(unittest.TestCase):
 
     def test_change_no_fixture_exercises_is_unverified(self):
         self.corpus['candidates'] = [{
-            'id': 'deployment-only', 'version': 'x', 'expected_classification': 'unverified',
-            'schema_patches': [{'file': 'deployment-manifest.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
+            'id': 'evaluation-only', 'version': 'x', 'expected_classification': 'unverified',
+            'schema_patches': [{'file': 'evaluation-report.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
             'outputs': [{'id': 'o', 'kind': 'event', 'schema': 'event.schema.json', 'base': 'rec.event'}],
         }, {
             'id': 'common-change', 'version': 'x', 'expected_classification': 'compatible',
@@ -243,9 +243,9 @@ class SetupDiagnosticsTest(unittest.TestCase):
             'id': 'no-outputs', 'version': 'x', 'expected_classification': 'unverified',
         }]
         results = by_id(cc.run(self.write_corpus(), BASELINE))
-        self.assertEqual(results['deployment-only']['classification'], 'unverified')
-        self.assertEqual(results['deployment-only']['setup']['code'], 'uncovered-change')
-        self.assertIn('deployment-manifest.schema.json', results['deployment-only']['setup']['detail'])
+        self.assertEqual(results['evaluation-only']['classification'], 'unverified')
+        self.assertEqual(results['evaluation-only']['setup']['code'], 'uncovered-change')
+        self.assertIn('evaluation-report.schema.json', results['evaluation-only']['setup']['detail'])
         # A new definition that no schema references cannot change any v1 document.
         self.assertEqual(results['common-change']['classification'], 'compatible')
         self.assertEqual(results['no-outputs']['classification'], 'unverified')
@@ -976,7 +976,7 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertIn(f'- Merged into base: `{BASE}`', text)
         self.assertIn(f'- Tested commit: `{MERGE}`', text)
         self.assertIn(f'- Tested tree: `{TREE}`', text)
-        self.assertIn('- Classifications: compatible 5, intentionally-breaking-with-migration 1, incompatible 14', text)
+        self.assertIn('- Classifications: compatible 6, intentionally-breaking-with-migration 1, incompatible 17', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
         # The matrix and the failing cells are the same as on stdout.
@@ -1085,7 +1085,7 @@ class PriceReconciliationTest(unittest.TestCase):
         for rid in ('rec.cost-estimate', 'rec.pricebook'):
             entry = next(r for r in self.corpus['records'] if r['id'] == rid)
             self.assertEqual(pinned[entry['source']], entry['sha256'])
-        self.assertEqual(self.corpus['corpus_version'], '1.2.0')
+        self.assertEqual(self.corpus['corpus_version'], '1.3.0')
 
     def test_every_baseline_record_reconciles(self):
         self.assertEqual(self.found(self.bundle()), [])
@@ -1361,7 +1361,8 @@ class CatalogBillingTest(unittest.TestCase):
         self.assertEqual(self.records['rec.build']['doc']['locks']['catalog_snapshot_id'],
                          self.records['rec.catalog']['doc']['id'])
         reconciliation = next(c for c in self.corpus['consumers'] if c['id'] == 'research-reference-reconciliation')
-        self.assertEqual(reconciliation['domain_checks'][-2:], ['catalog-refs', 'billing-coverage'])
+        for check in ('catalog-refs', 'billing-coverage'):
+            self.assertIn(check, reconciliation['domain_checks'])
         self.assertNotIn('billing-class coverage', reconciliation['note'])
 
     def test_every_baseline_catalog_passes(self):
@@ -1485,6 +1486,200 @@ class CatalogBillingTest(unittest.TestCase):
                 for check in ('catalog-refs', 'billing-coverage'):
                     self.assertIsInstance(cc.DOMAIN_CHECKS[check](bundle), list)
                 cc.catalog_gap(bundle)
+
+
+class DeploymentEvidenceTest(unittest.TestCase):
+    """The deployment manifest, its quality run and the evidence IDs it cites (Part of #589)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = cc.run(CORPUS, BASELINE)
+        cls.results = by_id(cls.report)
+        cls.corpus = json.loads(CORPUS.read_text())
+        cls.records = cc.resolve_records(cls.corpus, BASELINE)
+
+    def doc(self, rid):
+        return json.loads(json.dumps(self.records[rid]['doc']))
+
+    def bundle(self, **docs):
+        bundle = json.loads(json.dumps(cc.bundle_with(self.corpus, self.records, {})))
+        bundle.update({kind.replace('_', '-'): doc for kind, doc in docs.items()})
+        return bundle
+
+    def found(self, bundle):
+        return [(kind, pointer) for kind, pointer, _ in cc.check_manifest_evidence(bundle)]
+
+    def test_manifest_and_quality_run_are_pinned_records_in_the_default_bundle(self):
+        bundle = self.corpus['bundles'][self.corpus['default_bundle']]
+        self.assertEqual(bundle['deployment-manifest'], 'rec.deployment-manifest')
+        self.assertEqual(bundle['quality-evaluation-run'], 'rec.quality-evaluation-run')
+        manifest = json.loads((BASELINE / 'IMPORT_MANIFEST.json').read_text())
+        pinned = {f['path']: f['sha256'] for f in manifest['files']}
+        for rid in ('rec.deployment-manifest', 'rec.quality-evaluation-run'):
+            entry = next(r for r in self.corpus['records'] if r['id'] == rid)
+            self.assertEqual(pinned[entry['source']], entry['sha256'])
+        reconciliation = next(c for c in self.corpus['consumers'] if c['id'] == 'research-reference-reconciliation')
+        self.assertEqual(reconciliation['domain_checks'][-1], 'manifest-evidence')
+        self.assertIn('manifest-evidence', cc.DOMAIN_GAPS)
+
+    def test_every_baseline_manifest_and_quality_run_passes(self):
+        for manifest in ('rec.deployment-manifest', 'rec.deployment-manifest.rejected'):
+            for run in ('rec.quality-evaluation-run', 'rec.quality-evaluation-run.failed'):
+                bundle = self.bundle(deployment_manifest=self.doc(manifest), quality_evaluation_run=self.doc(run))
+                with self.subTest(manifest=manifest, run=run):
+                    self.assertEqual(self.found(bundle), [])
+                    self.assertIsNone(cc.manifest_gap(bundle))
+
+    def test_the_corpus_candidates_classify_as_expected(self):
+        for cid, want in (('manifest-approval-recorded', 'compatible'),
+                          ('quality-run-locked-to-other-revision', 'incompatible'),
+                          ('manifest-target-not-deployment-target', 'incompatible'),
+                          ('deployment-reference-made-required', 'incompatible')):
+            with self.subTest(candidate=cid):
+                self.assertEqual(self.results[cid]['classification'], want)
+        self.assertEqual(self.results['quality-run-locked-to-other-revision']['producer_only'], 'compatible')
+        self.assertEqual(self.results['manifest-target-not-deployment-target']['affected_consumers'],
+                         ['research-reference-reconciliation'])
+
+    def test_manifest_is_locked_to_the_bundled_build(self):
+        manifest = self.doc('rec.deployment-manifest')
+        manifest['build_id'] = 'build.fixture.2'
+        bundle = self.bundle(deployment_manifest=manifest)
+        self.assertEqual(self.found(bundle), [('deployment-manifest', '/build_id')])
+        # A manifest of another build is a failure, not a coverage gap.
+        self.assertIsNone(cc.manifest_gap(bundle))
+        manifest = self.doc('rec.deployment-manifest')
+        manifest['build_revision'] = 2
+        self.assertEqual(self.found(self.bundle(deployment_manifest=manifest)), [('deployment-manifest', '/build_revision')])
+
+    def test_cited_evidence_applies_to_the_manifest_build_revision(self):
+        for kind, rid in (('quality-evaluation-run', 'rec.quality-evaluation-run'),
+                          ('resource-estimate', 'rec.resource-estimate')):
+            record = self.doc(rid)
+            record['build_revision'] = 2
+            bundle = self.bundle()
+            bundle[kind] = record
+            with self.subTest(kind=kind):
+                self.assertIn((kind, '/build_revision'), self.found(bundle))
+        # The cost estimate's lock is reported once, by pricebook-locks on the same consumer.
+        estimate = self.doc('rec.cost-estimate')
+        estimate['build_revision'] = 2
+        bundle = self.bundle(cost_estimate=estimate)
+        self.assertEqual(self.found(bundle), [])
+        reconciliation = next(c for c in self.corpus['consumers'] if c['id'] == 'research-reference-reconciliation')
+        failures = cc.run_domain(reconciliation['domain_checks'], bundle, {})
+        self.assertEqual([(f['check'], f['kind'], f['instance_path']) for f in failures],
+                         [('pricebook-locks', 'cost-estimate', '/build_revision')])
+
+    def test_selections_are_of_the_named_kind_in_the_locked_build(self):
+        manifest = self.doc('rec.deployment-manifest')
+        manifest['deployment_target_selection_id'] = 'sel_missing'
+        self.assertEqual(self.found(self.bundle(deployment_manifest=manifest)),
+                         [('deployment-manifest', '/deployment_target_selection_id')])
+        run = self.doc('rec.quality-evaluation-run')
+        run['evaluation_suite_selection_id'] = 'sel_deployment_target'
+        self.assertEqual(self.found(self.bundle(quality_evaluation_run=run)),
+                         [('quality-evaluation-run', '/evaluation_suite_selection_id')])
+
+    def test_evidence_cited_by_another_id_is_unverified(self):
+        # The bundle holds one quality run, so a manifest that cites another cannot be checked
+        # against it: the evidence check compares nothing for it and the candidate is unverified.
+        corpus = json.loads(CORPUS.read_text())
+        manifest_out = {'id': 'out.deployment-manifest', 'kind': 'deployment-manifest',
+                        'schema': 'deployment-manifest.schema.json', 'base': 'rec.deployment-manifest',
+                        'patches': [{'op': 'replace', 'path': '/quality_run_id', 'value': 'quality.fixture.2'}]}
+        corpus['candidates'] = [{'id': 'manifest-cites-other-quality-run', 'version': 'x',
+                                 'expected_classification': 'unverified', 'outputs': [manifest_out]}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            report = cc.run(path, BASELINE)
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn("the manifest cites quality run 'quality.fixture.2'", result['setup']['detail'])
+        self.assertEqual(cc.exit_status(report), 2)
+
+    def run_candidate(self, candidate):
+        corpus = json.loads(CORPUS.read_text())
+        corpus['candidates'] = [candidate]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            return cc.run(path, BASELINE)
+
+    def test_a_migration_that_cites_missing_evidence_is_unverified(self):
+        # A declared break whose migration moves stored manifests onto a quality run the bundle
+        # does not hold: the migrated bundle's evidence check compares nothing for that run, so
+        # the migration cannot be shown to work and the candidate is unverified.
+        def candidate(extra_ops):
+            return {
+                'id': 'deployment-reference-required-with-migration', 'version': '2.0.0-candidate.manifest',
+                'breaking': True, 'expected_classification': 'intentionally-breaking-with-migration',
+                'schema_patches': [{'file': 'deployment-manifest.schema.json',
+                                    'ops': [{'op': 'add', 'path': '/required/-', 'value': 'deployment_reference'}]}],
+                'outputs': [{'id': 'out.deployment-manifest', 'kind': 'deployment-manifest',
+                             'schema': 'deployment-manifest.schema.json', 'base': 'rec.deployment-manifest',
+                             'patches': [{'op': 'add', 'path': '/deployment_reference', 'value': 'fixture-deployment-ref-1'}]}],
+                'migration': {'description': 'Add a deployment reference to every stored manifest.',
+                              'ops': {'deployment-manifest': [
+                                  {'op': 'add', 'path': '/deployment_reference', 'value': 'fixture-deployment-ref-1'},
+                                  *extra_ops]}},
+            }
+        report = self.run_candidate(candidate([]))
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'intentionally-breaking-with-migration')
+        self.assertTrue(result['migration']['passed'])
+        self.assertEqual(cc.exit_status(report), 0)
+        report = self.run_candidate(candidate([{'op': 'replace', 'path': '/quality_run_id', 'value': 'quality.fixture.2'}]))
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn("the manifest cites quality run 'quality.fixture.2'", result['setup']['detail'])
+        self.assertIn(cc.D3_OLD, result['setup']['detail'])
+        self.assertEqual(cc.exit_status(report), 2)
+        # The migration itself is not shown to work: its migrated-records domain cell carries the
+        # gap, so the evidence never reads migration.passed while evidence is missing.
+        self.assertFalse(result['migration']['passed'])
+        gapped = [c for c in result['migration']['cells'] if c.get('gaps')]
+        self.assertEqual([(c['direction'], c['reader']) for c in gapped],
+                         [(cc.D3_OLD, 'research-reference-reconciliation:domain')])
+        self.assertIn("the manifest cites quality run 'quality.fixture.2'", gapped[0]['gaps'][0])
+        # The same holds when the declared break's own output cites the missing run: D2 already
+        # reports the gap, and the candidate-outputs migration cell carries it too.
+        broken = candidate([])
+        broken['outputs'][0]['patches'].append({'op': 'replace', 'path': '/quality_run_id', 'value': 'quality.fixture.2'})
+        report = self.run_candidate(broken)
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertFalse(result['migration']['passed'])
+        gapped = [c for c in result['migration']['cells'] if c.get('gaps')]
+        self.assertEqual([(c['direction'], c['reader']) for c in gapped],
+                         [(cc.D3_NEW, 'research-reference-reconciliation:domain')])
+        self.assertEqual(result['setup']['detail'].count("the manifest cites quality run 'quality.fixture.2'"), 1)
+        self.assertEqual(cc.exit_status(report), 2)
+
+    def test_loosened_types_keep_the_verdict(self):
+        for value in (['sel_deployment_target'], {'id': 'sel_deployment_target'}, None, 7):
+            manifest = self.doc('rec.deployment-manifest')
+            manifest['deployment_target_selection_id'] = value
+            with self.subTest(target=value):
+                self.assertEqual(self.found(self.bundle(deployment_manifest=manifest)),
+                                 [('deployment-manifest', '/deployment_target_selection_id')])
+        for value in (['quality.fixture.1'], {'id': 'quality.fixture.1'}, None):
+            manifest = self.doc('rec.deployment-manifest')
+            manifest['quality_run_id'] = value
+            bundle = self.bundle(deployment_manifest=manifest)
+            with self.subTest(quality_run_id=value):
+                self.assertEqual(self.found(bundle), [])
+                self.assertIn('the manifest cites quality run', cc.manifest_gap(bundle))
+        run = self.doc('rec.quality-evaluation-run')
+        run['evaluation_suite_selection_id'] = ['sel_evaluation_suite']
+        self.assertEqual(self.found(self.bundle(quality_evaluation_run=run)),
+                         [('quality-evaluation-run', '/evaluation_suite_selection_id')])
+        build = self.doc('rec.build')
+        build['selections'][0]['id'] = ['unhashable']
+        self.assertEqual(self.found(self.bundle(build=build)), [])
 
 
 if __name__ == '__main__':

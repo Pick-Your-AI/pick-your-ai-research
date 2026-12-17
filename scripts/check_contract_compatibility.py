@@ -707,11 +707,110 @@ def catalog_gap(bundle):
     return None
 
 
+# Evidence a deployment manifest cites by ID: (manifest member, bundle kind, label).
+MANIFEST_EVIDENCE = (
+    ('quality_run_id', 'quality-evaluation-run', 'quality run'),
+    ('cost_estimate_id', 'cost-estimate', 'cost estimate'),
+    ('resource_estimate_id', 'resource-estimate', 'resource estimate'),
+)
+
+# Cited evidence whose build lock another check on the same consumer already reports: the
+# cost estimate's lock is ``pricebook-locks``, so ``manifest-evidence`` does not report it twice.
+LOCKED_ELSEWHERE = {'cost-estimate': 'pricebook-locks'}
+
+
+def _manifest_for_build(bundle):
+    """The bundled deployment manifest and build when the manifest is locked to that build revision.
+
+    Returns ``(None, None)`` otherwise; ``check_manifest_evidence`` reports the broken lock itself.
+    """
+    manifest = bundle.get('deployment-manifest')
+    build = bundle.get('build')
+    if not isinstance(manifest, dict) or not isinstance(build, dict):
+        return None, None
+    if (manifest.get('build_id'), manifest.get('build_revision')) != (build.get('id'), build.get('revision')):
+        return None, None
+    return manifest, build
+
+
+def _selection_kinds(build):
+    return {_id(_obj(s).get('id')): _obj(s).get('kind') for _, s in _items(build.get('selections'))
+            if _id(_obj(s).get('id')) is not None}
+
+
+def check_manifest_evidence(bundle):
+    """A deployment manifest and the evidence it cites apply to one build revision.
+
+    Models ``test_deployment_manifest_evidence_ids_match`` in the frozen reference test and the
+    PRICING_AND_GATES.md rule that a manifest references the same ``build_id`` and
+    ``build_revision`` as its quality, cost and resource evidence and its target selection:
+    the manifest is locked to the bundled build; its ``deployment_target_selection_id`` is a
+    ``deployment_target`` selection of that build; each cited quality run and resource estimate
+    that the bundle holds is locked to the same build revision (the cost estimate's lock is
+    ``pricebook-locks``, which runs beside this check on the same consumer); and the cited
+    quality run's ``evaluation_suite_selection_id`` is an ``evaluation_suite`` selection
+    of that build. Evidence cited by another ID is ``manifest_gap``. Not modelled: the
+    compatibility report the manifest cites (evaluation reports are not in the corpus), and
+    the approval rules a deployment service applies before ``approved`` or ``deployed``.
+    """
+    manifest = bundle.get('deployment-manifest')
+    build = bundle.get('build')
+    if not isinstance(manifest, dict) or not isinstance(build, dict):
+        return []
+    if manifest.get('build_id') != build.get('id'):
+        return [('deployment-manifest', '/build_id',
+                 f'manifest for build {manifest.get("build_id")!r} but the bundled build is {build.get("id")!r}')]
+    if manifest.get('build_revision') != build.get('revision'):
+        return [('deployment-manifest', '/build_revision', 'manifest is not locked to the bundled build revision')]
+    kinds = _selection_kinds(build)
+    out = []
+    target = manifest.get('deployment_target_selection_id')
+    if kinds.get(_id(target)) != 'deployment_target':
+        out.append(('deployment-manifest', '/deployment_target_selection_id',
+                    f'{target!r} is not a deployment_target selection of the bundled build'))
+    lock = (build.get('id'), build.get('revision'))
+    for member, kind, label in MANIFEST_EVIDENCE:
+        if kind in LOCKED_ELSEWHERE:
+            continue
+        record = bundle.get(kind)
+        if not isinstance(record, dict) or _id(manifest.get(member)) is None or manifest.get(member) != record.get('id'):
+            continue
+        if (record.get('build_id'), record.get('build_revision')) != lock:
+            out.append((kind, '/build_revision', f'the manifest cites this {label}, but it is not locked to the manifest build revision'))
+    run = bundle.get('quality-evaluation-run')
+    if isinstance(run, dict) and _id(manifest.get('quality_run_id')) is not None and manifest.get('quality_run_id') == run.get('id'):
+        suite = run.get('evaluation_suite_selection_id')
+        if kinds.get(_id(suite)) != 'evaluation_suite':
+            out.append(('quality-evaluation-run', '/evaluation_suite_selection_id',
+                        f'{suite!r} is not an evaluation_suite selection of the bundled build'))
+    return out
+
+
+def manifest_gap(bundle):
+    """Why the manifest check could not compare some cited evidence, or None.
+
+    The bundle has one slot per kind, so a manifest of the bundled build that cites a quality
+    run, cost estimate or resource estimate by another ID cannot be checked against it. Like a
+    quote of another pricebook, that is a coverage gap, not an accepted read.
+    """
+    manifest, _ = _manifest_for_build(bundle)
+    if manifest is None:
+        return None
+    for member, kind, label in MANIFEST_EVIDENCE:
+        record = bundle.get(kind)
+        if not isinstance(record, dict):
+            continue
+        if _id(manifest.get(member)) is None or manifest.get(member) != record.get('id'):
+            return f'the manifest cites {label} {manifest.get(member)!r} but the bundle carries {record.get("id")!r}'
+    return None
+
+
 # Checks that can find nothing to compare; each returns the reason, or None.
 DOMAIN_GAPS = {
     'price-reconciliation': price_reconciliation_gap,
     'catalog-refs': catalog_gap,
     'billing-coverage': catalog_gap,
+    'manifest-evidence': manifest_gap,
 }
 
 
@@ -724,7 +823,18 @@ DOMAIN_CHECKS = {
     'price-reconciliation': check_price_reconciliation,
     'catalog-refs': check_catalog_refs,
     'billing-coverage': check_billing_coverage,
+    'manifest-evidence': check_manifest_evidence,
 }
+
+
+def bundle_gaps(consumer, bundle, direction):
+    """One line for each of the consumer's domain checks that compared nothing in this bundle."""
+    out = []
+    for name in consumer['domain_checks']:
+        reason = DOMAIN_GAPS[name](bundle) if name in DOMAIN_GAPS else None
+        if reason:
+            out.append(f'{consumer["id"]}: {reason}, so {name} compared nothing ({direction})')
+    return out
 
 
 def run_domain(checks, bundle, expectations):
@@ -1263,10 +1373,7 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
         if consumer.get('domain_checks') and outputs:
             cell(D2, consumer['id'], revision, behaviour, candidate['id'] + ':bundle', None,
                  run_domain(consumer['domain_checks'], out_bundle, expectations), domain=True)
-            for name in consumer['domain_checks']:
-                reason = DOMAIN_GAPS[name](out_bundle) if name in DOMAIN_GAPS else None
-                if reason:
-                    domain_gaps.append(f'{consumer["id"]}: {reason}, so {name} compared nothing ({D2})')
+            domain_gaps += bundle_gaps(consumer, out_bundle, D2)
 
     failed = [c for c in cells if c['observed'] != c['expected']]
     # What producer-only validation would report: the jsonschema producer readers, no strict
@@ -1300,12 +1407,21 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
         for consumer in domain_consumers:
             for direction, bundle in ((D3_OLD, migrated_bundle), (D3_NEW, out_bundle)):
                 fails = run_domain(consumer['domain_checks'], bundle, expectations)
-                migration_cells.append({'direction': direction, 'reader': consumer['id'] + ':domain',
-                                        'fixture': candidate['id'] + ':bundle',
-                                        'observed': 'reject' if fails else 'accept', 'failures': fails})
+                domain_cell = {'direction': direction, 'reader': consumer['id'] + ':domain',
+                         'fixture': candidate['id'] + ':bundle',
+                         'observed': 'reject' if fails else 'accept', 'failures': fails}
+                # A check that compared nothing in either bundle leaves the migration unshown, so
+                # the cell carries the gap and the migration does not pass. The candidate outputs
+                # were already gap-checked in D2, so only the migrated records add to the report.
+                gaps = bundle_gaps(consumer, bundle, direction)
+                if gaps:
+                    domain_cell['gaps'] = gaps
+                    if bundle is migrated_bundle:
+                        domain_gaps += gaps
+                migration_cells.append(domain_cell)
         migration_result = {
             'description': migration.get('description', ''),
-            'passed': all(c['observed'] == 'accept' for c in migration_cells),
+            'passed': all(c['observed'] == 'accept' and not c.get('gaps') for c in migration_cells),
             'cells': migration_cells,
         }
 
@@ -1313,7 +1429,10 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     affected = sorted({c['consumer'] for c in failed if c['direction'] == D2})
     if not failed:
         classification = 'compatible'
-    elif candidate.get('breaking') and migration_result and migration_result['passed']:
+    elif candidate.get('breaking') and migration_result and not any(
+            c['observed'] == 'reject' for c in migration_result['cells']):
+        # A migration that only has coverage gaps has not failed: the gaps below make the
+        # candidate unverified, while migration.passed stays false.
         classification = 'intentionally-breaking-with-migration'
     else:
         classification = 'incompatible'
@@ -1496,6 +1615,8 @@ SAMPLE_SCHEMAS = {
     'cost-estimate.json': 'cost-estimate.schema.json',
     'pricebook.json': 'pricebook.schema.json',
     'catalog.json': 'catalog-snapshot.schema.json',
+    'deployment-manifest.json': 'deployment-manifest.schema.json',
+    'quality-evaluation-run.json': 'quality-evaluation-run.schema.json',
 }
 
 
