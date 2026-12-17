@@ -1554,7 +1554,6 @@ class DeploymentEvidenceTest(unittest.TestCase):
 
     def test_cited_evidence_applies_to_the_manifest_build_revision(self):
         for kind, rid in (('quality-evaluation-run', 'rec.quality-evaluation-run'),
-                          ('cost-estimate', 'rec.cost-estimate'),
                           ('resource-estimate', 'rec.resource-estimate')):
             record = self.doc(rid)
             record['build_revision'] = 2
@@ -1562,6 +1561,15 @@ class DeploymentEvidenceTest(unittest.TestCase):
             bundle[kind] = record
             with self.subTest(kind=kind):
                 self.assertIn((kind, '/build_revision'), self.found(bundle))
+        # The cost estimate's lock is reported once, by pricebook-locks on the same consumer.
+        estimate = self.doc('rec.cost-estimate')
+        estimate['build_revision'] = 2
+        bundle = self.bundle(cost_estimate=estimate)
+        self.assertEqual(self.found(bundle), [])
+        reconciliation = next(c for c in self.corpus['consumers'] if c['id'] == 'research-reference-reconciliation')
+        failures = cc.run_domain(reconciliation['domain_checks'], bundle, {})
+        self.assertEqual([(f['check'], f['kind'], f['instance_path']) for f in failures],
+                         [('pricebook-locks', 'cost-estimate', '/build_revision')])
 
     def test_selections_are_of_the_named_kind_in_the_locked_build(self):
         manifest = self.doc('rec.deployment-manifest')
@@ -1590,6 +1598,45 @@ class DeploymentEvidenceTest(unittest.TestCase):
         self.assertEqual(result['classification'], 'unverified')
         self.assertEqual(result['setup']['code'], 'uncovered-change')
         self.assertIn("the manifest cites quality run 'quality.fixture.2'", result['setup']['detail'])
+        self.assertEqual(cc.exit_status(report), 2)
+
+    def run_candidate(self, candidate):
+        corpus = json.loads(CORPUS.read_text())
+        corpus['candidates'] = [candidate]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            return cc.run(path, BASELINE)
+
+    def test_a_migration_that_cites_missing_evidence_is_unverified(self):
+        # A declared break whose migration moves stored manifests onto a quality run the bundle
+        # does not hold: the migrated bundle's evidence check compares nothing for that run, so
+        # the migration cannot be shown to work and the candidate is unverified.
+        def candidate(extra_ops):
+            return {
+                'id': 'deployment-reference-required-with-migration', 'version': '2.0.0-candidate.manifest',
+                'breaking': True, 'expected_classification': 'intentionally-breaking-with-migration',
+                'schema_patches': [{'file': 'deployment-manifest.schema.json',
+                                    'ops': [{'op': 'add', 'path': '/required/-', 'value': 'deployment_reference'}]}],
+                'outputs': [{'id': 'out.deployment-manifest', 'kind': 'deployment-manifest',
+                             'schema': 'deployment-manifest.schema.json', 'base': 'rec.deployment-manifest',
+                             'patches': [{'op': 'add', 'path': '/deployment_reference', 'value': 'fixture-deployment-ref-1'}]}],
+                'migration': {'description': 'Add a deployment reference to every stored manifest.',
+                              'ops': {'deployment-manifest': [
+                                  {'op': 'add', 'path': '/deployment_reference', 'value': 'fixture-deployment-ref-1'},
+                                  *extra_ops]}},
+            }
+        report = self.run_candidate(candidate([]))
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'intentionally-breaking-with-migration')
+        self.assertTrue(result['migration']['passed'])
+        self.assertEqual(cc.exit_status(report), 0)
+        report = self.run_candidate(candidate([{'op': 'replace', 'path': '/quality_run_id', 'value': 'quality.fixture.2'}]))
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertIn("the manifest cites quality run 'quality.fixture.2'", result['setup']['detail'])
+        self.assertIn(cc.D3_OLD, result['setup']['detail'])
         self.assertEqual(cc.exit_status(report), 2)
 
     def test_loosened_types_keep_the_verdict(self):
