@@ -231,6 +231,13 @@ class SetupDiagnosticsTest(unittest.TestCase):
         self.assertEqual(report['diagnostics'][0]['code'], 'fixture-invalid')
 
     def test_change_no_fixture_exercises_is_unverified(self):
+        # Every v1 schema now has a fixture, so take the evaluation reports out to leave one unexercised,
+        # with the manifests that cite them (a cited report the bundle lacks is a gap of its own).
+        dropped = ('evaluation-report', 'deployment-manifest')
+        self.corpus['records'] = [r for r in self.corpus['records'] if r['kind'] not in dropped]
+        for bundle in self.corpus['bundles'].values():
+            for kind in dropped:
+                bundle.pop(kind, None)
         self.corpus['candidates'] = [{
             'id': 'evaluation-only', 'version': 'x', 'expected_classification': 'unverified',
             'schema_patches': [{'file': 'evaluation-report.schema.json', 'ops': [{'op': 'replace', 'path': '/type', 'value': 'null'}]}],
@@ -525,16 +532,18 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
 
     def test_examples_outside_the_corpus_kinds_are_named(self):
-        shutil.copy(BASELINE / 'examples/evaluation-report.json', self.tmp / 'examples/evaluation-report.json')
-        path = self.tmp / 'schemas/evaluation-report.schema.json'
+        # Every shipped example is now a corpus kind (Part of #589), so stage a standalone selection.
+        build = json.loads((BASELINE / 'examples/build.json').read_text())
+        (self.tmp / 'examples/selection.json').write_text(json.dumps(build['selections'][0]))
+        path = self.tmp / 'schemas/selection.schema.json'
         schema = json.loads(path.read_text())
         schema['title'] = schema.get('title', '') + ' (candidate)'
         path.write_text(json.dumps(schema))
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
-        self.assertEqual(result['ignored_outputs'], ['evaluation-report.json'])
+        self.assertEqual(result['ignored_outputs'], ['selection.json'])
         self.assertEqual(result['classification'], 'unverified')
-        # evaluation-report.json is producer-checked but not read by any consumer, so the change stays a gap.
-        self.assertIn('evaluation-report.schema.json: no candidate output reads', result['setup']['detail'])
+        # selection.json is producer-checked but not read by any consumer, so the change stays a gap.
+        self.assertIn('selection.schema.json: no candidate output reads', result['setup']['detail'])
 
     def test_a_staged_catalog_is_a_corpus_output(self):
         # Catalog snapshots are a corpus kind (Part of #589): a staged catalog.json is read by every
@@ -597,6 +606,8 @@ class CandidateDirectoryTest(unittest.TestCase):
     def test_unchecked_outputs_are_a_gap_whenever_schemas_change(self):
         for name in ('evaluation-report.json', 'catalog.json'):
             shutil.copy(BASELINE / 'examples' / name, self.tmp / 'examples' / name)
+        build = json.loads((BASELINE / 'examples/build.json').read_text())
+        (self.tmp / 'examples/selection.json').write_text(json.dumps(build['selections'][0]))
 
         def widen(schema):
             schema['properties']['lifecycle']['enum'].append('retired')
@@ -604,7 +615,7 @@ class CandidateDirectoryTest(unittest.TestCase):
         # Every ignored example has a schema in the package and passes it, so a fully
         # exercised widening stays compatible.
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
-        self.assertEqual(result['ignored_outputs'], ['evaluation-report.json'])
+        self.assertEqual(result['ignored_outputs'], ['selection.json'])
         self.assertEqual(result['classification'], 'compatible')
         # An example no schema in the package covers is never checked, so it blocks a verdict.
         (self.tmp / 'examples/mystery.json').write_text('{}')
@@ -976,7 +987,7 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertIn(f'- Merged into base: `{BASE}`', text)
         self.assertIn(f'- Tested commit: `{MERGE}`', text)
         self.assertIn(f'- Tested tree: `{TREE}`', text)
-        self.assertIn('- Classifications: compatible 6, intentionally-breaking-with-migration 1, incompatible 17', text)
+        self.assertIn('- Classifications: compatible 7, intentionally-breaking-with-migration 1, incompatible 20', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
         # The matrix and the failing cells are the same as on stdout.
@@ -1085,7 +1096,7 @@ class PriceReconciliationTest(unittest.TestCase):
         for rid in ('rec.cost-estimate', 'rec.pricebook'):
             entry = next(r for r in self.corpus['records'] if r['id'] == rid)
             self.assertEqual(pinned[entry['source']], entry['sha256'])
-        self.assertEqual(self.corpus['corpus_version'], '1.3.0')
+        self.assertEqual(self.corpus['corpus_version'], '1.4.0')
 
     def test_every_baseline_record_reconciles(self):
         self.assertEqual(self.found(self.bundle()), [])
@@ -1452,7 +1463,10 @@ class CatalogBillingTest(unittest.TestCase):
         self.assertEqual(result['coverage_gaps'], [
             f"research-reference-reconciliation: the build locks catalog 'catalog.fixture.1' but the bundle "
             f"carries 'catalog.fixture.2', so {check} compared nothing ({cc.D2})"
-            for check in ('catalog-refs', 'billing-coverage')])
+            for check in ('catalog-refs', 'billing-coverage')] + [
+            "research-reference-reconciliation: the build locks catalog_snapshot_id 'catalog.fixture.1' but the "
+            "bundled catalog is 'catalog.fixture.2', which leaves its compatibility report out of the bundle, "
+            f"so manifest-evidence compared nothing ({cc.D2})"])
 
     def test_corpus_candidates_name_the_failing_catalog_check(self):
         self.assertEqual(self.results['catalog-item-added']['classification'], 'compatible')
@@ -1608,6 +1622,152 @@ class DeploymentEvidenceTest(unittest.TestCase):
             path.write_text(json.dumps(corpus))
             return cc.run(path, BASELINE)
 
+    def test_report_is_a_pinned_record_in_the_default_bundle(self):
+        bundle = self.corpus['bundles'][self.corpus['default_bundle']]
+        self.assertEqual(bundle['evaluation-report'], 'rec.evaluation-report')
+        manifest = json.loads((BASELINE / 'IMPORT_MANIFEST.json').read_text())
+        pinned = {f['path']: f['sha256'] for f in manifest['files']}
+        entry = next(r for r in self.corpus['records'] if r['id'] == 'rec.evaluation-report')
+        self.assertEqual(pinned[entry['source']], entry['sha256'])
+        self.assertEqual(self.doc('rec.deployment-manifest')['compatibility_report_id'], self.doc('rec.evaluation-report')['id'])
+
+    def test_every_baseline_report_passes(self):
+        for rid in ('rec.evaluation-report', 'rec.evaluation-report.invalid'):
+            bundle = self.bundle(evaluation_report=self.doc(rid))
+            with self.subTest(report=rid):
+                self.assertEqual(self.found(bundle), [])
+                self.assertIsNone(cc.manifest_gap(bundle))
+        invalid = self.doc('rec.evaluation-report.invalid')
+        self.assertEqual((invalid['result'], invalid['deployment_readiness']), ('invalid', 'blocked'))
+
+    def test_the_report_candidates_classify_as_expected(self):
+        for cid, want, pointer in (('compatibility-report-evidence-recorded', 'compatible', None),
+                                   ('compatibility-report-pinned-to-other-ruleset', 'incompatible', '/ruleset_version'),
+                                   ('compatibility-report-summary-miscounted', 'incompatible', '/summary/passed'),
+                                   ('compatibility-report-names-unknown-selection', 'incompatible', '/findings/0/selection_ids/4')):
+            result = self.results[cid]
+            with self.subTest(candidate=cid):
+                self.assertEqual(result['classification'], want)
+                if pointer:
+                    self.assertEqual(result['producer_only'], 'compatible')
+                    self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
+                    failures = [f for c in result['cells'] for f in c['failures']]
+                    self.assertEqual({(f['check'], f['kind']) for f in failures}, {('manifest-evidence', 'evaluation-report')})
+                    self.assertEqual(failures[0]['instance_path'], pointer)
+
+    def test_report_agrees_with_the_build_it_was_evaluated_for(self):
+        for member, value in (('catalog_snapshot_id', 'catalog.fixture.2'), ('ruleset_id', 'rules.fixture.2'),
+                              ('ruleset_version', '1.1.0'), ('dependency_graph_id', 'dependencies.core.2'),
+                              ('dependency_graph_revision', 2)):
+            report = self.doc('rec.evaluation-report')
+            report[member] = value
+            with self.subTest(member=member):
+                self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', f'/{member}')])
+        report = self.doc('rec.evaluation-report')
+        report['build_revision'] = 2
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/build_revision')])
+        report = self.doc('rec.evaluation-report')
+        report['findings'][2]['selection_ids'] = ['sel_retired_cache']
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)),
+                         [('evaluation-report', '/findings/2/selection_ids/0')])
+
+    def test_summary_and_result_follow_the_findings(self):
+        report = self.doc('rec.evaluation-report')
+        report['summary']['skipped'] = 5
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/summary/skipped')])
+        # A failed error finding makes the report invalid; the reference result is not valid.
+        report = self.doc('rec.evaluation-report')
+        report['findings'][1]['outcome'] = 'fail'
+        report['summary'].update(passed=40, failed=1)
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/result')])
+        report['result'] = 'invalid'
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [])
+        # A failed warning does not; an unknown finding makes the report indeterminate.
+        report = self.doc('rec.evaluation-report')
+        report['findings'][2].update(severity='warning', outcome='fail')
+        report['summary'].update(passed=40, failed=1)
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [])
+        report['findings'][0]['outcome'] = 'unknown'
+        report['summary'].update(passed=39, unknown=1)
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/result')])
+        report['result'] = 'indeterminate'
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [])
+
+    def test_a_build_locking_other_evidence_leaves_the_report_a_gap(self):
+        # The bundled report was evaluated for the bundled catalog and graph, so a build that locks
+        # others cannot be compared with it: that is a coverage gap, not a failed report.
+        for member, value in (('catalog_snapshot_id', 'catalog.fixture.2'), ('dependency_graph_id', 'dependencies.core.2'),
+                              ('dependency_graph_revision', 2)):
+            build = self.doc('rec.build')
+            build['locks'][member] = value
+            bundle = self.bundle(build=build)
+            with self.subTest(member=member):
+                self.assertEqual(self.found(bundle), [])
+                self.assertIn(f'the build locks {member} {value!r}', cc.manifest_gap(bundle))
+        # A baseline build variant that locks another catalog still loads, as it does without reports.
+        corpus = json.loads(CORPUS.read_text())
+        corpus['records'].append({'id': 'rec.build.other-catalog', 'kind': 'build', 'schema': 'build.schema.json',
+                                  'base': 'rec.build', 'provenance': 'synthetic; derived from rec.build',
+                                  'owner': 'Research contract owner (proposed)', 'covers': ['another catalog lock'],
+                                  'patches': [{'op': 'replace', 'path': '/locks/catalog_snapshot_id', 'value': 'catalog.fixture.2'}]})
+        corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            report = cc.run(path, BASELINE)
+        result = report['candidates'][0]
+        self.assertNotIn('setup', result)
+        self.assertEqual(result['classification'], 'compatible')
+
+    def test_findings_name_only_enabled_selections(self):
+        # The reference evaluator lists only active (enabled) selections in selection_ids.
+        report = self.doc('rec.evaluation-report')
+        build = self.doc('rec.build')
+        named = report['findings'][0]['selection_ids'][0]
+        next(sel for sel in build['selections'] if sel['id'] == named)['enabled'] = False
+        expected = [('evaluation-report', f'/findings/{i}/selection_ids/{f["selection_ids"].index(named)}')
+                    for i, f in enumerate(report['findings']) if named in f['selection_ids']]
+        self.assertTrue(expected)
+        self.assertEqual(self.found(self.bundle(build=build)), expected)
+
+    def test_cited_evidence_the_bundle_does_not_hold_is_a_gap(self):
+        # A manifest's cited evidence that the bundle holds no record of cannot be checked, so it
+        # is a coverage gap, never a passing read.
+        for member, kind, label in cc.MANIFEST_EVIDENCE:
+            bundle = self.bundle()
+            del bundle[kind]
+            with self.subTest(kind=kind):
+                self.assertEqual(cc.manifest_gap(bundle), f"the manifest cites {label} "
+                                 f"{self.doc('rec.deployment-manifest')[member]!r} but the bundle holds no {label}")
+        # Without one of those slots in the baseline bundle the unchanged baseline reads unverified,
+        # not compatible, even when one of its outputs fills the slot: the stored records alone
+        # were not checked (a baseline-bundle gap, independent of what the candidate emits).
+        for member, kind, label in cc.MANIFEST_EVIDENCE:
+            corpus = json.loads(CORPUS.read_text())
+            del corpus['bundles'][corpus['default_bundle']][kind]
+            corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / 'corpus.json'
+                path.write_text(json.dumps(corpus))
+                result = cc.run(path, BASELINE)['candidates'][0]
+            with self.subTest(baseline_without=kind):
+                self.assertEqual(result['classification'], 'unverified')
+                self.assertIn(f'research-reference-reconciliation: the manifest cites {label} '
+                              f"{self.doc('rec.deployment-manifest')[member]!r} but the bundle holds no {label}, "
+                              f'so manifest-evidence compared nothing ({cc.D1})', result['coverage_gaps'])
+
+    def test_a_report_cited_by_another_id_is_a_gap(self):
+        manifest = self.doc('rec.deployment-manifest')
+        manifest['compatibility_report_id'] = 'evaluation.build.fixture.1.r2'
+        bundle = self.bundle(deployment_manifest=manifest)
+        self.assertEqual(self.found(bundle), [])
+        self.assertEqual(cc.manifest_gap(bundle), "the manifest cites compatibility report "
+                         "'evaluation.build.fixture.1.r2' but the bundle carries 'evaluation.build.fixture.1.r1'")
+        # A report of another build revision is the lock failure alone, not also report findings.
+        report = self.doc('rec.evaluation-report')
+        report.update(build_revision=2, ruleset_version='1.1.0')
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/build_revision')])
+
     def test_a_migration_that_cites_missing_evidence_is_unverified(self):
         # A declared break whose migration moves stored manifests onto a quality run the bundle
         # does not hold: the migrated bundle's evidence check compares nothing for that run, so
@@ -1678,8 +1838,19 @@ class DeploymentEvidenceTest(unittest.TestCase):
         self.assertEqual(self.found(self.bundle(quality_evaluation_run=run)),
                          [('quality-evaluation-run', '/evaluation_suite_selection_id')])
         build = self.doc('rec.build')
+        old = build['selections'][0]['id']
         build['selections'][0]['id'] = ['unhashable']
-        self.assertEqual(self.found(self.bundle(build=build)), [])
+        # The build no longer has that selection, so only the report findings that name it fail.
+        report = self.doc('rec.evaluation-report')
+        naming = [(i, f['selection_ids'].index(old)) for i, f in enumerate(report['findings']) if old in f['selection_ids']]
+        self.assertTrue(naming)
+        self.assertEqual(self.found(self.bundle(build=build)),
+                         [('evaluation-report', f'/findings/{i}/selection_ids/{j}') for i, j in naming])
+        report['findings'][0]['selection_ids'] = [['unhashable'], None]
+        report['summary'] = 'loose'
+        self.assertEqual(self.found(self.bundle(evaluation_report=report)),
+                         [('evaluation-report', '/findings/0/selection_ids/0'), ('evaluation-report', '/findings/0/selection_ids/1')]
+                         + [('evaluation-report', f'/summary/{m}') for m, _ in cc.REPORT_SUMMARY])
 
 
 if __name__ == '__main__':

@@ -712,7 +712,45 @@ MANIFEST_EVIDENCE = (
     ('quality_run_id', 'quality-evaluation-run', 'quality run'),
     ('cost_estimate_id', 'cost-estimate', 'cost estimate'),
     ('resource_estimate_id', 'resource-estimate', 'resource estimate'),
+    ('compatibility_report_id', 'evaluation-report', 'compatibility report'),
 )
+
+# What a compatibility report was evaluated against: (report member, source, source member).
+# The reference evaluator copies the catalog snapshot and dependency graph from the build's locks
+# and the ruleset pair from the ruleset it ran, so a report that names another snapshot, graph or
+# ruleset is not this build's. A build whose ruleset lock disagrees with the ruleset is
+# ``revision-locks``, which runs beside this check.
+REPORT_LOCKS = (
+    ('catalog_snapshot_id', 'build locks', 'catalog_snapshot_id'),
+    ('ruleset_id', 'ruleset', 'id'),
+    ('ruleset_version', 'ruleset', 'version'),
+    ('dependency_graph_id', 'build locks', 'dependency_graph_id'),
+    ('dependency_graph_revision', 'build locks', 'dependency_graph_revision'),
+)
+
+# The bundled records a report's build-lock pins must name: (build lock member, bundle kind,
+# member of that record). When the build locks another one, the bundled report was not
+# evaluated for this build state and the bundle cannot hold the one that was.
+REPORT_SOURCES = (
+    ('catalog_snapshot_id', 'catalog', 'id'),
+    ('dependency_graph_id', 'dependency-graph', 'id'),
+    ('dependency_graph_revision', 'dependency-graph', 'revision'),
+)
+
+
+def _report_source_gap(bundle, build):
+    """Why the bundled report cannot be compared with this build's locks, or None."""
+    locks = _obj(build.get('locks'))
+    for lock, kind, member in REPORT_SOURCES:
+        record = bundle.get(kind)
+        if isinstance(record, dict) and locks.get(lock) != record.get(member):
+            return (f'the build locks {lock} {locks.get(lock)!r} but the bundled {kind} is '
+                    f'{record.get(member)!r}, which leaves its compatibility report out of the bundle')
+    return None
+
+
+# Summary member for each finding outcome, as the reference evaluator counts them.
+REPORT_SUMMARY = (('passed', 'pass'), ('failed', 'fail'), ('unknown', 'unknown'), ('skipped', 'skipped'))
 
 # Cited evidence whose build lock another check on the same consumer already reports: the
 # cost estimate's lock is ``pricebook-locks``, so ``manifest-evidence`` does not report it twice.
@@ -745,13 +783,14 @@ def check_manifest_evidence(bundle):
     PRICING_AND_GATES.md rule that a manifest references the same ``build_id`` and
     ``build_revision`` as its quality, cost and resource evidence and its target selection:
     the manifest is locked to the bundled build; its ``deployment_target_selection_id`` is a
-    ``deployment_target`` selection of that build; each cited quality run and resource estimate
-    that the bundle holds is locked to the same build revision (the cost estimate's lock is
-    ``pricebook-locks``, which runs beside this check on the same consumer); and the cited
-    quality run's ``evaluation_suite_selection_id`` is an ``evaluation_suite`` selection
-    of that build. Evidence cited by another ID is ``manifest_gap``. Not modelled: the
-    compatibility report the manifest cites (evaluation reports are not in the corpus), and
-    the approval rules a deployment service applies before ``approved`` or ``deployed``.
+    ``deployment_target`` selection of that build; each cited quality run, resource estimate and
+    compatibility report that the bundle holds is locked to the same build revision (the cost
+    estimate's lock is ``pricebook-locks``, which runs beside this check on the same consumer);
+    the cited quality run's ``evaluation_suite_selection_id`` is an ``evaluation_suite``
+    selection of that build; and the cited compatibility report is the one the reference
+    evaluator would emit for that build (``check_report``). Evidence cited by another ID is
+    ``manifest_gap``. Not modelled: the approval rules a deployment service applies before
+    ``approved`` or ``deployed``.
     """
     manifest = bundle.get('deployment-manifest')
     build = bundle.get('build')
@@ -783,6 +822,55 @@ def check_manifest_evidence(bundle):
         if kinds.get(_id(suite)) != 'evaluation_suite':
             out.append(('quality-evaluation-run', '/evaluation_suite_selection_id',
                         f'{suite!r} is not an evaluation_suite selection of the bundled build'))
+    report = bundle.get('evaluation-report')
+    if (isinstance(report, dict) and _id(manifest.get('compatibility_report_id')) is not None
+            and manifest.get('compatibility_report_id') == report.get('id')
+            and (report.get('build_id'), report.get('build_revision')) == lock
+            and _report_source_gap(bundle, build) is None):
+        out += check_report(report, build, bundle.get('ruleset'))
+    return out
+
+
+def check_report(report, build, ruleset):
+    """A compatibility report agrees with the build it was evaluated for.
+
+    Models the reference evaluator (``reference/evaluate.py``), which the frozen reference test
+    runs in ``test_cross_tier_fixture_evaluates``: the report copies the build's catalog snapshot
+    and dependency graph locks and the bundled ruleset's ID and version; each finding names only
+    enabled selections of that build (the evaluator's active selections); the summary counts the findings by outcome; and ``result`` is ``invalid`` when an error-severity
+    finding fails, else ``indeterminate`` when any finding is unknown, else ``valid``. Not
+    modelled: re-running the rules, and ``deployment_readiness``, which also depends on each
+    rule's ``on_unknown`` and the build policy.
+    """
+    out = []
+    active = {_id(_obj(sel).get('id')) for _, sel in _items(build.get('selections'))
+              if _obj(sel).get('enabled') is True and _id(_obj(sel).get('id')) is not None}
+    sources = {'build locks': _obj(build.get('locks')), 'ruleset': _obj(ruleset)}
+    for member, source, key in REPORT_LOCKS:
+        want = sources[source].get(key)
+        if report.get(member) != want:
+            out.append(('evaluation-report', f'/{member}',
+                        f'report evaluated against {report.get(member)!r}, not {want!r} from the {source}'))
+    findings = [_obj(f) for _, f in _items(report.get('findings'))]
+    for i, finding in enumerate(findings):
+        for j, sid in _items(finding.get('selection_ids')):
+            if _id(sid) is None or sid not in active:
+                out.append(('evaluation-report', f'/findings/{i}/selection_ids/{j}',
+                            f'{sid!r} is not an enabled selection of the bundled build'))
+    summary = _obj(report.get('summary'))
+    for member, outcome in REPORT_SUMMARY:
+        counted = sum(f.get('outcome') == outcome for f in findings)
+        if summary.get(member) != counted:
+            out.append(('evaluation-report', f'/summary/{member}',
+                        f'summary says {summary.get(member)!r} but {counted} findings are {outcome}'))
+    if any(f.get('outcome') == 'fail' and f.get('severity') == 'error' for f in findings):
+        result = 'invalid'
+    elif any(f.get('outcome') == 'unknown' for f in findings):
+        result = 'indeterminate'
+    else:
+        result = 'valid'
+    if report.get('result') != result:
+        out.append(('evaluation-report', '/result', f'result is {report.get("result")!r} but the findings give {result!r}'))
     return out
 
 
@@ -790,18 +878,23 @@ def manifest_gap(bundle):
     """Why the manifest check could not compare some cited evidence, or None.
 
     The bundle has one slot per kind, so a manifest of the bundled build that cites a quality
-    run, cost estimate or resource estimate by another ID cannot be checked against it. Like a
-    quote of another pricebook, that is a coverage gap, not an accepted read.
+    run, cost estimate, resource estimate or compatibility report by another ID cannot be
+    checked against it, and evidence the bundle does not hold at all cannot be checked either.
+    Like a quote of another pricebook, that is a coverage gap, not an accepted read. So is a
+    cited report when the build locks another catalog snapshot or
+    dependency graph than the bundled one: the report for that build state is not in the bundle.
     """
-    manifest, _ = _manifest_for_build(bundle)
+    manifest, build = _manifest_for_build(bundle)
     if manifest is None:
         return None
     for member, kind, label in MANIFEST_EVIDENCE:
         record = bundle.get(kind)
         if not isinstance(record, dict):
-            continue
+            return f'the manifest cites {label} {manifest.get(member)!r} but the bundle holds no {label}'
         if _id(manifest.get(member)) is None or manifest.get(member) != record.get('id'):
             return f'the manifest cites {label} {manifest.get(member)!r} but the bundle carries {record.get("id")!r}'
+    if isinstance(bundle.get('evaluation-report'), dict):
+        return _report_source_gap(bundle, build)
     return None
 
 
@@ -1361,9 +1454,14 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     v1_readers = {}
     domain_gaps = []
     out_bundle = bundle_with(corpus, records, {o['kind']: o['doc'] for o in outputs})
+    # The stored records alone, with no output substituted: an output must not fill a slot the
+    # baseline bundle leaves empty and so hide that the stored records could not be checked.
+    base_bundle = bundle_with(corpus, records, {})
     for consumer in consumers:
         if not consumer.get('enrolled'):
             continue
+        if consumer.get('domain_checks'):
+            domain_gaps += bundle_gaps(consumer, base_bundle, D1)
         behaviour = consumer['reader']
         reader = v1_readers.setdefault(behaviour, Reader(consumer['id'], baseline_schemas, behaviour))
         revision = (consumer.get('pin') or {}).get('commit', baseline_rev)
@@ -1617,6 +1715,7 @@ SAMPLE_SCHEMAS = {
     'catalog.json': 'catalog-snapshot.schema.json',
     'deployment-manifest.json': 'deployment-manifest.schema.json',
     'quality-evaluation-run.json': 'quality-evaluation-run.schema.json',
+    'evaluation-report.json': 'evaluation-report.schema.json',
 }
 
 
