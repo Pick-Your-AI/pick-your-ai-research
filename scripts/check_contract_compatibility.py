@@ -667,7 +667,7 @@ def check_billing_coverage(bundle):
     if (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
         return []
     items = _catalog_items(catalog)
-    billed = {_obj(line).get('selection_id') for _, line in _items(estimate.get('line_items'))}
+    billed = {_id(_obj(line).get('selection_id')) for _, line in _items(estimate.get('line_items'))} - {None}
     out = []
     for i, sel in _items(build.get('selections')):
         sel = _obj(sel)
@@ -679,7 +679,7 @@ def check_billing_coverage(bundle):
             out.append(('build', f'/selections/{i}/catalog_item_id', f'no catalog item {sel.get("catalog_item_id")!r} gives a billing class'))
             continue
         billing = item.get('billing_class')
-        if billing == 'metered' and sel.get('id') not in billed:
+        if billing == 'metered' and _id(sel.get('id')) not in billed:
             out.append(('cost-estimate', '/line_items', f'metered selection {sel.get("id")!r} ({ref}) has no line in a complete quote'))
         elif billing == 'unknown':
             out.append(('cost-estimate', '/coverage', f'selection {sel.get("id")!r} ({ref}) has billing class unknown, so the quote cannot be complete'))
@@ -1469,7 +1469,7 @@ def load_candidate_dir(directory):
         if schema is None:
             ignored.append(path.name)
             extra.append({'id': f'candidate:{path.name}', 'kind': path.stem,
-                          'schema': EXTRA_SCHEMAS.get(path.name, f'{path.stem}.schema.json'), 'doc': doc})
+                          'schema': f'{path.stem}.schema.json', 'doc': doc})
             continue
         outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': doc})
     manifest = directory / 'IMPORT_MANIFEST.json'
@@ -1481,9 +1481,6 @@ def load_candidate_dir(directory):
             'version': version, 'schemas': schemas, 'schema_files': files, 'outputs': outputs,
             'extra_outputs': extra, 'ignored_outputs': ignored}
 
-
-# Examples outside the corpus kinds whose schema is not named after the file.
-EXTRA_SCHEMAS = {}
 
 SAMPLE_SCHEMAS = {
     'build.json': 'build.schema.json',

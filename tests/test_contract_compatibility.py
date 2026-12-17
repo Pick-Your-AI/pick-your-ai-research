@@ -1426,6 +1426,9 @@ class CatalogBillingTest(unittest.TestCase):
             {'build': dict(self.doc('rec.build'), selections=[None, {'catalog_item_id': {'a': 1}, 'enabled': True}])},
             {'build': dict(self.doc('rec.build'), locks=None)},
             {'cost-estimate': dict(self.doc('rec.cost-estimate'), line_items=None)},
+            {'cost-estimate': dict(self.doc('rec.cost-estimate'), line_items=[{'selection_id': ['sel_storage']}])},
+            {'build': dict(self.doc('rec.build'), selections=[
+                dict(s, id={'a': 1}) for s in self.doc('rec.build')['selections']])},
             {'catalog': 'not an object'},
         ]
         for docs in shapes:
