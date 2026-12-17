@@ -1,5 +1,5 @@
 {
-  "corpus_version": "1.3.0",
+  "corpus_version": "1.4.0",
   "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
   "owner": "Research contract owner (proposed)",
   "baseline": {
@@ -72,8 +72,8 @@
         "manifest-evidence"
       ],
       "owner": "Research contract owner (proposed)",
-      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, test_deployment_manifest_evidence_ids_match and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics, and the evidence a deployment manifest cites)",
-      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build, the catalog snapshot the build locks, and the deployment manifest with the quality, cost and resource evidence it cites, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period, rounding, the compatibility report a manifest cites and approval rules.",
+      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, test_deployment_manifest_evidence_ids_match, the reference evaluator's report fields as test_cross_tier_fixture_evaluates runs them, and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics, and the evidence a deployment manifest cites)",
+      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build, the catalog snapshot the build locks, and the deployment manifest with the quality, cost, resource and compatibility evidence it cites, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period, rounding, re-running the compatibility rules, deployment readiness and approval rules.",
       "pin": {
         "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
         "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
@@ -100,7 +100,8 @@
       "pricebook": "rec.pricebook",
       "catalog": "rec.catalog",
       "deployment-manifest": "rec.deployment-manifest",
-      "quality-evaluation-run": "rec.quality-evaluation-run"
+      "quality-evaluation-run": "rec.quality-evaluation-run",
+      "evaluation-report": "rec.evaluation-report"
     }
   },
   "records": [
@@ -249,6 +250,23 @@
         "evaluation suite selection of the locked build",
         "status passed with one passing measurement",
         "empty artifact list"
+      ]
+    },
+    {
+      "id": "rec.evaluation-report",
+      "kind": "evaluation-report",
+      "schema": "evaluation-report.schema.json",
+      "source": "examples/evaluation-report.json",
+      "sha256": "039626962ef0f2c4f706614d775ad47eda1d148c58f736c98ad169fc153221f3",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "compatibility report the manifest cites, locked to its build revision",
+        "catalog snapshot, ruleset and dependency graph pins copied from the build locks",
+        "45 findings naming selections of the locked build",
+        "summary that counts the findings by outcome",
+        "result valid with no failed error finding",
+        "deployment readiness needs_review"
       ]
     },
     {
@@ -563,6 +581,68 @@
         "status failed with a failing measurement",
         "optional measurement unit omitted",
         "an artifact URI"
+      ]
+    },
+    {
+      "id": "rec.evaluation-report.invalid",
+      "kind": "evaluation-report",
+      "schema": "evaluation-report.schema.json",
+      "base": "rec.evaluation-report",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/findings/1/outcome",
+          "value": "fail"
+        },
+        {
+          "op": "replace",
+          "path": "/findings/1/message",
+          "value": "TEST FIXTURE: synthetic model and provider mismatch, not an actual evaluation."
+        },
+        {
+          "op": "replace",
+          "path": "/findings/1/remediation",
+          "value": "Pick a model from the selected provider."
+        },
+        {
+          "op": "add",
+          "path": "/findings/1/evidence",
+          "value": [
+            {
+              "path": "/selections/sel_model/catalog_item_id",
+              "observed": "model.fixture.other",
+              "expected": "a model of the selected provider",
+              "source_version": "1.0.0"
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/summary/passed",
+          "value": 40
+        },
+        {
+          "op": "replace",
+          "path": "/summary/failed",
+          "value": 1
+        },
+        {
+          "op": "replace",
+          "path": "/result",
+          "value": "invalid"
+        },
+        {
+          "op": "replace",
+          "path": "/deployment_readiness",
+          "value": "blocked"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.evaluation-report",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "result invalid with a failed error finding",
+        "deployment readiness blocked",
+        "optional finding evidence with observed, expected and source version"
       ]
     }
   ],
@@ -1255,6 +1335,102 @@
               "op": "add",
               "path": "/deployment_reference",
               "value": "fixture-deployment-ref-1"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-evidence-recorded",
+      "version": "1.0.0+candidate.23",
+      "description": "Producer records the observed and expected values behind a passing finding in the cited compatibility report. Every reader accepts it, and the report still matches the build it was evaluated for.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/findings/0/evidence",
+              "value": [
+                {
+                  "path": "/selections",
+                  "observed": 4,
+                  "expected": 4,
+                  "source_version": "1.0.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "compatibility-report-pinned-to-other-ruleset",
+      "version": "1.0.0+candidate.24",
+      "description": "Producer emits the cited compatibility report against ruleset version 1.1.0. Every schema reader accepts it, but the build and the bundled ruleset are at 1.0.0, so the manifest cites a report that was not evaluated for its build.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/ruleset_version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-summary-miscounted",
+      "version": "1.0.0+candidate.25",
+      "description": "Producer counts one skipped finding as passed in the cited compatibility report summary. Every schema reader accepts it, but the summary no longer counts the findings it reports.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/summary/passed",
+              "value": 42
+            },
+            {
+              "op": "replace",
+              "path": "/summary/skipped",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-names-unknown-selection",
+      "version": "1.0.0+candidate.26",
+      "description": "Producer lists a selection that the build does not have on a finding of the cited compatibility report. Every schema reader accepts it, but the finding no longer points at the evaluated build.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/findings/0/selection_ids/-",
+              "value": "sel_retired_cache"
             }
           ]
         }
