@@ -357,23 +357,28 @@ def _items(value):
 
 
 def check_selection_refs(bundle):
+    """Every selection ID that a link, an estimate or an event names is a build selection.
+
+    IDs go through ``_id``: a loosened candidate can emit a list or object where v1 has a
+    string, and such a value names no selection (and must not crash the set lookups).
+    """
     build = bundle.get('build')
     if not isinstance(build, dict):
         return []
-    known = {_obj(s).get('id') for _, s in _items(build.get('selections'))}
+    known = {_id(_obj(s).get('id')) for _, s in _items(build.get('selections'))} - {None}
     out = []
     for i, link in _items(build.get('links')):
         for side in ('from_selection_id', 'to_selection_id'):
-            if _obj(link).get(side) not in known:
+            if _id(_obj(link).get(side)) not in known:
                 out.append(('build', f'/links/{i}/{side}', f'unknown selection {_obj(link).get(side)!r}'))
     estimate = _obj(bundle.get('resource-estimate'))
     for i, item in _items(estimate.get('estimates')):
         for j, sel in _items(_obj(item).get('selection_ids')):
-            if sel not in known:
+            if _id(sel) not in known:
                 out.append(('resource-estimate', f'/estimates/{i}/selection_ids/{j}', f'unknown selection {sel!r}'))
     event = _obj(bundle.get('event'))
     sel = _obj(event.get('payload')).get('selection_id')
-    if sel is not None and sel not in known:
+    if sel is not None and _id(sel) not in known:
         out.append(('event', '/payload/selection_id', f'unknown selection {sel!r}'))
     return out
 
@@ -490,8 +495,8 @@ def check_price_reconciliation(bundle):
     quote currency (v1 defines no exchange-rate policy); ``line.amount = quantity x unit_price``;
     subtotal is the sum of line amounts; total is subtotal plus tax; and a ``complete`` quote
     lists no unpriced selection. Arithmetic is exact. Rate and selection IDs must be unique, so
-    a lookup is never ambiguous. Not modelled: billing-class coverage (needs the catalog
-    snapshot), rate validity windows, rate uniqueness by item, meter and region, the 30-day
+    a lookup is never ambiguous. The test's billing-class rule is ``check_billing_coverage``.
+    Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day
     period and any rounding rule.
     """
     estimate = bundle.get('cost-estimate')
@@ -605,9 +610,108 @@ def price_reconciliation_gap(bundle):
     return None
 
 
+def _bundled_catalog(bundle):
+    """The bundled catalog snapshot and the build that locks to it, or None for either.
+
+    The bundle has one catalog slot, so a build is compared only with the snapshot its
+    ``catalog_snapshot_id`` lock names, as ``check_revision_locks`` does for the ruleset.
+    """
+    build = bundle.get('build')
+    catalog = bundle.get('catalog')
+    if not isinstance(build, dict) or not isinstance(catalog, dict):
+        return None, None
+    if _id(_obj(build.get('locks')).get('catalog_snapshot_id')) != catalog.get('id') or _id(catalog.get('id')) is None:
+        return None, build
+    return catalog, build
+
+
+def _catalog_items(catalog):
+    return {_id(_obj(item).get('id')): _obj(item) for _, item in _items(catalog.get('items'))
+            if _id(_obj(item).get('id')) is not None}
+
+
+def check_catalog_refs(bundle):
+    """Each build selection names an item in the locked catalog snapshot, at the same version and kind.
+
+    Models the catalog half of ``test_build_id_lock_and_relationships`` in the frozen reference
+    test. The lock itself is compared by ``catalog_gap``: a build that locks another snapshot ID
+    cannot be checked against the one snapshot the bundle holds.
+    """
+    catalog, build = _bundled_catalog(bundle)
+    if catalog is None:
+        return []
+    items = _catalog_items(catalog)
+    out = []
+    for i, sel in _items(build.get('selections')):
+        sel = _obj(sel)
+        ref = _id(sel.get('catalog_item_id'))
+        item = items.get(ref)
+        if item is None:
+            out.append(('build', f'/selections/{i}/catalog_item_id', f'{sel.get("catalog_item_id")!r} is not in catalog {catalog.get("id")!r}'))
+            continue
+        if sel.get('catalog_item_version') != item.get('version'):
+            out.append(('build', f'/selections/{i}/catalog_item_version',
+                        f'selects {ref} at {sel.get("catalog_item_version")!r} but the catalog has {item.get("version")!r}'))
+        if sel.get('kind') != item.get('kind'):
+            out.append(('build', f'/selections/{i}/kind', f'selection kind {sel.get("kind")!r} but {ref} is a {item.get("kind")!r}'))
+    return out
+
+
+def check_billing_coverage(bundle):
+    """A ``complete`` quote of the bundled build bills every enabled metered selection, and no
+    enabled selection has billing class ``unknown``.
+
+    Models the billing-class rule in ``test_pricebook_and_quote_reconcile``: the reference test
+    looks up each enabled selection's catalog item, so a selection whose item is missing from
+    the snapshot fails here too. A quote of another build is left to ``check_pricebook_locks``.
+    """
+    catalog, build = _bundled_catalog(bundle)
+    estimate = bundle.get('cost-estimate')
+    if catalog is None or not isinstance(estimate, dict) or estimate.get('coverage') != 'complete':
+        return []
+    if (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
+        return []
+    items = _catalog_items(catalog)
+    billed = {_id(_obj(line).get('selection_id')) for _, line in _items(estimate.get('line_items'))} - {None}
+    out = []
+    for i, sel in _items(build.get('selections')):
+        sel = _obj(sel)
+        if sel.get('enabled') is not True:
+            continue
+        ref = _id(sel.get('catalog_item_id'))
+        item = items.get(ref)
+        if item is None:
+            out.append(('build', f'/selections/{i}/catalog_item_id', f'no catalog item {sel.get("catalog_item_id")!r} gives a billing class'))
+            continue
+        billing = item.get('billing_class')
+        if billing == 'metered' and _id(sel.get('id')) not in billed:
+            out.append(('cost-estimate', '/line_items', f'metered selection {sel.get("id")!r} ({ref}) has no line in a complete quote'))
+        elif billing == 'unknown':
+            out.append(('cost-estimate', '/coverage', f'selection {sel.get("id")!r} ({ref}) has billing class unknown, so the quote cannot be complete'))
+    return out
+
+
+def catalog_gap(bundle):
+    """Why the catalog checks compared nothing for this bundle, or None.
+
+    Like a quote that cites another pricebook, a build that locks another catalog snapshot ID
+    cannot be compared with the one snapshot the bundle holds, so it is a coverage gap.
+    """
+    build = bundle.get('build')
+    catalog = bundle.get('catalog')
+    if not isinstance(build, dict) or not isinstance(catalog, dict):
+        return None
+    lock = _obj(build.get('locks')).get('catalog_snapshot_id')
+    if _id(lock) is None or lock != catalog.get('id'):
+        return f'the build locks catalog {lock!r} but the bundle carries {catalog.get("id")!r}'
+    return None
+
+
 # Checks that can find nothing to compare; each returns the reason, or None.
 DOMAIN_GAPS = {
     'price-reconciliation': price_reconciliation_gap,
+    'catalog-refs': catalog_gap,
+    'billing-coverage': catalog_gap,
 }
 
 
@@ -618,6 +722,8 @@ DOMAIN_CHECKS = {
     'expected-quantities': check_expected_quantities,
     'pricebook-locks': check_pricebook_locks,
     'price-reconciliation': check_price_reconciliation,
+    'catalog-refs': check_catalog_refs,
+    'billing-coverage': check_billing_coverage,
 }
 
 
@@ -1368,7 +1474,7 @@ def load_candidate_dir(directory):
         if schema is None:
             ignored.append(path.name)
             extra.append({'id': f'candidate:{path.name}', 'kind': path.stem,
-                          'schema': EXTRA_SCHEMAS.get(path.name, f'{path.stem}.schema.json'), 'doc': doc})
+                          'schema': f'{path.stem}.schema.json', 'doc': doc})
             continue
         outputs.append({'id': f'candidate:{path.name}', 'kind': path.stem, 'schema': schema, 'doc': doc})
     manifest = directory / 'IMPORT_MANIFEST.json'
@@ -1381,9 +1487,6 @@ def load_candidate_dir(directory):
             'extra_outputs': extra, 'ignored_outputs': ignored}
 
 
-# Examples outside the corpus kinds whose schema is not named after the file.
-EXTRA_SCHEMAS = {'catalog.json': 'catalog-snapshot.schema.json'}
-
 SAMPLE_SCHEMAS = {
     'build.json': 'build.schema.json',
     'event.json': 'event.schema.json',
@@ -1392,6 +1495,7 @@ SAMPLE_SCHEMAS = {
     'dependency-graph.json': 'dependency-graph.schema.json',
     'cost-estimate.json': 'cost-estimate.schema.json',
     'pricebook.json': 'pricebook.schema.json',
+    'catalog.json': 'catalog-snapshot.schema.json',
 }
 
 

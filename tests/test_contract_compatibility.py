@@ -525,16 +525,41 @@ class CandidateDirectoryTest(unittest.TestCase):
         self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 2)
 
     def test_examples_outside_the_corpus_kinds_are_named(self):
-        shutil.copy(BASELINE / 'examples/catalog.json', self.tmp / 'examples/catalog.json')
-        path = self.tmp / 'schemas/catalog-item.schema.json'
+        shutil.copy(BASELINE / 'examples/evaluation-report.json', self.tmp / 'examples/evaluation-report.json')
+        path = self.tmp / 'schemas/evaluation-report.schema.json'
         schema = json.loads(path.read_text())
         schema['title'] = schema.get('title', '') + ' (candidate)'
         path.write_text(json.dumps(schema))
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
-        self.assertEqual(result['ignored_outputs'], ['catalog.json'])
+        self.assertEqual(result['ignored_outputs'], ['evaluation-report.json'])
         self.assertEqual(result['classification'], 'unverified')
-        # catalog.json is producer-checked but not read by any consumer, so the change stays a gap.
-        self.assertIn('catalog-item.schema.json: no candidate output reads', result['setup']['detail'])
+        # evaluation-report.json is producer-checked but not read by any consumer, so the change stays a gap.
+        self.assertIn('evaluation-report.schema.json: no candidate output reads', result['setup']['detail'])
+
+    def test_a_staged_catalog_is_a_corpus_output(self):
+        # Catalog snapshots are a corpus kind (Part of #589): a staged catalog.json is read by every
+        # enrolled consumer and checked against the build that locks it.
+        shutil.copy(BASELINE / 'examples/catalog.json', self.tmp / 'examples/catalog.json')
+        self.edit_schema('catalog-snapshot.schema.json', lambda s: s.update(title=s.get('title', '') + ' (candidate)'))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['ignored_outputs'], [])
+        self.assertEqual(result['classification'], 'compatible')
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 0)
+        # catalog-item.schema.json is also a top-level schema, and no standalone item is read in
+        # either direction, so a change there stays a gap even with the snapshot exercised.
+        self.edit_schema('catalog-item.schema.json', lambda s: s.update(title=s.get('title', '') + ' (candidate)'))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertIn('catalog-item.schema.json: no candidate output reads catalog-item.schema.json', result['setup']['detail'])
+        self.edit_schema('catalog-item.schema.json', lambda s: s.update(title=s['title'].replace(' (candidate)', '')))
+        catalog = json.loads((self.tmp / 'examples/catalog.json').read_text())
+        metered = next(i for i in catalog['items'] if i['id'] == 'cat.model.fixture')
+        metered['billing_class'] = 'metered'
+        (self.tmp / 'examples/catalog.json').write_text(json.dumps(catalog))
+        result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+        self.assertEqual(result['classification'], 'incompatible')
+        self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
+        self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 1)
 
     def edit_schema(self, name, change):
         path = self.tmp / 'schemas' / name
@@ -579,7 +604,7 @@ class CandidateDirectoryTest(unittest.TestCase):
         # Every ignored example has a schema in the package and passes it, so a fully
         # exercised widening stays compatible.
         result = cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
-        self.assertEqual(result['ignored_outputs'], ['catalog.json', 'evaluation-report.json'])
+        self.assertEqual(result['ignored_outputs'], ['evaluation-report.json'])
         self.assertEqual(result['classification'], 'compatible')
         # An example no schema in the package covers is never checked, so it blocks a verdict.
         (self.tmp / 'examples/mystery.json').write_text('{}')
@@ -617,6 +642,54 @@ class CandidateDirectoryTest(unittest.TestCase):
             else:
                 self.assertEqual(check(bundle), [])
         self.assertEqual(cc.check_revision_locks({'build': {'locks': None}}), [])
+
+    def test_unhashable_selection_ids_keep_the_staged_verdict(self):
+        # A widened schema can let a selection ID be a list. Every domain check must treat it as
+        # naming no selection, so the staged package keeps its consumer verdict instead of
+        # stopping as invalid-candidate (Part of #589).
+        def widen(schema, pointer):
+            node = schema
+            for key in pointer[:-1]:
+                node = node[key]
+            node[pointer[-1]] = {'anyOf': [node[pointer[-1]], {'type': 'array'}]}
+
+        def stage(schema_file, pointer, example, change):
+            self.reset_package()
+            self.edit_schema(schema_file, lambda s: widen(s, pointer))
+            path = self.tmp / 'examples' / example
+            doc = json.loads(path.read_text())
+            change(doc)
+            path.write_text(json.dumps(doc))
+            return cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+
+        def build_id(doc):
+            next(s for s in doc['selections'] if s['id'] == 'sel_storage')['id'] = ['sel_storage']
+
+        def line_id(doc):
+            next(l for l in doc['line_items'] if l['selection_id'] == 'sel_storage')['selection_id'] = ['sel_storage']
+
+        cases = {
+            'build selection': ('selection.schema.json', ('properties', 'id'), 'build.json', build_id),
+            'quote line': ('cost-estimate.schema.json', ('properties', 'line_items', 'items', 'properties', 'selection_id'),
+                           'cost-estimate.json', line_id),
+        }
+        for name, args in cases.items():
+            with self.subTest(case=name):
+                result = stage(*args)
+                self.assertNotIn('setup', result)
+                self.assertEqual(result['classification'], 'incompatible')
+                self.assertIn('research-reference-reconciliation', result['affected_consumers'])
+                checks = {f['check'] for c in failing(result, consumer='research-reference-reconciliation')
+                          for f in c['failures'] if f['failure_type'] == 'domain'}
+                self.assertIn('billing-coverage', checks)
+                self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 1)
+
+    def reset_package(self):
+        """Reset the staged package to the v1 schemas and every corpus example."""
+        shutil.rmtree(self.tmp / 'schemas')
+        shutil.copytree(BASELINE / 'schemas', self.tmp / 'schemas')
+        for name in cc.SAMPLE_SCHEMAS:
+            shutil.copy(BASELINE / 'examples' / name, self.tmp / 'examples' / name)
 
     def test_other_files_under_schemas_are_compared(self):
         path = self.tmp / 'schemas/component-registry.json'
@@ -903,7 +976,7 @@ class EvidencePublicationTest(unittest.TestCase):
         self.assertIn(f'- Merged into base: `{BASE}`', text)
         self.assertIn(f'- Tested commit: `{MERGE}`', text)
         self.assertIn(f'- Tested tree: `{TREE}`', text)
-        self.assertIn('- Classifications: compatible 4, intentionally-breaking-with-migration 1, incompatible 11', text)
+        self.assertIn('- Classifications: compatible 5, intentionally-breaking-with-migration 1, incompatible 14', text)
         self.assertIn('not a required check', text)
         self.assertIn('stay unverified', text)
         # The matrix and the failing cells are the same as on stdout.
@@ -1012,7 +1085,7 @@ class PriceReconciliationTest(unittest.TestCase):
         for rid in ('rec.cost-estimate', 'rec.pricebook'):
             entry = next(r for r in self.corpus['records'] if r['id'] == rid)
             self.assertEqual(pinned[entry['source']], entry['sha256'])
-        self.assertEqual(self.corpus['corpus_version'], '1.1.0')
+        self.assertEqual(self.corpus['corpus_version'], '1.2.0')
 
     def test_every_baseline_record_reconciles(self):
         self.assertEqual(self.found(self.bundle()), [])
@@ -1248,6 +1321,170 @@ class PriceReconciliationTest(unittest.TestCase):
             self.assertEqual(result['classification'], 'incompatible')
             self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
             self.assertEqual(quiet_main(['--candidate-dir', str(tmp)])[0], 1)
+
+
+class CatalogBillingTest(unittest.TestCase):
+    """The catalog snapshot in the corpus and the reference billing-class rule (Part of #589)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = cc.run(CORPUS, BASELINE)
+        cls.results = by_id(cls.report)
+        cls.corpus = json.loads(CORPUS.read_text())
+        cls.records = cc.resolve_records(cls.corpus, BASELINE)
+
+    def doc(self, rid):
+        return json.loads(json.dumps(self.records[rid]['doc']))
+
+    def bundle(self, **docs):
+        bundle = json.loads(json.dumps(cc.bundle_with(self.corpus, self.records, {})))
+        bundle.update(docs)
+        return bundle
+
+    def found(self, bundle):
+        return [(check, kind, pointer) for check in ('catalog-refs', 'billing-coverage')
+                for kind, pointer, _ in cc.DOMAIN_CHECKS[check](bundle)]
+
+    def item(self, catalog, item_id):
+        return next(i for i in catalog['items'] if i['id'] == item_id)
+
+    def selection_index(self, item_id):
+        return next(i for i, s in enumerate(self.records['rec.build']['doc']['selections'])
+                    if s['catalog_item_id'] == item_id)
+
+    def test_the_catalog_is_a_pinned_record_in_the_default_bundle(self):
+        self.assertEqual(self.corpus['bundles'][self.corpus['default_bundle']]['catalog'], 'rec.catalog')
+        manifest = json.loads((BASELINE / 'IMPORT_MANIFEST.json').read_text())
+        pinned = {f['path']: f['sha256'] for f in manifest['files']}
+        entry = next(r for r in self.corpus['records'] if r['id'] == 'rec.catalog')
+        self.assertEqual(pinned[entry['source']], entry['sha256'])
+        self.assertEqual(self.records['rec.build']['doc']['locks']['catalog_snapshot_id'],
+                         self.records['rec.catalog']['doc']['id'])
+        reconciliation = next(c for c in self.corpus['consumers'] if c['id'] == 'research-reference-reconciliation')
+        self.assertEqual(reconciliation['domain_checks'][-2:], ['catalog-refs', 'billing-coverage'])
+        self.assertNotIn('billing-class coverage', reconciliation['note'])
+
+    def test_every_baseline_catalog_passes(self):
+        self.assertEqual(self.found(self.bundle()), [])
+        unknown = self.doc('rec.catalog.unselected-unknown')
+        self.assertIn('unknown', {i['billing_class'] for i in unknown['items']})
+        self.assertEqual(self.found(self.bundle(catalog=unknown)), [])
+        self.assertIsNone(cc.catalog_gap(self.bundle(catalog=unknown)))
+
+    def test_each_selection_resolves_to_its_catalog_item(self):
+        model = self.selection_index('cat.model.fixture')
+        cases = {
+            'version bumped': (lambda c: self.item(c, 'cat.model.fixture').update(version='2026.11-demo'),
+                               ('catalog-refs', 'build', f'/selections/{model}/catalog_item_version')),
+            'kind changed': (lambda c: self.item(c, 'cat.model.fixture').update(kind='fine_tuned_model'),
+                             ('catalog-refs', 'build', f'/selections/{model}/kind')),
+        }
+        for name, (change, expected) in cases.items():
+            catalog = self.doc('rec.catalog')
+            change(catalog)
+            with self.subTest(case=name):
+                self.assertEqual(self.found(self.bundle(catalog=catalog)), [expected])
+        catalog = self.doc('rec.catalog')
+        catalog['items'] = [i for i in catalog['items'] if i['id'] != 'cat.model.fixture']
+        self.assertEqual(self.found(self.bundle(catalog=catalog)), [
+            ('catalog-refs', 'build', f'/selections/{model}/catalog_item_id'),
+            ('billing-coverage', 'build', f'/selections/{model}/catalog_item_id')])
+
+    def test_a_complete_quote_bills_every_metered_selection_and_no_unknown_one(self):
+        catalog = self.doc('rec.catalog')
+        self.item(catalog, 'cat.model.fixture')['billing_class'] = 'metered'
+        self.item(catalog, 'cat.tool.fixture')['billing_class'] = 'unknown'
+        self.assertEqual(self.found(self.bundle(catalog=catalog)), [
+            ('billing-coverage', 'cost-estimate', '/line_items'),
+            ('billing-coverage', 'cost-estimate', '/coverage')])
+        # Free and included items need no line; a quote's own lines satisfy metered items.
+        catalog = self.doc('rec.catalog')
+        self.item(catalog, 'cat.model.fixture')['billing_class'] = 'free'
+        self.assertEqual(self.found(self.bundle(catalog=catalog)), [])
+        quote = self.doc('rec.cost-estimate')
+        quote['line_items'] = [l for l in quote['line_items'] if l['selection_id'] != 'sel_storage']
+        self.assertEqual(self.found(self.bundle(**{'cost-estimate': quote})),
+                         [('billing-coverage', 'cost-estimate', '/line_items')])
+
+    def test_only_a_complete_quote_of_the_bundled_build_and_enabled_selections_are_held_to_the_rule(self):
+        catalog = self.doc('rec.catalog')
+        self.item(catalog, 'cat.model.fixture')['billing_class'] = 'unknown'
+        partial = self.doc('rec.cost-estimate.taxed-partial')
+        self.assertNotEqual(partial['coverage'], 'complete')
+        self.assertEqual(self.found(self.bundle(catalog=catalog, **{'cost-estimate': partial})), [])
+        other = self.doc('rec.cost-estimate')
+        other['build_revision'] = other['build_revision'] + 1
+        self.assertEqual(self.found(self.bundle(catalog=catalog, **{'cost-estimate': other})), [])
+        build = self.doc('rec.build')
+        build['selections'][self.selection_index('cat.model.fixture')]['enabled'] = False
+        self.assertEqual(self.found(self.bundle(catalog=catalog, build=build)), [])
+
+    def test_a_build_locked_to_another_snapshot_is_a_gap_not_a_pass(self):
+        catalog = self.doc('rec.catalog')
+        catalog['id'] = 'catalog.fixture.2'
+        self.item(catalog, 'cat.model.fixture')['version'] = '2026.11-demo'
+        self.assertEqual(self.found(self.bundle(catalog=catalog)), [])
+        self.assertIn("the build locks catalog 'catalog.fixture.1' but the bundle carries 'catalog.fixture.2'",
+                      cc.catalog_gap(self.bundle(catalog=catalog)))
+        build = self.doc('rec.build')
+        build['locks']['catalog_snapshot_id'] = ['catalog.fixture.1']
+        self.assertEqual(self.found(self.bundle(build=build)), [])
+        self.assertIsNotNone(cc.catalog_gap(self.bundle(build=build)))
+        self.assertIsNone(cc.catalog_gap({'build': None, 'catalog': None}))
+
+    def run_extra(self, *candidates):
+        corpus = json.loads(json.dumps(self.corpus))
+        corpus['candidates'] = list(candidates)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            return by_id(cc.run(path, BASELINE))
+
+    def test_a_catalog_republished_under_a_new_id_is_unverified(self):
+        # One catalog slot cannot hold the snapshot the stored build locks and the new one.
+        output = {'id': 'out.catalog', 'kind': 'catalog', 'schema': 'catalog-snapshot.schema.json', 'base': 'rec.catalog',
+                  'patches': [{'op': 'replace', 'path': '/id', 'value': 'catalog.fixture.2'}]}
+        result = self.run_extra({'id': 'republished', 'version': 'x', 'outputs': [output],
+                                 'expected_classification': 'unverified'})['republished']
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertEqual(result['setup']['code'], 'uncovered-change')
+        self.assertEqual(result['coverage_gaps'], [
+            f"research-reference-reconciliation: the build locks catalog 'catalog.fixture.1' but the bundle "
+            f"carries 'catalog.fixture.2', so {check} compared nothing ({cc.D2})"
+            for check in ('catalog-refs', 'billing-coverage')])
+
+    def test_corpus_candidates_name_the_failing_catalog_check(self):
+        self.assertEqual(self.results['catalog-item-added']['classification'], 'compatible')
+        for cid, check in (('catalog-item-version-bumped-in-place', 'catalog-refs'),
+                           ('catalog-included-item-becomes-metered', 'billing-coverage'),
+                           ('catalog-selected-item-billing-unknown', 'billing-coverage')):
+            with self.subTest(candidate=cid):
+                result = self.results[cid]
+                self.assertEqual(result['classification'], 'incompatible')
+                self.assertEqual(result['producer_only'], 'compatible')
+                self.assertEqual(result['affected_consumers'], ['research-reference-reconciliation'])
+                checks = {f['check'] for c in failing(result) for f in c['failures']}
+                self.assertEqual(checks, {check})
+
+    def test_loosened_types_do_not_crash_the_catalog_checks(self):
+        shapes = [
+            {'catalog': dict(self.doc('rec.catalog'), items=None)},
+            {'catalog': dict(self.doc('rec.catalog'), items=[None, 'x', {'id': ['a']}])},
+            {'build': dict(self.doc('rec.build'), selections={'a': 1})},
+            {'build': dict(self.doc('rec.build'), selections=[None, {'catalog_item_id': {'a': 1}, 'enabled': True}])},
+            {'build': dict(self.doc('rec.build'), locks=None)},
+            {'cost-estimate': dict(self.doc('rec.cost-estimate'), line_items=None)},
+            {'cost-estimate': dict(self.doc('rec.cost-estimate'), line_items=[{'selection_id': ['sel_storage']}])},
+            {'build': dict(self.doc('rec.build'), selections=[
+                dict(s, id={'a': 1}) for s in self.doc('rec.build')['selections']])},
+            {'catalog': 'not an object'},
+        ]
+        for docs in shapes:
+            with self.subTest(docs=sorted(docs)):
+                bundle = self.bundle(**docs)
+                for check in ('catalog-refs', 'billing-coverage'):
+                    self.assertIsInstance(cc.DOMAIN_CHECKS[check](bundle), list)
+                cc.catalog_gap(bundle)
 
 
 if __name__ == '__main__':
