@@ -1460,7 +1460,10 @@ class CatalogBillingTest(unittest.TestCase):
         self.assertEqual(result['coverage_gaps'], [
             f"research-reference-reconciliation: the build locks catalog 'catalog.fixture.1' but the bundle "
             f"carries 'catalog.fixture.2', so {check} compared nothing ({cc.D2})"
-            for check in ('catalog-refs', 'billing-coverage')])
+            for check in ('catalog-refs', 'billing-coverage')] + [
+            "research-reference-reconciliation: the build locks catalog_snapshot_id 'catalog.fixture.1' but the "
+            "bundled catalog is 'catalog.fixture.2', which leaves its compatibility report out of the bundle, "
+            f"so manifest-evidence compared nothing ({cc.D2})"])
 
     def test_corpus_candidates_name_the_failing_catalog_check(self):
         self.assertEqual(self.results['catalog-item-added']['classification'], 'compatible')
@@ -1686,6 +1689,43 @@ class DeploymentEvidenceTest(unittest.TestCase):
         self.assertEqual(self.found(self.bundle(evaluation_report=report)), [('evaluation-report', '/result')])
         report['result'] = 'indeterminate'
         self.assertEqual(self.found(self.bundle(evaluation_report=report)), [])
+
+    def test_a_build_locking_other_evidence_leaves_the_report_a_gap(self):
+        # The bundled report was evaluated for the bundled catalog and graph, so a build that locks
+        # others cannot be compared with it: that is a coverage gap, not a failed report.
+        for member, value in (('catalog_snapshot_id', 'catalog.fixture.2'), ('dependency_graph_id', 'dependencies.core.2'),
+                              ('dependency_graph_revision', 2)):
+            build = self.doc('rec.build')
+            build['locks'][member] = value
+            bundle = self.bundle(build=build)
+            with self.subTest(member=member):
+                self.assertEqual(self.found(bundle), [])
+                self.assertIn(f'the build locks {member} {value!r}', cc.manifest_gap(bundle))
+        # A baseline build variant that locks another catalog still loads, as it does without reports.
+        corpus = json.loads(CORPUS.read_text())
+        corpus['records'].append({'id': 'rec.build.other-catalog', 'kind': 'build', 'schema': 'build.schema.json',
+                                  'base': 'rec.build', 'provenance': 'synthetic; derived from rec.build',
+                                  'owner': 'Research contract owner (proposed)', 'covers': ['another catalog lock'],
+                                  'patches': [{'op': 'replace', 'path': '/locks/catalog_snapshot_id', 'value': 'catalog.fixture.2'}]})
+        corpus['candidates'] = [next(c for c in corpus['candidates'] if c['id'] == 'unchanged-baseline')]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'corpus.json'
+            path.write_text(json.dumps(corpus))
+            report = cc.run(path, BASELINE)
+        result = report['candidates'][0]
+        self.assertNotIn('setup', result)
+        self.assertEqual(result['classification'], 'compatible')
+
+    def test_findings_name_only_enabled_selections(self):
+        # The reference evaluator lists only active (enabled) selections in selection_ids.
+        report = self.doc('rec.evaluation-report')
+        build = self.doc('rec.build')
+        named = report['findings'][0]['selection_ids'][0]
+        next(sel for sel in build['selections'] if sel['id'] == named)['enabled'] = False
+        expected = [('evaluation-report', f'/findings/{i}/selection_ids/{f["selection_ids"].index(named)}')
+                    for i, f in enumerate(report['findings']) if named in f['selection_ids']]
+        self.assertTrue(expected)
+        self.assertEqual(self.found(self.bundle(build=build)), expected)
 
     def test_a_report_cited_by_another_id_is_a_gap(self):
         manifest = self.doc('rec.deployment-manifest')

@@ -728,6 +728,27 @@ REPORT_LOCKS = (
     ('dependency_graph_revision', 'build locks', 'dependency_graph_revision'),
 )
 
+# The bundled records a report's build-lock pins must name: (build lock member, bundle kind,
+# member of that record). When the build locks another one, the bundled report was not
+# evaluated for this build state and the bundle cannot hold the one that was.
+REPORT_SOURCES = (
+    ('catalog_snapshot_id', 'catalog', 'id'),
+    ('dependency_graph_id', 'dependency-graph', 'id'),
+    ('dependency_graph_revision', 'dependency-graph', 'revision'),
+)
+
+
+def _report_source_gap(bundle, build):
+    """Why the bundled report cannot be compared with this build's locks, or None."""
+    locks = _obj(build.get('locks'))
+    for lock, kind, member in REPORT_SOURCES:
+        record = bundle.get(kind)
+        if isinstance(record, dict) and locks.get(lock) != record.get(member):
+            return (f'the build locks {lock} {locks.get(lock)!r} but the bundled {kind} is '
+                    f'{record.get(member)!r}, which leaves its compatibility report out of the bundle')
+    return None
+
+
 # Summary member for each finding outcome, as the reference evaluator counts them.
 REPORT_SUMMARY = (('passed', 'pass'), ('failed', 'fail'), ('unknown', 'unknown'), ('skipped', 'skipped'))
 
@@ -804,23 +825,26 @@ def check_manifest_evidence(bundle):
     report = bundle.get('evaluation-report')
     if (isinstance(report, dict) and _id(manifest.get('compatibility_report_id')) is not None
             and manifest.get('compatibility_report_id') == report.get('id')
-            and (report.get('build_id'), report.get('build_revision')) == lock):
-        out += check_report(report, build, bundle.get('ruleset'), kinds)
+            and (report.get('build_id'), report.get('build_revision')) == lock
+            and _report_source_gap(bundle, build) is None):
+        out += check_report(report, build, bundle.get('ruleset'))
     return out
 
 
-def check_report(report, build, ruleset, kinds):
+def check_report(report, build, ruleset):
     """A compatibility report agrees with the build it was evaluated for.
 
     Models the reference evaluator (``reference/evaluate.py``), which the frozen reference test
     runs in ``test_cross_tier_fixture_evaluates``: the report copies the build's catalog snapshot
-    and dependency graph locks and the bundled ruleset's ID and version; each finding names only selections of that build; the
-    summary counts the findings by outcome; and ``result`` is ``invalid`` when an error-severity
+    and dependency graph locks and the bundled ruleset's ID and version; each finding names only
+    enabled selections of that build (the evaluator's active selections); the summary counts the findings by outcome; and ``result`` is ``invalid`` when an error-severity
     finding fails, else ``indeterminate`` when any finding is unknown, else ``valid``. Not
     modelled: re-running the rules, and ``deployment_readiness``, which also depends on each
     rule's ``on_unknown`` and the build policy.
     """
     out = []
+    active = {_id(_obj(sel).get('id')) for _, sel in _items(build.get('selections'))
+              if _obj(sel).get('enabled') is True and _id(_obj(sel).get('id')) is not None}
     sources = {'build locks': _obj(build.get('locks')), 'ruleset': _obj(ruleset)}
     for member, source, key in REPORT_LOCKS:
         want = sources[source].get(key)
@@ -830,9 +854,9 @@ def check_report(report, build, ruleset, kinds):
     findings = [_obj(f) for _, f in _items(report.get('findings'))]
     for i, finding in enumerate(findings):
         for j, sid in _items(finding.get('selection_ids')):
-            if _id(sid) is None or sid not in kinds:
+            if _id(sid) is None or sid not in active:
                 out.append(('evaluation-report', f'/findings/{i}/selection_ids/{j}',
-                            f'{sid!r} is not a selection of the bundled build'))
+                            f'{sid!r} is not an enabled selection of the bundled build'))
     summary = _obj(report.get('summary'))
     for member, outcome in REPORT_SUMMARY:
         counted = sum(f.get('outcome') == outcome for f in findings)
@@ -855,10 +879,11 @@ def manifest_gap(bundle):
 
     The bundle has one slot per kind, so a manifest of the bundled build that cites a quality
     run, cost estimate, resource estimate or compatibility report by another ID cannot be
-    checked against it. Like a
-    quote of another pricebook, that is a coverage gap, not an accepted read.
+    checked against it. Like a quote of another pricebook, that is a coverage gap, not an
+    accepted read. So is a cited report when the build locks another catalog snapshot or
+    dependency graph than the bundled one: the report for that build state is not in the bundle.
     """
-    manifest, _ = _manifest_for_build(bundle)
+    manifest, build = _manifest_for_build(bundle)
     if manifest is None:
         return None
     for member, kind, label in MANIFEST_EVIDENCE:
@@ -867,6 +892,8 @@ def manifest_gap(bundle):
             continue
         if _id(manifest.get(member)) is None or manifest.get(member) != record.get('id'):
             return f'the manifest cites {label} {manifest.get(member)!r} but the bundle carries {record.get("id")!r}'
+    if isinstance(bundle.get('evaluation-report'), dict):
+        return _report_source_gap(bundle, build)
     return None
 
 
