@@ -1410,13 +1410,13 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
                 domain_cell = {'direction': direction, 'reader': consumer['id'] + ':domain',
                          'fixture': candidate['id'] + ':bundle',
                          'observed': 'reject' if fails else 'accept', 'failures': fails}
-                if bundle is migrated_bundle:
-                    # The candidate outputs were gap-checked in D2; the migrated records were not.
-                    # A check that compared nothing there leaves the migration unshown, so the
-                    # cell carries the gap and the migration does not pass.
-                    gaps = bundle_gaps(consumer, bundle, direction)
-                    if gaps:
-                        domain_cell['gaps'] = gaps
+                # A check that compared nothing in either bundle leaves the migration unshown, so
+                # the cell carries the gap and the migration does not pass. The candidate outputs
+                # were already gap-checked in D2, so only the migrated records add to the report.
+                gaps = bundle_gaps(consumer, bundle, direction)
+                if gaps:
+                    domain_cell['gaps'] = gaps
+                    if bundle is migrated_bundle:
                         domain_gaps += gaps
                 migration_cells.append(domain_cell)
         migration_result = {

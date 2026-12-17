@@ -1645,6 +1645,19 @@ class DeploymentEvidenceTest(unittest.TestCase):
         self.assertEqual([(c['direction'], c['reader']) for c in gapped],
                          [(cc.D3_OLD, 'research-reference-reconciliation:domain')])
         self.assertIn("the manifest cites quality run 'quality.fixture.2'", gapped[0]['gaps'][0])
+        # The same holds when the declared break's own output cites the missing run: D2 already
+        # reports the gap, and the candidate-outputs migration cell carries it too.
+        broken = candidate([])
+        broken['outputs'][0]['patches'].append({'op': 'replace', 'path': '/quality_run_id', 'value': 'quality.fixture.2'})
+        report = self.run_candidate(broken)
+        result = report['candidates'][0]
+        self.assertEqual(result['classification'], 'unverified')
+        self.assertFalse(result['migration']['passed'])
+        gapped = [c for c in result['migration']['cells'] if c.get('gaps')]
+        self.assertEqual([(c['direction'], c['reader']) for c in gapped],
+                         [(cc.D3_NEW, 'research-reference-reconciliation:domain')])
+        self.assertEqual(result['setup']['detail'].count("the manifest cites quality run 'quality.fixture.2'"), 1)
+        self.assertEqual(cc.exit_status(report), 2)
 
     def test_loosened_types_keep_the_verdict(self):
         for value in (['sel_deployment_target'], {'id': 'sel_deployment_target'}, None, 7):
