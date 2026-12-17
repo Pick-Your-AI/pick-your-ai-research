@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.training_dataset.openhermes-2-5",
+  "kind": "training_dataset",
+  "tier": "T5",
+  "name": "teknium/OpenHermes-2.5 (training dataset)",
+  "version": "b82037821055",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "data_source_refs": [
+      "cat.data_source.hf-openhermes-2-5"
+    ],
+    "example_count": 1001551,
+    "data_classification": "public",
+    "license_verified": false,
+    "held_out_test_set": false
+  },
+  "description": "Public training dataset. Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md",
+      "checked_at": "2026-12-05T08:19:44Z",
+      "verification_status": "unverified",
+      "notes": "Dataset card: Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://datasets-server.huggingface.co/size?dataset=teknium/OpenHermes-2.5",
+      "checked_at": "2026-12-05T08:19:44Z",
+      "verification_status": "unverified",
+      "notes": "Viewer metadata; response X-Revision: b82037821055c377bed0d495e72e46de3bc72e84. Default split row counts: train=1001551. example_count refers to train, not the sum of splits. Not a count of unique examples or a local content audit."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-05T08:19:44Z"
+}

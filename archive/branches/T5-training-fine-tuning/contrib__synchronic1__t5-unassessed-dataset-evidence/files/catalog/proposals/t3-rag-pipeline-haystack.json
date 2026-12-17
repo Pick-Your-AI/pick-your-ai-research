@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.rag_pipeline.haystack",
+  "kind": "rag_pipeline",
+  "tier": "T3",
+  "name": "Haystack (deepset)",
+  "version": "v3.5.0",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "retrieval_mode": "hybrid",
+    "supports_rerank": true,
+    "supported_chunking": [
+      "fixed",
+      "recursive"
+    ]
+  },
+  "description": "Self-hosted pipeline framework: BM25 sparse and dense embedding retrievers, hybrid via DocumentJoiner; DocumentSplitter (fixed units) and RecursiveDocumentSplitter; rankers including MaxSimRanker (new in v3.5.0). Enforcement of filters is delegated to the document store. Retriever documentation was read in the T3 note at v3.4.0; the v3.5.0 release notes were read for this version.",
+  "tags": [
+    "self_hosted",
+    "open_source"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/deepset-ai/haystack/releases/tag/v3.5.0",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Release v3.5.0 published 2026-11-10; DocumentSplitter, RecursiveDocumentSplitter, DocumentJoiner, MaxSimRanker named. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T3 candidate row Haystack v3.4.0: BM25 sparse, dense embedding, hybrid via DocumentJoiner, FilterRetriever (R18). Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/deepset-ai/haystack/blob/v3.5.0/LICENSE",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "Apache-2.0",
+    "commercial_use_allowed": true,
+    "self_hosting_allowed": true
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

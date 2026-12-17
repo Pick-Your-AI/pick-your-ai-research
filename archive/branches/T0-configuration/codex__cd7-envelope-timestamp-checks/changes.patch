@@ -1,0 +1,266 @@
+diff --git a/research/T0-configuration/component-schema-compatibility.md b/research/T0-configuration/component-schema-compatibility.md
+index 7907114..8ec2b59 100644
+--- a/research/T0-configuration/component-schema-compatibility.md
++++ b/research/T0-configuration/component-schema-compatibility.md
+@@ -985,6 +985,45 @@ rate rejection. Run `python -m unittest discover -s tests -p
+ test_t0_cd7_consumer.py -v`. #40 and #42 remain open for their remaining
+ contract/migration, replay and receiving requirements.
+ 
++### CD-7 capture timestamp guard (2026-10-18)
++
++Constraint 3 in [the current #40 owner disposition](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/40#issuecomment-6249840407)
++identified a gap in the native inspection candidate: ASCII alone does not make
++`captured_at` a timestamp, and optional JSON Schema format providers are absent
++from the pinned research environment. A synthetic probe reproduced malformed
++calendar/time strings reaching inspection and complete-pair verification even
++when both artifact bytes and descriptor hashes were consistent.
++
++The test-only consumer now checks its capture representation explicitly at the
++wire, retained-artifact inspection and complete-pair boundaries. The supported
++profile is Gregorian years `0001`–`9999`, a real month/day, hours `00`–`23`,
++minutes/seconds `00`–`59`, optional nonempty decimal fractions, and explicit
++`Z`/`z` or a signed `HH:MM` offset through `23:59`. Lowercase `t` is accepted.
++Full-string matching rejects trailing newlines, control bytes and extra text.
++Original spellings, fractional digits, offsets and artifact bytes are retained;
++the check neither rounds values nor converts them to a current date.
++
++This is the candidate's supported subset of [RFC 3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6),
++checked 2026-10-18. Leap-second and year-zero representations are unsupported
++here; this does not change their treatment by frozen v1 or claim complete
++RFC 3339 support. Calendar validation uses Python 3.12's
++[`date`](https://docs.python.org/3.12/library/datetime.html#datetime.date),
++without an optional format package. These checks establish syntax/calendar
++support, not capture authenticity, source freshness or receiving acceptance.
++
++An unsupported retained capture keeps `artifact_representation_unsupported`
++and withholds only that artifact from this consumer result; the original
++archive remains readable and unchanged. The other artifact can stay resolved,
++and a complete pair remains unavailable. Existing digest mismatch takes
++precedence over inspecting untrusted artifact metadata. The
++[new regression suite](../../tests/test_t0_cd7_timestamps.py) disables optional
++format providers and exercises both artifact kinds, matching forged dates,
++retained prior pairs, valid timestamp spellings and original-byte preservation.
++No schema, protocol version, portable fixture, migration or publisher policy
++is adopted or changed. The separate full-string ID question and other CD-7
++owner constraints remain open; this addresses only the timestamp slice of
++constraint 3. #40 and #42 retain their full criteria and owners.
++
+ ### CD-7 historical reference replay candidate (2026-10-18)
+ 
+ **Engineering decision:** extend the existing CD-7 archive with a separate,
+diff --git a/tests/t0_cd7_consumer_prototype.py b/tests/t0_cd7_consumer_prototype.py
+index 4887aeb..c29ade2 100644
+--- a/tests/t0_cd7_consumer_prototype.py
++++ b/tests/t0_cd7_consumer_prototype.py
+@@ -5,8 +5,11 @@ identity and catalog/rate membership only; source use remains unqualified.
+ """
+ 
+ from dataclasses import replace
++from datetime import date
+ import json
+ from pathlib import Path
++import re
++from typing import Final
+ import unicodedata
+ 
+ from jsonschema import Draft202012Validator, FormatChecker
+@@ -31,6 +34,11 @@ REGISTRY = Registry().with_resources(
+     + [("urn:pick-your-ai:cd7-pins:0.1", Resource.from_contents(PIN_SCHEMA))]
+ )
+ VALIDATOR = Draft202012Validator(SCHEMA, registry=REGISTRY, format_checker=FormatChecker())
++CAPTURE_TIMESTAMP: Final = re.compile(
++    r"([0-9]{4})-([0-9]{2})-([0-9]{2})[Tt]"
++    r"(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
++    r"(?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
++)
+ 
+ 
+ class ConsumerError(ValueError):
+@@ -41,6 +49,16 @@ class ConsumerError(ValueError):
+         super().__init__(code)
+ 
+ 
++def require_capture_timestamp(value: str) -> None:
++    match = CAPTURE_TIMESTAMP.fullmatch(value)
++    if match is None:
++        raise ConsumerError("artifact_representation_unsupported")
++    try:
++        date(int(match[1]), int(match[2]), int(match[3]))
++    except ValueError as error:
++        raise ConsumerError("artifact_representation_unsupported") from error
++
++
+ def encoded(value):
+     """Only envelope output is serialized; retained documents are never rewritten."""
+     return json.dumps(value, ensure_ascii=True, allow_nan=False,
+@@ -95,8 +113,8 @@ def wire(raw, wrapper):
+                     raise ConsumerError("integer_representation_unsupported")
+                 if key == "schema_version" and entry != "1.0.0":
+                     raise ConsumerError("unsupported_schema_version")
+-                if key == "captured_at" and isinstance(entry, str) and not entry.isascii():
+-                    raise ConsumerError("artifact_representation_unsupported")
++                if key == "captured_at" and isinstance(entry, str):
++                    require_capture_timestamp(entry)
+             pending.extend(child.values())
+         elif isinstance(child, list):
+             pending.extend(child)
+@@ -154,8 +172,7 @@ def _binding(binding, limit, dispositions):
+     if binding.raw is not None:
+         try:
+             document = bounded_json(binding.raw, limit)
+-            if not document["captured_at"].isascii():
+-                raise ConsumerError("artifact_representation_unsupported")
++            require_capture_timestamp(document["captured_at"])
+         except ConsumerError as error:
+             status = ("artifact_too_large" if error.code == "byte_limit_exceeded"
+                       else "artifact_representation_unsupported" if error.code == "artifact_representation_unsupported"
+@@ -260,8 +277,7 @@ def verify_complete_pair(response_bytes, request_bytes, build_bytes, sidecar_byt
+             raise ConsumerError("invalid_artifact_document") from error
+         if document["revision"] > MAX_REVISION:
+             raise ConsumerError("native_revision_unsupported")
+-        if not document["captured_at"].isascii():
+-            raise ConsumerError("artifact_representation_unsupported")
++        require_capture_timestamp(document["captured_at"])
+     try:
+         archive = SnapshotArchive(list(artifacts.items()))
+     except ValueError as error:
+diff --git a/tests/test_t0_cd7_timestamps.py b/tests/test_t0_cd7_timestamps.py
+new file mode 100644
+index 0000000..3541052
+--- /dev/null
++++ b/tests/test_t0_cd7_timestamps.py
+@@ -0,0 +1,134 @@
++from contextlib import ExitStack
++from copy import deepcopy
++import unittest
++from unittest.mock import patch
++
++from jsonschema import FormatChecker
++
++import t0_cd7_consumer_prototype as consumer
++import validate_research
++from test_t0_cd7_consumer import ARTIFACTS, BUILD, CATALOG, PINS, PRICEBOOK, REQUEST, RESPONSE
++from test_t0_revision_locks import archive, sidecar
++
++
++INVALID_TIMESTAMPS = (
++    "not-a-date", "2026-10-18", "2026-10-18T12:34:56",
++    "2026-10-18 12:34:56Z", "2026-10-18T12:34Z",
++    "2026-02-30T12:34:56Z", "2025-02-29T12:34:56Z",
++    "1900-02-29T12:34:56Z", "2026-00-18T12:34:56Z",
++    "2026-13-18T12:34:56Z", "0000-01-01T00:00:00Z",
++    "2026-10-18T24:00:00Z", "2026-10-18T12:60:00Z",
++    "2026-10-18T12:34:60Z", "2026-10-18T12:34:56+24:00",
++    "2026-10-18T12:34:56+00:60", "2026-10-18T12:34:56+0000",
++    "2026-10-18T12:34:56.Z", "2026-10-18T12:34:56,1Z",
++    "2026-10-18T12:34:56Z\n", " 2026-10-18T12:34:56Z",
++    "2026-10-18T12:34:56Zextra", "2026-10-18T12:34:56\x00Z",
++)
++
++
++class CD7TimestampBoundary(unittest.TestCase):
++    def without_format_providers(self):
++        stack = ExitStack()
++        stack.enter_context(patch.object(
++            consumer, "VALIDATOR", consumer.VALIDATOR.evolve(format_checker=None)))
++        stack.enter_context(patch.object(
++            validate_research, "FormatChecker", return_value=FormatChecker(formats=[])))
++        return stack
++
++    def assert_unsupported(self, function, *args):
++        with self.assertRaises(consumer.ConsumerError) as caught:
++            function(*args)
++        self.assertEqual(caught.exception.code, "artifact_representation_unsupported")
++
++    def test_wire_rejects_malformed_ascii_dates_without_optional_format_providers(self):
++        with self.without_format_providers():
++            for captured_at in INVALID_TIMESTAMPS:
++                for kind in ARTIFACTS:
++                    response = consumer.decode(RESPONSE)
++                    response["x_t0_cd7_consumer_result"]["bindings"][kind]["artifact"]["captured_at"] = captured_at
++                    with self.subTest(kind=kind, captured_at=captured_at):
++                        self.assert_unsupported(consumer.wire, consumer.encoded(response),
++                                                "x_t0_cd7_consumer_result")
++
++    def test_bad_retained_dates_withhold_only_that_artifact_without_rewriting_history(self):
++        with self.without_format_providers():
++            for kind, original in ARTIFACTS.items():
++                for captured_at in INVALID_TIMESTAMPS:
++                    document = consumer.decode(original)
++                    document["captured_at"] = captured_at
++                    raw = consumer.encoded(document)
++                    artifacts = {**ARTIFACTS, kind: raw}
++                    pins = sidecar(catalog=artifacts["catalog_snapshot"], pricebook=artifacts["pricebook"])
++                    req = consumer.request(BUILD, pins)
++                    stored = consumer.SnapshotArchive(list(artifacts.items()))
++                    response = consumer.decode(consumer.inspect(stored, req, BUILD, pins))["x_t0_cd7_consumer_result"]
++                    with self.subTest(kind=kind, captured_at=captured_at):
++                        self.assertEqual(response["bindings"][kind]["status"], "artifact_representation_unsupported")
++                        other = "pricebook" if kind == "catalog_snapshot" else "catalog_snapshot"
++                        self.assertEqual(response["bindings"][other]["status"], "resolved")
++                        self.assertEqual(response["pair"], {"status": "incomplete"})
++                        self.assertNotIn("artifact", response["bindings"][kind])
++                        retained = stored.resolve(BUILD, pins)
++                        self.assertEqual(getattr(retained, kind).raw, raw)
++                        self.assertEqual(consumer.decode(raw)["captured_at"], captured_at)
++
++    def test_complete_pair_rejects_matching_bad_dates_and_retains_previous_pair(self):
++        with self.without_format_providers():
++            previous = consumer.verify_complete_pair(RESPONSE, REQUEST, BUILD, PINS, ARTIFACTS)
++            for kind, original in ARTIFACTS.items():
++                document = consumer.decode(original)
++                document["captured_at"] = "2026-02-30T12:34:56Z"
++                raw = consumer.encoded(document)
++                artifacts = {**ARTIFACTS, kind: raw}
++                pins = sidecar(catalog=artifacts["catalog_snapshot"], pricebook=artifacts["pricebook"])
++                req = consumer.request(BUILD, pins)
++                response = consumer.decode(RESPONSE)
++                packet = response["x_t0_cd7_consumer_result"]
++                packet["request_sha256"] = consumer.digest(req)
++                descriptor = packet["bindings"][kind]["artifact"]
++                descriptor.update(captured_at=document["captured_at"], sha256=consumer.digest(raw),
++                                  byte_length=len(raw), retrieval_path="/artifacts/sha256/" + consumer.digest(raw) + ".json")
++                packet["pair"]["identity"] = consumer.pair_identity(
++                    packet["bindings"]["catalog_snapshot"]["artifact"], packet["bindings"]["pricebook"]["artifact"])
++                with self.subTest(kind=kind):
++                    self.assert_unsupported(consumer.verify_complete_pair, consumer.encoded(response),
++                                            req, BUILD, pins, artifacts)
++                    self.assertEqual(previous, (CATALOG, PRICEBOOK))
++            self.assertEqual(consumer.verify_complete_pair(RESPONSE, REQUEST, BUILD, PINS, ARTIFACTS), previous)
++
++    def test_supported_dates_preserve_original_spelling_and_bytes(self):
++        values = (
++            "0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z",
++            "2000-02-29T23:59:59Z", "2024-02-29t23:59:59z",
++            "2026-10-18T12:34:56.12345678901234567890+23:59",
++            "2026-10-18T12:34:56.0-23:59", "2026-10-18T12:34:56-00:00",
++        )
++        with self.without_format_providers():
++            for captured_at in values:
++                for kind, original in ARTIFACTS.items():
++                    document = consumer.decode(original)
++                    document["captured_at"] = captured_at
++                    artifacts = {**ARTIFACTS, kind: consumer.encoded(document)}
++                    before = deepcopy(artifacts)
++                    pins = sidecar(catalog=artifacts["catalog_snapshot"], pricebook=artifacts["pricebook"])
++                    req = consumer.request(BUILD, pins)
++                    response = consumer.inspect(consumer.SnapshotArchive(list(artifacts.items())), req, BUILD, pins)
++                    with self.subTest(kind=kind, captured_at=captured_at):
++                        descriptor = consumer.decode(response)["x_t0_cd7_consumer_result"]["bindings"][kind]["artifact"]
++                        self.assertEqual(descriptor["captured_at"], captured_at)
++                        self.assertEqual(consumer.verify_complete_pair(response, req, BUILD, pins, artifacts),
++                                         (artifacts["catalog_snapshot"], artifacts["pricebook"]))
++                        self.assertEqual(artifacts, before)
++
++    def test_digest_mismatch_still_precedes_artifact_representation(self):
++        catalog = consumer.decode(CATALOG)
++        catalog["captured_at"] = "not-a-date"
++        with self.without_format_providers():
++            stored = archive(consumer.encoded(catalog))
++            response = consumer.decode(consumer.inspect(stored, REQUEST, BUILD, PINS))["x_t0_cd7_consumer_result"]
++            self.assertEqual(response["bindings"]["catalog_snapshot"]["status"], "content_digest_mismatch")
++            self.assertEqual(response["bindings"]["pricebook"]["status"], "resolved")
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.knowledge_base.msmarco-passage-v1",
+  "kind": "knowledge_base",
+  "tier": "T3",
+  "name": "MS MARCO passage corpus v1",
+  "version": "v1-2018-10-26",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "data_source_refs": [
+      "cat.data_source.msmarco-passage-collection"
+    ],
+    "supported_modalities": [
+      "text"
+    ],
+    "supports_acl": false,
+    "supports_incremental_sync": false
+  },
+  "description": "Fixed 8,841,823-passage retrieval corpus used for MS MARCO passage ranking; non-commercial research use only.",
+  "tags": [
+    "benchmark_corpus"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://microsoft.github.io/msmarco/Datasets.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "collection.tar.gz 8,841,823 passages. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://microsoft.github.io/msmarco/",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Non-commercial research terms; leaderboard retired. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "commercial_use_allowed": false
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}
