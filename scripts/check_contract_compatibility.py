@@ -357,23 +357,28 @@ def _items(value):
 
 
 def check_selection_refs(bundle):
+    """Every selection ID that a link, an estimate or an event names is a build selection.
+
+    IDs go through ``_id``: a loosened candidate can emit a list or object where v1 has a
+    string, and such a value names no selection (and must not crash the set lookups).
+    """
     build = bundle.get('build')
     if not isinstance(build, dict):
         return []
-    known = {_obj(s).get('id') for _, s in _items(build.get('selections'))}
+    known = {_id(_obj(s).get('id')) for _, s in _items(build.get('selections'))} - {None}
     out = []
     for i, link in _items(build.get('links')):
         for side in ('from_selection_id', 'to_selection_id'):
-            if _obj(link).get(side) not in known:
+            if _id(_obj(link).get(side)) not in known:
                 out.append(('build', f'/links/{i}/{side}', f'unknown selection {_obj(link).get(side)!r}'))
     estimate = _obj(bundle.get('resource-estimate'))
     for i, item in _items(estimate.get('estimates')):
         for j, sel in _items(_obj(item).get('selection_ids')):
-            if sel not in known:
+            if _id(sel) not in known:
                 out.append(('resource-estimate', f'/estimates/{i}/selection_ids/{j}', f'unknown selection {sel!r}'))
     event = _obj(bundle.get('event'))
     sel = _obj(event.get('payload')).get('selection_id')
-    if sel is not None and sel not in known:
+    if sel is not None and _id(sel) not in known:
         out.append(('event', '/payload/selection_id', f'unknown selection {sel!r}'))
     return out
 

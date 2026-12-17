@@ -643,6 +643,54 @@ class CandidateDirectoryTest(unittest.TestCase):
                 self.assertEqual(check(bundle), [])
         self.assertEqual(cc.check_revision_locks({'build': {'locks': None}}), [])
 
+    def test_unhashable_selection_ids_keep_the_staged_verdict(self):
+        # A widened schema can let a selection ID be a list. Every domain check must treat it as
+        # naming no selection, so the staged package keeps its consumer verdict instead of
+        # stopping as invalid-candidate (Part of #589).
+        def widen(schema, pointer):
+            node = schema
+            for key in pointer[:-1]:
+                node = node[key]
+            node[pointer[-1]] = {'anyOf': [node[pointer[-1]], {'type': 'array'}]}
+
+        def stage(schema_file, pointer, example, change):
+            self.reset_package()
+            self.edit_schema(schema_file, lambda s: widen(s, pointer))
+            path = self.tmp / 'examples' / example
+            doc = json.loads(path.read_text())
+            change(doc)
+            path.write_text(json.dumps(doc))
+            return cc.run(CORPUS, BASELINE, candidate_dir=self.tmp)['candidates'][0]
+
+        def build_id(doc):
+            next(s for s in doc['selections'] if s['id'] == 'sel_storage')['id'] = ['sel_storage']
+
+        def line_id(doc):
+            next(l for l in doc['line_items'] if l['selection_id'] == 'sel_storage')['selection_id'] = ['sel_storage']
+
+        cases = {
+            'build selection': ('selection.schema.json', ('properties', 'id'), 'build.json', build_id),
+            'quote line': ('cost-estimate.schema.json', ('properties', 'line_items', 'items', 'properties', 'selection_id'),
+                           'cost-estimate.json', line_id),
+        }
+        for name, args in cases.items():
+            with self.subTest(case=name):
+                result = stage(*args)
+                self.assertNotIn('setup', result)
+                self.assertEqual(result['classification'], 'incompatible')
+                self.assertIn('research-reference-reconciliation', result['affected_consumers'])
+                checks = {f['check'] for c in failing(result, consumer='research-reference-reconciliation')
+                          for f in c['failures'] if f['failure_type'] == 'domain'}
+                self.assertIn('billing-coverage', checks)
+                self.assertEqual(quiet_main(['--candidate-dir', str(self.tmp)])[0], 1)
+
+    def reset_package(self):
+        """Reset the staged package to the v1 schemas and every corpus example."""
+        shutil.rmtree(self.tmp / 'schemas')
+        shutil.copytree(BASELINE / 'schemas', self.tmp / 'schemas')
+        for name in cc.SAMPLE_SCHEMAS:
+            shutil.copy(BASELINE / 'examples' / name, self.tmp / 'examples' / name)
+
     def test_other_files_under_schemas_are_compared(self):
         path = self.tmp / 'schemas/component-registry.json'
         registry = json.loads(path.read_text())
