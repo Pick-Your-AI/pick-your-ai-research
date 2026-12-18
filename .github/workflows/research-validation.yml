@@ -6,10 +6,34 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  test-shard:
+    name: tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-research.txt
+      - run: python -m pip install -r requirements-research.txt
+      - run: python scripts/run_test_shard.py --start-dir tests --shard-index ${{ matrix.shard }} --shard-count 4
+
+  validate:
+    needs: [test-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -17,7 +41,6 @@ jobs:
           cache-dependency-path: requirements-research.txt
       - run: python -m pip install -r requirements-research.txt
       - run: python -m unittest discover -s contracts/v1/tests -v
-      - run: python -m unittest discover -s tests -v
       - run: python scripts/validate_research.py
       - run: python scripts/validate_market_research.py
       - run: python scripts/validate_handoff_audit.py
