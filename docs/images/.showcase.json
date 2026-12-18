@@ -3,7 +3,7 @@
  "evidence": {
   "config_sha256": "300b5450ece5975a6c6b35a7550fd3e8921fad5cd5d31a727fdd69af2f4db4e1",
   "inputs": {
-   "description": "Research and shared data contracts for Pick Your AI: component catalogs, compatibility rules, pricing, and evidence for AI stacks.",
+   "description": "Collect shared v1 data contracts, component catalogs, compatibility rules, pricing, and evidence for Pick Your AI.",
    "icon_sha256": "1c85656b6c379e85728069f711dca36fc332d286575dfd2325de4d7cad77bcb6",
    "language": "Python",
    "license": "MIT",
@@ -25,12 +25,7 @@
    "type": "workspace",
    "visibility": "public"
   },
-  "missing": [
-   "generation:docs/images/banner.png",
-   "generation:docs/images/card.svg",
-   "staged:docs/images/banner.png",
-   "staged:docs/images/card.svg"
-  ],
+  "missing": [],
   "outputs": {
    "README.md": {
     "sha256": "e131030746922ad4048928d6bfe8aac3a7a9fcefcc5df2051ff28e8568d35352"
@@ -46,9 +41,9 @@
   "scope": "recorded-outputs",
   "version": 1
  },
- "fingerprint": "18c5ba0f71c963d0163617fb5b376559930dd83320d16abf30daba36f07aa75b",
+ "fingerprint": "999e0144c2848e1ac706321943b3cee0ffdfcab91901b849b6bd73dfeed5eb0b",
  "inputs": {
-  "description": "Research and shared data contracts for Pick Your AI: component catalogs, compatibility rules, pricing, and evidence for AI stacks.",
+  "description": "Collect shared v1 data contracts, component catalogs, compatibility rules, pricing, and evidence for Pick Your AI.",
   "icon_sha256": "1c85656b6c379e85728069f711dca36fc332d286575dfd2325de4d7cad77bcb6",
   "language": "Python",
   "license": "MIT",
@@ -116,32 +111,22 @@
    ],
    "repository_id": 1421934086,
    "scale": 2,
-   "sha256": "0cc63ec5529ba4e9acd791aec63fe3016399718b2b7c4ba385aa07c458acb903",
-   "staged_description": {
-    "live_description_sha256": "7e2fd00fce4fd545d3ce56b3f2e8012b20d7b69342cae5637cf5812aeb8d55b0",
-    "sha256": "4d83f277a03c21d3466a8495d6767b17cf26acaa741efd5cb44e23bbf7741660",
-    "text": "Collect shared v1 data contracts, component catalogs, compatibility rules, pricing, and evidence for Pick Your AI."
-   }
+   "sha256": "0cc63ec5529ba4e9acd791aec63fe3016399718b2b7c4ba385aa07c458acb903"
   },
   "card.svg": {
    "bytes": 23664,
    "fingerprint": "999e0144c2848e1ac706321943b3cee0ffdfcab91901b849b6bd73dfeed5eb0b",
    "repository_id": 1421934086,
-   "sha256": "b51f390f6847b2e6620bcd73cd9d406c82e43d38c00f7995e68d5dd4816eec74",
-   "staged_description": {
-    "live_description_sha256": "7e2fd00fce4fd545d3ce56b3f2e8012b20d7b69342cae5637cf5812aeb8d55b0",
-    "sha256": "4d83f277a03c21d3466a8495d6767b17cf26acaa741efd5cb44e23bbf7741660",
-    "text": "Collect shared v1 data contracts, component catalogs, compatibility rules, pricing, and evidence for Pick Your AI."
-   }
+   "sha256": "b51f390f6847b2e6620bcd73cd9d406c82e43d38c00f7995e68d5dd4816eec74"
   }
  },
  "provenance": {
-  "fingerprint": "18c5ba0f71c963d0163617fb5b376559930dd83320d16abf30daba36f07aa75b",
+  "fingerprint": "999e0144c2848e1ac706321943b3cee0ffdfcab91901b849b6bd73dfeed5eb0b",
   "first_run_at": "2026-12-18T02:05:56Z",
-  "last_changed_at": "2026-12-18T02:05:56Z",
-  "last_run_at": "2026-12-18T02:05:56Z",
+  "last_changed_at": "2026-12-18T20:21:08Z",
+  "last_run_at": "2026-12-18T20:21:08Z",
   "publisher": "CompleteTech LLC",
-  "run_count": 1,
+  "run_count": 2,
   "skill": "github-showcase-skill",
   "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
   "skill_version": "1.0.0",
