@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
+from pathlib import Path
 import sys
 import unittest
 
@@ -35,6 +36,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--shard-count", type=int, required=True, help="Total number of shards.")
     parser.add_argument("-v", "--verbose", action="count", default=2, help="Test runner verbosity.")
     args = parser.parse_args(argv)
+
+    repo_root = str(Path(__file__).resolve().parents[1])
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
 
     loader = unittest.TestLoader()
     discovered = loader.discover(start_dir=args.start_dir)
