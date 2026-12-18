@@ -1,0 +1,65 @@
+# Advisory two-way contract compatibility check (Refs #591, part of #587).
+# Not a required check: do not add it to branch protection or rulesets without the
+# owners' decision on #587. It fails red on any mismatch or setup problem instead of
+# using continue-on-error, because a green advisory check must mean a real pass.
+# Keep the job name stable: a later "require checks" stage would key on it.
+name: Contract compatibility (advisory)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  contract-compatibility:
+    name: Contract compatibility (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-research.txt
+      - run: python -m pip install -r requirements-research.txt
+      - name: Run the offline two-way compatibility check
+        env:
+          # On a pull request, the head under review: GitHub's test merge commit
+          # (github.sha) is replaced on the next push and cannot be checked out later.
+          SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tested="$(git rev-parse HEAD)"
+          tree="$(git rev-parse "HEAD^{tree}")"
+          args=(--json "$RUNNER_TEMP/compatibility-evidence.json"
+                --summary "$GITHUB_STEP_SUMMARY"
+                --source-revision "$SOURCE_REVISION"
+                --tested-revision "$tested"
+                --tested-tree "$tree")
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # The checkout is the shallow test merge, so read its parents from the raw commit.
+            parents="$(git cat-file -p "$tested" | sed -n 's/^parent //p')"
+            base="$(sed -n 1p <<< "$parents")"
+            merged="$(sed -n 2p <<< "$parents")"
+            if [[ "$merged" != "$SOURCE_REVISION" ]]; then
+              echo "::error::test merge $tested does not merge the pull request head $SOURCE_REVISION"
+              exit 1
+            fi
+            args+=(--base-revision "$base")
+          elif [[ "$tested" != "$SOURCE_REVISION" ]]; then
+            echo "::error::checked-out commit $tested is not the pushed commit $SOURCE_REVISION"
+            exit 1
+          fi
+          python scripts/check_contract_compatibility.py "${args[@]}"
+      - name: Publish the evidence document
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-evidence
+          path: ${{ runner.temp }}/compatibility-evidence.json
+          if-no-files-found: warn
+          retention-days: 30

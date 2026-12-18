@@ -49,27 +49,38 @@ To inspect one payload separately:
 python contracts/v1/reference/validate_payload.py contracts/v1/schemas/catalog-item.schema.json catalog/proposals/YOUR-FILE.json
 ```
 
+Shared contract changes also get an advisory two-way compatibility check (`python scripts/check_contract_compatibility.py`). CI runs it as its own non-required job, `Contract compatibility (advisory)`, with a job summary and a `compatibility-evidence` artifact; see the [corpus README](../tests/fixtures/contract-compatibility/README.md#advisory-ci-and-evidence) for the command, the evidence fields and the limits.
+
 CI runs the same checks. It validates schemas, import integrity, generator consistency, canonical-kind coverage, local catalog references, exact price references, duplicate IDs, public provenance URL shape, date ordering, and external-artifact metadata. It rejects reserved fixture IDs/example domains in real proposals. Catalog, pricebook and evidence JSON must have unique object keys at every level; conflicting or repeated keys are rejected before schema validation rather than silently choosing a value. Non-finite numeric literals and numbers that overflow the intake's finite numeric range are also rejected. This stricter submission parsing does not change the frozen v1 contract. It does not fetch sources, verify remote hashes or rights, establish freshness, prove claims, or guarantee secrets are absent. Reviewers must check those matters and compare prior revisions for unintended fact changes.
 
-### Updating the bounded coverage snapshot
+### Refreshing the bounded coverage baseline
 
-After intentional changes to `catalog/proposals/**/*.json`,
-`pricing/proposals/**/*.json`, `contracts/v1/schemas/component-registry.json`,
-`research/market/competitors.json` or `research/market/features.json`, including
-changes received from another branch, regenerate the snapshot:
+`research/coverage/repository-snapshot.json` is a point-in-time baseline identified
+by its input hashes, not a file every
+submission must update. Ordinary catalog, pricing and market pull requests do not
+regenerate it. The research test suite checks that current inputs still pass the
+coverage denominator guards and that the committed baseline is internally
+consistent; it does not fail because the baseline is older than its inputs.
+
+To find out whether the baseline is current:
 
 ```bash
-python scripts/research_coverage.py --output research/coverage/repository-snapshot.json
 python scripts/research_coverage.py --check research/coverage/repository-snapshot.json
+```
+
+A stale check names the inputs whose hashes changed, if any. To refresh the
+baseline, do it in its own pull request:
+
+```bash
+python scripts/research_coverage.py --output coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
 python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
-Review the input changes and snapshot diff together. Update the summary counts in
-`research/coverage/README.md` when needed, then run the full research workflow.
-Commit the updated snapshot with its inputs. Changed hashes require review even
-when counts stay the same; keep the stale-snapshot guard enabled. These bounded
-counts and hashes establish local reproducibility, not source accuracy, rights,
-freshness, owner acceptance or production coverage.
+Review the input changes and the snapshot diff together, and update the summary
+counts in `research/coverage/README.md` in the same refresh. On pushes to `main`,
+CI runs the check without blocking and adds a warning when the baseline is stale. These bounded counts and hashes
+establish local reproducibility, not source accuracy, rights, freshness, owner
+acceptance or production coverage.
 
 ### Intake validation details
 
@@ -77,7 +88,7 @@ Proposal loading preserves the original numeric value for integer checks, schema
 
 Price validity ordering supports ASCII timestamps with Gregorian years `0001` through `9999`, seconds `00` through `59`, uppercase or lowercase `T`/`Z`, and numeric offsets through `23:59` in either direction. It compares whole UTC seconds and the full fractional digit sequence without rounding or truncating to microseconds. Offset-equivalent timestamps and fractions differing only in trailing zeros are equal, so they cannot define a positive validity interval. Numeric offsets are subtracted from local time; see [RFC 3339 sections 4.2 and 5.6](https://www.rfc-editor.org/rfc/rfc3339.html#section-4.2) (checked 2026-10-18). The original timestamp strings and submission bytes are preserved.
 
-Both `valid_from` and any supplied `valid_until` receive this intake check, including an open-ended rate's start. The pinned requirements do not install the optional `date-time` format checker, so passing the frozen-schema validation step does not establish timestamp format support. Unicode-digit and leap-second representations that reach intake ordering are deliberately unsupported by this profile and produce a field-specific diagnostic instead of a traceback. [RFC 3339 section 5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.7) permits leap seconds under its stated conditions; this intake does not implement that calendar. The frozen v1 schema remains unchanged. Successful ordering establishes neither a price's freshness nor its eligibility for a consumer.
+Both `valid_from` and any supplied `valid_until` receive this intake check, including an open-ended rate's start. The pinned requirements do not install the optional `date-time` format checker, so passing the frozen-schema validation step does not establish timestamp format support. Intake therefore applies the same timestamp profile to the other frozen-v1 `date-time` fields in proposals: catalog `updated_at` and provenance `checked_at`, and pricebook `captured_at` and rate provenance `checked_at`. This is a syntax check only; it does not establish freshness. Unicode-digit and leap-second representations that reach intake ordering are deliberately unsupported by this profile and produce a field-specific diagnostic instead of a traceback. [RFC 3339 section 5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.7) permits leap seconds under its stated conditions; this intake does not implement that calendar. The frozen v1 schema remains unchanged. Successful ordering establishes neither a price's freshness nor its eligibility for a consumer.
 
 Catalog and price provenance URLs and evidence-manifest locators reject whitespace, raw ASCII control characters, user information (including empty credential syntax), and invalid specified ports. Validation checks the original string before parsing: Python's [URL parser](https://docs.python.org/3.12/library/urllib.parse.html#urllib.parse.urlsplit) (checked 2026-10-18) can strip control characters and defers port validation until the port property is read. Public provenance remains HTTP(S); external manifests remain stable HTTPS/S3/GS locators without queries or fragments. These syntax checks perform no network access or source/rights verification.
 
