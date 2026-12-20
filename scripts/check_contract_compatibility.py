@@ -626,8 +626,18 @@ def _bundled_catalog(bundle):
 
 
 def _catalog_items(catalog):
-    return {_id(_obj(item).get('id')): _obj(item) for _, item in _items(catalog.get('items'))
-            if _id(_obj(item).get('id')) is not None}
+    """Index unambiguous v1 items and record the first repeat of each duplicate ID."""
+    items, duplicates = {}, {}
+    for i, item in _items(catalog.get('items')):
+        key = _id(_obj(item).get('id'))
+        if key is None or key in duplicates:
+            continue
+        if key in items:
+            del items[key]
+            duplicates[key] = i
+        else:
+            items[key] = item
+    return items, duplicates
 
 
 def check_catalog_refs(bundle):
@@ -640,11 +650,14 @@ def check_catalog_refs(bundle):
     catalog, build = _bundled_catalog(bundle)
     if catalog is None:
         return []
-    items = _catalog_items(catalog)
-    out = []
+    items, duplicates = _catalog_items(catalog)
+    out = [('catalog', f'/items/{i}/id', f'duplicate catalog item id {key!r}')
+           for key, i in duplicates.items()]
     for i, sel in _items(build.get('selections')):
         sel = _obj(sel)
         ref = _id(sel.get('catalog_item_id'))
+        if ref in duplicates:
+            continue
         item = items.get(ref)
         if item is None:
             out.append(('build', f'/selections/{i}/catalog_item_id', f'{sel.get("catalog_item_id")!r} is not in catalog {catalog.get("id")!r}'))
@@ -671,7 +684,7 @@ def check_billing_coverage(bundle):
         return []
     if (estimate.get('build_id'), estimate.get('build_revision')) != (build.get('id'), build.get('revision')):
         return []
-    items = _catalog_items(catalog)
+    items, _ = _catalog_items(catalog)
     billed = {_id(_obj(line).get('selection_id')) for _, line in _items(estimate.get('line_items'))} - {None}
     out = []
     for i, sel in _items(build.get('selections')):
@@ -681,7 +694,7 @@ def check_billing_coverage(bundle):
         ref = _id(sel.get('catalog_item_id'))
         item = items.get(ref)
         if item is None:
-            out.append(('build', f'/selections/{i}/catalog_item_id', f'no catalog item {sel.get("catalog_item_id")!r} gives a billing class'))
+            out.append(('build', f'/selections/{i}/catalog_item_id', f'no unique catalog item {sel.get("catalog_item_id")!r} gives a billing class'))
             continue
         billing = item.get('billing_class')
         if billing == 'metered' and _id(sel.get('id')) not in billed:

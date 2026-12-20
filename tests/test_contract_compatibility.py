@@ -1468,6 +1468,37 @@ class CatalogBillingTest(unittest.TestCase):
             "bundled catalog is 'catalog.fixture.2', which leaves its compatibility report out of the bundle, "
             f"so manifest-evidence compared nothing ({cc.D2})"])
 
+    def test_duplicate_catalog_ids_cannot_hide_an_unbilled_model(self):
+        catalog = self.doc('rec.catalog')
+        model = self.item(catalog, 'cat.model.fixture')
+        self.assertEqual(model['billing_class'], 'included')
+        metered = dict(model, billing_class='metered')
+        candidates = []
+        for position in ('0', '-'):
+            output = {'id': 'out.catalog', 'kind': 'catalog', 'schema': 'catalog-snapshot.schema.json',
+                      'base': 'rec.catalog', 'patches': [{'op': 'add', 'path': f'/items/{position}', 'value': metered}]}
+            candidates.append({'id': f'duplicate-{position}', 'version': 'x', 'outputs': [output],
+                               'expected_classification': 'incompatible'})
+        results = self.run_extra(*candidates)
+        for position, index in [('0', catalog['items'].index(model) + 1), ('-', len(catalog['items']))]:
+            with self.subTest(position=position):
+                result = results[f'duplicate-{position}']
+                self.assertEqual(result['producer_only'], 'compatible')
+                self.assertEqual(result['classification'], 'incompatible')
+                failures = {(f['check'], f['kind'], f['instance_path']) for c in failing(result) for f in c['failures']}
+                self.assertIn(('catalog-refs', 'catalog', f'/items/{index}/id'), failures)
+                self.assertIn(('billing-coverage', 'build',
+                               f'/selections/{self.selection_index(model["id"])}/catalog_item_id'), failures)
+
+    def test_another_version_and_a_third_copy_do_not_resolve_a_duplicate(self):
+        catalog = self.doc('rec.catalog')
+        model = self.item(catalog, 'cat.model.fixture')
+        index = len(catalog['items'])
+        catalog['items'].extend([dict(model, version='another-version'), dict(model)])
+        self.assertEqual(self.found(self.bundle(catalog=catalog)), [
+            ('catalog-refs', 'catalog', f'/items/{index}/id'),
+            ('billing-coverage', 'build', f'/selections/{self.selection_index(model["id"])}/catalog_item_id')])
+
     def test_corpus_candidates_name_the_failing_catalog_check(self):
         self.assertEqual(self.results['catalog-item-added']['classification'], 'compatible')
         for cid, check in (('catalog-item-version-bumped-in-place', 'catalog-refs'),
