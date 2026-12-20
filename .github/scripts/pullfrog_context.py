@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from fnmatch import fnmatchcase
 import json
 import os
 import struct
@@ -20,6 +21,22 @@ MAX_DIFF_BYTES = 12_000_000
 MAX_CONTEXT_BYTES = 512_000
 CHUNK_BYTES = 8_000
 FINAL_CHECK = "Pullfrog / Final merge review"
+
+
+# Mirrors the area selectors in the website's existing pullfrog-specialists.yml.
+WEBSITE_AREAS = {
+    "security": ("src/*", "public/*.js", "index.html", "public/.htaccess", "package.json",
+                 "package-lock.json", "vite.config.ts", "scripts/*"),
+    "ci-infra": (".github/workflows/*", ".github/dependabot.yml", "scripts/*", "public/.htaccess",
+                 "vite.config.ts", "package.json", "*playwright*.ts", "tsconfig*.json",
+                 ".brand-check.yml", "tests/e2e-live/*", "eslint.config.js", ".prettier*"),
+    "frontend-a11y": ("src/*.tsx", "src/*.ts", "src/*.css", "index.html", "public/*"),
+    "data-contracts": ("contracts/*", "src/contracts/*", "src/domain/*", "src/data/*", "src/lib/*",
+                       "scripts/contracts.mjs", "src/features/builder/*", "src/components/status.tsx",
+                       "src/app/queries.ts", "src/app/builder-context.tsx",
+                       "tests/unit/*contract*", "tests/unit/evaluator-parity*"),
+    "docs": ("*.md", "docs/*"),
+}
 
 
 class Unready(Exception):
@@ -75,7 +92,7 @@ class GitHub:
             pullRequest(number:$number) {
               closingIssuesReferences(first:50,after:$after) {
                 pageInfo { hasNextPage endCursor }
-                nodes { number title body repository { nameWithOwner } }
+                nodes { number repository { nameWithOwner } }
               }
             }
           }
@@ -87,11 +104,50 @@ class GitHub:
             if data.get("errors"):
                 raise ValueError("GitHub could not verify linked issues")
             linked = data["data"]["repository"]["pullRequest"]["closingIssuesReferences"]
-            result.extend(linked["nodes"])
+            # A closing reference can target another repository. Resolve issue
+            # bodies exclusively through this repository, regardless of token access.
+            numbers = [int(node["number"]) for node in linked["nodes"]
+                       if node["repository"]["nameWithOwner"].casefold() == self.repository.casefold()]
+            if numbers:
+                projection = " ".join(f"i{n}:issue(number:{n}){{number title body}}" for n in numbers)
+                detail = self.request("/graphql", data={
+                    "query": "query($owner:String!,$name:String!){repository(owner:$owner,name:$name){"
+                             + projection + "}}",
+                    "variables": {"owner":owner,"name":name},
+                })
+                if detail.get("errors") or not detail["data"]["repository"]:
+                    raise ValueError("GitHub could not verify same-repository issue details")
+                for n in numbers:
+                    issue = detail["data"]["repository"].get(f"i{n}")
+                    if not issue or issue["number"] != n:
+                        raise ValueError("A linked issue changed during evidence collection")
+                    result.append({**issue, "repository":{"nameWithOwner":self.repository}})
             if not linked["pageInfo"]["hasNextPage"]:
                 return result
             variables["after"] = linked["pageInfo"]["endCursor"]
         raise ValueError("Too many linked issues")
+
+    def playbooks(self, pr, paths):
+        if (self.repository.casefold() != "pick-your-ai/pick-your-ai-website"
+                or pr["base"]["ref"] != pr["base"]["repo"]["default_branch"]):
+            return []
+        base = pr["base"]["sha"]
+        result = []
+        for area, patterns in WEBSITE_AREAS.items():
+            source = f".github/pullfrog/{area}-review.md"
+            include = patterns + (source, ".github/workflows/pullfrog-specialists.yml")
+            if not any(fnmatchcase(path, pattern) for path in paths for pattern in include):
+                continue
+            obj = self.request(self.path + "/contents/" + source, {"ref":base})
+            if obj.get("type") != "file" or obj.get("encoding") != "base64" or obj["size"] > 16_384:
+                raise ValueError("Cannot verify the website's trusted reviewer checklist")
+            markdown = base64.b64decode(obj["content"]).decode("utf-8")
+            section = re.search(r"^## What to check[ \t]*\n(.*?)(?=^## |\Z)", markdown, flags=re.M | re.S)
+            checks = [line[2:].strip() for line in section[1].splitlines() if line.startswith("- ")] if section else []
+            if not checks or any(len(json.dumps(check)) > 1200 for check in checks):
+                raise ValueError("Cannot read the website's scoped checklist within the review budget")
+            result.append({"area":area, "source":source, "base_sha":base, "checklist":checks})
+        return result
 
     def snapshot(self, final):
         pr = self.pull()
@@ -149,25 +205,60 @@ class GitHub:
         if not re.fullmatch(r"[a-f0-9]{40}", before) or before == pr["head"]["sha"]:
             return None
         label = f"PR #{self.number} reviewed against {pr['base']['sha']}"
-        expected_url = re.compile(re.escape(f"https://github.com/{self.repository}/actions/runs/") + r"[0-9]+/?$")
+        expected_url = re.compile(re.escape(f"https://github.com/{self.repository}/actions/runs/") + r"(\d+)/?$")
         for item in self.pages("/commits/" + before + "/statuses"):
             if item["context"] != "Pullfrog / Routine review":
                 continue
-            if (item["state"] == "success" and item["description"] == label
-                    and item.get("creator", {}).get("login") == "github-actions[bot]"
-                    and expected_url.fullmatch(item.get("target_url") or "")):
+            run_id = expected_url.fullmatch(item.get("target_url") or "")
+            if (item["state"] != "success" or item["description"] != label
+                    or (item.get("creator") or {}).get("login") != "github-actions[bot]" or not run_id):
+                return None
+            if self.verified_publication(run_id[1], pr, before):
                 return before
             return None
         return None
 
-    def discussions(self):
-        reviews = []
+    def verified_publication(self, run_id, pr, before):
+        # All Actions workflows share the same status creator. Accept an incremental
+        # baseline only after the trusted publisher attests this exact PR, head and base.
+        # Older runs and expired logs fall back to a full review.
+        try:
+            run = self.request(self.path + "/actions/runs/" + run_id)
+            if (run["conclusion"] != "success" or run["path"] != ".github/workflows/pullfrog-routine.yml"
+                    or run["event"] not in {"pull_request_target", "workflow_dispatch"}
+                    or run["head_sha"] != pr["base"]["sha"]):
+                return False
+            jobs = self.request(self.path + f"/actions/runs/{run_id}/attempts/{int(run['run_attempt'])}/jobs",
+                                {"per_page":100})["jobs"]
+            matches = [j for j in jobs if j["name"] == "publish" and j["conclusion"] == "success"]
+            if len(matches) != 1:
+                return False
+            log = subprocess.run(["gh", "api", f"repos/{self.repository}/actions/jobs/{int(matches[0]['id'])}/logs"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30,
+                                 env=os.environ | {"GH_TOKEN":self.token})
+            if log.returncode:
+                return False
+            receipt = f"Pullfrog routine published: pr={self.number} head={before} base={pr['base']['sha']}".encode()
+            return any(re.fullmatch(rb"\d{4}-\d{2}-\d{2}T[0-9:.]+Z " + re.escape(receipt), line)
+                       for line in log.stdout.splitlines())
+        except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError):
+            return False
+
+    def discussions(self, paths, final):
+        # Only submitted review evidence is relevant. Empty approval records and
+        # dismissed feedback should not crowd out the actual code under review.
+        reviews = {}
         for r in self.pages(f"/pulls/{self.number}/reviews"):
-            reviews.append({k:r.get(k) for k in ("state", "body", "commit_id", "submitted_at")})
+            if r.get("state") in {"PENDING", "DISMISSED"} or not (r.get("body") or "").strip():
+                continue
+            key = (r["state"], r["body"])
+            reviews[key] = {k:r.get(k) for k in ("state", "body", "commit_id", "submitted_at")}
         comments = []
         for c in self.pages(f"/pulls/{self.number}/comments"):
+            if not (c.get("body") or "").strip() or (not final and c.get("path") not in paths):
+                continue
             comments.append({k:c.get(k) for k in ("path", "line", "body", "commit_id", "in_reply_to_id")})
-        return reviews, comments
+        return list(reviews.values()), comments
 
 
 SOURCE_SUFFIXES = {
@@ -301,6 +392,27 @@ def summarize_geometry(raw):
         end = last
     fragments.append(raw[end:])
     return b"".join(fragments), len(spans)
+
+
+def changed_line_ranges(section):
+    """Return inclusive added-line ranges in the original new-side source file."""
+    ranges = []
+    current = None
+    for line in section.split("\n"):
+        if line.startswith("@@ "):
+            hunk = re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", line)
+            if not hunk:
+                raise ValueError("Invalid Git patch hunk")
+            current = int(hunk[1])
+        elif current is not None and line.startswith("+"):
+            if ranges and ranges[-1][1] + 1 == current:
+                ranges[-1][1] = current
+            else:
+                ranges.append([current, current])
+            current += 1
+        elif current is not None and line.startswith(" "):
+            current += 1
+    return ranges
 
 
 def compact_svg(section, entry, git, git_env):
@@ -441,19 +553,33 @@ def evidence_diff(client, pr, prior=None, final=False):
         git("remote", "add", "origin", url)
         git("config", "remote.origin.promisor", "true")
         git("config", "remote.origin.partialclonefilter", "blob:none")
+        # GitHub tests a synthetic merge commit. A clean merge may use caller or
+        # contract changes already on the base but absent from the PR head.
+        review_sha = pr["merge_commit_sha"] if final else pr["head"]["sha"]
+        pr_ref = f"refs/pull/{client.number}"
         refs = [f"+refs/heads/{pr['base']['ref']}:refs/heads/base",
-                f"+refs/pull/{client.number}/head:refs/heads/candidate"]
+                f"+{pr_ref}/{'merge' if final else 'head'}:refs/heads/candidate"]
+        if final:
+            refs.append(f"+{pr_ref}/head:refs/heads/pr-head")
         for depth in (128, 1024, 8192):
             git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--filter=blob:none", f"--depth={depth}", "origin", *refs, fetch=True)
-            if git("rev-parse", "refs/heads/base").decode().strip() != pr["base"]["sha"] or git("rev-parse", "refs/heads/candidate").decode().strip() != pr["head"]["sha"]:
+            if (git("rev-parse", "refs/heads/base").decode().strip() != pr["base"]["sha"]
+                    or git("rev-parse", "refs/heads/candidate").decode().strip() != review_sha):
                 raise Unready("The pull request changed during evidence collection")
+            if final:
+                if (git("rev-parse", "refs/heads/pr-head").decode().strip() != pr["head"]["sha"]
+                        or git("show", "-s", "--format=%P", review_sha).decode().split()
+                        != [pr["base"]["sha"], pr["head"]["sha"]]):
+                    raise Unready("The tested merge candidate changed during evidence collection")
+                ancestor = pr["base"]["sha"]
+                break
             ancestor = git("merge-base", "refs/heads/base", "refs/heads/candidate", optional=True).decode().strip()
             if ancestor:
                 break
         else:
             raise ValueError("Cannot verify a common ancestor within the history window")
         start = ancestor
-        if prior:
+        if prior and not final:
             def is_ancestor(first, second):
                 return subprocess.run(["git", "-C", directory, "merge-base", "--is-ancestor", first, second],
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -494,6 +620,8 @@ def evidence_diff(client, pr, prior=None, final=False):
         sections = [part for part in re.split(r"(?=^diff --git )", text, flags=re.M) if part]
         if len(sections) != len(changes):
             raise ValueError("Patch coverage differs from changed object inventory")
+        for entry, section in zip(changes, sections):
+            entry["changed_lines"] = changed_line_ranges(section)
         sections = [compact_svg(section, entry, git, git_env) for entry, section in zip(changes, sections)]
         text = "".join(sections)
         if len(text.encode("utf-8")) > MAX_DIFF_BYTES:
@@ -546,6 +674,9 @@ def main():
     pr, ci = client.snapshot(final)
     revisions = dict(repository=client.repository, pr=client.number, head_sha=pr["head"]["sha"],
                      base_sha=pr["base"]["sha"], base_ref=pr["base"]["ref"])
+    if final:
+        revisions["merge_sha"] = pr["merge_commit_sha"]
+    revisions["evidence_sha"] = revisions.get("merge_sha", revisions["head_sha"])
     if options.verify_snapshot:
         snapshot = json.loads(options.verify_snapshot.read_text())
         if any(snapshot.get(k) != v for k, v in revisions.items()):
@@ -554,11 +685,15 @@ def main():
     prior = None if final else client.prior_routine_head(pr)
     changes, diff, ancestor, start, snippets, limitations, assets = evidence_diff(client, pr, prior, final)
     paths = [entry["path"] for entry in changes]
-    reviews, comments = client.discussions()
+    review_paths = set(paths) | {snippet["path"] for snippet in snippets}
+    reviews, comments = client.discussions(review_paths, final)
     context = revisions | dict(title=pr["title"], body=pr["body"] or "", files=paths, diff=diff,
                                merge_base=ancestor, diff_base=start, incremental=start != ancestor, issues=client.linked_issues(),
                                review_comments=comments, prior_reviews=reviews, ci=ci, file_inventory=changes,
-                               related_sources=snippets, binary_assets=assets, evidence_limits=limitations)
+                               trusted_playbooks=client.playbooks(pr, paths),
+                               related_sources=snippets, binary_assets=assets, evidence_limits=limitations + [
+                                   "Issue details are limited to linked issues in the target repository."
+                               ])
     split_evidence(options.output, context)
 
 

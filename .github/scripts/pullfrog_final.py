@@ -1,4 +1,5 @@
 """Maintain the trusted final review check. Invoked only by the default-branch workflow."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,7 +7,6 @@ import re
 import shutil
 import subprocess
 import sys
-import time
 
 
 CHECK_NAME = "Pullfrog / Final merge review"
@@ -17,7 +17,7 @@ JOBS = {
     "opus": ("Final specialist / Opus", r"anthropic/claude-opus-[0-9]+(?:-[0-9]+)*", "anthropic/claude-opus"),
     "lead": ("Verify final findings", r"deepseek/deepseek-flash", "deepseek/deepseek-flash"),
 }
-REPORT_LIMIT = 32000
+REPORT_LIMIT = 120_000
 REPO = os.environ["REPO"]
 RUN = os.environ["GITHUB_RUN_ID"]
 ATTEMPT = os.environ["GITHUB_RUN_ATTEMPT"]
@@ -83,9 +83,12 @@ def start():
     require(c["base_sha"] == os.environ["GITHUB_SHA"], "The default branch changed after dispatch")
     ext = check_key(c)
     existing = request("GET", f"commits/{c['head_sha']}/check-runs?check_name=Pullfrog%20%2F%20Final%20merge%20review&filter=all&per_page=100")
-    for check in existing["check_runs"]:
-        if check["app"]["id"] != ACTIONS_APP_ID or check["external_id"] != ext or check["conclusion"] != "success":
-            continue
+    # GitHub evaluates the latest check from this app. An older success cannot
+    # satisfy a fresh dispatch after a later failure or cancellation.
+    check = max((entry for entry in existing["check_runs"] if entry["app"]["id"] == ACTIONS_APP_ID),
+                key=lambda entry: entry["id"], default=None)
+    if (existing["total_count"] == len(existing["check_runs"]) and check
+            and check["external_id"] == ext and check["conclusion"] == "success"):
         prior = re.fullmatch(re.escape(f"https://github.com/{REPO}/actions/runs/") + r"(\d+)", check["details_url"] or "")
         if prior:
             previous_run = request("GET", f"actions/runs/{prior.group(1)}")
@@ -100,6 +103,7 @@ def start():
     check = request("POST", "check-runs", {"name": CHECK_NAME, "head_sha": c["head_sha"],
                     "external_id": ext, "status": "in_progress", "details_url": RUN_URL})
     print(f"Final candidate evidence: {check['id']} {ext}")
+    output("packet_digest", packet_digest())
     output("check_id", str(check["id"]))
     output("head", c["head_sha"])
     output("base", c["base_sha"])
@@ -120,25 +124,42 @@ def identity(result, c):
 def check_specialist(result, c):
     identity(result, c)
     findings = result["findings"]
-    require(isinstance(findings, list) and len(findings) <= 20, "Invalid specialist findings")
+    require(isinstance(findings, list) and len(findings) <= 12, "Invalid specialist findings")
     require(result["verdict"] in {"clear", "block", "incomplete"}, "Unknown specialist verdict")
     if result["verdict"] == "clear":
         require(not findings, "Clear review contains blocking findings")
     if result["verdict"] == "block":
         require(bool(findings), "Blocked review has no supporting findings")
+    check_anchors(findings, c)
+    return findings
+
+
+def check_anchors(findings, c):
+    inventory = {entry["path"]: entry["changed_lines"] for entry in c["file_inventory"]}
     for finding in findings:
-        require(finding["path"] in c["files"] and type(finding["line"]) is int and finding["line"] > 0,
-                "Finding is not anchored to a changed file")
+        ranges = inventory.get(finding["path"])
+        line = finding["line"]
+        require(ranges is not None and type(line) is int and
+                (any(first <= line <= last for first, last in ranges) or (not ranges and line == 0)),
+                "Finding is not anchored to a change in the reviewed merge tree")
         require(isinstance(finding["evidence"], str) and 12 <= len(finding["evidence"].strip()) <= 800,
                 "Missing concrete evidence")
-    return findings
+
+
+def attested_report(name, role, c):
+    report = report_from(name)
+    require(report["role"] == role and re.fullmatch(JOBS[role][1], report["model"])
+            and report["packet_digest"] == os.environ["EXPECTED_PACKET"],
+            "Model receipt or review evidence does not match this job")
+    identity(report["result"], c)
+    return report["result"]
 
 
 def combined(c):
     results = {}
     findings = {}
     for role in ("astra", "opus"):
-        result = report_from(role.upper() + "_RESULT")
+        result = attested_report(role.upper() + "_RESULT", role, c)
         for index, item in enumerate(check_specialist(result, c), 1):
             findings[f"{role}-{index}"] = item
         require(result["verdict"] != "incomplete", "One specialist review was incomplete")
@@ -146,32 +167,24 @@ def combined(c):
     return results, findings
 
 
-def attest_roles(roles):
-    jobs = request("GET", f"actions/runs/{RUN}/attempts/{ATTEMPT}/jobs?per_page=100")["jobs"]
-    for role in roles:
-        name, concrete, alias = JOBS[role]
-        matched = [j for j in jobs if j["name"] == name]
-        require(len(matched) == 1 and matched[0]["conclusion"] == "success", "Missing completed model job")
-        path = f"repos/{REPO}/actions/jobs/{matched[0]['id']}/logs"
-        for trial in range(8):
-            response = subprocess.run(["gh", "api", path], stdout=subprocess.PIPE,
-                                      stderr=subprocess.DEVNULL, timeout=45)
-            if response.returncode == 0 and response.stdout:
-                break
-            if trial != 7:
-                time.sleep(8)
-        require(response.returncode == 0 and response.stdout, "GitHub has not supplied model evidence")
-        lines = response.stdout.decode("utf-8", errors="replace").splitlines()
-        strip_stamp = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.]+Z ")
-        records = [strip_stamp.sub("", line) for line in lines]
-        begin = f"##[group]Run pullfrog/pullfrog@{PIN}"
-        require(begin in records, "Missing trusted Pullfrog step")
-        records = records[records.index(begin) + 1:]
-        # The first model banner is emitted by the runtime before the agent starts.
-        # Never satisfy an identity predicate with later model-authored transcript text.
-        banner = next((r for r in records if r.startswith("» model:")), "")
-        pattern = r"» model:\s+" + concrete + r"(?: \(resolved from " + re.escape(alias) + r"\))?"
-        require(re.fullmatch(pattern, banner), f"No verified {role} model response")
+def packet_digest():
+    # Framed filenames and file hashes bind the manifest and its evidence shards.
+    digest = hashlib.sha256()
+    for path in sorted(CONTEXT.parent.iterdir()):
+        require(not path.is_symlink() and path.is_file() and
+                (path.name == CONTEXT.name or re.fullmatch(r"evidence-[0-9]{4}\.txt", path.name)),
+                "Unexpected evidence file")
+        digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def load_packet():
+    require(packet_digest() == os.environ["EXPECTED_PACKET"], "Review evidence changed")
+    c = json.loads(CONTEXT.read_text())
+    require(c["repository"] == REPO and c["pr"] == int(os.environ["PR"])
+            and c["head_sha"] == os.environ["EXPECTED_HEAD"] and c["base_sha"] == os.environ["EXPECTED_BASE"],
+            "The evidence is for another candidate")
+    return c
 
 
 # The provider sees exactly two tools. The registry transform removes the rest,
@@ -242,11 +255,12 @@ export default {
 
 def stage_directory():
     role = os.environ["ROLE"]
-    require(role in JOBS and RUN.isdigit() and ATTEMPT.isdigit(), "Unexpected review identity")
+    require((role in JOBS or re.fullmatch(r"routine(?:-[a-z0-9-]{1,48})?", role))
+            and RUN.isdigit() and ATTEMPT.isdigit(), "Unexpected review identity")
     return Path("/dev/shm") / f"pullfrog-final-{RUN}-{ATTEMPT}-{role}"
 
 
-def stage_evidence(c, specialists=None):
+def stage_evidence(c, specialists=None, *, expected_model=None):
     stage = stage_directory()
     stage.mkdir(mode=0o700, exist_ok=False)
     shutil.move(CONTEXT, stage / "raw-context.json")
@@ -287,7 +301,7 @@ def stage_evidence(c, specialists=None):
     (stage / "index.txt").write_text("\n".join(index) + "\n")
     pages["index.txt"] = len(index)
     conf = {"dir": str(root), "stage": str(stage), "pages": list(pages),
-            "lines": pages, "expected": JOBS[os.environ["ROLE"]][1]}
+            "lines": pages, "expected": expected_model or JOBS[os.environ["ROLE"]][1]}
     plugins = root / ".opencode" / "plugins"
     plugins.mkdir(parents=True)
     (plugins / "final-scope.js").write_text(GUARD.replace("__CONFIG__", json.dumps(conf)))
@@ -301,37 +315,43 @@ def stage_evidence(c, specialists=None):
 
 
 def prepare():
-    c = capture_context()
+    c = load_packet()
+    verify_current()
     specialists = None
     if os.environ["ROLE"] == "lead":
-        attest_roles(("astra", "opus"))
         results, findings = combined(c)
         specialists = {"reports": results, "findings": findings}
     stage_evidence(c, specialists)
 
 
-def compact():
-    stage = stage_directory()
-    c = json.loads((stage / "raw-context.json").read_text())
-    r = report_from("RAW_RESULT")
-    receipt = json.loads((stage / "receipt.json").read_text())
-    require(re.fullmatch(JOBS[os.environ["ROLE"]][1], receipt["model"])
+def verify_guard_receipt(result, expected_model):
+    receipt = json.loads((stage_directory() / "receipt.json").read_text())
+    require(re.fullmatch(expected_model, receipt["model"])
             and receipt["tools"] == ["pullfrog_set_output", "read"]
-            and receipt["result"] == r, "Missing or inconsistent runtime review evidence")
-    require(r["verdict"] == "incomplete" or 0 < receipt["pages"] == receipt["covered"],
+            and receipt["result"] == result, "Missing or inconsistent runtime review evidence")
+    require(result.get("verdict") == "incomplete" or 0 < receipt["pages"] == receipt["covered"],
             "The review omitted part of the candidate")
+    return receipt["model"]
+
+
+def compact():
+    role = os.environ["ROLE"]
+    c = json.loads((stage_directory() / "raw-context.json").read_text())
+    r = report_from("RAW_RESULT")
+    model = verify_guard_receipt(r, JOBS[role][1])
     identity(r, c)
     if os.environ["ROLE"] != "lead":
         check_specialist(r, c)
-    output("report", json.dumps(r, separators=(",", ":"), ensure_ascii=True))
+    # The controller was freshly loaded from the trusted commit in this job.
+    # These outputs are consumed only via declared, successful job dependencies.
+    report = {"role": role, "model": model, "packet_digest": os.environ["EXPECTED_PACKET"], "result": r}
+    output("report", json.dumps(report, separators=(",", ":"), ensure_ascii=False))
 
 
 def render(c):
     require(os.environ["MODEL_JOBS_OK"] == "true", "One or more review jobs did not finish")
-    attest_roles(("lead",))
     _, findings = combined(c)
-    lead = report_from("LEAD_RESULT")
-    identity(lead, c)
+    lead = attested_report("LEAD_RESULT", "lead", c)
     require(lead["verdict"] in {"clear", "block"} and isinstance(lead["assessments"], list),
             "The verification was incomplete")
     assessed = {}
@@ -342,13 +362,22 @@ def render(c):
         require(12 <= len(item["evidence"].strip()) <= 800, "Missing supporting evidence in final review")
         assessed[key] = item
     require(findings.keys() == assessed.keys(), "A specialist finding was not verified")
-    blockers = [(findings[k], v) for k, v in assessed.items() if v["decision"] == "confirmed"]
-    if blockers or lead["verdict"] == "block":
-        # Plain text in the check, with no PR comment or provider diagnostics.
-        lines = [f"{item['path']}:{item['line']} — {v['evidence']}" for item, v in blockers]
-        if lead["verdict"] == "block":
-            lines.append(lead["summary"])
-        return "failure", "Changes requested", "\n\n".join(lines)[:8000]
+    blockers = [findings[k] | {"evidence": v["evidence"]} for k, v in assessed.items() if v["decision"] == "confirmed"]
+    additional = lead["additional_blockers"]
+    require(isinstance(additional, list) and len(additional) <= 12, "Invalid additional findings")
+    check_anchors(additional, c)
+    blockers.extend(additional)
+    require((lead["verdict"] == "block") == bool(blockers), "The final verdict disagrees with its evidence")
+    if blockers:
+        # Agent-written evidence stays in the workflow summary. Check output
+        # contains only a fixed verdict, so a provider message cannot notify the PR.
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            print("### Confirmed final review findings", file=summary)
+            for item in blockers:
+                path = json.dumps(item["path"], ensure_ascii=True)
+                evidence = " ".join(item["evidence"].split())
+                print(f"\n    {path} (merge-tree line {item['line'] or 'file-level'}): {evidence}", file=summary)
+        return "failure", "Changes requested", f"{len(blockers)} confirmed code finding(s). See the final workflow summary."
     return "success", "Final review passed", "GPT Astra and Claude Opus completed independent reviews. DeepSeek verified the findings."
 
 
@@ -362,7 +391,7 @@ def finish():
             and check["external_id"] == f"pf-final-v1:{int(os.environ['PR'])}:{base}:{head}",
             "Check identity mismatch")
     try:
-        c = capture_context()
+        c = load_packet()
         conclusion, title, summary = render(c)
         verify_current()
     except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError):

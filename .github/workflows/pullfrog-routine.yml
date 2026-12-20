@@ -8,6 +8,11 @@ on:
         description: Open pull request number
         type: number
         required: true
+      specialists:
+        description: Focus of the review
+        type: choice
+        default: automatic
+        options: [automatic, parallel, behavior, contracts, tests, compatibility, glm]
 
 permissions: {}
 concurrency:
@@ -16,29 +21,38 @@ concurrency:
 env:
   REPO: ${{ github.repository }}
   PR: ${{ github.event.pull_request.number || inputs.pull_request }}
-  EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+  PRIOR_HEAD: ${{ github.event.before }}
+  PULLFROG_AGENT: opencode
+  PULLFROG_OPENCODE_VERSION: '2'
+
 jobs:
-  review:
+  route:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
-      (github.event_name == 'pull_request_target' && !github.event.pull_request.draft &&
-      github.event.pull_request.user.login != 'pullfrog[bot]' &&
+      (github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      !github.event.pull_request.draft && github.event.pull_request.user.login != 'pullfrog[bot]' &&
       !contains(fromJSON('["dependabot[bot]","renovate[bot]","greenkeeper[bot]","github-actions[bot]","changesets-release[bot]"]'), github.event.pull_request.user.login))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
       issues: read
       statuses: read
-      id-token: write
+      actions: read
     outputs:
-      ready: ${{ steps.packet.outputs.ready }}
-      head: ${{ steps.packet.outputs.head }}
-      base: ${{ steps.packet.outputs.base }}
-      result: ${{ steps.agent.outputs.result }}
+      ready: ${{ steps.select.outputs.ready }}
+      artifact_id: ${{ steps.freeze.outputs.artifact-id }}
+      packet_digest: ${{ steps.select.outputs.packet_digest }}
+      head: ${{ steps.select.outputs.head }}
+      base: ${{ steps.select.outputs.base }}
+      role_a: ${{ steps.select.outputs.role_a }}
+      role_b: ${{ steps.select.outputs.role_b }}
+      model_a: ${{ steps.select.outputs.model_a }}
+      model_b: ${{ steps.select.outputs.model_b }}
     steps:
-      - name: Load the trusted review controller
+      - &checkout
+        name: Load the trusted review controller
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.workflow_sha }}
@@ -46,42 +60,120 @@ jobs:
           sparse-checkout: |
             /.github/scripts/pullfrog_context.py
             /.github/scripts/pullfrog_routine.py
+            /.github/scripts/pullfrog_final.py
           sparse-checkout-cone-mode: false
-      - name: Prepare a data-only review packet
-        id: packet
+      - name: Select focused review roles
+        id: select
         env:
           GH_TOKEN: ${{ github.token }}
-          PRIOR_HEAD: ${{ github.event.before }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          REQUESTED_SPECIALISTS: ${{ inputs.specialists }}
         run: |
-          mkdir -p packet
           code=0
-          python3 .github/scripts/pullfrog_context.py --mode routine --output packet/review.json || code=$?
+          python3 .github/scripts/pullfrog_routine.py route || code=$?
           if [ "$code" = 78 ]; then exit 0; fi
-          if [ "$code" != 0 ]; then exit "$code"; fi
-          python3 .github/scripts/pullfrog_routine.py prepare packet
+          exit "$code"
+      - id: freeze
+        name: Freeze the revision-bound review evidence
+        if: steps.select.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: routine-packet-${{ github.run_id }}-${{ github.run_attempt }}
+          path: review/
+          if-no-files-found: error
+          retention-days: 1
+
+  specialist_a:
+    needs: route
+    if: needs.route.outputs.role_a != ''
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: &reader-permissions
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: read
+      actions: read
+      id-token: write
+    env:
+      ROLE: routine-a
+      REVIEW_LANE: ${{ needs.route.outputs.role_a }}
+      REVIEW_MODEL: ${{ needs.route.outputs.model_a }}
+      EXPECTED_HEAD: ${{ needs.route.outputs.head }}
+      EXPECTED_BASE: ${{ needs.route.outputs.base }}
+      EXPECTED_PACKET: ${{ needs.route.outputs.packet_digest }}
+    outputs: &report-output
+      report: ${{ steps.verify.outputs.report }}
+    steps: &guarded-review
+      - *checkout
+      - name: Load the exact frozen candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.route.outputs.artifact_id }}
+          merge-multiple: true
+          path: review
+      - name: Prepare a data-only review packet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/pullfrog_routine.py prepare
       - name: Review changed behavior
-        if: steps.packet.outputs.ready == 'true'
         id: agent
         uses: pullfrog/pullfrog@4aeccc0c8870c753276f7abe6a646b3cec818780 # v0.1.193
-        env:
-          PULLFROG_AGENT: opencode
-          PULLFROG_OPENCODE_VERSION: '1'
         with:
-          model: deepseek/deepseek-flash
-          cwd: packet
-          prompt_file: packet/task.txt
+          model: ${{ env.REVIEW_MODEL }}
+          cwd: review
+          prompt_file: review/task.txt
           shell: disabled
           push: disabled
           progress_comments: disabled
-          timeout: 20m
+          timeout: 18m
           output_schema: |
-            {"type":"object","additionalProperties":false,"required":["findings"],"properties":{"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":1},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
+            {"type":"object","additionalProperties":false,"required":["verdict","findings"],"properties":{"verdict":{"enum":["complete","incomplete"]},"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":0},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
       - name: Verify the read-only tool guard ran
-        if: steps.packet.outputs.ready == 'true'
-        run: test -f "$RUNNER_TEMP/pullfrog-routine-output-guard"
+        id: verify
+        env:
+          RAW_RESULT: ${{ steps.agent.outputs.result }}
+        run: python3 .github/scripts/pullfrog_routine.py compact
+
+  specialist_b:
+    needs: route
+    if: needs.route.outputs.role_b != ''
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: *reader-permissions
+    env:
+      ROLE: routine-b
+      REVIEW_LANE: ${{ needs.route.outputs.role_b }}
+      REVIEW_MODEL: ${{ needs.route.outputs.model_b }}
+      EXPECTED_HEAD: ${{ needs.route.outputs.head }}
+      EXPECTED_BASE: ${{ needs.route.outputs.base }}
+      EXPECTED_PACKET: ${{ needs.route.outputs.packet_digest }}
+    outputs: *report-output
+    steps: *guarded-review
+
+  review:
+    needs: [route, specialist_a, specialist_b]
+    if: "!cancelled() && needs.route.result == 'success' && needs.route.outputs.ready == 'true'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: *reader-permissions
+    env:
+      ROLE: routine-lead
+      REVIEW_LANE: lead
+      REVIEW_MODEL: deepseek/deepseek-flash
+      EXPECTED_HEAD: ${{ needs.route.outputs.head }}
+      EXPECTED_BASE: ${{ needs.route.outputs.base }}
+      EXPECTED_PACKET: ${{ needs.route.outputs.packet_digest }}
+      REPORT_A: ${{ needs.specialist_a.result == 'success' && needs.specialist_a.outputs.report || '' }}
+      REPORT_B: ${{ needs.specialist_b.result == 'success' && needs.specialist_b.outputs.report || '' }}
+    outputs: *report-output
+    steps: *guarded-review
+
   publish:
-    needs: review
-    if: needs.review.outputs.ready == 'true' && needs.review.result == 'success'
+    needs: [route, review]
+    if: "!cancelled() && needs.review.result == 'success' && needs.route.outputs.ready == 'true'"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -89,17 +181,11 @@ jobs:
       pull-requests: write
       statuses: write
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            /.github/scripts/pullfrog_routine.py
-          sparse-checkout-cone-mode: false
+      - *checkout
       - name: Publish verified findings for the same candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          REVIEW_RESULT: ${{ needs.review.outputs.result }}
-          REVIEW_HEAD: ${{ needs.review.outputs.head }}
-          REVIEW_BASE: ${{ needs.review.outputs.base }}
+          REVIEW_RESULT: ${{ needs.review.outputs.report }}
+          REVIEW_HEAD: ${{ needs.route.outputs.head }}
+          REVIEW_BASE: ${{ needs.route.outputs.base }}
         run: python3 .github/scripts/pullfrog_routine.py publish
