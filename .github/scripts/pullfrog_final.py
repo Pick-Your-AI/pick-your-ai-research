@@ -63,6 +63,26 @@ def check_key(context):
     return f"pf-final-v1:{context['pr']}:{context['base_sha']}:{context['head_sha']}"
 
 
+def canonical_check_url(record):
+    return f"https://github.com/{REPO}/runs/{record['id']}"
+
+
+def producer_run(record):
+    # Actions may replace the supplied details_url with a link to the check
+    # itself. Keep an explicit run locator in the output for that representation.
+    details = record.get("details_url") or ""
+    text = (record.get("output") or {}).get("text") or ""
+    prefix = f"https://github.com/{REPO}/actions/runs/"
+    direct = re.fullmatch(re.escape(prefix) + r"([0-9]+)", details)
+    if direct and (not text or text == f"Workflow run: {details}"):
+        return direct.group(1)
+    if details == canonical_check_url(record):
+        locator = re.fullmatch(re.escape("Workflow run: " + prefix) + r"([0-9]+)", text)
+        if locator:
+            return locator.group(1)
+    return None
+
+
 def verified_previous_check(record, run_id, c):
     from pullfrog_context import logged_review
 
@@ -89,19 +109,21 @@ def start():
                 key=lambda entry: entry["id"], default=None)
     if (existing["total_count"] == len(existing["check_runs"]) and check
             and check["external_id"] == ext and check["conclusion"] == "success"):
-        prior = re.fullmatch(re.escape(f"https://github.com/{REPO}/actions/runs/") + r"(\d+)", check["details_url"] or "")
+        prior = producer_run(check)
         if prior:
-            previous_run = request("GET", f"actions/runs/{prior.group(1)}")
+            previous_run = request("GET", f"actions/runs/{prior}")
             if (previous_run["path"] == ".github/workflows/pullfrog-final.yml"
                     and previous_run["event"] == "workflow_dispatch"
                     and previous_run["head_branch"] == c["base_ref"]
                     and previous_run["head_sha"] == c["base_sha"]
                     and previous_run["conclusion"] == "success"
-                    and verified_previous_check(check, prior.group(1), c)):
+                    and verified_previous_check(check, prior, c)):
                 output("cached", "true")
                 return
     check = request("POST", "check-runs", {"name": CHECK_NAME, "head_sha": c["head_sha"],
-                    "external_id": ext, "status": "in_progress", "details_url": RUN_URL})
+                    "external_id": ext, "status": "in_progress", "details_url": RUN_URL,
+                    "output": {"title": "Final review in progress", "summary": "Reviewing this candidate.",
+                               "text": f"Workflow run: {RUN_URL}"}})
     print(f"Repository review focus ID: {focus_digest(c.get('repository_review_focus', ''))}")
     print(f"Final candidate evidence: {check['id']} {ext}")
     output("packet_digest", packet_digest())
@@ -387,10 +409,20 @@ def finish():
     require(cid.isdigit(), "Missing check ID")
     head, base = os.environ["EXPECTED_HEAD"], os.environ["EXPECTED_BASE"]
     check = request("GET", f"check-runs/{cid}")
-    require(check["app"]["id"] == ACTIONS_APP_ID and check["name"] == CHECK_NAME and check["head_sha"] == head
-            and check["details_url"] == RUN_URL
-            and check["external_id"] == f"pf-final-v1:{int(os.environ['PR'])}:{base}:{head}",
-            "Check identity mismatch")
+    candidate = {"pr": int(os.environ["PR"]), "base_sha": base, "head_sha": head}
+    require(check["id"] == int(cid) and check["app"]["id"] == ACTIONS_APP_ID
+            and check["name"] == CHECK_NAME and check["head_sha"] == head
+            and check["external_id"] == check_key(candidate), "Check identity mismatch")
+    owner = producer_run(check)
+    if owner is None and check.get("details_url") == canonical_check_url(check) and not (check.get("output") or {}).get("text"):
+        # Legacy registration had no run locator. The trusted register job must
+        # attest the exact CHECK_ID on this run; a canonical URL alone is insufficient.
+        from pullfrog_context import repository_review_focus
+
+        candidate["repository_review_focus"] = repository_review_focus()
+        require(verified_previous_check(check, RUN, candidate), "Unverified check registration")
+    else:
+        require(owner == RUN, "Check belongs to another workflow run")
     try:
         c = load_packet()
         conclusion, title, summary = render(c)
@@ -398,7 +430,7 @@ def finish():
     except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError):
         conclusion, title, summary = "failure", "Final review incomplete", "A complete review is required for the current candidate."
     request("PATCH", f"check-runs/{cid}", {"status":"completed", "conclusion": conclusion,
-                  "output":{"title":title, "summary":summary}})
+                  "output":{"title":title, "summary":summary, "text":f"Workflow run: {RUN_URL}"}})
     require(conclusion == "success", title)
 
 
