@@ -1,0 +1,105 @@
+name: Pullfrog targeted review
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open pull request number
+        type: number
+        required: true
+
+permissions: {}
+concurrency:
+  group: pullfrog-routine-${{ github.event.pull_request.number || inputs.pull_request }}
+  cancel-in-progress: true
+env:
+  REPO: ${{ github.repository }}
+  PR: ${{ github.event.pull_request.number || inputs.pull_request }}
+  EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'pull_request_target' && !github.event.pull_request.draft &&
+      github.event.pull_request.user.login != 'pullfrog[bot]' &&
+      !contains(fromJSON('["dependabot[bot]","renovate[bot]","greenkeeper[bot]","github-actions[bot]","changesets-release[bot]"]'), github.event.pull_request.user.login))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: read
+      id-token: write
+    outputs:
+      ready: ${{ steps.packet.outputs.ready }}
+      head: ${{ steps.packet.outputs.head }}
+      base: ${{ steps.packet.outputs.base }}
+      result: ${{ steps.agent.outputs.result }}
+    steps:
+      - name: Load the trusted review controller
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/scripts/pullfrog_context.py
+            /.github/scripts/pullfrog_routine.py
+          sparse-checkout-cone-mode: false
+      - name: Prepare a data-only review packet
+        id: packet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_HEAD: ${{ github.event.before }}
+        run: |
+          mkdir -p packet
+          code=0
+          python3 .github/scripts/pullfrog_context.py --mode routine --output packet/review.json || code=$?
+          if [ "$code" = 78 ]; then exit 0; fi
+          if [ "$code" != 0 ]; then exit "$code"; fi
+          python3 .github/scripts/pullfrog_routine.py prepare packet
+      - name: Review changed behavior
+        if: steps.packet.outputs.ready == 'true'
+        id: agent
+        uses: pullfrog/pullfrog@4aeccc0c8870c753276f7abe6a646b3cec818780 # v0.1.193
+        env:
+          PULLFROG_AGENT: opencode
+          PULLFROG_OPENCODE_VERSION: '1'
+        with:
+          model: deepseek/deepseek-flash
+          cwd: packet
+          prompt_file: packet/task.txt
+          shell: disabled
+          push: disabled
+          progress_comments: disabled
+          timeout: 20m
+          output_schema: |
+            {"type":"object","additionalProperties":false,"required":["findings"],"properties":{"findings":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["path","line","severity","impact"],"properties":{"path":{"type":"string","minLength":1,"maxLength":512},"line":{"type":"integer","minimum":1},"severity":{"enum":["P0","P1","P2"]},"impact":{"type":"string","minLength":10,"maxLength":1000}}}}}}
+      - name: Verify the read-only tool guard ran
+        if: steps.packet.outputs.ready == 'true'
+        run: test -f "$RUNNER_TEMP/pullfrog-routine-output-guard"
+  publish:
+    needs: review
+    if: needs.review.outputs.ready == 'true' && needs.review.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/scripts/pullfrog_routine.py
+          sparse-checkout-cone-mode: false
+      - name: Publish verified findings for the same candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_RESULT: ${{ needs.review.outputs.result }}
+          REVIEW_HEAD: ${{ needs.review.outputs.head }}
+          REVIEW_BASE: ${{ needs.review.outputs.base }}
+        run: python3 .github/scripts/pullfrog_routine.py publish
