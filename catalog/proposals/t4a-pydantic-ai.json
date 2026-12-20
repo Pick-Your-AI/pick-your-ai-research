@@ -21,16 +21,16 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/pydantic-ai/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/pydantic-ai/2.57.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 2.57.0 uploaded 2026-10-16; license MIT; requires_python >=3.11"
+      "notes": "Pinned locator, SHA256 12b2ff336c45b63135a80dbc548935dfc43e2537a5e30c9eb490f44d84b8400f, read 2026-12-20; version 2.57.0 uploaded 2026-10-16; license MIT; requires_python >=3.11"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/pydantic/pydantic-ai/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/pydantic/pydantic-ai/v2.57.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license MIT"
+      "notes": "Pinned locator, SHA256 bc0e89738f36944c8106e1947c3d69631f9c33b8f1bcb60ec4f89d677d2dfcf4, read 2026-12-20; same bytes as the former branch link; license MIT"
     },
     {
       "source_uri": "https://github.com/pydantic/pydantic-ai/blob/main/README.md",
@@ -39,10 +39,10 @@
       "notes": "supports_tool_execution: function tools and toolsets"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/pydantic/pydantic-ai/main/docs/mcp/client.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/pydantic/pydantic-ai/v2.57.0/docs/mcp/client.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: MCPToolset over Streamable HTTP, SSE and stdio Second check: registry and pinned docs support the release, toolsets, approval, durable execution and MCP options. Independent coverage across those paths is incomplete."
+      "notes": "Pinned locator, SHA256 b4ac5442237551c9bf7b18ef9d036098db647122d20ddfaa8afd884e720d4229, read 2026-12-20; supports_mcp: MCPToolset over Streamable HTTP, SSE and stdio Second check: registry and pinned docs support the release, toolsets, approval, durable execution and MCP options. Independent coverage across those paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

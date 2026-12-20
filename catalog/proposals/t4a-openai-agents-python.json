@@ -22,28 +22,28 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/openai-agents/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/openai-agents/0.24.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 0.24.0 uploaded 2026-10-15; license MIT; requires_python >=3.10"
+      "notes": "Pinned locator, SHA256 f1c3055307f5d5ed27867cf8e6af11c592f248e937bec58c5e471337f1594e73, read 2026-12-20; version 0.24.0 uploaded 2026-10-15; license MIT; requires_python >=3.10"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/v0.24.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license MIT"
+      "notes": "Pinned locator, SHA256 13df7812ca53ecaae1cb4a868844bb598373047ae1d580e4debfbef1dd5b6915, read 2026-12-20; same bytes as the former branch link; license MIT"
     },
     {
-      "source_uri": "https://github.com/openai/openai-agents-python/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/openai/openai-agents-python/blob/v0.24.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_multi_agent (handoffs, agents as tools) and supports_tool_execution (function, MCP, hosted tools)"
+      "notes": "Pinned locator, SHA256 cf68cb43182d6ea4f79a32421f6723e8ee2cc0f68f97524da7f300e9fc77940b, read 2026-12-20; same bytes as the former branch link; supports_multi_agent (handoffs, agents as tools) and supports_tool_execution (function, MCP, hosted tools)"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/main/docs/mcp.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-python/v0.24.0/docs/mcp.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: stdio, Streamable HTTP, SSE and OpenAI-hosted MCP; mcp>=1.19.0,<3 Second check: registry and versioned docs support the release, provider defaults, tracing and MCP range. Independent coverage of the pinned provider and transport paths is incomplete."
+      "notes": "Pinned locator, SHA256 ee4ac1f2832d89ae1ba4f4e3dcc51b578f781cda0995ac0c47716b3617e97fc5, read 2026-12-20; supports_mcp: stdio, Streamable HTTP, SSE and OpenAI-hosted MCP; mcp>=1.19.0,<3 Second check: registry and versioned docs support the release, provider defaults, tracing and MCP range. Independent coverage of the pinned provider and transport paths is incomplete."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

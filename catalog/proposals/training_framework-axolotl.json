@@ -41,34 +41,34 @@
       "notes": "Release v0.21.0 published 2026-10-16. Source checked on the access date; not independently reproduced. Second check (2026-12-07), unverified: The 16 October 0.21.0 release and Apache-2.0 license match. Publisher material covers SFT, LoRA/QLoRA, full training, DPO, kd distillation, CUDA/ROCm, partial MPS (no QLoRA/DeepSpeed), Ascend without parity, distributed FSDP/DeepSpeed, Safetensors and GGUF export after merging LoRA. Independent exact-release backend, method and export coverage remains incomplete. Evidence: https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/support-matrix.qmd, https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/export.qmd"
     },
     {
-      "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/blob/main/README.md",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/blob/v0.21.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "NVIDIA GPU (Ampere+ for bf16/FA) or AMD GPU; FSDP/DeepSpeed/multi-node; GGUF export. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 306cb3a671c7fd36da075c930108f565515132664a5631e6dc06b6e518621422, read 2026-12-20; NVIDIA GPU (Ampere+ for bf16/FA) or AMD GPU; FSDP/DeepSpeed/multi-node; GGUF export. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/main/docs/support-matrix.qmd",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/support-matrix.qmd",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Method support matrix including kd (distillation) and Ascend NPU. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 8aae43984a579aaf6421080a88682f05177d4fb98545d1881e75594411a0d92b, read 2026-12-20; Method support matrix including kd (distillation) and Ascend NPU. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/main/docs/mac.qmd",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/mac.qmd",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "MPS partial: no QLoRA, no DeepSpeed. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 ff1e7cd8f87456d9ee06ebe1b538e1f179fbbe6a257d92632392046fdbe354ca, read 2026-12-20; same bytes as the former branch link; MPS partial: no QLoRA, no DeepSpeed. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/main/docs/export.qmd",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/axolotl-ai-cloud/axolotl/v0.21.0/docs/export.qmd",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "GGUF export; adapter-only directories must be merged first. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 2152cd6df00f3af765d56e77ff2e26e61c3f446480e9d02cd0aae2a1df2f84ee, read 2026-12-20; same bytes as the former branch link; GGUF export; adapter-only directories must be merged first. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/blob/main/LICENSE",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://github.com/axolotl-ai-cloud/axolotl/blob/v0.21.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, read 2026-12-20; same bytes as the former branch link; Apache-2.0. Source checked on the access date; not independently reproduced."
     }
   ],
   "license": {

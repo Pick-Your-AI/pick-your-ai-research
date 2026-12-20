@@ -24,10 +24,10 @@
   },
   "provenance": [
     {
-      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/com.atlassian%2Fatlassian-mcp-server/versions/latest",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/com.atlassian%2Fatlassian-mcp-server/versions/2.0.0",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Registry entry com.atlassian/atlassian-mcp-server version 2.0.0, status active, published 2026-09-09; two streamable-http remotes https://mcp.atlassian.com/v2/mcp and https://mcp.atlassian.com/v1/mcp/authv2. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Pinned locator, SHA256 1d12b5d18e7386a864ee5985c556d51e6c52a6d551a50206bab324bac38adecd, read 2026-12-20; same bytes as the former branch link; Registry entry com.atlassian/atlassian-mcp-server version 2.0.0, status active, published 2026-09-09; two streamable-http remotes https://mcp.atlassian.com/v2/mcp and https://mcp.atlassian.com/v1/mcp/authv2. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
     },
     {
       "source_uri": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",

@@ -43,10 +43,10 @@
       "notes": "Trainers (SFT, DPO, GRPO, Reward, distillation); PEFT integration for LoRA/QLoRA; Accelerate DDP/DeepSpeed multi-node; AWS Trainium support (backend 'other'). Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/huggingface/trl/main/docs/source/reducing_memory_usage.md",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/huggingface/trl/v1.16.0/docs/source/reducing_memory_usage.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "CUDA streams and PYTORCH_CUDA_ALLOC_CONF documented (backend 'cuda'). Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 92e1e388428ccf8e83526fc1ff24e0e96f77e7bc87d6e4fbf033b6c39dd9198b, read 2026-12-20; CUDA streams and PYTORCH_CUDA_ALLOC_CONF documented (backend 'cuda'). Source checked on the access date; not independently reproduced."
     },
     {
       "source_uri": "https://raw.githubusercontent.com/huggingface/trl/main/docs/source/distributing_training.md",
@@ -55,10 +55,10 @@
       "notes": "Multi-node, DeepSpeed and FSDP documented. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://github.com/huggingface/trl/blob/main/LICENSE",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://github.com/huggingface/trl/blob/v1.16.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 1bf614b1fdc40fbd344aa58d00d17d5fd0d252ea333a05be018a38959c8b2998, read 2026-12-20; same bytes as the former branch link; Apache-2.0. Source checked on the access date; not independently reproduced."
     }
   ],
   "license": {

@@ -20,22 +20,22 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/langgraph/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/langgraph/1.2.15/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 1.2.15 uploaded 2026-10-12; requires_python >=3.10; supports programming_languages python"
+      "notes": "Pinned locator, SHA256 4470178558070c30c55bdcb7cc9de350429df2cf2bb7e89d722828c23a52cb1c, read 2026-12-20; version 1.2.15 uploaded 2026-10-12; requires_python >=3.10; supports programming_languages python"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/langchain-ai/langgraph/1.2.15/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license MIT"
+      "notes": "Pinned locator, SHA256 d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7, read 2026-12-20; same bytes as the former branch link; license MIT"
     },
     {
-      "source_uri": "https://github.com/langchain-ai/langgraph/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/langchain-ai/langgraph/blob/1.2.15/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "MIT license; JS/TS is a separate library (LangGraph.js), not covered by this version"
+      "notes": "Pinned locator, SHA256 3a13e257af1216962d53d72414a7f44ac1fc5cea34d994bdff60ea2a3b045933, read 2026-12-20; same bytes as the former branch link; MIT license; JS/TS is a separate library (LangGraph.js), not covered by this version"
     },
     {
       "source_uri": "https://github.com/langchain-ai/langchain-mcp-adapters/blob/main/README.md",

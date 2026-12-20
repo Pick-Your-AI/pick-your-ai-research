@@ -22,22 +22,22 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/google-adk/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/google-adk/2.12.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 2.12.0 uploaded 2026-10-13; requires_python >=3.11"
+      "notes": "Pinned locator, SHA256 bc844752a506ff80ad63573b0fff644104592a3efc48783c94c7505083000368, read 2026-12-20; version 2.12.0 uploaded 2026-10-13; requires_python >=3.11"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/google/adk-python/v2.12.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license Apache-2.0"
+      "notes": "Pinned locator, SHA256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, read 2026-12-20; same bytes as the former branch link; license Apache-2.0"
     },
     {
-      "source_uri": "https://github.com/google/adk-python/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/google/adk-python/blob/v2.12.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_multi_agent (modular multi-agent systems, workflow runtime) and supports_tool_execution (custom functions, OpenAPI, MCP tools)"
+      "notes": "Pinned locator, SHA256 84fd321c92813bd71de4043e12634eaa75a6b4823cfa830a0c8cd188d8a8ad49, read 2026-12-20; supports_multi_agent (modular multi-agent systems, workflow runtime) and supports_tool_execution (custom functions, OpenAPI, MCP tools)"
     },
     {
       "source_uri": "https://adk.dev/tools-custom/mcp-tools/index.md",

@@ -22,10 +22,10 @@
   },
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/e2b/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/e2b/2.56.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.56.0 of the e2b Python SDK (uploaded 2026-10-13). PyPI license_expression MIT; the repository root LICENSE is Apache-2.0, so no license block is asserted. Second check: Version-pinned PyPI metadata confirms the upload date and MIT expression, while the SDK repository root contains Apache-2.0. The license applicable to the exact SDK artifacts remains unresolved."
+      "notes": "Pinned locator, SHA256 94a412550731738cdd4d7c82136ad0dd6f11ab993e9a265d14ee699e5060e6d4, read 2026-12-20; Supports version 2.56.0 of the e2b Python SDK (uploaded 2026-10-13). PyPI license_expression MIT; the repository root LICENSE is Apache-2.0, so no license block is asserted. Second check: Version-pinned PyPI metadata confirms the upload date and MIT expression, while the SDK repository root contains Apache-2.0. The license applicable to the exact SDK artifacts remains unresolved."
     },
     {
       "source_uri": "https://e2b.dev/pricing",

@@ -44,16 +44,16 @@
       "notes": "Accelerate support for GPUs, TPUs and Apple Silicon; CPU usage documented. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/huggingface/peft/main/docs/source/developer_guides/checkpoint.md",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/checkpoint.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "adapter_model.safetensors default, adapter_model.bin (pytorch) alternative; merge_and_unload(). Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 9fff92a556da5c5ae28eaa2e3f645a89d7b9382986c1b043a8f6ceacb286d6c2, read 2026-12-20; same bytes as the former branch link; adapter_model.safetensors default, adapter_model.bin (pytorch) alternative; merge_and_unload(). Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://github.com/huggingface/peft/blob/main/LICENSE",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://github.com/huggingface/peft/blob/v0.21.2/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4, read 2026-12-20; same bytes as the former branch link; Apache-2.0. Source checked on the access date; not independently reproduced."
     }
   ],
   "license": {
