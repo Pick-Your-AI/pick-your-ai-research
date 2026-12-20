@@ -41,7 +41,7 @@
 /llms.txt                         @Pick-Your-AI/lead-maintainers-research
 /prompts/catalog-data.md          @Pick-Your-AI/lead-maintainers-research
 /AGENTS.md                        @Pick-Your-AI/lead-maintainers-research
-/.github/CODEOWNERS               @Pick-Your-AI/lead-maintainers-research
+/.github/CODEOWNERS               @CompleteDotTech @Pick-Your-AI/lead-maintainers-research
 
 # Brand-check exceptions need a review from this repository's lead maintainers
 # and the brand kit owners (pick-your-ai-brand-kit decision 0005). A kit owner without write
