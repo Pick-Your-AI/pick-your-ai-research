@@ -46,7 +46,7 @@
       "notes": "supports_mcp: stdio, SSE and Streamable HTTP via agent mcps field or MCPServerAdapter Second check: registry and versioned docs support the release, tools, checkpoints and MCP transports. Independent runtime coverage of the pinned release is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

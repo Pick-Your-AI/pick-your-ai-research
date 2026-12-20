@@ -41,5 +41,5 @@
       "notes": "Repository README: reference implementations 'not production-ready'; maintained by the MCP steering group; licensing transition MIT to Apache-2.0. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

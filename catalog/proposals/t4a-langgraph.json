@@ -44,7 +44,7 @@
       "notes": "supports_tool_execution: LangGraph prebuilt ToolNode/tools_condition executes tool calls (LangChain-authored example) Second check: publisher docs support ToolNode, checkpointers and the separate beta MCP integration. IBM corroborates the persistence backends, with incomplete independent coverage of the pinned setup."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

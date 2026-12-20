@@ -35,5 +35,5 @@
       "notes": "Pinned locator, SHA256 81f6dc81ebc2f207005ef4958877c9e68d8364b51379ae913e1252850ef55a3f, read 2026-12-20; README: 'Bearer' reserved for MCP OAuth access tokens; 'Sentry-Bearer' forwards an upstream Sentry token that the worker does not validate or refresh; AI search tools need an external LLM provider key. Supports auth_methods (oauth2, api_key). auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

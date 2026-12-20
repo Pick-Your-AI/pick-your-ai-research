@@ -45,7 +45,7 @@
       "notes": "Cloud billing unit is monthly workflow executions (EUR); billing_class left unknown because self-hosted and cloud differ."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "extensions": {
     "x_side_effect_class": "unknown"
   }

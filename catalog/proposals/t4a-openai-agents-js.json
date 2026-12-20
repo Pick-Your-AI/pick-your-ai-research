@@ -47,7 +47,7 @@
       "notes": "Pinned locator, SHA256 b75b2a6b1a8ca9ad77946644cf6e1f980eb9e5e732868786f23524b3c5e84d24, read 2026-12-20; supports_mcp: hosted MCP, Streamable HTTP, stdio; SSE legacy Second check: registry and versioned guide support this TypeScript/JavaScript release and MCP transports. Independent coverage of the pinned tool and transport paths is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

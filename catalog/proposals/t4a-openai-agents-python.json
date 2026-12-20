@@ -46,7 +46,7 @@
       "notes": "Pinned locator, SHA256 ee4ac1f2832d89ae1ba4f4e3dcc51b578f781cda0995ac0c47716b3617e97fc5, read 2026-12-20; supports_mcp: stdio, Streamable HTTP, SSE and OpenAI-hosted MCP; mcp>=1.19.0,<3 Second check: registry and versioned docs support the release, provider defaults, tracing and MCP range. Independent coverage of the pinned provider and transport paths is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

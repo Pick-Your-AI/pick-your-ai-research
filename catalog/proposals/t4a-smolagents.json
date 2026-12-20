@@ -46,7 +46,7 @@
       "notes": "Pinned locator, SHA256 57b9f1deeb7448f456f74cbbd6401241313729f7741cbe24c6dc298cfb47de02, read 2026-12-20; same bytes as the former branch link; supports_mcp: MCPClient over stdio, Streamable HTTP and SSE Second check: registry, README and tagged client support the release, agent modes and all three MCP transports. Independent coverage of the pinned tools, transports and isolation is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "Apache-2.0",
     "commercial_use_allowed": true,

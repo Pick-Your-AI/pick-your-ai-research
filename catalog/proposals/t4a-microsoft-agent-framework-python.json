@@ -46,7 +46,7 @@
       "notes": "supports_mcp and supports_tool_execution: local MCP tool classes for stdio, Streamable HTTP and WebSocket Second check: 1.22.0 bundles stable MCP via core[all]; its WebSocket class needs mcp[ws]. The cited guide now describes WebSocket removal in 1.23. Independent pinned execution is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,
