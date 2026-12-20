@@ -64,20 +64,20 @@ def check_key(context):
 
 
 def verified_previous_check(record, run_id, c):
+    from pullfrog_context import logged_review
+
     jobs = request("GET", f"actions/runs/{run_id}/jobs?per_page=100")["jobs"]
     entries = [j for j in jobs if j["name"] == "Register final review" and j["conclusion"] == "success"]
     if len(entries) != 1:
         return False
-    response = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{entries[0]['id']}/logs"],
+    response = subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{REPO}/actions/jobs/{entries[0]['id']}/logs"],
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=45)
     marker = f"Final candidate evidence: {record['id']} {check_key(c)}"
-    return response.returncode == 0 and any(
-        re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.]+Z " + re.escape(marker), line)
-        for line in response.stdout.decode("utf-8", errors="replace").splitlines()
-    )
+    return response.returncode == 0 and logged_review(response.stdout, marker, c.get("repository_review_focus", ""))
 
 
 def start():
+    from pullfrog_context import focus_digest
     c = capture_context()
     require(c["base_ref"] == os.environ["DEFAULT_BRANCH"], "Final review requires the default target branch")
     require(c["base_sha"] == os.environ["GITHUB_SHA"], "The default branch changed after dispatch")
@@ -102,6 +102,7 @@ def start():
                 return
     check = request("POST", "check-runs", {"name": CHECK_NAME, "head_sha": c["head_sha"],
                     "external_id": ext, "status": "in_progress", "details_url": RUN_URL})
+    print(f"Repository review focus ID: {focus_digest(c.get('repository_review_focus', ''))}")
     print(f"Final candidate evidence: {check['id']} {ext}")
     output("packet_digest", packet_digest())
     output("check_id", str(check["id"]))

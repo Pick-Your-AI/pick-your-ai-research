@@ -3,6 +3,7 @@
 import argparse
 import base64
 from fnmatch import fnmatchcase
+import hashlib
 import json
 import os
 import struct
@@ -37,6 +38,27 @@ WEBSITE_AREAS = {
                        "tests/unit/*contract*", "tests/unit/evaluator-parity*"),
     "docs": ("*.md", "docs/*"),
 }
+
+
+def repository_review_focus():
+    value = os.environ.get("PULLFROG_REVIEW_FOCUS", "")
+    plain = "".join(char if char.isprintable() else " " for char in value)
+    return " ".join(plain.split())[:1200].rstrip()
+
+
+def focus_digest(focus):
+    return hashlib.sha256(focus.encode("utf-8")).hexdigest()
+
+
+def logged_review(log, receipt, focus):
+    # Both lines are emitted by the trusted Python step. An older job lacking
+    # a focus receipt cannot establish equivalence with the current settings.
+    expected = {receipt, "Repository review focus ID: " + focus_digest(focus)}
+    for row in log.decode("utf-8", errors="replace").splitlines():
+        match = re.fullmatch(r"\d{4}-\d{2}-\d{2}T[0-9:.]+Z (.+)", row)
+        if match:
+            expected.discard(match[1])
+    return not expected
 
 
 class Unready(Exception):
@@ -200,7 +222,7 @@ class GitHub:
             raise Unready("CI has unfinished or unsuccessful checks")
         return result
 
-    def prior_routine_head(self, pr):
+    def prior_routine_head(self, pr, focus):
         before = os.environ.get("PRIOR_HEAD", "")
         if not re.fullmatch(r"[a-f0-9]{40}", before) or before == pr["head"]["sha"]:
             return None
@@ -213,12 +235,12 @@ class GitHub:
             if (item["state"] != "success" or item["description"] != label
                     or (item.get("creator") or {}).get("login") != "github-actions[bot]" or not run_id):
                 return None
-            if self.verified_publication(run_id[1], pr, before):
+            if self.verified_publication(run_id[1], pr, before, focus):
                 return before
             return None
         return None
 
-    def verified_publication(self, run_id, pr, before):
+    def verified_publication(self, run_id, pr, before, focus):
         # All Actions workflows share the same status creator. Accept an incremental
         # baseline only after the trusted publisher attests this exact PR, head and base.
         # Older runs and expired logs fall back to a full review.
@@ -233,14 +255,13 @@ class GitHub:
             matches = [j for j in jobs if j["name"] == "publish" and j["conclusion"] == "success"]
             if len(matches) != 1:
                 return False
-            log = subprocess.run(["gh", "api", f"repos/{self.repository}/actions/jobs/{int(matches[0]['id'])}/logs"],
+            log = subprocess.run(["gh", "api", "--allow-escape-sequences", f"repos/{self.repository}/actions/jobs/{int(matches[0]['id'])}/logs"],
                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30,
                                  env=os.environ | {"GH_TOKEN":self.token})
             if log.returncode:
                 return False
-            receipt = f"Pullfrog routine published: pr={self.number} head={before} base={pr['base']['sha']}".encode()
-            return any(re.fullmatch(rb"\d{4}-\d{2}-\d{2}T[0-9:.]+Z " + re.escape(receipt), line)
-                       for line in log.stdout.splitlines())
+            receipt = f"Pullfrog routine published: pr={self.number} head={before} base={pr['base']['sha']}"
+            return logged_review(log.stdout, receipt, focus)
         except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError):
             return False
 
@@ -682,7 +703,8 @@ def main():
         if any(snapshot.get(k) != v for k, v in revisions.items()):
             raise Unready("The reviewed revisions have changed")
         return
-    prior = None if final else client.prior_routine_head(pr)
+    focus = repository_review_focus()
+    prior = None if final else client.prior_routine_head(pr, focus)
     changes, diff, ancestor, start, snippets, limitations, assets = evidence_diff(client, pr, prior, final)
     paths = [entry["path"] for entry in changes]
     review_paths = set(paths) | {snippet["path"] for snippet in snippets}
@@ -690,7 +712,7 @@ def main():
     context = revisions | dict(title=pr["title"], body=pr["body"] or "", files=paths, diff=diff,
                                merge_base=ancestor, diff_base=start, incremental=start != ancestor, issues=client.linked_issues(),
                                review_comments=comments, prior_reviews=reviews, ci=ci, file_inventory=changes,
-                               trusted_playbooks=client.playbooks(pr, paths),
+                               repository_review_focus=focus, trusted_playbooks=client.playbooks(pr, paths),
                                related_sources=snippets, binary_assets=assets, evidence_limits=limitations + [
                                    "Issue details are limited to linked issues in the target repository."
                                ])
