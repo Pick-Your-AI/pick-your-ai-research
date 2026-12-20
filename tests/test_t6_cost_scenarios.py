@@ -40,6 +40,7 @@ class CostScenarioTests(unittest.TestCase):
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             results = json.loads(output.read_text(encoding='utf-8'))
+        self.assertCountEqual(results, [sc['id'] for sc in spec['scenarios']])
         self.assertEqual(
             {case: values['monthly'] for case, values in results['W1-gemini'].items()},
             {'low': 10800, 'expected': 12000, 'high': 31200},
@@ -51,6 +52,25 @@ class CostScenarioTests(unittest.TestCase):
         self.assertAlmostEqual(results['W5-together-lora']['low']['minimum_top_up'], 0.26)
         self.assertEqual(results['W5-azure-global-sft']['expected']['hosting_hours'], 720)
         self.assertEqual(results['W5-azure-global-sft']['expected']['recurring_hosting'], 1224)
+
+    def test_scenario_ids_cannot_collide_in_json_export(self):
+        # Both costs are correct, but only the last would survive a JSON round trip.
+        for ids, message in ((('W1', 'W1'), "duplicate scenario ID 'W1'"),
+                             (('1', 1), 'scenario ID must be a string')):
+            with self.subTest(ids=ids), tempfile.TemporaryDirectory() as directory:
+                spec = {'cases': {'low': {}}, 'scenarios': [
+                    {'id': ident, 'steps': [['cost', str(value)]], 'report': ['cost'],
+                     'expect': {'cost': {'low': value}}}
+                    for ident, value in zip(ids, (10, 20))]}
+                source = Path(directory) / 'synthetic.json'
+                output = Path(directory) / 'results.json'
+                source.write_text(json.dumps(spec), encoding='utf-8')
+                result = subprocess.run([sys.executable, str(SCRIPT), str(source), '--json', str(output)],
+                                        capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn('all quoted figures match', result.stdout)
+                self.assertFalse(output.exists())
 
     def test_evaluated_and_rounded_overflow_fail_before_export(self):
         # Finite JSON inputs can still overflow during evaluation or rounding.
