@@ -16,10 +16,13 @@ loader.loader.exec_module(calculator)
 
 
 class CostScenarioTests(unittest.TestCase):
-    def run_spec(self, expected):
+    def run_spec(self, expected, *, expression='1', sf=None):
+        quote = {'low': expected}
+        if sf is not None:
+            quote['sf'] = sf
         spec = {'cases': {'low': {}}, 'scenarios': [
-            {'id': 'synthetic', 'steps': [['cost', '1']], 'report': ['cost'],
-             'expect': {'cost': {'low': expected}}}]}
+            {'id': 'synthetic', 'steps': [['cost', expression]], 'report': ['cost'],
+             'expect': {'cost': quote}}]}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'synthetic.json'
             path.write_text(json.dumps(spec), encoding='utf-8')
@@ -95,6 +98,24 @@ class CostScenarioTests(unittest.TestCase):
         result = self.run_spec(2)
         self.assertEqual(result.returncode, 1)
         self.assertIn('MISMATCH:', result.stdout)
+
+    def test_quotes_match_at_the_requested_significant_figures(self):
+        # W4 uses decimal GB. A nonzero per-byte rate must not match zero.
+        for expression, sf, quote, exit_code in (
+                ('0.50 / 1e9', 2, 0, 1),
+                ('0.50 / 1e9', 2, 5e-10, 0),
+                ('1000000001', 10, 1_000_000_000, 1),
+                ('1000000001', 10, 1_000_000_001, 0),
+                ('1000000001', 2, 1_000_000_000, 0),
+                ('2**53 + 1', 16, 2**53 + 1, 0),
+                ('2**53 + 1', 16, 2**53, 1),
+                ('10**16 - 1', 16, 10**16 - 1, 0),
+                ('10**24', 2, 1e24, 0),
+                ('0.1 + 0.2', 2, 0.3, 0)):
+            with self.subTest(expression=expression, sf=sf, quote=quote):
+                result = self.run_spec(quote, expression=expression, sf=sf)
+                self.assertEqual(result.returncode, exit_code, result.stdout + result.stderr)
+                self.assertIn('MISMATCH:' if exit_code else 'all quoted figures match', result.stdout)
 
     def test_nonfinite_expectations_fail(self):
         for expected in (float('nan'), float('inf'), -float('inf')):

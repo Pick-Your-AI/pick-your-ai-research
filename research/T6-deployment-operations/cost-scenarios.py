@@ -48,12 +48,19 @@ def calc(expr, env):
         raise ValueError(f'not allowed in a spec expression: {ast.dump(n)[:80]} in {expr!r}')
     return ev(ast.parse(expr, mode='eval'))
 
-def sf(x, n):
+def rounded_decimal(x, n):
     # half-up rounding to n significant figures (Python's round() is half-even: 32,500 would give 32,000)
     require_finite(x, 'rounding input')
-    if x == 0: return 0
-    q = Decimal(1).scaleb(int(math.floor(math.log10(abs(x)))) - (n - 1))
-    return require_finite(float(Decimal(repr(x)).quantize(q, rounding=ROUND_HALF_UP)), 'rounded result')
+    if x == 0: return Decimal(0)
+    value = Decimal(repr(x))
+    q = Decimal(1).scaleb(value.adjusted() - (n - 1))
+    rounded = value.quantize(q, rounding=ROUND_HALF_UP)
+    require_finite(float(rounded), 'rounded result')
+    return rounded
+
+def sf(x, n):
+    rounded = rounded_decimal(x, n)
+    return int(rounded) if isinstance(x, int) else float(rounded)
 
 def fmt(x):
     if isinstance(x, float) and not x.is_integer(): return f'{x:,.6g}' if abs(x) < 1000 else f'{x:,.2f}'
@@ -101,8 +108,9 @@ def main():
             kn = want.get('sf', n)
             for c, v in want.items():
                 if c == 'sf': continue
-                got = sf(res[c][k], kn)
-                if abs(got - v) > 1e-9 * max(1, abs(v)):
+                # A second tolerance after rounding can hide a nonzero rate or a whole token.
+                got = rounded_decimal(res[c][k], kn)
+                if got != Decimal(repr(v)):
                     bad.append(f"{ident} {k} {c}: record says {v}, re-computed {got} (full {res[c][k]})")
     if '--json' in sys.argv:
         json.dump(out, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)
