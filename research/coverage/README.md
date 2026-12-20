@@ -31,9 +31,10 @@ python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
 The first command emits deterministic JSON without a wall-clock timestamp or
-network access. The check compares the complete rendered snapshot, including
-input hashes, so even note-only or whitespace changes are visible; when the
-baseline is stale it names the inputs whose hashes changed, if any.
+network access. The check compares the complete rendered snapshot as exact
+UTF-8 bytes, including input hashes and line endings, so even note-only or
+whitespace changes are visible; when the baseline is stale it names the inputs
+whose hashes changed, if any.
 
 The committed snapshot is a point-in-time baseline identified by its input hashes. Ordinary catalog, pricing and market
 pull requests do not need to regenerate it, so parallel contributions do not
@@ -45,10 +46,11 @@ hashes, not the current tree.
 
 To refresh the baseline, do it in its own pull request: run `--check` to see which
 inputs changed, then regenerate, review the input changes and snapshot diff
-together, and update the summary counts above.
+together, and update the summary counts above. Use `--output` to avoid
+shell-specific encoding and newline conversions.
 
 ```bash
-python scripts/research_coverage.py > coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
+python scripts/research_coverage.py --output coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
 ```
 
 Missing proposal directories fail rather than being counted as empty; existing

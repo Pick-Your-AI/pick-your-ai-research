@@ -72,7 +72,7 @@ A stale check names the inputs whose hashes changed, if any. To refresh the
 baseline, do it in its own pull request:
 
 ```bash
-python scripts/research_coverage.py > coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
+python scripts/research_coverage.py --output coverage.tmp.json && mv coverage.tmp.json research/coverage/repository-snapshot.json
 python -m unittest discover -s tests -p test_research_coverage.py -v
 ```
 
