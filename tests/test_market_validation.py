@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -218,6 +219,18 @@ class MarketValidation(unittest.TestCase):
         for value in ('local-link.md/', 'local-link.md/.',
                       'local-link.md//.', 'local-link.md/./'):
             self.assert_invalid_deliverable(value, 'resolvable path')
+
+    def test_deliverable_rejects_trailing_slash_even_when_stat_finds_a_file(self):
+        # macOS can return the target file for stat("local-link.md/").
+        spec = importlib.util.spec_from_file_location('market_validator', self.script)
+        validator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(validator)
+        with patch.object(validator, 'os', wraps=os) as host:
+            host.name = 'posix'
+            host.stat.return_value = (self.base / 'note.md').stat()
+            validator.validate_deliverable('note.md', 'deliverable')
+            with self.assertRaisesRegex(validator.MarketValidationError, 'resolvable path'):
+                validator.validate_deliverable('note.md/', 'deliverable')
 
     def create_test_symlink(self, path, target, *, target_is_directory=False):
         try:

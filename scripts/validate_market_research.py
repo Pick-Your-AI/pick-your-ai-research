@@ -59,9 +59,12 @@ def validate_deliverable(value, label):
     require(not path.is_absolute(), f'{label}: requires a relative file path')
     try:
         root = BASE.resolve(strict=True)
+        # Win32 can normalize '..' before following a link, so keep its existing walk.
         if os.name == 'posix':
-            # Preserve directory suffixes that Path.parts removes. Win32 can
-            # normalize '..' before following a link, so keep its existing walk.
+            # Path.parts drops directory suffixes, and macOS stat can accept
+            # a trailing slash on a symlink to a regular file.
+            require(not value.endswith(('/', '/.')),
+                    f'{label}: requires an existing file with a resolvable path')
             os.stat(os.path.join(root, value))
         target = root
         for part in path.parts:
