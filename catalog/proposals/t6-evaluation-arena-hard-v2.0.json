@@ -19,7 +19,7 @@
       "source_uri": "https://github.com/lmarena/arena-hard-auto/blob/196f6b826783b3da7310e361a805fa36f0be83f3/README.md",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob f3445b6200ed7ceefaeb333ba3655edf9324937d, SHA256 f0563c344399179df0fb7abbb2503762b0446584ace78039f1f792058e0ab0dc, was read without importing or executing the package. The publisher explicitly calls Arena-Hard v2.0 a preview. Batch answers and pairwise judging support offline evaluation, not network isolation. Version 0.1 appears as a past leaderboard, not an alias for this edition."
+      "notes": "Exact source blob f3445b6200ed7ceefaeb333ba3655edf9324937d, SHA256 f0563c344399179df0fb7abbb2503762b0446584ace78039f1f792058e0ab0dc, was read without importing or executing the package. The publisher explicitly calls Arena-Hard v2.0 a preview. Batch answers and pairwise judging support offline evaluation, not network isolation. Version 0.1 appears as a past leaderboard, not an alias for this edition. Second check (2026-12-07), unverified: Pinned README, config and scorer confirm the preview, batch pairwise judging, Scores (%) display, swapped judgments, strong-preference weighting and optional style controls. Independent published use supports the preference workflow, but does not establish the complete pinned scorer and bootstrap behavior. Evidence: https://openreview.net/pdf/8115f811280fa5e6d1abcf2fd782ec7e8d27bcb4.pdf#page=7"
     },
     {
       "source_uri": "https://github.com/lmarena/arena-hard-auto/blob/196f6b826783b3da7310e361a805fa36f0be83f3/config/arena-hard-v2.0.yaml",

@@ -35,7 +35,7 @@
       "source_uri": "https://developers.openai.com/api/docs/models/gpt-5.4",
       "checked_at": "2026-10-16T19:18:37Z",
       "verification_status": "unverified",
-      "notes": "Published snapshot/specifications and API support checked, not independent task-quality or account-entitlement measurement. Standard route only; context and pricing conditions are recorded in the decision notes."
+      "notes": "Published snapshot/specifications and API support checked, not independent task-quality or account-entitlement measurement. Standard route only; context and pricing conditions are recorded in the decision notes. Second check 2026-12-07: Independent verification of the exact model limits and capabilities was not established."
     }
   ],
   "updated_at": "2026-10-16T19:18:37Z"

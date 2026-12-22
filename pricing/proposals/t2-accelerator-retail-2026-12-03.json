@@ -1,0 +1,344 @@
+{
+  "schema_version": "1.0.0",
+  "id": "t2-accelerator-retail-2026-12-03",
+  "revision": 1,
+  "captured_at": "2026-12-03T03:15:00Z",
+  "rates": [
+    {
+      "id": "retail-geforce-rtx-5090-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5090",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "6999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/asus-tuf-rtx5090-32g-gaming-tuf-gaming-geforce-rtx-5090-graphics-card-32gb-gddr7-pci-express-5-0-2x-hdmi-2-1a.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: ASUS TUF Gaming GeForce RTX 5090 32GB (TUF-RTX5090-32G-GAMING), listed at $6,999.99 and out of stock. An ASUS ROG Astral RTX 5090 Edition 20 listing at the same price was available only in a bundle.",
+        "Availability at capture: All 13 RTX 5090 boards in the retailer listing were out of stock or unavailable online.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5080-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5080",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "1999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/asus-prime-rtx5080-16g-prime-geforce-rtx-5080-edition-graphics-card-16gb-gddr7-pci-express-5-0-1x-hdmi-2-1a.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: ASUS PRIME-RTX5080-16G. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: Unavailable online; units in 3 stores (page markup says InStock, the visible page text does not).",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5070-ti-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5070-ti",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "1299.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/gigabyte-gv-n507twf3oc-16gd-geforce-rtx-5070-ti-windforce-16gb-gddr7-pci-express-5-0-video-card-1-x-hdmi-2-1b.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: Gigabyte GV-N507TWF3OC-16GD WindForce. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: Out of stock (special order).",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5070-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5070",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "899.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/asus-prime-rtx5070-12g-prime-nvidia-geforce-rtx-5070-edition-graphics-card-12gb-gddr7-pci-express-5-0-2x-hdmi-2-1a.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: ASUS PRIME-RTX5070-12G. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5060-ti-16gb-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5060-ti-16gb",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "789.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/msi-g506t-16v2cp-nvidia-geforce-rtx-5060-ti-ventus-2x-oc-plus-graphics-card-16gb-gddr7-pci-express-5-0.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: MSI G506T-16V2CP Ventus 2X OC Plus. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: Out of stock (special order).",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5060-ti-8gb-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5060-ti-8gb",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "519.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/msi-g506t-8s2cp-nvidia-geforce-rtx-5060-ti-graphics-card-8gb-gddr7-pci-express-5-0.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: MSI G506T-8S2CP. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-geforce-rtx-5060-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-geforce-rtx-5060",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "489.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/gigabyte-gv-n5060wf2oc-8gd-geforce-rtx-5060-windforce-oc-8gb-graphics-card-cooling-system-8gb-128-bit-gddr7-pcie-5-0-displayport-hdmi-video-output-interface.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: Gigabyte GV-N5060WF2OC-8GD WindForce OC. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-2000-blackwell-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-2000-blackwell",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "1499.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/pny-nvidia-rtx-pro-2000-blackwell-16gb-gb-retail-4352-cuda-cores-pci-express-5-0-x16-70w-vcnrtxpro2000b-pb.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: PNY VCNRTXPRO2000B-PB (retail). Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-4000-blackwell-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-4000-blackwell",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "2999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/nvidia-rtx-pro-4000-blackwell-workstation-24gb-gddr7-8960-cuda-cores-pci-express-5-0-x16-140w-900-5g147-2570-000.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: NVIDIA 900-5G147-2570-000. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-4000-blackwell-sff-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-4000-blackwell-sff",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "2999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/nvidia-rtx-pro-4000-sff-blackwell-workstation-16gb-gddr7-8960-cuda-cores-pci-express-5-0-x16-175w-900-5g195-2501-000.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: NVIDIA 900-5G195-2501-000 (SFF, retail). Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: Out of stock (special order).",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-5000-blackwell-48gb-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-5000-blackwell-48gb",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "7999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/nvidia-900-5g153-2550-000-rtx-pro-5000-48gb-gddr7-14080-cuda-cores-pci-express-5-0-x16-300w-blackwell-workstation.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: NVIDIA 900-5G153-2550-000. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-5000-blackwell-72gb-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-5000-blackwell-72gb",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "8999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/pny-nvidia-rtx-pro-5000-blackwell-workstation-72gb-gddr7-14-080-cuda-cores-pci-express-5-0-x16-300w-vcnrtxpro5000b72-pb.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: PNY VCNRTXPRO5000B72-PB. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: In stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-rtx-pro-6000-blackwell-workstation-central-computer-2026-12-03",
+      "catalog_item_id": "nvidia-rtx-pro-6000-blackwell-workstation",
+      "catalog_item_version": "2026-10-18",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "14999.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:15:00Z",
+      "provenance": {
+        "source_uri": "https://www.centralcomputer.com/nvidia-rtx-pro-6000-96gb-blackwell-workstation-edition-gddr7-24064-cuda-cores-pci-express-5-0-x16-600w-blackwell.html",
+        "checked_at": "2026-12-03T03:15:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: Central Computer (centralcomputer.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: NVIDIA 900-5G144-2500-000 Workstation Edition. Lowest-priced new retail-box board of this GPU found in the retailer's search listing; board partners and overclocks differ.",
+        "Availability at capture: Out of stock.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    },
+    {
+      "id": "retail-l40s-cdw-2026-12-03",
+      "catalog_item_id": "nvidia-l40s",
+      "catalog_item_version": "2026-10-16",
+      "meter": "one_time",
+      "unit_price": {
+        "amount": "10497.99",
+        "currency": "USD"
+      },
+      "valid_from": "2026-12-03T03:48:00Z",
+      "provenance": {
+        "source_uri": "https://www.cdw.com/product/pny-l40s-data-center-ai-ada-gpu/7582191",
+        "checked_at": "2026-12-03T03:48:00Z",
+        "verification_status": "unverified",
+        "notes": "Observed retail list price on the retailer product page at capture time; valid_from is observation time, not a vendor effective date."
+      },
+      "conditions": [
+        "Retailer: CDW (cdw.com), US. Condition: new (inferred: the listing shows no used or refurbished marker).",
+        "Product observed: PNY L40S (CDW 7582191); this observation is for one SKU and is not established as the lowest L40S price.",
+        "Availability at capture: Page shows 9-11+ days lead time; page read 2026-12-03T03:48Z.",
+        "Excludes tax, shipping and rebates."
+      ],
+      "price_type": "list"
+    }
+  ]
+}

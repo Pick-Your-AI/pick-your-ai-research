@@ -24,7 +24,7 @@
       "source_uri": "https://docs.runpod.io/storage/s3-api",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "US-KS-2 is a documented datacenter endpoint. Does not establish current storage or GPU stock."
+      "notes": "US-KS-2 is a documented datacenter endpoint. Does not establish current storage or GPU stock. Second check: Runpod lists US-KS-2 for S3 access. The exact Standard volume offering in that datacenter lacks independent corroboration."
     }
   ],
   "updated_at": "2026-10-17T01:42:05Z"

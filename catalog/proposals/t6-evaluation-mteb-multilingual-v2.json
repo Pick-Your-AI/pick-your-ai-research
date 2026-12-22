@@ -19,7 +19,7 @@
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/benchmarks/benchmarks/benchmarks.py",
       "checked_at": "2026-10-18T20:35:59.905411+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob f6006c6e4480e4c58540373e399dac0ae9869308, SHA256 93170349988de109b9fe78d25932889a1daee9b2079489482301c4de1c3a4da6, was read without importing or executing the package. The exact published benchmark name is MTEB(Multilingual, v2), with the MMTEB alias. Its selected task collection includes ArguAna. This bounded metric profile is not proof of a score across all languages or task types."
+      "notes": "Exact source blob f6006c6e4480e4c58540373e399dac0ae9869308, SHA256 93170349988de109b9fe78d25932889a1daee9b2079489482301c4de1c3a4da6, was read without importing or executing the package. The exact published benchmark name is MTEB(Multilingual, v2), with the MMTEB alias. Its selected task collection includes ArguAna. This bounded metric profile is not proof of a score across all languages or task types. Second check (2026-12-07), unverified: Pinned Apache-2.0 source confirms the MMTEB alias, inclusion of ArguAna, and batch ndcg_at_10. Independent Perplexity results corroborate ArguAna nDCG@10 for Multilingual v2. They predate the catalog's pinned MTEB 2.26.11 implementation. Evidence: https://openreview.net/pdf/b4730cc741711a0e2c4668d5dde7b75dc5599fe8.pdf#page=13"
     },
     {
       "source_uri": "https://github.com/embeddings-benchmark/mteb/blob/1bdc6f646015c1956ce179a6af7fa7cfe920b852/mteb/tasks/retrieval/eng/argu_ana_retrieval.py",

@@ -19,10 +19,10 @@
   },
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/google-adk/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/google-adk/2.12.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.12.0 (uploaded 2026-10-13)."
+      "notes": "Pinned locator, SHA256 bc844752a506ff80ad63573b0fff644104592a3efc48783c94c7505083000368, read 2026-12-20; Supports version 2.12.0 (uploaded 2026-10-13). Second check (2026-12-07), unverified: PyPI confirms ADK 2.12.0 and the 13 October upload. The Apache-2.0 library and tagged code support self-hosted session/state in process memory. Google documents loss on restart and local development/testing. No independent restart check of this Python version was found. Evidence: https://pypi.org/project/google-adk/2.12.0/, https://raw.githubusercontent.com/google/adk-python/v2.12.0/src/google/adk/sessions/in_memory_session_service.py"
     },
     {
       "source_uri": "https://adk.dev/sessions/session/",
@@ -31,10 +31,10 @@
       "notes": "Supports backing_type in_memory and memory_type session: 'All conversation data is lost if the application restarts.'"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/google/adk-python/v2.12.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports license Apache-2.0."
+      "notes": "Pinned locator, SHA256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, read 2026-12-20; same bytes as the former branch link; Supports license Apache-2.0."
     }
   ],
   "license": {
@@ -42,5 +42,5 @@
     "commercial_use_allowed": true,
     "self_hosting_allowed": true
   },
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

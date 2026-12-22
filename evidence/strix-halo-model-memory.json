@@ -1,0 +1,9 @@
+{
+  "id": "strix-halo-model-memory",
+  "uri": "https://raw.githubusercontent.com/AIalliAI/strix-halo-evidence/bd45ec58e659904c21795fffcadf607c20042e50/captures/model-memory-20261126T2241Z.txt",
+  "version": "commit bd45ec58e659904c21795fffcadf607c20042e50",
+  "sha256": "efecd0d782af3dc132c05fcfe24b3546a1d762e99cd3f8426e05f0703182af31",
+  "access": "Public, no authentication. HTTPS GET of a commit-pinned raw URL in the contributor's repository AIalliAI/strix-halo-evidence. Downloaded back on 2026-12-03; SHA-256 matched.",
+  "description": "GTT use and MemAvailable read after load with each of four models resident alone. The file does not name the llama.cpp build. 2534 bytes.",
+  "rights": "CC0 1.0 Universal dedication by the contributor: https://github.com/AIalliAI/strix-halo-evidence/blob/bd45ec58e659904c21795fffcadf607c20042e50/LICENSE"
+}

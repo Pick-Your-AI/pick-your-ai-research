@@ -24,19 +24,19 @@
       "source_uri": "https://registry.npmjs.org/n8n",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.43.7 (npm latest, published 2026-10-16); package license field 'SEE LICENSE IN LICENSE.md'."
+      "notes": "Supports version 2.43.7 (npm latest, published 2026-10-16); package license field 'SEE LICENSE IN LICENSE.md'. Second check: npm confirms the package license label and Oct 16 upload for 2.43.7. The live latest tag now points to a newer release, and its October 16 position was not independently reconstructed."
     },
     {
       "source_uri": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports Webhook node authentication options None, Basic auth, Header auth, JWT auth (api_key represents Header auth; Basic and JWT have no v1 enum value), IP allowlist, test vs production URLs, 16MB max payload."
+      "notes": "Supports Webhook node authentication options None, Basic auth, Header auth, JWT auth (api_key represents Header auth; Basic and JWT have no v1 enum value), IP allowlist, test vs production URLs, 16MB max payload. Second check: The vendor docs and 2.43.7 source also support instance-issued OAuth2 (n8n User Auth), which the record omits. The 16 MB default can be overridden on self-hosted deployments. No independent runtime check was found."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/n8n-io/n8n/master/LICENSE.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/n8n-io/n8n/n8n@2.43.7/LICENSE.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Sustainable Use License 1.0 plus enterprise .ee files; not an SPDX license, so no license block."
+      "notes": "Pinned locator, SHA256 d2f621f59aa4c10eab79b6333e59d9d3d5b53307dcfd16dbd75e40e679e84965, read 2026-12-20; same bytes as the former branch link; Sustainable Use License 1.0 plus enterprise .ee files; not an SPDX license, so no license block."
     },
     {
       "source_uri": "https://n8n.io/pricing/",
@@ -45,7 +45,7 @@
       "notes": "Cloud billing unit is monthly workflow executions (EUR); billing_class left unknown because self-hosted and cloud differ."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "extensions": {
     "x_side_effect_class": "unknown"
   }

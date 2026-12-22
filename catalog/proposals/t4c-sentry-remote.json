@@ -23,17 +23,17 @@
   },
   "provenance": [
     {
-      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.getsentry%2Fsentry-mcp/versions/latest",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.getsentry%2Fsentry-mcp/versions/0.42.0",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Registry entry io.github.getsentry/sentry-mcp version 0.42.0, status active, published 2026-09-25; remotes streamable-http https://mcp.sentry.dev/mcp; packages npm @sentry/mcp-server stdio with SENTRY_ACCESS_TOKEN. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Pinned locator, SHA256 7175e0e4e9453a1f8b26571b5fbf9c0236a929fdb363677c2f13c6034a6e541a, read 2026-12-20; Registry entry io.github.getsentry/sentry-mcp version 0.42.0, status active, published 2026-09-25; remotes streamable-http https://mcp.sentry.dev/mcp; packages npm @sentry/mcp-server stdio with SENTRY_ACCESS_TOKEN. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35). Second check: The cited latest route returns 4.4.0. The 0.42.0 registry and tagged README support the historical transports and auth. Independent remote auth evidence is unavailable."
     },
     {
-      "source_uri": "https://github.com/getsentry/sentry-mcp/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/getsentry/sentry-mcp/blob/0.42.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "README: 'Bearer' reserved for MCP OAuth access tokens; 'Sentry-Bearer' forwards an upstream Sentry token that the worker does not validate or refresh; AI search tools need an external LLM provider key. Supports auth_methods (oauth2, api_key). auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
+      "notes": "Pinned locator, SHA256 81f6dc81ebc2f207005ef4958877c9e68d8364b51379ae913e1252850ef55a3f, read 2026-12-20; README: 'Bearer' reserved for MCP OAuth access tokens; 'Sentry-Bearer' forwards an upstream Sentry token that the worker does not validate or refresh; AI search tools need an external LLM provider key. Supports auth_methods (oauth2, api_key). auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

@@ -25,25 +25,25 @@
   },
   "provenance": [
     {
-      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.github%2Fgithub-mcp-server/versions/latest",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.github%2Fgithub-mcp-server/versions/2.0.2",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Registry packages[0]: registryType oci, identifier ghcr.io/github/github-mcp-server:2.0.2, transport stdio, optional GITHUB_PERSONAL_ACCESS_TOKEN (secret); omit it to log in with OAuth on first use. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Pinned locator, SHA256 91da4fa0653fdad790248a9d351191c0b2ab4dbdc1dc9d2004bf1c1960bb9dce, read 2026-12-20; Registry packages[0]: registryType oci, identifier ghcr.io/github/github-mcp-server:2.0.2, transport stdio, optional GITHUB_PERSONAL_ACCESS_TOKEN (secret); omit it to log in with OAuth on first use. Supports version, transport. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35). Second check: The cited latest route returns 2.3.0. The pinned 2.0.2 registry entry and tagged README support the original packaging and auth. Independent 2.0.2 runtime evidence is unavailable."
     },
     {
-      "source_uri": "https://github.com/github/github-mcp-server/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/github/github-mcp-server/blob/v2.0.2/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "README: local server via Docker or 'github-mcp-server stdio'; browser OAuth login with token kept in memory only, or PAT via GITHUB_PERSONAL_ACCESS_TOKEN (takes precedence); --read-only mode; GitHub App auth for non-interactive stdio. Supports auth_methods. auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
+      "notes": "Pinned locator, SHA256 9e377f704b0d838c3835e9094893b8489a9c733e80f7191e2b9687db10066a80, read 2026-12-20; README: local server via Docker or 'github-mcp-server stdio'; browser OAuth login with token kept in memory only, or PAT via GITHUB_PERSONAL_ACCESS_TOKEN (takes precedence); --read-only mode; GitHub App auth for non-interactive stdio. Supports auth_methods. auth_methods records the credential types the server accepts from the client or its environment: oauth2 = MCP authorization (OAuth 2.1) or an upstream OAuth login; api_key = a static bearer/personal/agent token passed by header or environment variable."
     },
     {
-      "source_uri": "https://github.com/github/github-mcp-server/blob/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/github/github-mcp-server/blob/v2.0.2/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "LICENSE is the MIT License (Copyright (c) 2025 GitHub). Supports license."
+      "notes": "Pinned locator, SHA256 9e48ecfa18e2b15169746a3c97beda4d1d6c6796097038498ca434ca7e0ccd44, read 2026-12-20; same bytes as the former branch link; LICENSE is the MIT License (Copyright (c) 2025 GitHub). Supports license."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

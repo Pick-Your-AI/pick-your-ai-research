@@ -22,10 +22,10 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/agent-framework/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/agent-framework/1.22.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 1.22.0 uploaded 2026-10-15; Python package"
+      "notes": "Pinned locator, SHA256 a86d934502ee991bb5229edfd5dd4017befdfa3fafe21ec0e78ee2e5f78013ea, read 2026-12-20; version 1.22.0 uploaded 2026-10-15; Python package"
     },
     {
       "source_uri": "https://raw.githubusercontent.com/microsoft/agent-framework/main/LICENSE",
@@ -43,10 +43,10 @@
       "source_uri": "https://learn.microsoft.com/en-us/agent-framework/agents/tools/local-mcp-tools",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp and supports_tool_execution: local MCP tool classes for stdio, Streamable HTTP and WebSocket"
+      "notes": "supports_mcp and supports_tool_execution: local MCP tool classes for stdio, Streamable HTTP and WebSocket Second check: 1.22.0 bundles stable MCP via core[all]; its WebSocket class needs mcp[ws]. The cited guide now describes WebSocket removal in 1.23. Independent pinned execution is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

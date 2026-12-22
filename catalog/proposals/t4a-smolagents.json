@@ -22,31 +22,31 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/smolagents/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/smolagents/1.26.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 1.26.0 uploaded 2026-05-29; requires_python >=3.10; mcp extra"
+      "notes": "Pinned locator, SHA256 d3bd1942ff732bff1cc971c5cb49a05325ee9f2fc02e133657ac0322e64a6a27, read 2026-12-20; version 1.26.0 uploaded 2026-05-29; requires_python >=3.10; mcp extra"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/huggingface/smolagents/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/huggingface/smolagents/v1.26.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license Apache-2.0"
+      "notes": "Pinned locator, SHA256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4, read 2026-12-20; same bytes as the former branch link; license Apache-2.0"
     },
     {
-      "source_uri": "https://github.com/huggingface/smolagents/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/huggingface/smolagents/blob/v1.26.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_multi_agent (multi-agent hierarchies) and supports_tool_execution (CodeAgent, ToolCallingAgent)"
+      "notes": "Pinned locator, SHA256 07628fd537014c9e48fdbf1681113ef179d4016d18811a953ca353b7806ec35e, read 2026-12-20; supports_multi_agent (multi-agent hierarchies) and supports_tool_execution (CodeAgent, ToolCallingAgent)"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/huggingface/smolagents/main/docs/source/en/tutorials/tools.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/huggingface/smolagents/v1.26.0/docs/source/en/tutorials/tools.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: MCPClient over stdio, Streamable HTTP and SSE"
+      "notes": "Pinned locator, SHA256 57b9f1deeb7448f456f74cbbd6401241313729f7741cbe24c6dc298cfb47de02, read 2026-12-20; same bytes as the former branch link; supports_mcp: MCPClient over stdio, Streamable HTTP and SSE Second check: registry, README and tagged client support the release, agent modes and all three MCP transports. Independent coverage of the pinned tools, transports and isolation is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "Apache-2.0",
     "commercial_use_allowed": true,

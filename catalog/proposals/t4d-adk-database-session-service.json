@@ -20,22 +20,22 @@
   },
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/google-adk/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/google-adk/2.12.0/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.12.0 (uploaded 2026-10-13) and the 'db' extra."
+      "notes": "Pinned locator, SHA256 bc844752a506ff80ad63573b0fff644104592a3efc48783c94c7505083000368, read 2026-12-20; Supports version 2.12.0 (uploaded 2026-10-13) and the 'db' extra."
     },
     {
       "source_uri": "https://adk.dev/sessions/session/",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports backing_type relational ('Connects to a relational database (e.g., PostgreSQL, MySQL, SQLite)') and delete_session. memory_type session is the primary use; user: and app: prefixes also persist across sessions (adk.dev/sessions/state/), which v1 memory_type cannot express."
+      "notes": "Supports backing_type relational ('Connects to a relational database (e.g., PostgreSQL, MySQL, SQLite)') and delete_session. memory_type session is the primary use; user: and app: prefixes also persist across sessions (adk.dev/sessions/state/), which v1 memory_type cannot express. Second check: Google documents the relational backends, async drivers and state scopes. No independent 2.12.0 persistence run covers the listed backends."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/google/adk-python/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/google/adk-python/v2.12.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports license Apache-2.0."
+      "notes": "Pinned locator, SHA256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, read 2026-12-20; same bytes as the former branch link; Supports license Apache-2.0."
     }
   ],
   "license": {
@@ -43,5 +43,5 @@
     "commercial_use_allowed": true,
     "self_hosting_allowed": true
   },
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

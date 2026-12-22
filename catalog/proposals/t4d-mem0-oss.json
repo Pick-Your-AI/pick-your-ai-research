@@ -21,10 +21,10 @@
   },
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/mem0ai/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/mem0ai/2.2.1/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports version 2.2.1 (uploaded 2026-09-25), license_expression Apache-2.0."
+      "notes": "Pinned locator, SHA256 ae80a8d48f789fd35a821573f3a76117b751e22d801390da817d5ef1f57619e9, read 2026-12-20; Supports version 2.2.1 (uploaded 2026-09-25), license_expression Apache-2.0. Second check (2026-12-07), unverified: PyPI confirms 2.2.1, 25 September and Apache-2.0. Tagged code and the OSS docs support LLM extraction, configurable local Qdrant and SQLite history, user/agent/run identifiers, and OpenAI LLM/embedding defaults. The docs list 22 stores and the tagged registry has 25 keys. The expiration docs now cover both offerings and describe hiding items from search while retaining them in storage. No independent exact-release check of the defaults and scoping was found. Evidence: https://pypi.org/project/mem0ai/2.2.1/, https://raw.githubusercontent.com/mem0ai/mem0/v2.2.1/mem0/vector_stores/configs.py#L11-L37"
     },
     {
       "source_uri": "https://docs.mem0.ai/components/vectordbs/overview",
@@ -45,10 +45,10 @@
       "notes": "expiration_date hides a memory from search but does not delete it, so supports_ttl is deliberately not asserted."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/mem0ai/mem0/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/mem0ai/mem0/v2.2.1/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Supports license Apache-2.0."
+      "notes": "Pinned locator, SHA256 0bbcbe931c353293a2fafce08326181dfeea0e568c566afd4ce8337a70f5e219, read 2026-12-20; same bytes as the former branch link; Supports license Apache-2.0."
     }
   ],
   "license": {
@@ -56,5 +56,5 @@
     "commercial_use_allowed": true,
     "self_hosting_allowed": true
   },
-  "updated_at": "2026-10-17T02:17:46Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

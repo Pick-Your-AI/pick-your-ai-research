@@ -16,7 +16,7 @@ The inspected research revision is [`4addb4d45d3eadb4598262532823634980b8a1b5`](
 | [Synthetic examples](https://github.com/Pick-Your-AI/pick-your-ai-research/tree/4addb4d45d3eadb4598262532823634980b8a1b5/contracts/v1/examples) | Parser/fixture work only; these are not vendor facts, production catalogs or benchmark results |
 | [Research proposals](https://github.com/Pick-Your-AI/pick-your-ai-research/tree/4addb4d45d3eadb4598262532823634980b8a1b5/catalog/proposals) and [pricebooks](https://github.com/Pick-Your-AI/pick-your-ai-research/tree/4addb4d45d3eadb4598262532823634980b8a1b5/pricing/proposals) | Dated, scoped research intake. Publication, source-specific rights and current quote eligibility remain separate decisions |
 
-Schema `$id` values under `schemas.ai-builder.example` are local identifiers, not network endpoints. Follow [adoption limitations](../contracts/v1/ADOPTION.md). Preserve frozen bytes; new fields and rule behavior go through a separately reviewed version.
+Schema `$id` values under `schemas.ai-builder.example` are local identifiers, not network endpoints. Follow [adoption limitations](../contracts/v1/ADOPTION.md). Preserve frozen bytes; new fields and rule behavior go through a separately reviewed version. See the [contract compatibility matrix and consumer pins](CONTRACT_COMPATIBILITY.md) for version directions, consumer scope, and offline pin checks.
 
 ## Semantics consumers must keep distinct
 

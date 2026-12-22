@@ -26,22 +26,22 @@
       "source_uri": "https://registry.npmjs.org/@bytebase/dbhub",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "npm latest 1.5.0 published 2026-10-09, license MIT, mcpName io.github.bytebase/dbhub. Supports version."
+      "notes": "npm latest 1.5.0 published 2026-10-09, license MIT, mcpName io.github.bytebase/dbhub. Supports version. Second check: npm latest now lists 2.1.0. Exact 1.5.0 metadata and the tagged README corroborate the historical release. Independent 1.5.0 runtime evidence is unavailable."
     },
     {
-      "source_uri": "https://github.com/bytebase/dbhub/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/bytebase/dbhub/blob/v1.5.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "README: '--transport stdio' and '--transport http --port 8080'; guardrails read-only mode, row limiting, query timeout; SSH tunnelling and TLS to the database. No client-to-server authentication documented, recorded as auth none (database credentials go in the DSN, not MCP auth). trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
+      "notes": "Pinned locator, SHA256 1d5125bc6275360d3ca9c6dc1366d8d0549408f279701a7b1b90461d74a18859, read 2026-12-20; README: '--transport stdio' and '--transport http --port 8080'; guardrails read-only mode, row limiting, query timeout; SSH tunnelling and TLS to the database. No client-to-server authentication documented, recorded as auth none (database credentials go in the DSN, not MCP auth). trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35)."
     },
     {
-      "source_uri": "https://github.com/bytebase/dbhub/blob/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/bytebase/dbhub/blob/v1.5.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "LICENSE is the MIT License. Supports license."
+      "notes": "Pinned locator, SHA256 4c4b71ccdeaea87bdde160d0fc1d4187e3f7495ca122b9bef78fa0175d9054ba, read 2026-12-20; same bytes as the former branch link; LICENSE is the MIT License. Supports license."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

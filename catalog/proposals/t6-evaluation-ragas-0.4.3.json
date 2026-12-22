@@ -23,7 +23,7 @@
       "source_uri": "https://github.com/vibrantlabsai/ragas/blob/4ecab384fda829ca50bec3f07cc49589d756e172/pyproject.toml",
       "checked_at": "2026-10-18T20:02:03.418837+00:00",
       "verification_status": "unverified",
-      "notes": "Exact source blob 28c2d172d529c33f1db8bbf235282758070d103d (SHA256 11b24f8114f922ea5d028d65dffabd941e2d11fc732d499afdcfe0e20a998101) was read at the pinned publisher commit. Exact release packaging and source license reference; the Apache-2.0 identifier is supported by the accompanying LICENSE. No dependency resolution or runtime compatibility was reproduced."
+      "notes": "Exact source blob 28c2d172d529c33f1db8bbf235282758070d103d (SHA256 11b24f8114f922ea5d028d65dffabd941e2d11fc732d499afdcfe0e20a998101) was read at the pinned publisher commit. Exact release packaging and source license reference; the Apache-2.0 identifier is supported by the accompanying LICENSE. No dependency resolution or runtime compatibility was reproduced. Second check (2026-12-07), unverified: The v0.4.3 tag supports Apache-2.0, the five named collections, explicit judge or embedding inputs where required, finite batch scoring and telemetry opt-out. Independent evidence covering these exact collection implementations, including both context-precision variants, was missing. Evidence: https://github.com/vibrantlabsai/ragas/releases/tag/v0.4.3, https://pypi.org/project/ragas/0.4.3/"
     },
     {
       "source_uri": "https://github.com/vibrantlabsai/ragas/blob/4ecab384fda829ca50bec3f07cc49589d756e172/src/ragas/metrics/collections/faithfulness/metric.py",

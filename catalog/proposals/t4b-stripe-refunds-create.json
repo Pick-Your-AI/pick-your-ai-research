@@ -25,25 +25,25 @@
       "source_uri": "https://docs.stripe.com/api/versioning",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports version: 'The current version is 2026-09-30.endive'."
+      "notes": "Supports version: 'The current version is 2026-09-30.endive'. Second check: The cited versioning page now calls 2026-11-18.endive current. Stripe's Endive changelog retains the historical 2026-09-30.endive version. The pinned refund call was not independently reproduced."
     },
     {
       "source_uri": "https://docs.stripe.com/api/refunds/create",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "Supports POST /v1/refunds; a fully refunded charge cannot be refunded again."
+      "notes": "Supports POST /v1/refunds; a fully refunded charge cannot be refunded again. Second check: Stripe confirms refund creation and that fully refunded charges cannot be refunded again. Stripe's refund guide limits short Dashboard cancellation to eligible card refunds. No independent refund was performed."
     },
     {
       "source_uri": "https://docs.stripe.com/api/idempotent_requests",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "All v1 POST requests accept Idempotency-Key (up to 255 chars, prunable after 24 hours); parameter mismatch on reuse errors."
+      "notes": "All v1 POST requests accept Idempotency-Key (up to 255 chars, prunable after 24 hours); parameter mismatch on reuse errors. Second check: Stripe's API v1 idempotency documentation matches the 255-character limit, at-least-24-hour retention and parameter mismatch behavior. No independent retry was performed."
     },
     {
       "source_uri": "https://docs.stripe.com/keys",
       "checked_at": "2026-10-16T12:00:00Z",
       "verification_status": "unverified",
-      "notes": "auth_methods api_key: restricted API keys (rk_) recommended; agent-tagged restricted keys are subject to approval rules covering refunds and payouts. required_scopes omitted: restricted-key permission names were not fetched."
+      "notes": "auth_methods api_key: restricted API keys (rk_) recommended; agent-tagged restricted keys are subject to approval rules covering refunds and payouts. required_scopes omitted: restricted-key permission names were not fetched. Second check: Stripe confirms API-key auth and default agent-key approval rules for sensitive actions. Account-specific permissions and actual approval behavior were not independently checked."
     }
   ],
   "updated_at": "2026-10-17T02:17:46Z",

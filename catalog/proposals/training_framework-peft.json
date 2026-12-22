@@ -35,7 +35,7 @@
       "source_uri": "https://github.com/huggingface/peft/releases/tag/v0.21.2",
       "checked_at": "2026-10-16T15:00:00Z",
       "verification_status": "unverified",
-      "notes": "Release v0.21.2 published 2026-10-01. Source checked on the access date; not independently reproduced."
+      "notes": "Release v0.21.2 published 2026-10-01. Source checked on the access date; not independently reproduced. Second check (2026-12-07), unverified: The 1 October 0.21.2 release and Apache-2.0 license match. Docs cover PEFT adapters including LoRA/QLoRA, IA3/OFT and prompt tuning, Accelerate distribution, GPU/TPU/Apple Silicon and CPU usage, Safetensors by default, alternate PyTorch weights, and merging where supported. Independent coverage of the pinned adapter, hardware and distributed combinations remains incomplete. Evidence: https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/checkpoint.md, https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/quantization.md"
     },
     {
       "source_uri": "https://github.com/huggingface/peft/blob/main/README.md",
@@ -44,16 +44,16 @@
       "notes": "Accelerate support for GPUs, TPUs and Apple Silicon; CPU usage documented. Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/huggingface/peft/main/docs/source/developer_guides/checkpoint.md",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/huggingface/peft/v0.21.2/docs/source/developer_guides/checkpoint.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "adapter_model.safetensors default, adapter_model.bin (pytorch) alternative; merge_and_unload(). Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 9fff92a556da5c5ae28eaa2e3f645a89d7b9382986c1b043a8f6ceacb286d6c2, read 2026-12-20; same bytes as the former branch link; adapter_model.safetensors default, adapter_model.bin (pytorch) alternative; merge_and_unload(). Source checked on the access date; not independently reproduced."
     },
     {
-      "source_uri": "https://github.com/huggingface/peft/blob/main/LICENSE",
-      "checked_at": "2026-10-16T15:00:00Z",
+      "source_uri": "https://github.com/huggingface/peft/blob/v0.21.2/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
+      "notes": "Pinned locator, SHA256 c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4, read 2026-12-20; same bytes as the former branch link; Apache-2.0. Source checked on the access date; not independently reproduced."
     }
   ],
   "license": {
@@ -61,5 +61,5 @@
     "commercial_use_allowed": true,
     "self_hosting_allowed": true
   },
-  "updated_at": "2026-10-16T15:00:00Z"
+  "updated_at": "2026-12-20T01:06:30Z"
 }

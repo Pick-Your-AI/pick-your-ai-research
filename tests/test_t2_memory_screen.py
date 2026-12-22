@@ -34,9 +34,8 @@ class MemoryScreen(unittest.TestCase):
         self.assertEqual(self.screen(live_upper_bytes=43_200_000_000)["outcome"], "pass")
         self.assertEqual(self.screen(live_upper_bytes=43_200_000_001)["outcome"], "fail")
 
-    def test_explicit_zero_reserve_differs_from_missing(self):
+    def test_explicit_zero_reserve_keeps_full_budget(self):
         self.assertEqual(self.screen(headroom=Decimal(0))["budget_bytes_exact"], "48000000000")
-        self.assertEqual(self.screen(headroom=None)["outcome"], "unknown")
 
     def test_every_missing_input_remains_unknown(self):
         for field in ("live_upper_bytes", "capacity_lower_bytes", "headroom",

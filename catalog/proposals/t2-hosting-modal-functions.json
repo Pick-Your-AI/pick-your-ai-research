@@ -23,7 +23,7 @@
       "source_uri": "https://modal.com/docs/guide/region-selection",
       "checked_at": "2026-10-16T12:39:46Z",
       "verification_status": "unverified",
-      "notes": "Partial researched container-region set; not exhaustive. Container region, routing region and artifact residency are separate."
+      "notes": "Partial researched container-region set; not exhaustive. Container region, routing region and artifact residency are separate. Second check 2026-12-07: Independent confirmation of container regions and metering was not established."
     },
     {
       "source_uri": "https://modal.com/pricing",

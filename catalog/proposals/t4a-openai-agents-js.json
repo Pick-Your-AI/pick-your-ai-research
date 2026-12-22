@@ -29,25 +29,25 @@
       "notes": "@openai/agents 0.20.0 published 2026-10-08; license MIT"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-js/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-js/v0.20.0/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license MIT"
+      "notes": "Pinned locator, SHA256 969d1c8178ad9a1ae2ff1e67534151d4cc58a2626274b272f918995bccd3a6ad, read 2026-12-20; same bytes as the former branch link; license MIT"
     },
     {
-      "source_uri": "https://github.com/openai/openai-agents-js/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/openai/openai-agents-js/blob/v0.20.0/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "programming_languages JavaScript/TypeScript; supports_multi_agent and supports_tool_execution (functions, MCP, hosted tools)"
+      "notes": "Pinned locator, SHA256 3c7ba935ab6f062de05d771d0edd3a244a28c24a868e5f67bb1c5c65d7d49190, read 2026-12-20; programming_languages JavaScript/TypeScript; supports_multi_agent and supports_tool_execution (functions, MCP, hosted tools)"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-js/main/docs/src/content/docs/guides/mcp.mdx",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/openai/openai-agents-js/v0.20.0/docs/src/content/docs/guides/mcp.mdx",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "supports_mcp: hosted MCP, Streamable HTTP, stdio; SSE legacy"
+      "notes": "Pinned locator, SHA256 b75b2a6b1a8ca9ad77946644cf6e1f980eb9e5e732868786f23524b3c5e84d24, read 2026-12-20; supports_mcp: hosted MCP, Streamable HTTP, stdio; SSE legacy Second check: registry and versioned guide support this TypeScript/JavaScript release and MCP transports. Independent coverage of the pinned tool and transport paths is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,
