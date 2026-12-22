@@ -157,7 +157,7 @@ def validate(root=ROOT, *, input_set=HISTORICAL_INPUT_SET):
     root = Path(root)
     require(input_set in (HISTORICAL_INPUT_SET, CHECKPOINT_INPUT_SET),
             'unsupported input set')
-    manifest = strict_json((root / DIRECTORY / 'manifest.json').read_text(encoding='utf-8'))
+    manifest = strict_json(read_input(root / DIRECTORY / 'manifest.json').decode('utf-8'))
     require(isinstance(manifest, dict) and set(manifest) == {
         'format', 'status', 'basis_commit', 'assessed_on', 'scope', 'row_count', 'inputs'},
         'manifest keys differ from version 1')
@@ -191,7 +191,7 @@ def validate(root=ROOT, *, input_set=HISTORICAL_INPUT_SET):
     source_rows = strict_json(documents[SOURCE_REGISTER])['sources']
     sources = {row['id']: row for row in source_rows}
     require(len(sources) == len(source_rows), 'source identifiers are not unique')
-    raw_rows = (root / DIRECTORY / 'rows.jsonl').read_text(encoding='utf-8')
+    raw_rows = read_input(root / DIRECTORY / 'rows.jsonl').decode('utf-8')
     require(raw_rows.endswith('\n'), 'JSONL must end with a newline')
     rows = [strict_json(line) for line in raw_rows.splitlines()]
     require(len(rows) == len(inventory) == manifest['row_count'], 'cohort row count differs')

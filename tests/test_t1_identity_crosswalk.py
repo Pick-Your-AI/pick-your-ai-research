@@ -36,6 +36,7 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
 
     def test_committed_full_cohort_and_qualified_examples(self):
         self.assertEqual(CROSSWALK.validate(ROOT), 248)
+        self.assertEqual(CROSSWALK.validate(ROOT, input_set=CROSSWALK.CHECKPOINT_INPUT_SET), 248)
         by_name = {row['candidate']: row for row in self.rows}
         self.assertEqual(by_name['BAAI/bge-m3']['identity_refs'][0]['state'],
                          'recorded_repository_locator')
@@ -64,7 +65,11 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
                             if note == note_path else b'Synthetic note\n')
         pins = {name: (hashlib.sha256(raw).hexdigest(), len(raw) if name in CROSSWALK.NOTES else -1)
                 for name, raw in inputs.items()}
-        for name, raw in inputs.items():
+        checkpoint_inputs = dict(inputs)
+        checkpoint_inputs[note_path] = (
+            inputs[note_path] + b'\n| synthetic-0 (later appendix) | Synthetic fixture |\n'
+        )
+        for name, raw in checkpoint_inputs.items():
             (self.root / name).write_bytes(raw)
         manifest_path = self.root / CROSSWALK.DIRECTORY / 'manifest.json'
         manifest = json.loads(manifest_path.read_bytes())
@@ -79,7 +84,10 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
                          'identity_refs': [], 'known_unknowns': 'identity_unresolved', 'next_action': 'review_identity'})
         self.path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
         receipt_path = self.root / CROSSWALK.CHECKPOINT_INPUTS_FILE
-        receipt = {**CROSSWALK.CHECKPOINT_PROVENANCE, 'inputs': manifest['inputs']}
+        checkpoint_hashes = {name: hashlib.sha256(raw).hexdigest()
+                             for name, raw in checkpoint_inputs.items()}
+        self.assertNotEqual(checkpoint_hashes[note_path], manifest['inputs'][note_path])
+        receipt = {**CROSSWALK.CHECKPOINT_PROVENANCE, 'inputs': checkpoint_hashes}
         receipt_path.write_text(json.dumps(receipt))
         with patch.object(CROSSWALK, 'INPUT_PINS', pins), patch.object(
                 CROSSWALK, 'CHECKPOINT_INPUT_MAP_SHA256', CROSSWALK.record_digest(receipt['inputs'])):
@@ -88,6 +96,29 @@ class T1IdentityCrosswalkTests(unittest.TestCase):
                 output.write(b'\nSynthetic appendix\n')
             with self.assertRaisesRegex(ValueError, 'pinned checkpoint snapshot'):
                 CROSSWALK.validate(self.root, input_set=CROSSWALK.CHECKPOINT_INPUT_SET)
+
+    def test_symlinked_inputs_manifest_rows_and_receipt_are_rejected(self):
+        targets = [
+            (CROSSWALK.INPUTS[0], CROSSWALK.HISTORICAL_INPUT_SET),
+            (CROSSWALK.DIRECTORY + 'manifest.json', CROSSWALK.HISTORICAL_INPUT_SET),
+            (CROSSWALK.DIRECTORY + 'rows.jsonl', CROSSWALK.HISTORICAL_INPUT_SET),
+            (CROSSWALK.CHECKPOINT_INPUTS_FILE, CROSSWALK.CHECKPOINT_INPUT_SET),
+        ]
+        for relative, input_set in targets:
+            with self.subTest(relative=relative, input_set=input_set):
+                path = self.root / relative
+                original = path.read_bytes()
+                backing = self.root / (path.name + '.target')
+                backing.write_bytes(original)
+                path.unlink()
+                path.symlink_to(backing)
+                try:
+                    with self.assertRaisesRegex(ValueError, 'input symlinks are not accepted'):
+                        CROSSWALK.validate(self.root, input_set=input_set)
+                finally:
+                    path.unlink()
+                    path.write_bytes(original)
+                    backing.unlink()
 
     def test_checkpoint_receipt_cannot_repin_an_input(self):
         receipt_path = self.root / CROSSWALK.CHECKPOINT_INPUTS_FILE
