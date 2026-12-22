@@ -414,15 +414,20 @@ def finish():
             and check["name"] == CHECK_NAME and check["head_sha"] == head
             and check["external_id"] == check_key(candidate), "Check identity mismatch")
     owner = producer_run(check)
-    if owner is None and check.get("details_url") == canonical_check_url(check) and not (check.get("output") or {}).get("text"):
-        # Legacy registration had no run locator. The trusted register job must
-        # attest the exact CHECK_ID on this run; a canonical URL alone is insufficient.
+    if check.get("details_url") == RUN_URL:
+        require(owner == RUN, "Check belongs to another workflow run")
+    elif check.get("details_url") == canonical_check_url(check):
+        # When GitHub normalizes details_url to the canonical check URL, mutable
+        # output.text alone cannot prove ownership; always require trusted
+        # register-job log attestation alongside any present run locator.
+        if owner is not None:
+            require(owner == RUN, "Check belongs to another workflow run")
         from pullfrog_context import repository_review_focus
 
         candidate["repository_review_focus"] = repository_review_focus()
         require(verified_previous_check(check, RUN, candidate), "Unverified check registration")
     else:
-        require(owner == RUN, "Check belongs to another workflow run")
+        raise ValueError("Check belongs to another workflow run")
     try:
         c = load_packet()
         conclusion, title, summary = render(c)
