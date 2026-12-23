@@ -1,7 +1,7 @@
 # CES hardware shortlist (source-checked, bounded)
 
 Issue: Refs [#528](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/528) · Contract: 1.0.0 · Kinds: `accelerator`, `compute_profile` (mapping only; no records proposed)
-Status: draft for review · Last researched: 2026-12-03
+Status: draft for review · Last researched: 2026-12-03 (vendor sources) · Repository mapping: 2026-12-12 · Source wording: 2026-12-14 · NVIDIA participation: 2026-12-22
 
 This note supplies hardware leads for [#528's cross-domain intake](https://github.com/Pick-Your-AI/pick-your-ai-research/blob/c04ddfa46ab3760989856a5447ffddb874a9e591/research/ces-2027/product-and-infrastructure-intake.md).
 The December 8 synthesis (#553) narrows C8 to a processor SKU. The nine hardware leads remain a separate pool.
@@ -16,8 +16,13 @@ pricebook, rule or schema files, and it changes no shared records.
 - **Event window.** CES 2027 runs Jan. 6–9, 2027 ([S12](#evidence)). The directory landing page
   was a preview shell ([S13](#evidence)). Direct CES 2027 profiles confirm listings for AMD, Intel
   and Qualcomm ([S14–S16](#evidence)). Their profiles do not specify the candidate hardware
-  below. NVIDIA's profile in search was for 2026, so its 2027 listing remains unverified.
-  The hardware shortlist starts from CES 2026 announcements and checks dated follow-ups.
+  below.
+- **Update, 2026-12-22 (first noted in review on 2026-12-14).** NVIDIA's participation in CES 2027 is now
+  confirmed by its organizer directory entry, CTA's 2027 featured exhibitor list and the organizer's page for
+  NVIDIA's January 6 session ([S17–S19](#evidence)). This replaces the December 3 note that its 2027 listing was
+  unverified. It covers company participation only: whether C1–C4 will be shown, measured or available at CES 2027
+  stays `unknown`.
+- **Starting point.** The hardware shortlist starts from CES 2026 announcements and checks dated follow-ups.
 - **Hardware only.** Application evidence goes to Applications #77, and agent-runtime evidence goes to Cloud Agents,
   as #528 directs. Neither is covered here.
 - **Evidence grade.** Product claims in the shortlist come from vendor pages checked on 2026-12-03
@@ -86,7 +91,7 @@ records and notes it relates to. It does not edit, extend or supersede any of th
 
 ## Evidence
 
-Shortlist sources accessed 2026-12-03. Product specifications and availability statements carry the vendor-claim grade (`unverified`). The CES directory establishes organizer listings for companies.
+Shortlist sources accessed 2026-12-03; S17–S19 accessed 2026-12-22. Product specifications and availability statements carry the vendor-claim grade (`unverified`). The CES directory establishes organizer listings for companies.
 
 | ID | Publisher and URL | Published | Notes / limitations |
 | --- | --- | --- | --- |
@@ -105,6 +110,9 @@ Shortlist sources accessed 2026-12-03. Product specifications and availability s
 | S14 | CES, [AMD exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013000001KaM7tAAF) | — | CES 2027 listing. Products to be shown remain unverified. |
 | S15 | CES, [Intel exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013000001LXENOAA5) | — | CES 2027 listing. Products to be shown remain unverified. |
 | S16 | CES, [Qualcomm exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=00130000008Rq1wAAC) | — | CES 2027 listing. Products to be shown remain unverified. |
+| S17 | CES, [NVIDIA Corporation exhibitor profile](https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=00130000008RqIoAAK) | — | CES 2027 listing at Fontainebleau. Company participation only. |
+| S18 | CTA, [CES 2027 Trends to Watch: Artificial Intelligence](https://www.ces.tech/media/t5cjuely/ces-2027-trends-to-watch-ai.pdf) | — | Featured exhibitor list names NVIDIA at Fontainebleau. Company participation only. |
+| S19 | CES, [Physical AI From Concept to Production, presented by NVIDIA](https://www.ces.tech/schedule/physical-ai-from-concept-to-production-presented-by-nvidia/) | — | Session listed for Wednesday, January 6 at Fontainebleau. Company participation only. |
 
 ## Compatibility proposals
 
@@ -129,7 +137,7 @@ to fill by assumption. These facts stay in this note.
 | Gap | Proposed receiver | Status |
 | --- | --- | --- |
 | Accelerator identities for C1–C9, and whether NPU-only parts (C7–C9) fit `accelerator` | #10 owner / #40 for contract fit | Not requested; no acceptance recorded |
-| Measured local-LLM capacity for C1, C5/C6 and C3 | #61, alongside PR #533 for the Strix Halo family | Not requested |
-| Dated rates (retail, cloud Rubin instances) | Pricebook owner; PR #532 scope is separate | Not requested |
+| Measured local-LLM capacity for C1, C5/C6 and C3 | #61, alongside the merged #533 contributor observations for the Strix Halo family | Not requested |
+| Dated rates (retail, cloud Rubin instances) | Pricebook owner; the merged #532 pricebooks cover other items | Not requested |
 | Qualified structured evidence handoff | Catalog Pipeline #20 or hardware and tool pilot #79 (per #528) | None qualified yet |
 | Re-run against CES 2027 announcements after Jan. 9, 2027 | #528 assignee | Pending event |
