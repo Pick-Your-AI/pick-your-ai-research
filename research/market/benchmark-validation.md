@@ -6,6 +6,8 @@ Issue: [#62](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/62). L
 
 This desk pass was prepared by a contributor who is not the assignee, for the owner's review. The owner keeps every decision in it. It does not complete #62.
 
+**Publisher update, 2026-12-23.** The publisher answered the open data request and licensed its repository under Apache 2.0; see [the dated record below](#publisher-answer-and-repository-licence-2026-12-23). The undocumented run details are unavailable for now, so the pinning criterion stays unchecked.
+
 ## Question
 Which benchmark differences survive controlled model-harness comparisons?
 
@@ -123,6 +125,24 @@ For byte identification of this mutable web observation, the retrieved leaderboa
 
 **Disposition:** keep the first acceptance criterion unchecked. Completion still needs the evaluated provider model snapshots or local model/quantization revisions, and an immutable binding from the cited published runs to their task-content lock, harness/settings tuple and grader revision. Result-level paired task/run records and dependence information remain a separate G3 gap. A later publisher release can answer these questions; the current negative audit cannot substitute for the missing facts or the actual receiving-owner decisions.
 
+### Publisher answer and repository licence (2026-12-23)
+
+**Answer.** A repository collaborator [replied on the data request](https://github.com/Qihoo360/harness-bench/issues/2#issuecomment-7977539660) at 03:13 UTC, about the requested model snapshots, grader and judge versions, and per-configuration manifests:
+
+> We don’t yet have a complete public record of those details for each published run. For your comparison, please mark anything not explicitly documented as unavailable for now rather than inferring it from the current repository defaults.
+
+This note therefore records every undocumented run detail as **unavailable from the publisher as of 2026-12-23**, and fills none of them from repository defaults. The publisher is "planning to share additional evaluation data, including per-task outcomes and configuration details where available". It gave no date.
+
+**Licence.** `main` moved from `b8d8963` to [`4b68fac`](https://github.com/Qihoo360/harness-bench/commit/4b68fac5826615b235aa4499af545d94d9d8fb8d), which changes only `LICENSE`, `README.md` and `README.zh-CN.md`. The [README](https://github.com/Qihoo360/harness-bench/blob/4b68fac5826615b235aa4499af545d94d9d8fb8d/README.md#license) states the scope:
+
+> Unless otherwise noted, the Apache License 2.0 covers the Harness-Bench framework, harness adapters, and original content in `tasks/` and `multimodal-tasks/`, including hidden tests and ground truth.
+>
+> Third-party materials and separately licensed assets retain their own terms.
+
+Its examples of separate terms are the task 267 fixture licence and the task 269 Mind2Web attribution. The licence covers the repository. It does not cover the website, the paper (still v2, CC BY 4.0) or the published results.
+
+**Still open.** Whether this project may now reuse the tasks or code is for the rights owner to decide under #60 and #41; this note does not decide it. No task, lock or result file changed, so the findings pinned to `b8d8963` stand. The leaderboard was not re-read because the site's TLS certificate has expired.
+
 ### Contamination and task overlap
 
 - **Answers are publicly readable.** Each of the 274 general task packages at the pinned commit ships `tests/` with `cases.yaml`, `ground_truth/`, `reference/` and `test_outcome.py`; multimodal packages were not inspected. This was observed on 2026-10-16. A commit date does not show when a repository became public, so the exposure start date is unknown. A model trained on data collected after the files became public may have seen them.
@@ -141,7 +161,7 @@ Each task's cases sum to 1.00 with a pass threshold of 0.80. Core outcomes carry
 - One run per configuration, so run-to-run variance cannot be separated from task sampling. B1 states temperature 1.0 and model-specific maximum output; do not substitute repository defaults for unreported thinking or exact model snapshots.
 - No result-level task/run/harness scores were located on the publisher surfaces in the dated public release recheck above, so this audit cannot recompute paired or clustered errors. This does not establish their absence from uninspected or private channels.
 - A replication needs paid model endpoints or local GPUs, Docker images, and judge calls on 79 tasks. All are outside the initial pass.
-- No repository-wide licence was found for the pinned task/code collection; the website reserves its own rights. The separate v2 paper is CC BY 4.0. [#60's source/material boundary](rights-validation.md) allows attributed paper material under that licence while excluding unlicensed repository tasks, code and trajectories from product reuse.
+- As of 2026-10-16, no repository-wide licence was found for the task/code collection pinned at `b8d8963`; [Apache 2.0 was added on 2026-12-23](#publisher-answer-and-repository-licence-2026-12-23), and its effect on reuse is undecided. The website reserves its own rights. The separate v2 paper is CC BY 4.0. [#60's source/material boundary](rights-validation.md) allows attributed paper material under that licence while excluding unlicensed repository tasks, code and trajectories from product reuse.
 - Confidence is High for the repository facts at the pinned commit, Medium for website figures as transcriptions of vendor claims, Medium for B1 as directly source-checked, not independently reproduced, and Low for any conclusion about harness effects.
 
 ## Protocol and acceptance
@@ -192,6 +212,7 @@ Complete the final amendment checks and canonical delivery, preserving the actua
 | B4 | Miller (Anthropic), [Adding error bars to evals](https://arxiv.org/abs/2411.00640v1) | 2026-10-16 | v1 | Independent measurement | Evaluation statistics method | High | Method paper; clustering factor measured on other benchmarks. | `src-miller-2024` |
 | B5 | Bjarnason et al., [repeated SWE-bench Verified trials](https://arxiv.org/abs/2602.07150v1) | 2026-10-16 | v1 | Independent measurement | Run-to-run variance on SWE-bench Verified | Medium | Not measured on Harness Bench. | `src-bjarnason-2026` |
 | B6 | Madaan et al., [benchmark variance and IRT](https://arxiv.org/html/2406.10229v1) | 2026-10-17 | v1, §5/Table 7 | Independent measurement | Subsampling ranking stability | Medium | IRT/IRT++ ranking reversals on other benchmarks, not a generic stratified-subset rate. | `src-madaan-2024` |
+| B7 | Qihoo360, [Harness-Bench at `4b68fac`](https://github.com/Qihoo360/harness-bench/tree/4b68fac5826615b235aa4499af545d94d9d8fb8d) and [publisher answer](https://github.com/Qihoo360/harness-bench/issues/2#issuecomment-7977539660) | 2026-12-23 | Commit `4b68fac`, dated 2026-12-23 | Primary documentation | Repository licence scope; availability of run details | High | Apache 2.0 for the repository, with third-party exceptions; not the website, paper or published results. | `src-harness-bench-repo-4b68fac` |
 
 ## Remaining questions and receiving dispositions
 
@@ -200,7 +221,7 @@ Complete the final amendment checks and canonical delivery, preserving the actua
 - **#40 (zwright8, tynamite):** the external-result/catalog binding gap is received; no extension or frozen field change is adopted.
 - **#41 (tynamite, PUSHINGSQUARES), with #60:** the claim/evidence distinction is received under the accepted material/use boundary; no new task/code/result permission is supplied.
 - **#39 (appletechie, PUSHINGSQUARES):** replication costing is not applicable because no experiment is selected, not a zero-cost estimate. A later selected experiment needs separate complete costing.
-- **Harness Bench authors:** immutable model snapshots, result-level task/run/harness scores with metric/suite labels and shared-source cluster metadata, the code, settings and grader behind the published tables, the v1 task list with content hashes, and a license.
+- **Harness Bench authors:** immutable model snapshots, result-level task/run/harness scores with metric/suite labels and shared-source cluster metadata, the code, settings and grader behind the published tables, the v1 task list with content hashes, and a license. Update 2026-12-23: the repository licence was supplied; run details without public documentation are unavailable for now.
 
 The five handoffs are indexed in [handoffs.md](handoffs.md) and [handoffs.json](handoffs.json) with the actual reviews below. These are truthful dated engineering dispositions under the user's delegation, not replies attributed to absent coassignees or general PR approval substituted for a receiving decision.
 
