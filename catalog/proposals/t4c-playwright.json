@@ -34,19 +34,19 @@
       "notes": "Registry entry io.github.microsoft/playwright-mcp lists version 0.0.82 (npm @playwright/mcp, transport stdio), status active, published 2026-09-18; registry lags npm by one patch. Supports transport and publisher identity. trust_level is a t4c research suggestion, not a security approval: trusted_external = maintained by the vendor whose API it fronts or by a named organisation, with publisher identity checked against the official MCP Registry namespace or the vendor's own docs; it does not make returned content trusted (see note, #35). Second check: The registry now lists 0.0.86. Its pinned 0.0.82 entry supports the historical npm/registry split. The independent 0.0.83 test does not cover all transports or auth."
     },
     {
-      "source_uri": "https://github.com/microsoft/playwright-mcp/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/microsoft/playwright-mcp/blob/v0.0.83/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "README: stdio configs; '--port' enables HTTP transport (url http://localhost:8931/mcp); --host defaults to localhost; --allowed-origins 'does not serve as a security boundary'; 'Playwright MCP is not a security boundary'. No server-side authentication option documented, recorded as auth none."
+      "notes": "Pinned locator, SHA256 b33aa71a13d655e96e6b736d0c9de1e5ddea52f205916ca20b876387ff830e87, read 2026-12-20; README: stdio configs; '--port' enables HTTP transport (url http://localhost:8931/mcp); --host defaults to localhost; --allowed-origins 'does not serve as a security boundary'; 'Playwright MCP is not a security boundary'. No server-side authentication option documented, recorded as auth none."
     },
     {
-      "source_uri": "https://github.com/microsoft/playwright-mcp/blob/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/microsoft/playwright-mcp/blob/v0.0.83/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "LICENSE is Apache License 2.0. Supports license."
+      "notes": "Pinned locator, SHA256 9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda, read 2026-12-20; same bytes as the former branch link; LICENSE is Apache License 2.0. Supports license."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "Apache-2.0",
     "commercial_use_allowed": true,

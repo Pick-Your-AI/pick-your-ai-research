@@ -1,0 +1,4 @@
+{
+  "research": {"commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c", "path": "contracts/v1", "version": "1.0.0", "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554"},
+  "website": {"commit": "5430228e2e23a8fd18dd525b789071aa48313d41", "vendor_provenance_sha256": "85f1cb37aa4ce6a954935535b713b7a4d97a10b7ef5358390c2acceeb8d2b1e5", "sidecar_provenance_sha256": "d1749b21c16cbb1ae5df50d86e5204b918bdb403fc2c935ca5453335b6bff14b", "sidecar_commit": "d3548b303eaea7450615848db056f33f97d2cea6", "sidecar_sha256": "526af0435348c025d041a21a81fc574c3e0797a307768c79ff36bc444a66f623"}
+}

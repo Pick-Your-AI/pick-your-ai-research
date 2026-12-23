@@ -22,22 +22,22 @@
   ],
   "provenance": [
     {
-      "source_uri": "https://pypi.org/pypi/crewai/json",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://pypi.org/pypi/crewai/1.15.28/json",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "version 1.15.28 uploaded 2026-10-14; requires_python >=3.10,<3.14; depends on mcp~=1.28.1"
+      "notes": "Pinned locator, SHA256 b0d9c7b8f3353ebb2633e51feba317b81f4603d55d5e3511c7f528835a4052ab, read 2026-12-20; version 1.15.28 uploaded 2026-10-14; requires_python >=3.10,<3.14; depends on mcp~=1.28.1"
     },
     {
-      "source_uri": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/LICENSE",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://raw.githubusercontent.com/crewAIInc/crewAI/1.15.28/LICENSE",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "license text is MIT"
+      "notes": "Pinned locator, SHA256 28868731966f4aa37f02879839aabc797137e27ddde4e274ef9cf965f9a71774, read 2026-12-20; same bytes as the former branch link; license text is MIT"
     },
     {
-      "source_uri": "https://github.com/crewAIInc/crewAI/blob/main/README.md",
-      "checked_at": "2026-10-16T12:00:00Z",
+      "source_uri": "https://github.com/crewAIInc/crewAI/blob/1.15.28/README.md",
+      "checked_at": "2026-12-20T01:06:30Z",
       "verification_status": "unverified",
-      "notes": "MIT license; supports_multi_agent (crews of specialized agents) and supports_tool_execution (tools)"
+      "notes": "Pinned locator, SHA256 b0f39843f93676b12883d5821a34555e2146e62bd2c42dc12733fc41222de013, read 2026-12-20; MIT license; supports_multi_agent (crews of specialized agents) and supports_tool_execution (tools)"
     },
     {
       "source_uri": "https://docs.crewai.com/en/mcp/overview",
@@ -46,7 +46,7 @@
       "notes": "supports_mcp: stdio, SSE and Streamable HTTP via agent mcps field or MCPServerAdapter Second check: registry and versioned docs support the release, tools, checkpoints and MCP transports. Independent runtime coverage of the pinned release is incomplete."
     }
   ],
-  "updated_at": "2026-10-17T02:17:46Z",
+  "updated_at": "2026-12-20T01:06:30Z",
   "license": {
     "spdx_id": "MIT",
     "commercial_use_allowed": true,

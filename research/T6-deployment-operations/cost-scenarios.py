@@ -13,6 +13,7 @@ SPEC_JSON:
                   "report": ["name", ...],               # quantities to print
                   "expect": {"name": {"low": x, "expected": y, "high": z, "sf": 6}}}]}   # figures the record quotes;
                                                          # optional "sf" overrides sig_figs (use it for counts)
+Scenario IDs must be unique strings because they are the keys in the JSON export.
 Expressions are arithmetic (+ - * / // % ** and unary minus) over numbers, the names in scope, and calls to
 ceil, floor, sqrt, max, min, round. They are parsed and walked, never passed to eval; anything else is rejected.
 Prints one table per scenario (full value, then rounded to sig_figs). Exits 1 if any expect value differs
@@ -47,12 +48,19 @@ def calc(expr, env):
         raise ValueError(f'not allowed in a spec expression: {ast.dump(n)[:80]} in {expr!r}')
     return ev(ast.parse(expr, mode='eval'))
 
-def sf(x, n):
+def rounded_decimal(x, n):
     # half-up rounding to n significant figures (Python's round() is half-even: 32,500 would give 32,000)
     require_finite(x, 'rounding input')
-    if x == 0: return 0
-    q = Decimal(1).scaleb(int(math.floor(math.log10(abs(x)))) - (n - 1))
-    return require_finite(float(Decimal(repr(x)).quantize(q, rounding=ROUND_HALF_UP)), 'rounded result')
+    if x == 0: return Decimal(0)
+    value = Decimal(repr(x))
+    q = Decimal(1).scaleb(value.adjusted() - (n - 1))
+    rounded = value.quantize(q, rounding=ROUND_HALF_UP)
+    require_finite(float(rounded), 'rounded result')
+    return rounded
+
+def sf(x, n):
+    rounded = rounded_decimal(x, n)
+    return int(rounded) if isinstance(x, int) else float(rounded)
 
 def fmt(x):
     if isinstance(x, float) and not x.is_integer(): return f'{x:,.6g}' if abs(x) < 1000 else f'{x:,.2f}'
@@ -78,6 +86,11 @@ def main():
     cases = list(spec['cases'])
     out, bad = {}, []
     for sc in spec['scenarios']:
+        ident = sc.get('id')
+        if not isinstance(ident, str):
+            sys.exit('scenario ID must be a string')
+        if ident in out:
+            sys.exit(f'duplicate scenario ID {ident!r}')
         res = {}
         for c in cases:
             env = dict(FUNCS)
@@ -86,8 +99,8 @@ def main():
             for name, expr in sc['steps']:
                 env[name] = calc(expr, env)
             res[c] = {k: env[k] for k in sc['report']}
-        out[sc['id']] = res
-        print(f"\n{sc['id']}: {sc.get('title', '')}")
+        out[ident] = res
+        print(f"\n{ident}: {sc.get('title', '')}")
         print('  quantity'.ljust(34) + ''.join(c.rjust(26) for c in cases))
         for k in sc['report']:
             print(('  ' + k).ljust(34) + ''.join(f"{fmt(res[c][k])} ({fmt(sf(res[c][k], n))})".rjust(26) for c in cases))
@@ -95,9 +108,10 @@ def main():
             kn = want.get('sf', n)
             for c, v in want.items():
                 if c == 'sf': continue
-                got = sf(res[c][k], kn)
-                if abs(got - v) > 1e-9 * max(1, abs(v)):
-                    bad.append(f"{sc['id']} {k} {c}: record says {v}, re-computed {got} (full {res[c][k]})")
+                # A second tolerance after rounding can hide a nonzero rate or a whole token.
+                got = rounded_decimal(res[c][k], kn)
+                if got != Decimal(repr(v)):
+                    bad.append(f"{ident} {k} {c}: record says {v}, re-computed {got} (full {res[c][k]})")
     if '--json' in sys.argv:
         json.dump(out, open(sys.argv[sys.argv.index('--json') + 1], 'w'), indent=1)
     checked = sum(len([c for c in w if c != 'sf']) for sc in spec['scenarios'] for w in sc.get('expect', {}).values())

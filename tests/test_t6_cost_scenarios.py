@@ -16,10 +16,13 @@ loader.loader.exec_module(calculator)
 
 
 class CostScenarioTests(unittest.TestCase):
-    def run_spec(self, expected):
+    def run_spec(self, expected, *, expression='1', sf=None):
+        quote = {'low': expected}
+        if sf is not None:
+            quote['sf'] = sf
         spec = {'cases': {'low': {}}, 'scenarios': [
-            {'id': 'synthetic', 'steps': [['cost', '1']], 'report': ['cost'],
-             'expect': {'cost': {'low': expected}}}]}
+            {'id': 'synthetic', 'steps': [['cost', expression]], 'report': ['cost'],
+             'expect': {'cost': quote}}]}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'synthetic.json'
             path.write_text(json.dumps(spec), encoding='utf-8')
@@ -40,6 +43,7 @@ class CostScenarioTests(unittest.TestCase):
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             results = json.loads(output.read_text(encoding='utf-8'))
+        self.assertCountEqual(results, [sc['id'] for sc in spec['scenarios']])
         self.assertEqual(
             {case: values['monthly'] for case, values in results['W1-gemini'].items()},
             {'low': 10800, 'expected': 12000, 'high': 31200},
@@ -51,6 +55,25 @@ class CostScenarioTests(unittest.TestCase):
         self.assertAlmostEqual(results['W5-together-lora']['low']['minimum_top_up'], 0.26)
         self.assertEqual(results['W5-azure-global-sft']['expected']['hosting_hours'], 720)
         self.assertEqual(results['W5-azure-global-sft']['expected']['recurring_hosting'], 1224)
+
+    def test_scenario_ids_cannot_collide_in_json_export(self):
+        # Both costs are correct, but only the last would survive a JSON round trip.
+        for ids, message in ((('W1', 'W1'), "duplicate scenario ID 'W1'"),
+                             (('1', 1), 'scenario ID must be a string')):
+            with self.subTest(ids=ids), tempfile.TemporaryDirectory() as directory:
+                spec = {'cases': {'low': {}}, 'scenarios': [
+                    {'id': ident, 'steps': [['cost', str(value)]], 'report': ['cost'],
+                     'expect': {'cost': {'low': value}}}
+                    for ident, value in zip(ids, (10, 20))]}
+                source = Path(directory) / 'synthetic.json'
+                output = Path(directory) / 'results.json'
+                source.write_text(json.dumps(spec), encoding='utf-8')
+                result = subprocess.run([sys.executable, str(SCRIPT), str(source), '--json', str(output)],
+                                        capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn('all quoted figures match', result.stdout)
+                self.assertFalse(output.exists())
 
     def test_evaluated_and_rounded_overflow_fail_before_export(self):
         # Finite JSON inputs can still overflow during evaluation or rounding.
@@ -75,6 +98,24 @@ class CostScenarioTests(unittest.TestCase):
         result = self.run_spec(2)
         self.assertEqual(result.returncode, 1)
         self.assertIn('MISMATCH:', result.stdout)
+
+    def test_quotes_match_at_the_requested_significant_figures(self):
+        # W4 uses decimal GB. A nonzero per-byte rate must not match zero.
+        for expression, sf, quote, exit_code in (
+                ('0.50 / 1e9', 2, 0, 1),
+                ('0.50 / 1e9', 2, 5e-10, 0),
+                ('1000000001', 10, 1_000_000_000, 1),
+                ('1000000001', 10, 1_000_000_001, 0),
+                ('1000000001', 2, 1_000_000_000, 0),
+                ('2**53 + 1', 16, 2**53 + 1, 0),
+                ('2**53 + 1', 16, 2**53, 1),
+                ('10**16 - 1', 16, 10**16 - 1, 0),
+                ('10**24', 2, 1e24, 0),
+                ('0.1 + 0.2', 2, 0.3, 0)):
+            with self.subTest(expression=expression, sf=sf, quote=quote):
+                result = self.run_spec(quote, expression=expression, sf=sf)
+                self.assertEqual(result.returncode, exit_code, result.stdout + result.stderr)
+                self.assertIn('MISMATCH:' if exit_code else 'all quoted figures match', result.stdout)
 
     def test_nonfinite_expectations_fail(self):
         for expected in (float('nan'), float('inf'), -float('inf')):

@@ -1,5 +1,7 @@
 # Research and application delivery roadmap
 
+**Branded copies:** [PDF, Word and web page](https://github.com/Pick-Your-AI/Knowledge-Base/tree/main/documents/roadmaps/research)
+
 Phases describe order of work, not dates. No deadlines have been set. The first three
 phases below govern research; application release gates are recorded separately.
 

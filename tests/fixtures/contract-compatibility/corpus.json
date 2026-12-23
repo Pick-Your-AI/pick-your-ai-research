@@ -1,0 +1,1441 @@
+{
+  "corpus_version": "1.4.0",
+  "description": "Versioned synthetic fixture corpus for two-way contract compatibility checks (Part of #587, #589, #590). Fixtures are synthetic and never research evidence.",
+  "owner": "Research contract owner (proposed)",
+  "baseline": {
+    "path": "contracts/v1",
+    "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+    "version": "1.0.0",
+    "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+    "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+  },
+  "consumers": [
+    {
+      "id": "research-producer-validator",
+      "enrolled": true,
+      "reader": "producer",
+      "owner": "Research contract owner (proposed)",
+      "models": "contracts/v1/reference/validate_payload.py with the pinned requirements-research.txt",
+      "note": "jsonschema FormatChecker without format extras: date-time and uri are annotations only.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "website-gate-mirror",
+      "enrolled": true,
+      "reader": "strict",
+      "domain_checks": [
+        "selection-refs",
+        "revision-locks",
+        "metric-units",
+        "expected-quantities"
+      ],
+      "owner": "Website owner (proposed)",
+      "models": "Pick-Your-AI/pick-your-ai-website at 5430228e2e23a8fd18dd525b789071aa48313d41: standalone Ajv 2020 gate with ajv-formats, contract vendored from Research d4bdca479f78",
+      "note": "Python model of the website gate. The real decoder, generated types and tsc are not run here; their results stay unverified until the website-side leg runs.",
+      "pin": {
+        "commit": "5430228e2e23a8fd18dd525b789071aa48313d41",
+        "contract_commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "tolerant-reader",
+      "enrolled": true,
+      "reader": "tolerant",
+      "domain_checks": [
+        "selection-refs",
+        "revision-locks"
+      ],
+      "owner": "Research contract owner (proposed)",
+      "models": "synthetic tolerant reader that ignores unknown members (additionalProperties false dropped)",
+      "note": "Shows where strict and tolerant behaviour differ. No real consumer is known to read this way.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "research-reference-reconciliation",
+      "enrolled": true,
+      "reader": "producer",
+      "domain_checks": [
+        "pricebook-locks",
+        "price-reconciliation",
+        "catalog-refs",
+        "billing-coverage",
+        "manifest-evidence"
+      ],
+      "owner": "Research contract owner (proposed)",
+      "models": "contracts/v1/tests/test_contract.py::test_pricebook_and_quote_reconcile, the catalog lock and selection checks in test_build_id_lock_and_relationships, test_deployment_manifest_evidence_ids_match, the reference evaluator's report fields as test_cross_tier_fixture_evaluates runs them, and part of docs/PRICING_AND_GATES.md (pricebook and cost semantics, and the evidence a deployment manifest cites)",
+      "note": "Python model of the frozen reference reconciliation between a cost estimate, its pricebook, its build, the catalog snapshot the build locks, and the deployment manifest with the quality, cost, resource and compatibility evidence it cites, plus the reference example-conformance read with the producer schemas. Not modelled: rate validity windows, rate uniqueness by item, meter and region, the 30-day period, rounding, re-running the compatibility rules, deployment readiness and approval rules.",
+      "pin": {
+        "commit": "d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+        "manifest_sha256": "ef6d5801eec10f3169e2bf84653e7026b33088e305a987991ec52faadcd7f554",
+        "schemas_sha256": "0b4dccdf64785a415027fc5c6e095832da9f42f696df62c19fe6ab1259973c2c"
+      }
+    },
+    {
+      "id": "catalog-pipeline",
+      "enrolled": false,
+      "owner": "Catalog Pipeline owner (unassigned)",
+      "models": "Catalog Pipeline keeps its own schemas/ and does not vendor contracts/v1",
+      "note": "Fixture-only for the pilot. Not enrolled: no compatibility promise; every pair is reported unsupported."
+    }
+  ],
+  "default_bundle": "v1-examples",
+  "bundles": {
+    "v1-examples": {
+      "build": "rec.build",
+      "event": "rec.event",
+      "resource-estimate": "rec.resource-estimate",
+      "ruleset": "rec.ruleset",
+      "dependency-graph": "rec.dependency-graph",
+      "cost-estimate": "rec.cost-estimate",
+      "pricebook": "rec.pricebook",
+      "catalog": "rec.catalog",
+      "deployment-manifest": "rec.deployment-manifest",
+      "quality-evaluation-run": "rec.quality-evaluation-run",
+      "evaluation-report": "rec.evaluation-report"
+    }
+  },
+  "records": [
+    {
+      "id": "rec.build",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "source": "examples/build.json",
+      "sha256": "26762208769a8cf1012b4f33b1c1608556d275187ce21117d0b9632cdf951864",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "locked versions",
+        "cross-record IDs"
+      ]
+    },
+    {
+      "id": "rec.event",
+      "kind": "event",
+      "schema": "event.schema.json",
+      "source": "examples/event.json",
+      "sha256": "ed0a9e96da773bc74bceb774f576971275f6da525fa9b425c3b8d6e5f7406068",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "optional subject_version omitted",
+        "revision lock"
+      ]
+    },
+    {
+      "id": "rec.resource-estimate",
+      "kind": "resource-estimate",
+      "schema": "resource-estimate.schema.json",
+      "source": "examples/resource-estimate.json",
+      "sha256": "41469a377c0b428e779c269eb052fa8f455b4768e2add3c137b5e465a79a362f",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "valid baseline",
+        "units",
+        "cross-record IDs"
+      ],
+      "expected_quantities": {
+        "inference.estimated_required_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "inference.estimated_peak_per_device_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        }
+      }
+    },
+    {
+      "id": "rec.ruleset",
+      "kind": "ruleset",
+      "schema": "ruleset.schema.json",
+      "source": "examples/ruleset.json",
+      "sha256": "05474568204fdbfd407cb4e4cfc9334e22fdf24e75111bed8990868926fab418",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "locked ruleset version"
+      ]
+    },
+    {
+      "id": "rec.dependency-graph",
+      "kind": "dependency-graph",
+      "schema": "dependency-graph.schema.json",
+      "source": "examples/dependency-graph.json",
+      "sha256": "e9b3bca19a9cf8241fd74f6618824882a3413649822add88be1ac93cb3f1bacc",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "locked dependency graph revision"
+      ]
+    },
+    {
+      "id": "rec.cost-estimate",
+      "kind": "cost-estimate",
+      "schema": "cost-estimate.schema.json",
+      "source": "examples/cost-estimate.json",
+      "sha256": "4b7c3889881d3c424ed98cc47b146b25b05df21c5459c9558717f21b6198b7e4",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "quote locked to build revision and pricebook",
+        "line amount = quantity x unit price",
+        "subtotal and total arithmetic"
+      ]
+    },
+    {
+      "id": "rec.pricebook",
+      "kind": "pricebook",
+      "schema": "pricebook.schema.json",
+      "source": "examples/pricebook.json",
+      "sha256": "716a848822fc2b182d226c597f7e50f4b00a0fe01ba5c03879e858ca6f0c9b46",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "rates referenced by the quote",
+        "optional valid_until omitted"
+      ]
+    },
+    {
+      "id": "rec.catalog",
+      "kind": "catalog",
+      "schema": "catalog-snapshot.schema.json",
+      "source": "examples/catalog.json",
+      "sha256": "2e9120db823faef3e1e330a7d2e8067b3ab064328e2faed699d15cf41880fbf8",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "catalog item the build selects for every kind",
+        "included and metered billing classes",
+        "optional item members omitted"
+      ]
+    },
+    {
+      "id": "rec.deployment-manifest",
+      "kind": "deployment-manifest",
+      "schema": "deployment-manifest.schema.json",
+      "source": "examples/deployment-manifest.json",
+      "sha256": "c05603388efc50a15274d1e6fa8e25dac3c205377a1989bfb5b3a3e64face8ab",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "evidence IDs for the bundled quality run, cost estimate and resource estimate",
+        "deployment target selection of the locked build",
+        "status proposed with a pending owner approval",
+        "optional rollback URI, deployment reference and approval time omitted"
+      ]
+    },
+    {
+      "id": "rec.quality-evaluation-run",
+      "kind": "quality-evaluation-run",
+      "schema": "quality-evaluation-run.schema.json",
+      "source": "examples/quality-evaluation-run.json",
+      "sha256": "bc0abc0b33e2b6bf77fc4609ac88a73981068eac6fabf604c255f58fec954a6d",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "quality run locked to the build revision the manifest names",
+        "evaluation suite selection of the locked build",
+        "status passed with one passing measurement",
+        "empty artifact list"
+      ]
+    },
+    {
+      "id": "rec.evaluation-report",
+      "kind": "evaluation-report",
+      "schema": "evaluation-report.schema.json",
+      "source": "examples/evaluation-report.json",
+      "sha256": "039626962ef0f2c4f706614d775ad47eda1d148c58f736c98ad169fc153221f3",
+      "provenance": "synthetic; contracts/v1/examples at Research d4bdca479f78439b3b98e7418b37acbaccbaa63c",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "compatibility report the manifest cites, locked to its build revision",
+        "catalog snapshot, ruleset and dependency graph pins copied from the build locks",
+        "45 findings naming selections of the locked build",
+        "summary that counts the findings by outcome",
+        "result valid with no failed error finding",
+        "deployment readiness needs_review"
+      ]
+    },
+    {
+      "id": "rec.build.policy-omitted",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "base": "rec.build",
+      "patches": [
+        {
+          "op": "remove",
+          "path": "/policy"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.build",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional field omission"
+      ]
+    },
+    {
+      "id": "rec.build.lifecycle-archived",
+      "kind": "build",
+      "schema": "build.schema.json",
+      "base": "rec.build",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/lifecycle",
+          "value": "archived"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.build",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "enum boundary value"
+      ]
+    },
+    {
+      "id": "rec.event.subject-version",
+      "kind": "event",
+      "schema": "event.schema.json",
+      "base": "rec.event",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/subject_version",
+          "value": "1.0.0"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.event",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional field present"
+      ]
+    },
+    {
+      "id": "rec.resource-estimate.power",
+      "kind": "resource-estimate",
+      "schema": "resource-estimate.schema.json",
+      "base": "rec.resource-estimate",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/estimates/-",
+          "value": {
+            "metric": "compute.estimated_gpu_power_w",
+            "value": "350.0",
+            "unit": "watt",
+            "estimator_id": "fixture.estimator",
+            "estimator_version": "0.0-fixture",
+            "confidence": "estimated",
+            "source_uri": "https://example.org/pick-your-ai/fixtures/power-estimate",
+            "assumptions": [
+              "Synthetic power figure only, not a measured estimate."
+            ],
+            "selection_ids": [
+              "sel_accelerator"
+            ]
+          }
+        }
+      ],
+      "provenance": "synthetic; derived from rec.resource-estimate",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "unit enum watt",
+        "optional source_uri present"
+      ],
+      "expected_quantities": {
+        "inference.estimated_required_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "inference.estimated_peak_per_device_vram_gb": {
+          "value": "20.0",
+          "unit": "gb"
+        },
+        "compute.estimated_gpu_power_w": {
+          "value": "350.0",
+          "unit": "watt"
+        }
+      }
+    },
+    {
+      "id": "rec.cost-estimate.taxed-partial",
+      "kind": "cost-estimate",
+      "schema": "cost-estimate.schema.json",
+      "base": "rec.cost-estimate",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/tax/amount",
+          "value": "46.28"
+        },
+        {
+          "op": "replace",
+          "path": "/total/amount",
+          "value": "624.78"
+        },
+        {
+          "op": "replace",
+          "path": "/coverage",
+          "value": "partial"
+        },
+        {
+          "op": "replace",
+          "path": "/unpriced_selection_ids",
+          "value": [
+            "sel_model_provider"
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.cost-estimate",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "non-zero tax added after subtotal",
+        "coverage enum partial",
+        "unpriced selection listed"
+      ]
+    },
+    {
+      "id": "rec.pricebook.valid-until",
+      "kind": "pricebook",
+      "schema": "pricebook.schema.json",
+      "base": "rec.pricebook",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/rates/1/valid_until",
+          "value": "2027-10-16T09:00:00Z"
+        },
+        {
+          "op": "add",
+          "path": "/rates/1/conditions",
+          "value": [
+            "Synthetic condition only, not a real price term."
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/rates/1/price_type",
+          "value": "list"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.pricebook",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "optional valid_until present",
+        "optional conditions present",
+        "price_type list"
+      ]
+    },
+    {
+      "id": "rec.catalog.unselected-unknown",
+      "kind": "catalog",
+      "schema": "catalog-snapshot.schema.json",
+      "base": "rec.catalog",
+      "patches": [
+        {
+          "op": "add",
+          "path": "/items/-",
+          "value": {
+            "schema_version": "1.0.0",
+            "id": "cat.deployment_mode.unpriced",
+            "kind": "deployment_mode",
+            "tier": "T0",
+            "name": "FICTIONAL Unpriced Deployment Mode",
+            "version": "2026.10-demo",
+            "status": "preview",
+            "billing_class": "unknown",
+            "spec": {
+              "mode": "self_hosted",
+              "allowed_regions": [
+                "us-east-fixture"
+              ]
+            },
+            "provenance": [
+              {
+                "checked_at": "2026-10-16T09:00:00Z",
+                "verification_status": "user_supplied",
+                "notes": "FICTIONAL TEST FIXTURE. Not vendor specification or commercial pricing."
+              }
+            ],
+            "updated_at": "2026-10-16T09:00:00Z"
+          }
+        }
+      ],
+      "provenance": "synthetic; derived from rec.catalog",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "billing class unknown on an item no selection uses",
+        "status preview"
+      ]
+    },
+    {
+      "id": "rec.deployment-manifest.rejected",
+      "kind": "deployment-manifest",
+      "schema": "deployment-manifest.schema.json",
+      "base": "rec.deployment-manifest",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/approvals/0",
+          "value": {
+            "approver_ref": "user.fixture",
+            "decision": "rejected",
+            "approved_at": "2026-10-16T10:00:00Z",
+            "scope": "owner"
+          }
+        },
+        {
+          "op": "add",
+          "path": "/approvals/-",
+          "value": {
+            "approver_ref": "user.fixture.finance",
+            "decision": "pending",
+            "scope": "finance"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/rollout_strategy",
+          "value": "manual"
+        },
+        {
+          "op": "add",
+          "path": "/rollback_artifact_uri",
+          "value": "https://artifacts.example/rollback/build.fixture.1.r1"
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "rejected"
+        },
+        {
+          "op": "replace",
+          "path": "/notes",
+          "value": [
+            "FICTIONAL TEST FIXTURE. A rejected proposal; nothing was approved or deployed."
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.deployment-manifest",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "status and decision rejected",
+        "decision time recorded",
+        "a second approval scope",
+        "rollout strategy manual",
+        "optional rollback URI present"
+      ]
+    },
+    {
+      "id": "rec.quality-evaluation-run.failed",
+      "kind": "quality-evaluation-run",
+      "schema": "quality-evaluation-run.schema.json",
+      "base": "rec.quality-evaluation-run",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "failed"
+        },
+        {
+          "op": "replace",
+          "path": "/measurements/0",
+          "value": {
+            "metric": "answer_quality",
+            "observed": 0.8,
+            "threshold": 0.85,
+            "comparator": "gte",
+            "passed": false
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/artifacts",
+          "value": [
+            "https://artifacts.example/quality/quality.fixture.1/report.json"
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/notes",
+          "value": [
+            "TEST FIXTURE: synthetic failing score, not an actual evaluation."
+          ]
+        }
+      ],
+      "provenance": "synthetic; derived from rec.quality-evaluation-run",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "status failed with a failing measurement",
+        "optional measurement unit omitted",
+        "an artifact URI"
+      ]
+    },
+    {
+      "id": "rec.evaluation-report.invalid",
+      "kind": "evaluation-report",
+      "schema": "evaluation-report.schema.json",
+      "base": "rec.evaluation-report",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/findings/1/outcome",
+          "value": "fail"
+        },
+        {
+          "op": "replace",
+          "path": "/findings/1/message",
+          "value": "TEST FIXTURE: synthetic model and provider mismatch, not an actual evaluation."
+        },
+        {
+          "op": "replace",
+          "path": "/findings/1/remediation",
+          "value": "Pick a model from the selected provider."
+        },
+        {
+          "op": "add",
+          "path": "/findings/1/evidence",
+          "value": [
+            {
+              "path": "/selections/sel_model/catalog_item_id",
+              "observed": "model.fixture.other",
+              "expected": "a model of the selected provider",
+              "source_version": "1.0.0"
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/summary/passed",
+          "value": 40
+        },
+        {
+          "op": "replace",
+          "path": "/summary/failed",
+          "value": 1
+        },
+        {
+          "op": "replace",
+          "path": "/result",
+          "value": "invalid"
+        },
+        {
+          "op": "replace",
+          "path": "/deployment_readiness",
+          "value": "blocked"
+        }
+      ],
+      "provenance": "synthetic; derived from rec.evaluation-report",
+      "owner": "Research contract owner (proposed)",
+      "covers": [
+        "result invalid with a failed error finding",
+        "deployment readiness blocked",
+        "optional finding evidence with observed, expected and source version"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "id": "unchanged-baseline",
+      "version": "1.0.0",
+      "description": "The frozen v1 package read and written unchanged.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "optional-field-added-not-emitted",
+      "version": "1.0.0+candidate.1",
+      "description": "Adds an optional estimate note; producers do not emit it yet.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/properties/estimates/items/properties/note",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "optional-field-added-emitted",
+      "version": "1.0.0+candidate.2",
+      "description": "Same optional note, now emitted. The unchanged producer validator and the strict website gate reject the unknown member; only the tolerant reader accepts it.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/properties/estimates/items/properties/note",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/estimates/0/note",
+              "value": "synthetic note"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "used-field-removed",
+      "version": "1.0.0+candidate.3",
+      "description": "Removes the required estimate confidence field.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "remove",
+              "path": "/properties/estimates/items/properties/confidence"
+            },
+            {
+              "op": "remove",
+              "path": "/properties/estimates/items/required/5"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "remove",
+              "path": "/estimates/*/confidence"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "used-field-renamed-with-migration",
+      "version": "2.0.0-candidate.1",
+      "breaking": true,
+      "description": "Renames estimator_version to estimator_revision as a declared break with a record migration.",
+      "schema_patches": [
+        {
+          "file": "resource-estimate.schema.json",
+          "ops": [
+            {
+              "op": "move",
+              "from": "/properties/estimates/items/properties/estimator_version",
+              "path": "/properties/estimates/items/properties/estimator_revision"
+            },
+            {
+              "op": "replace",
+              "path": "/properties/estimates/items/required/4",
+              "value": "estimator_revision"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "move",
+              "from": "/estimates/*/estimator_version",
+              "path": "/estimates/*/estimator_revision"
+            }
+          ]
+        }
+      ],
+      "migration": {
+        "description": "Rename estimates[].estimator_version to estimates[].estimator_revision in every stored ResourceEstimate; values are unchanged. Affected consumers must rebuild their reader from the candidate schemas.",
+        "ops": {
+          "resource-estimate": [
+            {
+              "op": "move",
+              "from": "/estimates/*/estimator_version",
+              "path": "/estimates/*/estimator_revision"
+            }
+          ]
+        }
+      },
+      "expected_classification": "intentionally-breaking-with-migration"
+    },
+    {
+      "id": "optional-made-required",
+      "version": "1.0.0+candidate.4",
+      "description": "Makes Event.subject_version required.",
+      "schema_patches": [
+        {
+          "file": "event.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/required/-",
+              "value": "subject_version"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event.subject-version"
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "enum-narrowed",
+      "version": "1.0.0+candidate.5",
+      "description": "Drops archived from the build lifecycle enum.",
+      "schema_patches": [
+        {
+          "file": "build.schema.json",
+          "ops": [
+            {
+              "op": "replace",
+              "path": "/properties/lifecycle/enum",
+              "value": [
+                "draft",
+                "validated",
+                "ready",
+                "deployed"
+              ]
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.build",
+          "kind": "build",
+          "schema": "build.schema.json",
+          "base": "rec.build"
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "unit-scale-changed",
+      "version": "1.0.0+candidate.6",
+      "description": "Producer starts reporting VRAM in GiB while still labelling it gb. Same datatype; schemas unchanged.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/0/value",
+              "value": "18.63"
+            },
+            {
+              "op": "replace",
+              "path": "/estimates/1/value",
+              "value": "18.63"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "cross-record-reference-broken",
+      "version": "1.0.0+candidate.7",
+      "description": "Producer renames the accelerator selection only in its estimates.",
+      "outputs": [
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/0/selection_ids/3",
+              "value": "sel_gpu"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "revision-lock-broken",
+      "version": "1.0.0+candidate.8",
+      "description": "Build locks a ruleset version that the bundled ruleset does not carry.",
+      "outputs": [
+        {
+          "id": "out.build",
+          "kind": "build",
+          "schema": "build.schema.json",
+          "base": "rec.build",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/locks/ruleset_version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "format-false-negative",
+      "version": "1.0.0+candidate.9",
+      "description": "Outputs a free-text timestamp and a non-URI source. The producer validator accepts both; the website gate rejects them.",
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/occurred_at",
+              "value": "yesterday"
+            }
+          ]
+        },
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/2/source_uri",
+              "value": "not a uri"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "format-corrected",
+      "version": "1.0.0+candidate.10",
+      "description": "The compatible correction of format-false-negative: RFC 3339 timestamp and an absolute URI.",
+      "outputs": [
+        {
+          "id": "out.event",
+          "kind": "event",
+          "schema": "event.schema.json",
+          "base": "rec.event",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/occurred_at",
+              "value": "2026-10-16T09:05:00Z"
+            }
+          ]
+        },
+        {
+          "id": "out.resource-estimate",
+          "kind": "resource-estimate",
+          "schema": "resource-estimate.schema.json",
+          "base": "rec.resource-estimate.power",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/estimates/2/source_uri",
+              "value": "https://example.org/pick-your-ai/fixtures/power-estimate-v2"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "money-member-added-not-emitted",
+      "version": "1.0.0+candidate.11",
+      "description": "Adds an optional minor-unit exponent to common money; producers do not emit it yet. Cost estimates and pricebooks are the only schemas that read money.",
+      "schema_patches": [
+        {
+          "file": "common.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/$defs/money/properties/exponent",
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate"
+        },
+        {
+          "id": "out.pricebook",
+          "kind": "pricebook",
+          "schema": "pricebook.schema.json",
+          "base": "rec.pricebook"
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "line-amount-miscomputed",
+      "version": "1.0.0+candidate.12",
+      "description": "Producer rounds a line amount wrongly but keeps the subtotal and total summed. Every schema reader accepts it; only the reference reconciliation catches it.",
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/line_items/0/amount/amount",
+              "value": "567.00"
+            },
+            {
+              "op": "replace",
+              "path": "/subtotal/amount",
+              "value": "569.50"
+            },
+            {
+              "op": "replace",
+              "path": "/total/amount",
+              "value": "569.50"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "mixed-currency-line",
+      "version": "1.0.0+candidate.13",
+      "description": "Producer prices one line in EUR inside a USD quote. The schema allows any currency code; v1 defines no exchange-rate policy, so the quote cannot be summed.",
+      "outputs": [
+        {
+          "id": "out.cost-estimate",
+          "kind": "cost-estimate",
+          "schema": "cost-estimate.schema.json",
+          "base": "rec.cost-estimate",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/line_items/1/unit_price/currency",
+              "value": "EUR"
+            },
+            {
+              "op": "replace",
+              "path": "/line_items/1/amount/currency",
+              "value": "EUR"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "pricebook-rate-changed-in-place",
+      "version": "1.0.0+candidate.14",
+      "description": "Producer raises a rate under the same pricebook id. The pricebook is valid on its own, but the stored quote that cites that id no longer reconciles.",
+      "outputs": [
+        {
+          "id": "out.pricebook",
+          "kind": "pricebook",
+          "schema": "pricebook.schema.json",
+          "base": "rec.pricebook",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/rates/0/unit_price/amount",
+              "value": "0.90"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-item-added",
+      "version": "1.0.0+candidate.15",
+      "description": "Producer adds a catalog item that no build selects, with billing class unknown. Every reader accepts the snapshot and the locked build still resolves and bills.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/items/-",
+              "value": {
+                "schema_version": "1.0.0",
+                "id": "cat.deployment_mode.added",
+                "kind": "deployment_mode",
+                "tier": "T0",
+                "name": "FICTIONAL Unpriced Deployment Mode",
+                "version": "2026.10-demo",
+                "status": "preview",
+                "billing_class": "unknown",
+                "spec": {
+                  "mode": "self_hosted",
+                  "allowed_regions": [
+                    "us-east-fixture"
+                  ]
+                },
+                "provenance": [
+                  {
+                    "checked_at": "2026-10-16T09:00:00Z",
+                    "verification_status": "user_supplied",
+                    "notes": "FICTIONAL TEST FIXTURE. Not vendor specification or commercial pricing."
+                  }
+                ],
+                "updated_at": "2026-10-16T09:00:00Z"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "catalog-item-version-bumped-in-place",
+      "version": "1.0.0+candidate.16",
+      "description": "Producer republishes a selected item at a new version under the same snapshot id. The snapshot is valid on its own, but the stored build still locks the old item version.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/3/version",
+              "value": "2026.11-demo"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-included-item-becomes-metered",
+      "version": "1.0.0+candidate.17",
+      "description": "Producer reclassifies a selected included item as metered under the same snapshot id. The stored complete quote has no line for it, so it no longer covers every metered selection.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/3/billing_class",
+              "value": "metered"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "catalog-selected-item-billing-unknown",
+      "version": "1.0.0+candidate.18",
+      "description": "Producer marks a selected item billing class unknown under the same snapshot id. A complete quote cannot cover an unknown billing class.",
+      "outputs": [
+        {
+          "id": "out.catalog",
+          "kind": "catalog",
+          "schema": "catalog-snapshot.schema.json",
+          "base": "rec.catalog",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/items/16/billing_class",
+              "value": "unknown"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "manifest-approval-recorded",
+      "version": "1.0.0+candidate.19",
+      "description": "Producer records a decided owner approval on the fixture manifest, with its decision time and a rollback URI. Every reader accepts it and the cited evidence still applies to the locked build revision.",
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/approvals/0",
+              "value": {
+                "approver_ref": "user.fixture",
+                "decision": "approved",
+                "approved_at": "2026-10-16T10:00:00Z",
+                "scope": "owner"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/rollback_artifact_uri",
+              "value": "https://artifacts.example/rollback/build.fixture.1.r1"
+            },
+            {
+              "op": "replace",
+              "path": "/status",
+              "value": "approved"
+            },
+            {
+              "op": "replace",
+              "path": "/notes",
+              "value": [
+                "FICTIONAL TEST FIXTURE. A recorded approval for contract testing only; nothing was deployed."
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "quality-run-locked-to-other-revision",
+      "version": "1.0.0+candidate.20",
+      "description": "Producer emits the cited quality run against build revision 2. Every schema reader accepts it, but the manifest now cites evidence for a revision it does not name.",
+      "outputs": [
+        {
+          "id": "out.quality-evaluation-run",
+          "kind": "quality-evaluation-run",
+          "schema": "quality-evaluation-run.schema.json",
+          "base": "rec.quality-evaluation-run",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/build_revision",
+              "value": 2
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "manifest-target-not-deployment-target",
+      "version": "1.0.0+candidate.21",
+      "description": "Producer points the manifest's deployment target at the build's evaluation suite selection. The ID is well formed and exists, so only the evidence check catches it.",
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/deployment_target_selection_id",
+              "value": "sel_evaluation_suite"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "deployment-reference-made-required",
+      "version": "1.0.0+candidate.22",
+      "description": "Makes DeploymentManifest.deployment_reference required. Stored proposed manifests, which have nothing deployed to reference, are rejected.",
+      "schema_patches": [
+        {
+          "file": "deployment-manifest.schema.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/required/-",
+              "value": "deployment_reference"
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out.deployment-manifest",
+          "kind": "deployment-manifest",
+          "schema": "deployment-manifest.schema.json",
+          "base": "rec.deployment-manifest",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/deployment_reference",
+              "value": "fixture-deployment-ref-1"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-evidence-recorded",
+      "version": "1.0.0+candidate.23",
+      "description": "Producer records the observed and expected values behind a passing finding in the cited compatibility report. Every reader accepts it, and the report still matches the build it was evaluated for.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/findings/0/evidence",
+              "value": [
+                {
+                  "path": "/selections",
+                  "observed": 4,
+                  "expected": 4,
+                  "source_version": "1.0.0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_classification": "compatible"
+    },
+    {
+      "id": "compatibility-report-pinned-to-other-ruleset",
+      "version": "1.0.0+candidate.24",
+      "description": "Producer emits the cited compatibility report against ruleset version 1.1.0. Every schema reader accepts it, but the build and the bundled ruleset are at 1.0.0, so the manifest cites a report that was not evaluated for its build.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/ruleset_version",
+              "value": "1.1.0"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-summary-miscounted",
+      "version": "1.0.0+candidate.25",
+      "description": "Producer counts one skipped finding as passed in the cited compatibility report summary. Every schema reader accepts it, but the summary no longer counts the findings it reports.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "replace",
+              "path": "/summary/passed",
+              "value": 42
+            },
+            {
+              "op": "replace",
+              "path": "/summary/skipped",
+              "value": 3
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    },
+    {
+      "id": "compatibility-report-names-unknown-selection",
+      "version": "1.0.0+candidate.26",
+      "description": "Producer lists a selection that the build does not have on a finding of the cited compatibility report. Every schema reader accepts it, but the finding no longer points at the evaluated build.",
+      "outputs": [
+        {
+          "id": "out.evaluation-report",
+          "kind": "evaluation-report",
+          "schema": "evaluation-report.schema.json",
+          "base": "rec.evaluation-report",
+          "patches": [
+            {
+              "op": "add",
+              "path": "/findings/0/selection_ids/-",
+              "value": "sel_retired_cache"
+            }
+          ]
+        }
+      ],
+      "expected_classification": "incompatible"
+    }
+  ]
+}
