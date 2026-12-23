@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the source links of every catalog proposal and write a review worksheet.
 
-This is an aid for the second-person check of catalog/proposals/ (internal-discussion #52).
+This is an aid for the second-person review of catalog/proposals/ (#41).
 It does not verify any claim. It only tells a reviewer which cited pages still answer,
 which moved, and which need a manual look, so the review can start with the problems.
 
@@ -254,8 +254,26 @@ class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
 
 class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_public_destination(urllib.parse.urljoin(req.full_url, newurl))
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        try:
+            validate_public_destination(target)
+        except Exception:
+            if fp is not None:
+                fp.close()
+            raise
+        if fp is not None:
+            fp.close()
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None and new_req.get_method() != req.get_method():
+            new_headers = {k: v for k, v in new_req.header_items()}
+            new_req = urllib.request.Request(
+                new_req.full_url,
+                headers=new_headers,
+                origin_req_host=new_req.origin_req_host,
+                unverifiable=new_req.unverifiable,
+                method=req.get_method(),
+            )
+        return new_req
 
 
 def http_check(url: str, timeout: float = 20.0) -> Check:
@@ -287,18 +305,19 @@ def http_check(url: str, timeout: float = 20.0) -> Check:
                 last_error = exc
                 continue
             return Check(url, classify(url, code, final_url), code, final_url)
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as exc:
             reason = getattr(exc, 'reason', exc)
             return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {reason}')
     code = last_error.code if last_error else None
     return Check(url, classify(url, code, None), code, None)
 
 
-def check_all(records: list[Record], fetcher=http_check, workers: int = 4) -> dict[str, Check]:
+def check_all(records: list[Record], fetcher=None, workers: int = 4) -> dict[str, Check]:
     urls = sorted({fetch_url(s.source_uri) for r in records for s in r.sources})
     if fetcher is None:
         return {url: Check(url) for url in urls}
-    with ThreadPoolExecutor(max_workers=workers) as pool:
+    worker_count = max(1, workers)
+    with ThreadPoolExecutor(max_workers=worker_count) as pool:
         return dict(zip(urls, pool.map(fetcher, urls)))
 
 
@@ -347,7 +366,7 @@ def to_markdown(records, checks, run_at: str, offline: bool) -> str:
         '',
         'This report checks only that cited pages answer. It does not verify any claim and does not '
         'change any `verification_status`. A person still reads each record against its sources '
-        '([internal-discussion #52](https://github.com/Pick-Your-AI/internal-discussion/issues/52)). '
+        '([#41](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/41)). '
         'Network results depend on the runner: `unreachable` and `blocked_by_site` need a browser check.',
         '',
         '## Unique URLs by result',

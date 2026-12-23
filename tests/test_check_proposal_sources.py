@@ -305,10 +305,64 @@ class CheckProposalSources(unittest.TestCase):
         self.assertEqual(sni_hosts, ['github.com', 'docs.python.org'])
         self.assertEqual(len(reqs), 2)
         self.assertEqual(reqs[0], ('HEAD', 'https://github.com/Pick-Your-AI/old'))
-        self.assertIn(reqs[1], (
-            ('GET', 'https://docs.python.org/3/'),
-            ('HEAD', 'https://docs.python.org/3/'),
-        ))
+        self.assertEqual(reqs[1], ('HEAD', 'https://docs.python.org/3/'))
+
+    def test_http_check_returns_unreachable_on_malformed_http_response(self):
+        def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('140.82.114.4', port))]
+
+        class MalformedSocket:
+            def settimeout(self, timeout):
+                pass
+            def bind(self, addr):
+                pass
+            def connect(self, sockaddr):
+                pass
+            def sendall(self, data):
+                pass
+            def makefile(self, mode, *args, **kwargs):
+                return io.BytesIO(b'garbage not http\r\n')
+            def close(self):
+                pass
+
+        with mock.patch('socket.getaddrinfo', side_effect=fake_getaddrinfo), \
+                mock.patch('socket.socket', return_value=MalformedSocket()), \
+                mock.patch.object(ssl.SSLContext, 'wrap_socket', lambda ctx, sock, **kw: sock):
+            check = cps.http_check('https://github.com/Pick-Your-AI/bad')
+        self.assertEqual(check.result, 'unreachable')
+        self.assertIsNone(check.status)
+        self.assertIn('BadStatusLine', check.error or '')
+
+    def test_http_check_preserves_head_method_and_closes_redirect_body(self):
+        dns_map = {'github.com': '140.82.114.4', 'docs.python.org': '151.101.1.223'}
+        getaddr, sock_fn, wrap_fn, getresp, _conn, _sni, reqs = self._mock_transport(
+            lambda m, u: (302, 'https://docs.python.org/3/') if u == 'https://github.com/Pick-Your-AI/old' else (200, None),
+            dns_map,
+        )
+        closed_fps = []
+        orig_redirect = cps._PublicRedirectHandler.redirect_request
+
+        def tracking_redirect(self_h, req, fp, code, msg, headers, newurl):
+            res = orig_redirect(self_h, req, fp, code, msg, headers, newurl)
+            if fp is not None:
+                closed_fps.append(fp.closed)
+            return res
+
+        with mock.patch('socket.getaddrinfo', side_effect=getaddr), \
+                mock.patch('socket.socket', side_effect=sock_fn), \
+                mock.patch.object(ssl.SSLContext, 'wrap_socket', wrap_fn), \
+                mock.patch.object(http.client.HTTPConnection, 'getresponse', getresp), \
+                mock.patch.object(cps._PublicRedirectHandler, 'redirect_request', tracking_redirect):
+            check = cps.http_check('https://github.com/Pick-Your-AI/old')
+        self.assertEqual(check.result, 'redirected')
+        self.assertEqual(reqs[1], ('HEAD', 'https://docs.python.org/3/'))
+        self.assertEqual(closed_fps, [True])
+
+    def test_markdown_does_not_reference_private_internal_discussion(self):
+        records = cps.collect(self.root)
+        checks = cps.check_all(records, None)
+        markdown = cps.to_markdown(records, checks, '2026-12-10T00:00:00Z', offline=True)
+        self.assertNotIn('internal-discussion', markdown)
 
 
 if __name__ == '__main__':
