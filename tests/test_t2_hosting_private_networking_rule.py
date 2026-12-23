@@ -82,6 +82,18 @@ class T2HostingPrivateNetworking(unittest.TestCase):
         self.selection['settings'].pop('network_isolation', None)
         self.assertEqual(self.finding()['outcome'], 'unknown')
 
+    def test_no_host_selection_skips(self):
+        self.set_capability(False)
+        self.build['selections'] = [
+            s for s in self.build['selections']
+            if not (s['kind'] == 'hosting_platform' and s['role'] == 'primary')
+        ]
+        self.build['links'] = [
+            link for link in self.build.get('links', [])
+            if link.get('from') != self.selection['id'] and link.get('to') != self.selection['id']
+        ]
+        self.assertEqual(self.finding()['outcome'], 'skipped')
+
     def assert_readable_host_capability(self, proposal):
         if not isinstance(proposal, dict) or proposal.get('kind') != 'hosting_platform':
             return False
