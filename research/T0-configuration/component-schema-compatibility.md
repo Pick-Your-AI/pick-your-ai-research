@@ -1419,6 +1419,8 @@ provide mechanics for that review, not receiving acceptance or issue closure.
 
 ## Contract versions and migration (CD-7, Proposal)
 
+The [successor contract and storage integration proposal](successor-storage-integration.md) (2026-12-04, unaccepted) compares the public schema, hardware, Voice Builder and planner-operation drafts against this section, and lists their agreements, conflicts and remaining decisions.
+
 **Constraints from v1.** The import is frozen: a next version is a new sibling (`contracts/v1.1/`, later `contracts/v2/`) that carries its own generator, schemas, docs, fixtures and tests, and the import-hash test keeps v1 untouched (`contracts/v1/ADOPTION.md`). v1 pins `schema_version` to `1.0.0`, the build rejects unknown top-level fields, and only namespaced `x_` keys are allowed in `extensions` (`common.schema.json`).
 
 **v1.1, additive.** A v1.1 reader accepts every 1.0.0 document unchanged, and a 1.0.0 document evaluates exactly as before under the v1 baseline ruleset.
