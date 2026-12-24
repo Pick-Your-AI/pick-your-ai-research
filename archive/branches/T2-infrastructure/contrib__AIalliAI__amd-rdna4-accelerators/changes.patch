@@ -1,0 +1,243 @@
+diff --git a/catalog/proposals/t2-compute-amd-radeon-ai-pro-r9700-2026-12-10.json b/catalog/proposals/t2-compute-amd-radeon-ai-pro-r9700-2026-12-10.json
+new file mode 100644
+index 0000000..534ab8d
+--- /dev/null
++++ b/catalog/proposals/t2-compute-amd-radeon-ai-pro-r9700-2026-12-10.json
+@@ -0,0 +1,57 @@
++{
++  "schema_version": "1.0.0",
++  "id": "amd-radeon-ai-pro-r9700",
++  "kind": "accelerator",
++  "tier": "T2",
++  "name": "AMD Radeon AI PRO R9700 (reference specifications)",
++  "version": "2026-12-10",
++  "status": "active",
++  "billing_class": "unknown",
++  "description": "Dated hardware specification proposal, projected from the pick-your-ai-hardware vendor record and re-read from AMD sources. Native arithmetic precision coverage is explained in the linked research note; stored quantization and joint engine/artifact support require separate evidence. Advertised memory and rated power do not establish free allocation, operating power, fit, throughput, availability or price.",
++  "spec": {
++    "accelerator_type": "gpu",
++    "vendor": "AMD",
++    "model_name": "Radeon AI PRO R9700",
++    "vram_gb": 32,
++    "backends": [
++      "rocm"
++    ],
++    "precisions": [
++      "fp32",
++      "bf16",
++      "fp16",
++      "fp8",
++      "int8",
++      "int4"
++    ],
++    "rated_power_w": 300,
++    "interconnect": "pcie"
++  },
++  "provenance": [
++    {
++      "source_uri": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "Product page specification rows: Dedicated Memory Size 32 GB GDDR6, Total Board Power (TBP) 300W, Bus Type PCIe 5.0 x16. Dense matrix rates: FP16 191 TFLOPs, FP8 (E5M2, E4M3) 383 TFLOPs, INT8 383 TOPs, INT4 766 TOPs; FP32 vector 47.8 TFLOPs. Partner boards can differ."
++    },
++    {
++      "source_uri": "https://rocm.docs.amd.com/en/latest/reference/precision-support.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "ROCm 10.2.0 page. RDNA4 rows: bfloat16 supported on compute units and matrix cores; tensorfloat32 not supported on either. float8 E4M3/E5M2 supported on matrix cores. int8 supported on matrix cores. No int4 column; INT4 support comes from the product page rate."
++    },
++    {
++      "source_uri": "https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon AI PRO R9700 (gfx1201), RDNA 4. Linux and Windows driver versions are listed there. The older install-on-linux system-requirements URL now redirects here."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-hardware/blob/3bce0f6863bdb0aa161ebf64a74c08bc3bb3d897/catalog/accelerator-vendors/records/amd-radeon-ai-pro-r9700.json",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "Hardware catalog vendor record (facts read 2026-12-03) with an eligible v1 projection. All values in this proposal agree with it."
++    }
++  ],
++  "updated_at": "2026-12-10T14:00:06Z"
++}
+diff --git a/catalog/proposals/t2-compute-amd-radeon-rx-9070-xt-2026-12-10.json b/catalog/proposals/t2-compute-amd-radeon-rx-9070-xt-2026-12-10.json
+new file mode 100644
+index 0000000..f59b8ed
+--- /dev/null
++++ b/catalog/proposals/t2-compute-amd-radeon-rx-9070-xt-2026-12-10.json
+@@ -0,0 +1,57 @@
++{
++  "schema_version": "1.0.0",
++  "id": "amd-radeon-rx-9070-xt",
++  "kind": "accelerator",
++  "tier": "T2",
++  "name": "AMD Radeon RX 9070 XT (reference specifications)",
++  "version": "2026-12-10",
++  "status": "active",
++  "billing_class": "unknown",
++  "description": "Dated hardware specification proposal, projected from the pick-your-ai-hardware vendor record and re-read from AMD sources. Native arithmetic precision coverage is explained in the linked research note; stored quantization and joint engine/artifact support require separate evidence. Advertised memory and rated power do not establish free allocation, operating power, fit, throughput, availability or price.",
++  "spec": {
++    "accelerator_type": "gpu",
++    "vendor": "AMD",
++    "model_name": "Radeon RX 9070 XT",
++    "vram_gb": 16,
++    "backends": [
++      "rocm"
++    ],
++    "precisions": [
++      "fp32",
++      "bf16",
++      "fp16",
++      "fp8",
++      "int8",
++      "int4"
++    ],
++    "rated_power_w": 304,
++    "interconnect": "pcie"
++  },
++  "provenance": [
++    {
++      "source_uri": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "Product page specification rows: Max Memory Size 16 GB GDDR6, Typical Board Power (Desktop) 304W, Bus Type PCIe 5.0 x16. Dense matrix rates: FP16 195 TFLOPs, FP8 (E5M2, E4M3) 389 TFLOPs, INT8 389 TOPs, INT4 779 TOPs; FP32 vector 48.7 TFLOPs. Partner boards can differ."
++    },
++    {
++      "source_uri": "https://rocm.docs.amd.com/en/latest/reference/precision-support.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "ROCm 10.2.0 page. RDNA4 rows: bfloat16 supported on compute units and matrix cores; tensorfloat32 not supported on either. float8 E4M3/E5M2 supported on matrix cores. int8 supported on matrix cores. No int4 column; INT4 support comes from the product page rate."
++    },
++    {
++      "source_uri": "https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon RX 9070 XT (gfx1201), RDNA 4. Linux and Windows driver versions are listed there. The older install-on-linux system-requirements URL now redirects here."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-hardware/blob/3bce0f6863bdb0aa161ebf64a74c08bc3bb3d897/catalog/accelerator-vendors/records/amd-radeon-rx-9070-xt.json",
++      "checked_at": "2026-12-10T14:00:06Z",
++      "verification_status": "unverified",
++      "notes": "Hardware catalog vendor record (facts read 2026-12-03) with an eligible v1 projection. All values in this proposal agree with it."
++    }
++  ],
++  "updated_at": "2026-12-10T14:00:06Z"
++}
+diff --git a/research/T2-infrastructure/amd-rdna4-accelerators.md b/research/T2-infrastructure/amd-rdna4-accelerators.md
+new file mode 100644
+index 0000000..1f7d227
+--- /dev/null
++++ b/research/T2-infrastructure/amd-rdna4-accelerators.md
+@@ -0,0 +1,85 @@
++# AMD RDNA 4 accelerator proposals
++
++Status: source-checked research, 2026-12-10. These two proposals extend the
++[GPU/compute decision record](gpu-compute.md). They add the first non-NVIDIA
++accelerators to `catalog/proposals/`. Every catalog provenance entry is
++`unverified`: a direct vendor-source read does not establish independent
++hardware verification.
++
++Origin: the hardware catalog's
++[accelerator vendor records](https://github.com/Pick-Your-AI/pick-your-ai-hardware/tree/3bce0f6863bdb0aa161ebf64a74c08bc3bb3d897/catalog/accelerator-vendors)
++(facts read 2026-12-03). Of its 17 records, only these two have an eligible v1
++projection. The other 15 stay in the hardware repository with their listed
++blockers. This review re-read each AMD source on 2026-12-10 and found no change
++to any value used here.
++
++## Hardware identities and source mapping
++
++Memory is the vendor's advertised GB value. Power is a reference rating, not
++measured operating consumption. Partner boards can differ.
++
++| Catalog ID | Advertised memory, GB | Rated power, W | Power row | Primary source |
++| --- | ---: | ---: | --- | --- |
++| `amd-radeon-ai-pro-r9700` | 32 | 300 | Total Board Power (TBP) | R |
++| `amd-radeon-rx-9070-xt` | 16 | 304 | Typical Board Power (Desktop) | X |
++
++Both cards list Bus Type PCIe 5.0 x16, 256-bit GDDR6 and 640 GB/s peak memory
++bandwidth. Bandwidth is not a v1 field and is recorded here only.
++
++| Source | Publisher and exact scope |
++| --- | --- |
++| [R: Radeon AI PRO R9700](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html) | AMD product page, specification rows: memory, TBP, bus type and peak compute rows. |
++| [X: Radeon RX 9070 XT](https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html) | AMD product page, specification rows: memory, typical board power, bus type and peak compute rows. |
++| [P: ROCm data types and precision support](https://rocm.docs.amd.com/en/latest/reference/precision-support.html) | AMD, page labelled ROCm 10.2.0. RDNA4 rows of the compute-unit and matrix-core tables. |
++| [M: ROCm compatibility matrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html) | AMD, ROCm 10.2.0. Lists both cards by name at LLVM target gfx1201 (RDNA 4). The older install-on-linux system-requirements URL, which the hardware record cites, now redirects here. |
++
++URLs are mutable and no immutable vendor-document hash is claimed.
++
++## Complete frozen-v1 precision disposition
++
++All seven v1 values are settled by a published AMD statement.
++
++| v1 value | Disposition | Evidence |
++| --- | --- | --- |
++| `fp32` | supported | R/X: Peak Single Precision (FP32 Vector) rate. P: RDNA4 compute units. |
++| `tf32` | excluded | P: RDNA4 tensorfloat32 not supported on compute units or matrix cores. |
++| `bf16` | supported | P: RDNA4 bfloat16 supported on compute units and matrix cores. The product pages give no BF16 rate. |
++| `fp16` | supported | R/X: FP16 vector and matrix rates. |
++| `fp8` | supported | R/X: FP8 (E5M2, E4M3) matrix rate. P: RDNA4 float8 E4M3/E5M2 on matrix cores. |
++| `int8` | supported | R/X: INT8 matrix rate. P: RDNA4 int8 on matrix cores. |
++| `int4` | supported | R/X: INT4 matrix rate. P has no int4 column, so the product page rate is the only positive statement. |
++
++Dense matrix rates read on 2026-12-10 (AMD also lists structured-sparsity rates at
++twice these values):
++
++| Card | FP32 vector TFLOPs | FP16 matrix TFLOPs | FP8 matrix TFLOPs | INT8 matrix TOPs | INT4 matrix TOPs |
++| --- | ---: | ---: | ---: | ---: | ---: |
++| R9700 | 47.8 | 191 | 383 | 383 | 766 |
++| RX 9070 XT | 48.7 | 195 | 389 | 389 | 779 |
++
++These rates are vendor peak figures. They are not measured throughput and are
++not in the v1 record.
++
++This coverage follows the existing
++[native-arithmetic boundary](gpu-compute.md#incomplete-precision-intake-correction-2026-10-18).
++A stored Q4/GGUF/AWQ/GPTQ checkpoint is not itself a native instruction dtype.
++The precision list does not establish converter, kernel, engine, driver or
++selected-runtime support. For example, it does not prove that a given vLLM or
++llama.cpp release runs a given checkpoint on gfx1201.
++
++## Backend
++
++`rocm` is the only backend value. M lists both cards for ROCm on named Linux
++distributions and on Windows 11. Vulkan is not recorded: v1 maps it to `other`,
++and no AMD source for it was collected in this review.
++
++## Retained limitations
++
++- `status: active` is inferred from a live product page. AMD publishes no
++  lifecycle field.
++- The R9700 page shows an artist render marked "Not available for purchase";
++  boards are sold by partners. No stock, regional access or price is claimed.
++  Launch prices stay in the hardware record; retail prices belong in pricebooks.
++- No compute_profile (rentable host) is added. No compatibility rule, resource
++  estimate or measured result is added.
++- Existing catalog records and the frozen v1 schema and evaluator are unchanged.
+diff --git a/research/T2-infrastructure/gpu-compute.md b/research/T2-infrastructure/gpu-compute.md
+index 3b58279..2be6e8d 100644
+--- a/research/T2-infrastructure/gpu-compute.md
++++ b/research/T2-infrastructure/gpu-compute.md
+@@ -236,6 +236,7 @@ Adopt separate physical and host-profile identities, exact unit conversions, byt
+ - [A100 80GB CatalogItem](../../catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json) and [P4de profile](../../catalog/proposals/t2-compute-aws-p4de-24xlarge-us-east-1-2026-10-18.json), with the separate scoped native-precision assessment below
+ - [H100 SXM and MI300X note-only candidates](#incomplete-precision-intake-correction-2026-10-18), with the original sourced facts and immutable prior proposal identities retained
+ - [AWS regional compute profile](../../catalog/proposals/t2-compute-aws-g6e-xlarge-us-east-1-2026-10-16.json), resolving `aws-ec2` from #9's same submission
++- [AMD Radeon AI PRO R9700 CatalogItem](../../catalog/proposals/t2-compute-amd-radeon-ai-pro-r9700-2026-12-10.json) and [AMD Radeon RX 9070 XT CatalogItem](../../catalog/proposals/t2-compute-amd-radeon-rx-9070-xt-2026-12-10.json), with sources and precision disposition in the [AMD RDNA 4 supplement](amd-rdna4-accelerators.md)
+ - [Sizing calculation script](compute/sizing_examples.py); [proposed rules](rules/compute-capacity.md)
+ 
+ No model weights, source PDFs, raw benchmark datasets, large downloads or new external binary artifacts are committed, so no evidence manifest is needed for this package. There is no asserted right to mirror publisher material. #41 must review terms and factual reuse separately from source accuracy; a checked source does not settle licensing.
+@@ -540,3 +541,13 @@ provide zero additional eligible whole-runtime peak pairs for #61. Existing
+ accepted examples, empirical records, frozen schemas and issue dispositions
+ remain unchanged. These supplements require their own source/receiving review
+ and do not establish production publication, runtime fit or calibration.
++
++## AMD RDNA 4 contribution (2026-12-10)
++
++The [AMD RDNA 4 supplement](amd-rdna4-accelerators.md) adds two dated reference
++proposals, the Radeon AI PRO R9700 and Radeon RX 9070 XT. They come from the
++hardware catalog's vendor records, which marked them as the only v1-eligible
++non-NVIDIA accelerators. All seven v1 precision values are settled by published
++AMD statements. They do not establish runtime support, fit, throughput, stock
++or price.
++

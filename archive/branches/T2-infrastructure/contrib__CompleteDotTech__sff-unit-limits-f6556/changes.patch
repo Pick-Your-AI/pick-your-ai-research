@@ -1,0 +1,1350 @@
+diff --git a/evidence/power-raw-capture-A.json b/evidence/power-raw-capture-A.json
+new file mode 100644
+index 0000000..16eb897
+--- /dev/null
++++ b/evidence/power-raw-capture-A.json
+@@ -0,0 +1,9 @@
++{
++  "id": "power-raw-capture-A",
++  "uri": "https://raw.githubusercontent.com/MrTrenchTrucker/rtx-pro-4000-sff-power-captures/aec4010a823298848f946ef8f00fefb3eeb8ca11/captures/raw-capture-A-20261018T235741Z.csv",
++  "version": "commit aec4010a823298848f946ef8f00fefb3eeb8ca11",
++  "sha256": "81302e7ddcd3ba97170b426d0f192952e8fc029c2133fa110dac943d5ee9cf5f",
++  "access": "Public, no authentication. Plain HTTPS GET of a commit-pinned raw URL on the contributor's GitHub repository MrTrenchTrucker/rtx-pro-4000-sff-power-captures. The commit hash is part of the path, so the bytes at this URL cannot change. Downloaded back from this URL on 2026-10-19 and the SHA-256 and byte count below matched.",
++  "description": "nvidia-smi 1 Hz CSV capture (load series source), two RTX PRO 4000 Blackwell SFF devices (index 0 at PCI 00000000:01:00.0, index 1 at 00000000:05:00.0), 90 rows each; 38786 bytes. The GPU UUID column was replaced with the literal text REDACTED in every data row before publishing; nothing else was changed. Capture method, UTC label and workload are contributor-reported, not independently verified.",
++  "rights": "CC0 1.0 Universal public domain dedication by the contributor (see LICENSE in the same repository at the same commit: https://github.com/MrTrenchTrucker/rtx-pro-4000-sff-power-captures/blob/aec4010a823298848f946ef8f00fefb3eeb8ca11/LICENSE). Anyone may copy, modify, distribute and use the file without conditions."
++}
+diff --git a/evidence/power-raw-capture-IDLE.json b/evidence/power-raw-capture-IDLE.json
+new file mode 100644
+index 0000000..34734d9
+--- /dev/null
++++ b/evidence/power-raw-capture-IDLE.json
+@@ -0,0 +1,9 @@
++{
++  "id": "power-raw-capture-IDLE",
++  "uri": "https://raw.githubusercontent.com/MrTrenchTrucker/rtx-pro-4000-sff-power-captures/aec4010a823298848f946ef8f00fefb3eeb8ca11/captures/raw-capture-IDLE-20261019T000959Z.csv",
++  "version": "commit aec4010a823298848f946ef8f00fefb3eeb8ca11",
++  "sha256": "607163c0349a88ff07aa2646eb7f6ed01ef84e5b808d517724b019667a5147f9",
++  "access": "Public, no authentication. Plain HTTPS GET of a commit-pinned raw URL on the contributor's GitHub repository MrTrenchTrucker/rtx-pro-4000-sff-power-captures. The commit hash is part of the path, so the bytes at this URL cannot change. Downloaded back from this URL on 2026-10-19 and the SHA-256 and byte count below matched.",
++  "description": "nvidia-smi 1 Hz CSV capture (idle series source), two RTX PRO 4000 Blackwell SFF devices (index 0 at PCI 00000000:01:00.0, index 1 at 00000000:05:00.0), 90 rows each; 38266 bytes. The GPU UUID column was replaced with the literal text REDACTED in every data row before publishing; nothing else was changed. Capture method, UTC label and workload are contributor-reported, not independently verified.",
++  "rights": "CC0 1.0 Universal public domain dedication by the contributor (see LICENSE in the same repository at the same commit: https://github.com/MrTrenchTrucker/rtx-pro-4000-sff-power-captures/blob/aec4010a823298848f946ef8f00fefb3eeb8ca11/LICENSE). Anyone may copy, modify, distribute and use the file without conditions."
++}
+diff --git a/research/T2-infrastructure/measurements/rtx-pro-4000-blackwell-sff-power-2026-10-19.json b/research/T2-infrastructure/measurements/rtx-pro-4000-blackwell-sff-power-2026-10-19.json
+new file mode 100644
+index 0000000..0e0ef12
+--- /dev/null
++++ b/research/T2-infrastructure/measurements/rtx-pro-4000-blackwell-sff-power-2026-10-19.json
+@@ -0,0 +1,203 @@
++{
++  "record_type": "per_device_power_observations",
++  "classification": "Per-device driver-reported power series for NVIDIA RTX PRO 4000 Blackwell SFF Edition devices at two distinct index/PCI identities in each published capture. Low-activity and high-utilization filters are stated; workload context is contributor-reported and unpinned. No sum, pooled workload, multi-device scaling, specification, TDP, fit or capacity claim.",
++  "status": "contributor_reported_execution",
++  "evidence_disposition": "unverified_contributor_report",
++  "card": {
++    "name": "NVIDIA RTX PRO 4000 Blackwell SFF Edition",
++    "driver": "580.126.09",
++    "vbios": "98.03.AA.00.02",
++    "power_limit_w": 70.0,
++    "power_min_limit_w": 60.0,
++    "power_max_limit_w": 70.0,
++    "power_limit_source": "nvidia-smi power.limit, power.min_limit and power.max_limit columns, identical in every row of both files (driver-reported)",
++    "datasheet_total_board_power_w": 70,
++    "datasheet": {
++      "uri": "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/professional-desktop-gpus/rtx-pro-4000-sff/workstation-datasheet-blackwell-rtx-pro-4000-sff-nvidia-us-4016700.pdf",
++      "quote": "Power Consumption Total board power: 70 W",
++      "access_date": "2026-10-19",
++      "evidence_grade": "Primary documentation (vendor specification value; not independently reproduced here)"
++    },
++    "scope": "Common model, driver, VBIOS and power-limit fields reported in both captures; not one physical-card identity. Each series is bound to its source file, device index and PCI address. UUIDs are redacted, so stable physical identity across captures is not independently established."
++  },
++  "idle": {
++    "evidence_grade": "Unverified contributor telemetry; summary statistics are reproducible from the published CSVs. No independently witnessed acquisition or calibrated physical power measurement is established.",
++    "scope": "The IDLE capture device at index 0 and PCI address 00000000:01:00.0, selected by low-activity telemetry. The contributor reports no resident model; utilization, memory and P-state columns alone do not establish that context.",
++    "qualifying_rows_rule": "first consecutive rows of GPU index 0 in the IDLE file with utilization 0 percent, memory used exactly 244 MiB and pstate P5 in every row",
++    "samples": 86,
++    "sampling": "Contributor-reported nvidia-smi --query-gpu CSV sampling request at 1 Hz. The actual timestamp text is retained; acquisition method, exact cadence and timezone are not independently established.",
++    "pstate": "P5",
++    "utilization_pct": 0,
++    "memory_used_mib": 244,
++    "power_draw_w": {
++      "min": 7.15,
++      "mean": 7.76,
++      "median": 7.82,
++      "max": 8.02
++    },
++    "source_file": "raw-capture-IDLE-20261019T000959Z.csv",
++    "excluded_rows": {
++      "count": 4,
++      "rule": "The four later index-0 rows no longer satisfy the selected 0-percent utilization, exactly 244-MiB memory and P5 predicate. Their utilization is 0-2 percent, memory 258-723 MiB and P-state P0; they are excluded from the selected low-activity statistics.",
++      "rows": [
++        {
++          "utilization_pct": 0.0,
++          "memory_used_mib": 420.0,
++          "pstate": "P0",
++          "power_draw_w": 11.15
++        },
++        {
++          "utilization_pct": 2.0,
++          "memory_used_mib": 275.0,
++          "pstate": "P0",
++          "power_draw_w": 16.81
++        },
++        {
++          "utilization_pct": 1.0,
++          "memory_used_mib": 258.0,
++          "pstate": "P0",
++          "power_draw_w": 17.17
++        },
++        {
++          "utilization_pct": 2.0,
++          "memory_used_mib": 723.0,
++          "pstate": "P0",
++          "power_draw_w": 16.85
++        }
++      ],
++      "reported_context": "The contributor describes model loading during these later rows. Those telemetry columns alone do not establish model loading."
++    },
++    "device": {
++      "index": "0",
++      "pci_bus_id": "00000000:01:00.0"
++    },
++    "first_sample_reported_utc": "2026-10-19T00:09:59.353Z",
++    "last_sample_reported_utc": "2026-10-19T00:11:24.691Z"
++  },
++  "load": {
++    "evidence_grade": "Unverified contributor telemetry; summary statistics are reproducible from the published CSVs. No independently witnessed acquisition or calibrated physical power measurement is established.",
++    "wording": "High-utilization per-device telemetry; the contributor describes inference load, which these columns alone do not establish.",
++    "qualifying_rows_rule": "Rows with utilization 80 percent or higher, one series per source file and reported device index/PCI address.",
++    "series": {
++      "A_gpu_index_0": {
++        "samples_total": 90,
++        "samples_used": 71,
++        "samples_excluded_below_80pct": 19,
++        "min_w": 58.1,
++        "mean_w": 69.23,
++        "max_w": 70.84,
++        "samples_above_limit": 27,
++        "source_file": "raw-capture-A-20261018T235741Z.csv",
++        "device": {
++          "index": "0",
++          "pci_bus_id": "00000000:01:00.0"
++        },
++        "first_sample_reported_utc": "2026-10-18T23:57:41.168Z",
++        "last_sample_reported_utc": "2026-10-18T23:59:10.535Z"
++      },
++      "A_gpu_index_1": {
++        "samples_total": 90,
++        "samples_used": 90,
++        "samples_excluded_below_80pct": 0,
++        "min_w": 61.3,
++        "mean_w": 69.9,
++        "max_w": 70.16,
++        "samples_above_limit": 39,
++        "source_file": "raw-capture-A-20261018T235741Z.csv",
++        "device": {
++          "index": "1",
++          "pci_bus_id": "00000000:05:00.0"
++        },
++        "first_sample_reported_utc": "2026-10-18T23:57:41.195Z",
++        "last_sample_reported_utc": "2026-10-18T23:59:10.537Z"
++      },
++      "IDLE_gpu_index_1": {
++        "samples_total": 90,
++        "samples_used": 89,
++        "samples_excluded_below_80pct": 1,
++        "min_w": 66.1,
++        "mean_w": 69.92,
++        "max_w": 71.25,
++        "samples_above_limit": 43,
++        "source_file": "raw-capture-IDLE-20261019T000959Z.csv",
++        "device": {
++          "index": "1",
++          "pci_bus_id": "00000000:05:00.0"
++        },
++        "first_sample_reported_utc": "2026-10-19T00:09:59.362Z",
++        "last_sample_reported_utc": "2026-10-19T00:11:28.715Z"
++      }
++    },
++    "range_of_series_means_w": {
++      "low": 69.23,
++      "high": 69.92,
++      "note": "range of per-series means across the three series; reported as a range, not as one number"
++    },
++    "max_sample_w": 71.25,
++    "above_limit_note": "Individual driver-reported power.draw samples numerically exceed the 70.00 W driver-reported power.limit (maximum reported sample 71.25 W). This comparison does not establish calibrated physical overshoot or a tested board-power limit.",
++    "workload_pinned": false,
++    "model_pinned": false,
++    "engine_pinned": false,
++    "not_a_spec": "The contributor describes inference on a shared host, but workload, model and engine are unpinned and that context is not independently established. These are filtered per-device telemetry statistics, not a specification, TDP, fit or capacity result."
++  },
++  "raw_evidence": {
++    "directory": "not stored in this repository; each file is identified by its evidence manifest id",
++    "files": [
++      {
++        "manifest_id": "power-raw-capture-IDLE",
++        "sha256": "607163c0349a88ff07aa2646eb7f6ed01ef84e5b808d517724b019667a5147f9",
++        "bytes": 38266,
++        "original_sha256": "34406e29239515d3a1001eefaa53a1a4666f85e0ae5d547ad19aee61c9ae15be"
++      },
++      {
++        "manifest_id": "power-raw-capture-A",
++        "sha256": "81302e7ddcd3ba97170b426d0f192952e8fc029c2133fa110dac943d5ee9cf5f",
++        "bytes": 38786,
++        "original_sha256": "0ee9cd7c093426ac78b907f3ee60505345da532c615dd79b70e3ed1d527778f9"
++      }
++    ],
++    "preservation": "The contributor reports replacing only each uuid column value with REDACTED and retaining all other original bytes. The original unredacted captures were not accessed in this review, so that transformation is not independently verified. This correction preserves both already-published CSV files exactly.",
++    "redaction": "Contributor-reported UUID-only redaction; original_sha256 values are declarations for the unavailable unredacted captures, not independently recomputed hashes.",
++    "original_capture_hashes_verified": false,
++    "published_hash_scope": "The two sha256 and byte-length entries identify the published CSV files. Recomputing them does not verify the separately declared original_sha256 values."
++  },
++  "method": "Statistics are recomputed from the published CSV files by tests/test_t2_sff_power_record.py (csv module, comparisons within 0.01 W of the reported two-decimal values). Tests verify published hashes, row filters and explicit per-series identities. Original capture hashes, workload attribution, UTC conversion and physical calibration are not verified by those checks.",
++  "not_included": [
++    "engine commit or build",
++    "model artifact pin",
++    "per-process power attribution for the load series",
++    "workload definition for the load series",
++    "repeated runs"
++  ],
++  "interpretation": "The selected low-activity series is IDLE/index 0; the three high-utilization series are A/index 0, A/index 1 and IDLE/index 1. Each has its own reported PCI identity and source file. The range describes per-series means without pooling or summing devices. Model residency and inference/model-loading context remain contributor reports. No tested limit or sizing input follows.",
++  "notes": "Per-device figures and published-file arithmetic only. This unverified contributor report is not an admitted evidence item, creates no ResourceEstimate, is not an eligible #61 empirical pair and does not reopen #10.",
++  "reported_observed_utc": {
++    "idle_window_start": "2026-10-19T00:09:59.353Z",
++    "idle_window_end": "2026-10-19T00:11:24.691Z",
++    "load_series_first_sample": "2026-10-18T23:57:41.168Z",
++    "load_series_last_sample": "2026-10-19T00:11:28.715Z"
++  },
++  "timestamp_provenance": "The contributor labels these times as UTC. Raw CSV timestamp text contains no timezone or offset; that UTC attribution and the acquisition clock are not independently verified. Reported UTC strings are retained separately from the unchanged published timestamp text.",
++  "context_verification": {
++    "workload_verified": false,
++    "model_residency_verified": false,
++    "utc_timezone_verified": false,
++    "physical_power_calibration_verified": false
++  },
++  "observed_device_identifiers": [
++    {
++      "index": "0",
++      "pci_bus_id": "00000000:01:00.0"
++    },
++    {
++      "index": "1",
++      "pci_bus_id": "00000000:05:00.0"
++    }
++  ],
++  "aggregation": {
++    "unit": "per-device series",
++    "pooled_across_devices": false,
++    "summed_across_devices": false,
++    "cross_device_scaling_claim": false
++  }
++}
+diff --git a/scripts/check_t2_sff_power_artifacts.py b/scripts/check_t2_sff_power_artifacts.py
+new file mode 100644
+index 0000000..eccea09
+--- /dev/null
++++ b/scripts/check_t2_sff_power_artifacts.py
+@@ -0,0 +1,315 @@
++"""Recompute the per-device power record from an explicit artifact directory.
++
++The two published capture files are not stored in this repository. This checker
++takes the directory that holds them, rejects a missing, wrong-size or
++hash-mismatched file BEFORE any byte is parsed, then recomputes every record
++statistic, count, boundary text, excluded row and device identity from those
++bytes. The same logic (check_record) is what the offline tests run against
++clearly synthetic fixtures and corrupted controls.
++
++Scope: claim-to-file arithmetic only. A pass does not verify acquisition,
++workload, timezone, the original unredacted captures or calibrated power.
++"""
++from __future__ import annotations
++import argparse
++import csv
++from datetime import datetime
++from decimal import Decimal
++import hashlib
++import io
++import json
++import math
++import re
++from pathlib import Path
++import platform
++import statistics
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++DEFAULT_RECORD = (ROOT / "research/T2-infrastructure/measurements/"
++                  "rtx-pro-4000-blackwell-sff-power-2026-10-19.json")
++PINS = {
++    "raw-capture-A-20261018T235741Z.csv": {
++        "sha256": "81302e7ddcd3ba97170b426d0f192952e8fc029c2133fa110dac943d5ee9cf5f",
++        "bytes": 38786},
++    "raw-capture-IDLE-20261019T000959Z.csv": {
++        "sha256": "607163c0349a88ff07aa2646eb7f6ed01ef84e5b808d517724b019667a5147f9",
++        "bytes": 38266},
++}
++TOLERANCE_W = 0.01
++LOAD_UTILIZATION_PCT = 80
++CSV_TIME_FORMAT = "%Y/%m/%d %H:%M:%S.%f"
++REPORTED_TIME_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
++CSV_UNITS = {
++    "power.draw [W]": "W",
++    "power.limit [W]": "W",
++    "power.min_limit [W]": "W",
++    "power.max_limit [W]": "W",
++    "utilization.gpu [%]": "%",
++    "memory.used [MiB]": "MiB",
++}
++
++
++class ArtifactError(Exception):
++    """An input file is missing, does not match its pin, or is malformed."""
++
++
++def sha256_hex(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def verify_artifacts(directory, pins=PINS):
++    """Return {name: bytes} for every pinned file; parse nothing.
++
++    Every file is checked (present, size, sha256) before the caller may parse
++    any of them, so one bad file rejects the whole directory.
++    """
++    directory = Path(directory)
++    contents = {}
++    for name, pin in pins.items():
++        path = directory / name
++        if not path.is_file():
++            raise ArtifactError("external artifact missing: " + name)
++        data = path.read_bytes()
++        if len(data) != pin["bytes"]:
++            raise ArtifactError("external artifact size mismatch: " + name)
++        if sha256_hex(data) != pin["sha256"]:
++            raise ArtifactError("external artifact hash mismatch: " + name)
++        contents[name] = data
++    return contents
++
++
++def parse_csv(data):
++    reader = csv.reader(io.StringIO(data.decode("utf-8"), newline=""))
++    header = [cell.strip() for cell in next(reader)]
++    rows = [dict(zip(header, [cell.strip() for cell in row])) for row in reader]
++    # Validate every consumed numeric column, including rows later excluded by
++    # a selection. A correct numeric prefix cannot excuse an incorrect unit.
++    for row_index, row in enumerate(rows, start=2):
++        for column, unit in CSV_UNITS.items():
++            try:
++                number(row.get(column), unit)
++            except ArtifactError as error:
++                raise ArtifactError("CSV row %d, %s: %s" % (row_index, column, error)) from error
++    return rows
++
++
++def decimal_number(cell, unit):
++    match = re.fullmatch(r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)) " + re.escape(unit), cell or "")
++    if match is None:
++        raise ArtifactError("expected a decimal value in %s, got %r" % (unit, cell))
++    return Decimal(match.group(1))
++
++
++def number(cell, unit):
++    value = float(decimal_number(cell, unit))
++    if not math.isfinite(value):
++        raise ArtifactError("expected a finite value in %s, got %r" % (unit, cell))
++    return value
++
++
++def declared_limit(value):
++    if type(value) not in (int, float, Decimal):
++        raise ValueError("a driver limit must be a finite numeric declaration")
++    exact = Decimal(str(value))
++    if not exact.is_finite():
++        raise ValueError("a driver limit must be a finite numeric declaration")
++    return exact
++
++
++def clock(text, fmt):
++    return datetime.strptime(text, fmt)
++
++
++def idle_run(rows, index, utilization, memory_mib, pstate):
++    """Leading rows of one device that all satisfy the low-activity predicate."""
++    run = []
++    for row in (r for r in rows if r["index"] == index):
++        if (number(row["utilization.gpu [%]"], "%") == utilization
++                and row["memory.used [MiB]"] == "%d MiB" % memory_mib
++                and row["pstate"] == pstate):
++            run.append(row)
++        else:
++            break
++    return run
++
++
++class Results:
++    """Collect named checks; an unexpected error is a failed check, not a crash."""
++
++    def __init__(self):
++        self.checks = []
++        self.values = {}
++
++    def check(self, name, function):
++        try:
++            outcome = function()
++            passed, detail = (outcome if isinstance(outcome, tuple) else (bool(outcome), ""))
++        except Exception as error:  # a malformed record must fail, not abort
++            passed, detail = False, "error: %s: %s" % (type(error).__name__, error)
++        self.checks.append({"check": name, "passed": bool(passed), "detail": detail})
++
++    def equal(self, name, actual, recorded):
++        self.values[name] = actual
++        self.check(name, lambda: (actual == recorded, "recomputed %r, record %r" % (actual, recorded)))
++
++    def close(self, name, actual, recorded):
++        self.values[name] = actual
++        self.check(name, lambda: (abs(actual - recorded) <= TOLERANCE_W + 1e-12,
++                                  "recomputed %r, record %r" % (actual, recorded)))
++
++    def failed(self):
++        return [c for c in self.checks if not c["passed"]]
++
++
++def check_record(record, captures):
++    """Recompute and compare. `captures` maps file name -> raw bytes."""
++    res = Results()
++    rows = {name: parse_csv(data) for name, data in captures.items()}
++    card = record["card"]
++
++    for name, data in captures.items():
++        res.check(name + ".no_gpu_uuid_string", lambda d=data: (b"GPU-" not in d, "a GPU- string is present" if b"GPU-" in d else ""))
++        res.check(name + ".uuid_column_redacted",
++                  lambda n=name: ({r.get("uuid") for r in rows[n]} == {"REDACTED"},
++                                  "uuid column values: %r" % sorted({str(r.get("uuid")) for r in rows[n]})))
++    declared = {(d["index"], d["pci_bus_id"]) for d in record["observed_device_identifiers"]}
++    for name in captures:
++        observed = {(r["index"], r["pci.bus_id"]) for r in rows[name]}
++        res.check(name + ".device_identities", lambda o=observed: (o == declared, "file %r, record %r" % (sorted(o), sorted(declared))))
++    every = [r for rs in rows.values() for r in rs]
++    for label, column, key in (
++            ("power_limit", "power.limit [W]", "power_limit_w"),
++            ("power_min_limit", "power.min_limit [W]", "power_min_limit_w"),
++            ("power_max_limit", "power.max_limit [W]", "power_max_limit_w")):
++        res.check("limits_identity." + label,
++                  lambda c=column, k=key: ({decimal_number(r[c], "W") for r in every} == {declared_limit(card[k])},
++                                          "file %r W, record %r W" %
++                                          (sorted({decimal_number(r[c], "W") for r in every}), card[k])))
++    for label, column, key, fmt in (
++            ("driver", "driver_version", "driver", "%s"),
++            ("vbios", "vbios_version", "vbios", "%s"),
++            ("name", "name", "name", "%s")):
++        res.check("limits_identity." + label,
++                  lambda c=column, k=key, f=fmt: ({r[c] for r in every} == {f % card[k]},
++                                                  "file %r, record %r" % (sorted({r[c] for r in every}), f % card[k])))
++
++    # Low-activity series.
++    idle = record["idle"]
++    idle_rows = rows[idle["source_file"]]
++    idx, pci = idle["device"]["index"], idle["device"]["pci_bus_id"]
++    run = idle_run(idle_rows, idx, idle["utilization_pct"], idle["memory_used_mib"], idle["pstate"])
++    res.check("idle.nonempty_run", lambda: (bool(run), "no rows satisfy the selected predicate"))
++    if not run:
++        return res  # nothing to recompute; the failed check above is the result
++    device = [r for r in idle_rows if r["index"] == idx]
++    res.equal("idle.device_pci", sorted({r["pci.bus_id"] for r in device}), [pci])
++    res.equal("idle.samples", len(run), idle["samples"])
++    res.equal("idle.predicate_pstate", sorted({r["pstate"] for r in run}), [idle["pstate"]])
++    res.equal("idle.predicate_memory", sorted({r["memory.used [MiB]"] for r in run}), ["%d MiB" % idle["memory_used_mib"]])
++    res.equal("idle.predicate_utilization", sorted({number(r["utilization.gpu [%]"], "%") for r in run}), [float(idle["utilization_pct"])])
++    power = [number(r["power.draw [W]"], "W") for r in run]
++    for stat, fn in (("min", min), ("mean", statistics.mean), ("median", statistics.median), ("max", max)):
++        res.close("idle.power_" + stat, fn(power), idle["power_draw_w"][stat])
++    for which, row, key in (("first", run[0], "first_sample_reported_utc"), ("last", run[-1], "last_sample_reported_utc")):
++        res.check("idle.boundary_" + which,
++                  lambda r=row, k=key: (clock(idle[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
++                                        "record %r, file clock text %r" % (idle[k], r["timestamp"])))
++    reported = record["reported_observed_utc"]
++    for key, row in (("idle_window_start", run[0]), ("idle_window_end", run[-1])):
++        res.check("window." + key,
++                  lambda k=key, r=row: (clock(reported[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
++                                        "record %r, file clock text %r" % (reported[k], r["timestamp"])))
++    later = device[len(run):]
++    excluded = idle["excluded_rows"]
++    res.equal("idle.excluded_count", len(later), excluded["count"])
++    res.equal("idle.excluded_rows_listed", len(excluded["rows"]), excluded["count"])
++    actual_rows = [{"utilization_pct": number(r["utilization.gpu [%]"], "%"), "memory_used_mib": number(r["memory.used [MiB]"], "MiB"),
++                    "pstate": r["pstate"], "power_draw_w": number(r["power.draw [W]"], "W")} for r in later]
++    res.equal("idle.excluded_rows", actual_rows, excluded["rows"])
++
++    # High-utilization series.
++    limit = card["power_limit_w"]
++    series_rows, means, maxima = {}, [], []
++    for name, rec in record["load"]["series"].items():
++        d_rows = [r for r in rows[rec["source_file"]] if r["index"] == rec["device"]["index"]]
++        series_rows[name] = d_rows
++        res.equal("series.%s.device_pci" % name, sorted({r["pci.bus_id"] for r in d_rows}), [rec["device"]["pci_bus_id"]])
++        qualifying = [r for r in d_rows if number(r["utilization.gpu [%]"], "%") >= LOAD_UTILIZATION_PCT]
++        below = [r for r in d_rows if number(r["utilization.gpu [%]"], "%") < LOAD_UTILIZATION_PCT]
++        p = [number(r["power.draw [W]"], "W") for r in qualifying]
++        res.equal("series.%s.total" % name, len(d_rows), rec["samples_total"])
++        res.equal("series.%s.excluded_count" % name, len(below), rec["samples_excluded_below_80pct"])
++        res.equal("series.%s.samples_used" % name, len(qualifying), rec["samples_used"])
++        for which, row, key in (("first", d_rows[0], "first_sample_reported_utc"), ("last", d_rows[-1], "last_sample_reported_utc")):
++            res.check("series.%s.boundary_%s" % (name, which),
++                      lambda r=row, k=key, rc=rec: (clock(rc[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
++                                                    "record %r, file clock text %r" % (rc[k], r["timestamp"])))
++        res.close("series.%s.min" % name, min(p), rec["min_w"])
++        res.close("series.%s.mean" % name, statistics.mean(p), rec["mean_w"])
++        res.close("series.%s.max" % name, max(p), rec["max_w"])
++        res.equal("series.%s.above_limit" % name, sum(x > limit for x in p), rec["samples_above_limit"])
++        means.append(statistics.mean(p))
++        maxima.append(max(p))
++    all_rows = [r for rs in series_rows.values() for r in rs]
++    for key, row in (("load_series_first_sample", min(all_rows, key=lambda r: r["timestamp"])),
++                     ("load_series_last_sample", max(all_rows, key=lambda r: r["timestamp"]))):
++        res.check("window." + key,
++                  lambda k=key, r=row: (clock(reported[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
++                                        "record %r, file clock text %r" % (reported[k], r["timestamp"])))
++    rng = record["load"]["range_of_series_means_w"]
++    res.close("load.range_low", min(means), rng["low"])
++    res.close("load.range_high", max(means), rng["high"])
++    res.close("load.max_sample", max(maxima), record["load"]["max_sample_w"])
++    return res
++
++
++def run(artifact_dir, record_path=DEFAULT_RECORD, pins=None):
++    """Verify inputs first, then check. Raises ArtifactError before any parse."""
++    contents = verify_artifacts(artifact_dir, PINS if pins is None else pins)
++    record_bytes = Path(record_path).read_bytes()
++    record = json.loads(record_bytes)
++    # Retain literal JSON precision for exact driver-limit identity. Statistics
++    # deliberately keep their existing float arithmetic and 0.01 W tolerance.
++    literal_card = json.loads(record_bytes, parse_float=Decimal)["card"]
++    for key in ("power_limit_w", "power_min_limit_w", "power_max_limit_w"):
++        record["card"][key] = literal_card[key]
++    res = check_record(record, contents)
++    failed = res.failed()
++    return {
++        "classification": "real-artifact execution of check_t2_sff_power_artifacts.py on supplied files; "
++                          "claim-to-file arithmetic only, not acquisition, workload, timezone or calibration",
++        "inputs": [{"name": n, "sha256": sha256_hex(d), "bytes": len(d)} for n, d in contents.items()],
++        "pinned_sha256_verified_before_parsing": True,
++        "record": {"name": Path(record_path).name, "sha256": sha256_hex(record_bytes)},
++        "script_sha256": sha256_hex(Path(__file__).read_bytes()),
++        "python": platform.python_version(),
++        "checks_total": len(res.checks),
++        "checks_failed": len(failed),
++        "all_passed": not failed,
++        "recomputed": res.values,
++        "checks": res.checks,
++    }
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--artifact-dir", type=Path, required=True)
++    parser.add_argument("--record", type=Path, default=DEFAULT_RECORD)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args(argv)
++    if args.output and args.output.exists():
++        parser.error("output exists; never overwrite evidence: " + args.output.name)
++    try:
++        result = run(args.artifact_dir, args.record)
++    except ArtifactError as error:
++        parser.error(str(error))
++    text = json.dumps(result, indent=2, allow_nan=False) + "\n"
++    if args.output:
++        args.output.write_text(text, encoding="utf-8", newline="\n")
++    print(text, end="")
++    return 0 if result["all_passed"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/fixtures/synthetic-sff-power/synthetic-capture-A.csv b/tests/fixtures/synthetic-sff-power/synthetic-capture-A.csv
+new file mode 100644
+index 0000000..18de558
+--- /dev/null
++++ b/tests/fixtures/synthetic-sff-power/synthetic-capture-A.csv
+@@ -0,0 +1,7 @@
++timestamp, index, name, pci.bus_id, uuid, driver_version, vbios_version, power.draw [W], power.limit [W], power.min_limit [W], power.max_limit [W], utilization.gpu [%], memory.used [MiB], memory.total [MiB], pstate, clocks.current.sm [MHz], clocks.current.memory [MHz]
++2000/01/01 00:10:01.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 2.00 W, 5.00 W, 1.00 W, 9.00 W, 100 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:10:01.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 3.00 W, 5.00 W, 1.00 W, 9.00 W, 100 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:10:02.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 4.00 W, 5.00 W, 1.00 W, 9.00 W, 100 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:10:02.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 5.00 W, 5.00 W, 1.00 W, 9.00 W, 100 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:10:03.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 1.00 W, 5.00 W, 1.00 W, 9.00 W, 10 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:10:03.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 7.00 W, 5.00 W, 1.00 W, 9.00 W, 100 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
+diff --git a/tests/fixtures/synthetic-sff-power/synthetic-capture-IDLE.csv b/tests/fixtures/synthetic-sff-power/synthetic-capture-IDLE.csv
+new file mode 100644
+index 0000000..be0ad53
+--- /dev/null
++++ b/tests/fixtures/synthetic-sff-power/synthetic-capture-IDLE.csv
+@@ -0,0 +1,10 @@
++timestamp, index, name, pci.bus_id, uuid, driver_version, vbios_version, power.draw [W], power.limit [W], power.min_limit [W], power.max_limit [W], utilization.gpu [%], memory.used [MiB], memory.total [MiB], pstate, clocks.current.sm [MHz], clocks.current.memory [MHz]
++2000/01/01 00:00:01.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 1.00 W, 5.00 W, 1.00 W, 9.00 W, 0 %, 10 MiB, 100 MiB, P5, 1 MHz, 1 MHz
++2000/01/01 00:00:01.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 6.00 W, 5.00 W, 1.00 W, 9.00 W, 90 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:00:02.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 2.00 W, 5.00 W, 1.00 W, 9.00 W, 0 %, 10 MiB, 100 MiB, P5, 1 MHz, 1 MHz
++2000/01/01 00:00:02.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 8.00 W, 5.00 W, 1.00 W, 9.00 W, 90 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:00:03.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 3.00 W, 5.00 W, 1.00 W, 9.00 W, 0 %, 10 MiB, 100 MiB, P5, 1 MHz, 1 MHz
++2000/01/01 00:00:03.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 1.00 W, 5.00 W, 1.00 W, 9.00 W, 50 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:00:04.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 4.00 W, 5.00 W, 1.00 W, 9.00 W, 1 %, 20 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:00:04.500, 1, SYNTHETIC TEST DEVICE, FAKE:01.0, REDACTED, 0.0.0, 0.0.0, 10.00 W, 5.00 W, 1.00 W, 9.00 W, 95 %, 10 MiB, 100 MiB, P0, 1 MHz, 1 MHz
++2000/01/01 00:00:05.000, 0, SYNTHETIC TEST DEVICE, FAKE:00.0, REDACTED, 0.0.0, 0.0.0, 5.00 W, 5.00 W, 1.00 W, 9.00 W, 3 %, 30 MiB, 100 MiB, P0, 1 MHz, 1 MHz
+diff --git a/tests/fixtures/synthetic-sff-power/synthetic-record.json b/tests/fixtures/synthetic-sff-power/synthetic-record.json
+new file mode 100644
+index 0000000..ef5f743
+--- /dev/null
++++ b/tests/fixtures/synthetic-sff-power/synthetic-record.json
+@@ -0,0 +1,120 @@
++{
++  "synthetic": "Clearly synthetic fixture: invented values, not a measurement and not research evidence.",
++  "card": {
++    "name": "SYNTHETIC TEST DEVICE",
++    "driver": "0.0.0",
++    "vbios": "0.0.0",
++    "power_limit_w": 5.0,
++    "power_min_limit_w": 1.0,
++    "power_max_limit_w": 9.0
++  },
++  "observed_device_identifiers": [
++    {
++      "index": "0",
++      "pci_bus_id": "FAKE:00.0"
++    },
++    {
++      "index": "1",
++      "pci_bus_id": "FAKE:01.0"
++    }
++  ],
++  "reported_observed_utc": {
++    "idle_window_start": "2000-01-01T00:00:01.000Z",
++    "idle_window_end": "2000-01-01T00:00:03.000Z",
++    "load_series_first_sample": "2000-01-01T00:00:01.500Z",
++    "load_series_last_sample": "2000-01-01T00:10:03.500Z"
++  },
++  "idle": {
++    "source_file": "synthetic-capture-IDLE.csv",
++    "device": {
++      "index": "0",
++      "pci_bus_id": "FAKE:00.0"
++    },
++    "pstate": "P5",
++    "utilization_pct": 0,
++    "memory_used_mib": 10,
++    "samples": 3,
++    "power_draw_w": {
++      "min": 1.0,
++      "mean": 2.0,
++      "median": 2.0,
++      "max": 3.0
++    },
++    "first_sample_reported_utc": "2000-01-01T00:00:01.000Z",
++    "last_sample_reported_utc": "2000-01-01T00:00:03.000Z",
++    "excluded_rows": {
++      "count": 2,
++      "rows": [
++        {
++          "utilization_pct": 1.0,
++          "memory_used_mib": 20.0,
++          "pstate": "P0",
++          "power_draw_w": 4.0
++        },
++        {
++          "utilization_pct": 3.0,
++          "memory_used_mib": 30.0,
++          "pstate": "P0",
++          "power_draw_w": 5.0
++        }
++      ]
++    }
++  },
++  "load": {
++    "series": {
++      "SYN_A_index_0": {
++        "samples_total": 3,
++        "samples_used": 2,
++        "samples_excluded_below_80pct": 1,
++        "min_w": 2.0,
++        "mean_w": 3.0,
++        "max_w": 4.0,
++        "samples_above_limit": 0,
++        "source_file": "synthetic-capture-A.csv",
++        "device": {
++          "index": "0",
++          "pci_bus_id": "FAKE:00.0"
++        },
++        "first_sample_reported_utc": "2000-01-01T00:10:01.000Z",
++        "last_sample_reported_utc": "2000-01-01T00:10:03.000Z"
++      },
++      "SYN_A_index_1": {
++        "samples_total": 3,
++        "samples_used": 3,
++        "samples_excluded_below_80pct": 0,
++        "min_w": 3.0,
++        "mean_w": 5.0,
++        "max_w": 7.0,
++        "samples_above_limit": 1,
++        "source_file": "synthetic-capture-A.csv",
++        "device": {
++          "index": "1",
++          "pci_bus_id": "FAKE:01.0"
++        },
++        "first_sample_reported_utc": "2000-01-01T00:10:01.500Z",
++        "last_sample_reported_utc": "2000-01-01T00:10:03.500Z"
++      },
++      "SYN_IDLE_index_1": {
++        "samples_total": 4,
++        "samples_used": 3,
++        "samples_excluded_below_80pct": 1,
++        "min_w": 6.0,
++        "mean_w": 8.0,
++        "max_w": 10.0,
++        "samples_above_limit": 3,
++        "source_file": "synthetic-capture-IDLE.csv",
++        "device": {
++          "index": "1",
++          "pci_bus_id": "FAKE:01.0"
++        },
++        "first_sample_reported_utc": "2000-01-01T00:00:01.500Z",
++        "last_sample_reported_utc": "2000-01-01T00:00:04.500Z"
++      }
++    },
++    "range_of_series_means_w": {
++      "low": 3.0,
++      "high": 8.0
++    },
++    "max_sample_w": 10.0
++  }
++}
+diff --git a/tests/test_t2_sff_power_record.py b/tests/test_t2_sff_power_record.py
+new file mode 100644
+index 0000000..b7944ec
+--- /dev/null
++++ b/tests/test_t2_sff_power_record.py
+@@ -0,0 +1,629 @@
++"""Offline regressions for the per-device power record and its artifact checker.
++
++No test here reads the real capture files; they are not stored in this
++repository. The recompute logic lives in scripts/check_t2_sff_power_artifacts.py
++and these tests run that same code against a clearly synthetic fixture and
++corrupted controls. A pass here does not recompute the real captures: that needs
++the checker run with --artifact-dir on the supplied files, and its own result
++file. The checks never verify acquisition, workload, timezone, the original
++unredacted captures or calibrated physical power.
++"""
++from copy import deepcopy
++import importlib.util
++import json
++from pathlib import Path
++import re
++import tempfile
++import unittest
++from unittest import mock
++
++ROOT = Path(__file__).resolve().parents[1]
++RECORD = ROOT / "research/T2-infrastructure/measurements/rtx-pro-4000-blackwell-sff-power-2026-10-19.json"
++FIXTURES = ROOT / "tests/fixtures/synthetic-sff-power"
++SPEC = importlib.util.spec_from_file_location(
++    "check_t2_sff_power_artifacts", ROOT / "scripts/check_t2_sff_power_artifacts.py")
++CHECKER = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(CHECKER)
++SYNTHETIC_FILES = ("synthetic-capture-A.csv", "synthetic-capture-IDLE.csv")
++SYNTHETIC_RECORD = FIXTURES / "synthetic-record.json"
++A_NAME = "raw-capture-A-20261018T235741Z.csv"
++IDLE_NAME = "raw-capture-IDLE-20261019T000959Z.csv"
++
++
++def synthetic_pins(contents):
++    return {n: {"sha256": CHECKER.sha256_hex(d), "bytes": len(d)} for n, d in contents.items()}
++
++
++def failing(record, captures):
++    return {c["check"] for c in CHECKER.check_record(record, captures).failed()}
++
++
++class SyntheticBase(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.record = json.loads(SYNTHETIC_RECORD.read_text())
++        cls.captures = {n: (FIXTURES / n).read_bytes() for n in SYNTHETIC_FILES}
++
++    def mutated_record(self):
++        return deepcopy(self.record)
++
++    def mutated_captures(self, name, old, new, count=1):
++        data = dict(self.captures)
++        text = data[name].decode()
++        self.assertGreaterEqual(text.count(old), 1, "mutation target missing: " + old)
++        data[name] = text.replace(old, new, count).encode()
++        return data
++
++
++class SyntheticRecompute(SyntheticBase):
++    """The same checker logic, run on invented values (1.00 W, 2.00 W ...)."""
++
++    def test_fixture_is_clearly_synthetic(self):
++        self.assertIn("synthetic", self.record["synthetic"].lower())
++        self.assertEqual(self.record["card"]["name"], "SYNTHETIC TEST DEVICE")
++        for name, data in self.captures.items():
++            self.assertTrue(name.startswith("synthetic-"))
++            self.assertNotIn(b"GPU-", data)
++            self.assertNotIn(b"NVIDIA", data)
++            self.assertLess(len(data), 4000)
++
++    def test_synthetic_record_passes_every_check(self):
++        result = CHECKER.check_record(self.record, self.captures)
++        self.assertEqual(result.failed(), [])
++        self.assertGreaterEqual(len(result.checks), 60)
++
++    def test_idle_statistics_recompute_from_csv(self):
++        res = CHECKER.check_record(self.record, self.captures)
++        self.assertEqual(res.values["idle.samples"], 3)
++        self.assertAlmostEqual(res.values["idle.power_min"], 1.0)
++        self.assertAlmostEqual(res.values["idle.power_mean"], 2.0)
++        self.assertAlmostEqual(res.values["idle.power_median"], 2.0)
++        self.assertAlmostEqual(res.values["idle.power_max"], 3.0)
++
++    def test_idle_filter_and_excluded_rows_match_telemetry(self):
++        res = CHECKER.check_record(self.record, self.captures)
++        self.assertEqual(res.values["idle.excluded_count"], 2)
++        self.assertEqual(res.values["idle.excluded_rows"], self.record["idle"]["excluded_rows"]["rows"])
++        self.assertEqual(res.values["idle.predicate_pstate"], ["P5"])
++
++    def test_load_series_recompute_from_csv(self):
++        res = CHECKER.check_record(self.record, self.captures)
++        for name, rec in self.record["load"]["series"].items():
++            self.assertEqual(res.values["series.%s.total" % name], rec["samples_total"])
++            self.assertEqual(res.values["series.%s.samples_used" % name], rec["samples_used"])
++            self.assertEqual(res.values["series.%s.above_limit" % name], rec["samples_above_limit"])
++            self.assertAlmostEqual(res.values["series.%s.mean" % name], rec["mean_w"])
++        self.assertAlmostEqual(res.values["load.range_low"], 3.0)
++        self.assertAlmostEqual(res.values["load.range_high"], 8.0)
++        self.assertAlmostEqual(res.values["load.max_sample"], 10.0)
++
++    def test_limits_and_identity_match_csv(self):
++        res = CHECKER.check_record(self.record, self.captures)
++        names = [c["check"] for c in res.checks if c["check"].startswith("limits_identity.")]
++        self.assertEqual(len(names), 6)
++        self.assertEqual(failing(self.record, self.captures), set())
++
++    def test_published_csvs_carry_no_gpu_uuid(self):
++        for name in SYNTHETIC_FILES:
++            self.assertNotIn("GPU-", self.captures[name].decode())
++        bad = self.mutated_captures("synthetic-capture-A.csv", "REDACTED",
++                                    "GPU-SYNTHETIC-ID")
++        failed = failing(self.record, bad)
++        self.assertIn("synthetic-capture-A.csv.no_gpu_uuid_string", failed)
++        self.assertIn("synthetic-capture-A.csv.uuid_column_redacted", failed)
++
++
++class CorruptedControls(SyntheticBase):
++    """Each corruption of one field class must trip its own assertion."""
++
++    def test_wrong_boundary_text_idle(self):
++        record = self.mutated_record()
++        record["idle"]["first_sample_reported_utc"] = "2000-01-01T00:00:01.001Z"
++        self.assertEqual(failing(record, self.captures), {"idle.boundary_first"})
++
++    def test_wrong_boundary_text_series_and_windows(self):
++        record = self.mutated_record()
++        record["load"]["series"]["SYN_A_index_1"]["last_sample_reported_utc"] = "2000-01-01T00:10:03.000Z"
++        record["reported_observed_utc"]["load_series_last_sample"] = "2000-01-01T00:10:03.000Z"
++        record["reported_observed_utc"]["idle_window_end"] = "2000-01-01T00:00:04.000Z"
++        failed = failing(record, self.captures)
++        for name in ("series.SYN_A_index_1.boundary_last", "window.load_series_last_sample",
++                     "window.idle_window_end"):
++            self.assertIn(name, failed)
++
++    def test_series_boundary_is_the_full_capture_not_the_last_qualifying_row(self):
++        # SYN_A_index_0 ends with a below-80-percent row at 00:10:03.000. The
++        # last QUALIFYING row is 00:10:02.000; recording that must fail.
++        record = self.mutated_record()
++        self.assertEqual(record["load"]["series"]["SYN_A_index_0"]["last_sample_reported_utc"],
++                         "2000-01-01T00:10:03.000Z")
++        record["load"]["series"]["SYN_A_index_0"]["last_sample_reported_utc"] = "2000-01-01T00:10:02.000Z"
++        self.assertEqual(failing(record, self.captures), {"series.SYN_A_index_0.boundary_last"})
++
++    def test_wrong_total(self):
++        record = self.mutated_record()
++        record["load"]["series"]["SYN_IDLE_index_1"]["samples_total"] = 5
++        self.assertEqual(failing(record, self.captures), {"series.SYN_IDLE_index_1.total"})
++
++    def test_wrong_selected_count(self):
++        record = self.mutated_record()
++        record["idle"]["samples"] = 4
++        record["load"]["series"]["SYN_A_index_0"]["samples_used"] = 3
++        failed = failing(record, self.captures)
++        self.assertIn("idle.samples", failed)
++        self.assertIn("series.SYN_A_index_0.samples_used", failed)
++
++    def test_negative_excluded_count(self):
++        record = self.mutated_record()
++        record["idle"]["excluded_rows"]["count"] = -1
++        record["load"]["series"]["SYN_A_index_0"]["samples_excluded_below_80pct"] = -1
++        failed = failing(record, self.captures)
++        for name in ("idle.excluded_count", "idle.excluded_rows_listed", "series.SYN_A_index_0.excluded_count"):
++            self.assertIn(name, failed)
++
++    def test_invented_excluded_power(self):
++        record = self.mutated_record()
++        record["idle"]["excluded_rows"]["rows"][0]["power_draw_w"] = 4.5
++        self.assertEqual(failing(record, self.captures), {"idle.excluded_rows"})
++
++    def test_invented_extra_excluded_row(self):
++        record = self.mutated_record()
++        record["idle"]["excluded_rows"]["rows"].append(
++            {"utilization_pct": 0.0, "memory_used_mib": 1.0, "pstate": "P0", "power_draw_w": 1.0})
++        record["idle"]["excluded_rows"]["count"] = 3
++        failed = failing(record, self.captures)
++        self.assertIn("idle.excluded_count", failed)
++        self.assertIn("idle.excluded_rows", failed)
++
++    def test_wrong_statistic_beyond_tolerance_only(self):
++        record = self.mutated_record()
++        record["idle"]["power_draw_w"]["mean"] = 2.02
++        self.assertEqual(failing(record, self.captures), {"idle.power_mean"})
++        record["idle"]["power_draw_w"]["mean"] = 2.005  # inside 0.01 W: still passes
++        self.assertEqual(failing(record, self.captures), set())
++
++    def test_wrong_above_limit_count(self):
++        record = self.mutated_record()
++        record["load"]["series"]["SYN_A_index_1"]["samples_above_limit"] = 2
++        self.assertEqual(failing(record, self.captures), {"series.SYN_A_index_1.above_limit"})
++
++    def test_series_identity_wrong_pci_in_record(self):
++        record = self.mutated_record()
++        record["load"]["series"]["SYN_A_index_1"]["device"]["pci_bus_id"] = "FAKE:00.0"
++        self.assertIn("series.SYN_A_index_1.device_pci", failing(record, self.captures))
++
++    def test_series_identity_wrong_index_in_record(self):
++        record = self.mutated_record()
++        record["load"]["series"]["SYN_A_index_1"]["device"]["index"] = "0"
++        self.assertIn("series.SYN_A_index_1.device_pci", failing(record, self.captures))
++
++    def test_series_identity_pci_changed_inside_capture(self):
++        data = self.mutated_captures("synthetic-capture-A.csv", "FAKE:01.0", "FAKE:09.0", count=1)
++        self.assertIn("synthetic-capture-A.csv.device_identities", failing(self.record, data))
++
++    def test_idle_device_pci_wrong(self):
++        record = self.mutated_record()
++        record["idle"]["device"]["pci_bus_id"] = "FAKE:01.0"
++        self.assertIn("idle.device_pci", failing(record, self.captures))
++
++    def test_wrong_limit_or_identity(self):
++        record = self.mutated_record()
++        record["card"]["power_limit_w"] = 6.0
++        record["card"]["driver"] = "9.9.9"
++        failed = failing(record, self.captures)
++        self.assertIn("limits_identity.power_limit", failed)
++        self.assertIn("limits_identity.driver", failed)
++
++    def test_idle_capture_with_no_row_meeting_the_predicate_fails_that_check(self):
++        # Every device-0 row is made P0, so the leading low-activity run is empty.
++        data = self.mutated_captures(
++            "synthetic-capture-IDLE.csv", "100 MiB, P5", "100 MiB, P0", count=3)
++        result = CHECKER.check_record(self.record, data)
++        failed = {c["check"]: c["detail"] for c in result.failed()}
++        self.assertEqual(set(failed), {"idle.nonempty_run"})
++        self.assertIn("no rows satisfy", failed["idle.nonempty_run"])
++
++    def test_malformed_record_fails_a_check_instead_of_crashing(self):
++        record = self.mutated_record()
++        record["idle"]["first_sample_reported_utc"] = "not a time"
++        self.assertIn("idle.boundary_first", failing(record, self.captures))
++
++
++def set_record(path, change):
++    """Corruption of one record value: path is a tuple of keys / list indexes."""
++    def mutate(record, captures):
++        node = record
++        for key in path[:-1]:
++            node = node[key]
++        node[path[-1]] = change(node[path[-1]])
++        return record, captures
++    return mutate
++
++
++def edit_capture(name, old, new, count=1):
++    """Corruption of one synthetic capture: replace text in that file only."""
++    def mutate(record, captures):
++        text = captures[name].decode()
++        if old not in text:
++            raise AssertionError("corruption target %r not in %s" % (old, name))
++        captures[name] = text.replace(old, new, count).encode()
++        return record, captures
++    return mutate
++
++
++def drop_first(rows):
++    return rows[1:]
++
++
++def plus_one(value):
++    return value + 1
++
++
++def other_clock(_value):
++    return "2001-01-01T00:00:00.000Z"
++
++
++A_FILE, IDLE_FILE = SYNTHETIC_FILES[0], SYNTHETIC_FILES[1]
++SERIES = ("SYN_A_index_0", "SYN_A_index_1", "SYN_IDLE_index_1")
++
++CORRUPTING_CASES = {
++    A_FILE + ".no_gpu_uuid_string": edit_capture(A_FILE, "REDACTED", "GPU-SYNTHETIC-ID"),
++    IDLE_FILE + ".no_gpu_uuid_string": edit_capture(IDLE_FILE, "REDACTED", "GPU-SYNTHETIC-ID"),
++    A_FILE + ".uuid_column_redacted": edit_capture(A_FILE, "REDACTED", "NOT-REDACTED"),
++    IDLE_FILE + ".uuid_column_redacted": edit_capture(IDLE_FILE, "REDACTED", "NOT-REDACTED"),
++    A_FILE + ".device_identities": edit_capture(A_FILE, "FAKE:01.0", "FAKE:09.0"),
++    IDLE_FILE + ".device_identities": edit_capture(IDLE_FILE, "FAKE:01.0", "FAKE:09.0"),
++    "limits_identity.power_limit": set_record(("card", "power_limit_w"), plus_one),
++    "limits_identity.power_min_limit": set_record(("card", "power_min_limit_w"), plus_one),
++    "limits_identity.power_max_limit": set_record(("card", "power_max_limit_w"), plus_one),
++    "limits_identity.driver": set_record(("card", "driver"), lambda v: v + "x"),
++    "limits_identity.vbios": set_record(("card", "vbios"), lambda v: v + "x"),
++    "limits_identity.name": set_record(("card", "name"), lambda v: v + "x"),
++    # Same-state IDLE capture in which no device-0 row meets the idle predicate.
++    "idle.nonempty_run": edit_capture(IDLE_FILE, "100 MiB, P5", "100 MiB, P0", count=3),
++    "idle.device_pci": set_record(("idle", "device", "pci_bus_id"), lambda v: "FAKE:77.0"),
++    "idle.samples": set_record(("idle", "samples"), plus_one),
++    "idle.power_min": set_record(("idle", "power_draw_w", "min"), plus_one),
++    "idle.power_mean": set_record(("idle", "power_draw_w", "mean"), plus_one),
++    "idle.power_median": set_record(("idle", "power_draw_w", "median"), plus_one),
++    "idle.power_max": set_record(("idle", "power_draw_w", "max"), plus_one),
++    "idle.boundary_first": set_record(("idle", "first_sample_reported_utc"), other_clock),
++    "idle.boundary_last": set_record(("idle", "last_sample_reported_utc"), other_clock),
++    "window.idle_window_start": set_record(("reported_observed_utc", "idle_window_start"), other_clock),
++    "window.idle_window_end": set_record(("reported_observed_utc", "idle_window_end"), other_clock),
++    "window.load_series_first_sample": set_record(("reported_observed_utc", "load_series_first_sample"), other_clock),
++    "window.load_series_last_sample": set_record(("reported_observed_utc", "load_series_last_sample"), other_clock),
++    "idle.excluded_count": set_record(("idle", "excluded_rows", "count"), plus_one),
++    "idle.excluded_rows_listed": set_record(("idle", "excluded_rows", "rows"), drop_first),
++    "idle.excluded_rows": set_record(("idle", "excluded_rows", "rows", 0, "power_draw_w"), plus_one),
++    "load.range_low": set_record(("load", "range_of_series_means_w", "low"), plus_one),
++    "load.range_high": set_record(("load", "range_of_series_means_w", "high"), plus_one),
++    "load.max_sample": set_record(("load", "max_sample_w"), plus_one),
++}
++for _name in SERIES:
++    for _check, _path, _change in (
++            ("device_pci", ("device", "pci_bus_id"), lambda v: "FAKE:77.0"),
++            ("total", ("samples_total",), plus_one),
++            ("excluded_count", ("samples_excluded_below_80pct",), plus_one),
++            ("samples_used", ("samples_used",), plus_one),
++            ("boundary_first", ("first_sample_reported_utc",), other_clock),
++            ("boundary_last", ("last_sample_reported_utc",), other_clock),
++            ("min", ("min_w",), plus_one),
++            ("mean", ("mean_w",), plus_one),
++            ("max", ("max_w",), plus_one),
++            ("above_limit", ("samples_above_limit",), plus_one)):
++        CORRUPTING_CASES["series.%s.%s" % (_name, _check)] = set_record(("load", "series", _name) + _path, _change)
++
++# Checks that cannot fail independently of the selection they verify.
++EXEMPT = {
++    "idle.predicate_pstate": "the run is selected by this very pstate, so every selected row matches by construction",
++    "idle.predicate_memory": "the run is selected by this very memory value, so every selected row matches by construction",
++    "idle.predicate_utilization": "the run is selected by this very utilization value, so every selected row matches by construction",
++}
++
++
++class NumericUnitsAndLimits(SyntheticBase):
++    def test_wrong_units_are_rejected_in_all_consumed_columns(self):
++        cases = (
++            (IDLE_FILE, "1.00 W, 5.00 W", "1.00 kW, 5.00 W"),
++            (A_FILE, "100 %, 10 MiB", "100 bananas, 10 MiB"),
++            (IDLE_FILE, "20 MiB, 100 MiB", "20 GiB, 100 MiB"),
++            (A_FILE, "5.00 W, 1.00 W", "5.00 kW, 1.00 W"),
++            (A_FILE, "1.00 W, 9.00 W", "1.00 kW, 9.00 W"),
++            (A_FILE, "9.00 W, 100 %", "9.00 kW, 100 %"),
++            # This draw belongs to a row below the utilization threshold.
++            (A_FILE, "1.00 W, 5.00 W", "1.00 kW, 5.00 W"),
++        )
++        for name, old, new in cases:
++            with self.subTest(file=name, corruption=new):
++                captures = self.mutated_captures(name, old, new)
++                with self.assertRaisesRegex(CHECKER.ArtifactError, "CSV row"):
++                    CHECKER.check_record(self.record, captures)
++
++    def test_nonfinite_or_malformed_numeric_cells_are_rejected(self):
++        for cell in ("nan W", "inf W", "-inf W", "2.00", "2.00 W extra", "2.00 bananas", "9" * 400 + " W"):
++            with self.subTest(cell=cell):
++                captures = self.mutated_captures(A_FILE, "2.00 W, 5.00 W", cell + ", 5.00 W")
++                with self.assertRaises(CHECKER.ArtifactError):
++                    CHECKER.check_record(self.record, captures)
++
++    def test_power_limit_cells_retain_decimal_precision_beyond_binary64(self):
++        original = "5.00 W, 1.00 W, 9.00 W"
++        cases = (
++            ("power_limit", "5.0000000000000001 W, 1.00 W, 9.00 W"),
++            ("power_min_limit", "5.00 W, 1.0000000000000001 W, 9.00 W"),
++            ("power_max_limit", "5.00 W, 1.00 W, 9.0000000000000001 W"),
++        )
++        for label, replacement in cases:
++            with self.subTest(limit=label):
++                captures = {}
++                for name, data in self.captures.items():
++                    text = data.decode()
++                    self.assertIn(original, text)
++                    captures[name] = text.replace(original, replacement).encode()
++                self.assertIn("limits_identity." + label, failing(self.record, captures))
++
++    def test_power_limits_compare_exact_numeric_values_without_rounding(self):
++        for label in ("power_limit", "power_min_limit", "power_max_limit"):
++            key = label + "_w"
++            baseline = self.record["card"][key]
++            for value in (baseline + 0.004, baseline - 0.004, True, float("nan"), float("inf")):
++                with self.subTest(field=key, value=value):
++                    record = self.mutated_record()
++                    record["card"][key] = value
++                    self.assertIn("limits_identity." + label, failing(record, self.captures))
++
++
++class EveryCheckHasACorruptingCase(SyntheticBase):
++    """Each check the checker emits must be able to fail, on its own name."""
++
++    def emitted(self):
++        return [c["check"] for c in CHECKER.check_record(self.record, self.captures).checks]
++
++    def test_every_emitted_check_has_a_corrupting_case_or_an_exemption(self):
++        for name in self.emitted():
++            with self.subTest(check=name):
++                self.assertTrue(name in CORRUPTING_CASES or name in EXEMPT,
++                                "check %s has no corrupting case" % name)
++
++    def test_every_exempt_check_is_emitted_and_has_a_reason(self):
++        emitted = set(self.emitted())
++        for name, reason in EXEMPT.items():
++            with self.subTest(exempt=name):
++                self.assertIn(name, emitted, "exempt check is not in the checker output")
++                self.assertTrue(reason.strip())
++                self.assertNotIn(name, CORRUPTING_CASES, "exempt check also has a case")
++
++    def test_every_corrupting_case_names_an_emitted_check(self):
++        emitted = set(self.emitted())
++        for name in CORRUPTING_CASES:
++            with self.subTest(case=name):
++                self.assertIn(name, emitted, "case for a check the checker no longer emits")
++
++    def test_each_corruption_fails_its_own_check(self):
++        for name in self.emitted():
++            if name not in CORRUPTING_CASES:
++                continue
++            with self.subTest(check=name):
++                record, captures = deepcopy(self.record), dict(self.captures)
++                record, captures = CORRUPTING_CASES[name](record, captures)
++                self.assertTrue(record != self.record or captures != self.captures,
++                                "corruption changed nothing")
++                self.assertIn(name, failing(record, captures))
++
++    def test_uncorrupted_fixture_fails_nothing(self):
++        self.assertEqual(failing(self.record, self.captures), set())
++
++
++class ArtifactGate(SyntheticBase):
++    """Missing and mismatched inputs are rejected before any parsing."""
++
++    def stage(self, directory, overrides=None, omit=None):
++        for name, data in self.captures.items():
++            if name != omit:
++                (Path(directory) / name).write_bytes((overrides or {}).get(name, data))
++
++    def guard_parse(self):
++        return mock.patch.object(CHECKER, "parse_csv", side_effect=AssertionError("parsed before verification"))
++
++    def test_good_directory_passes_and_reports_inputs(self):
++        pins = synthetic_pins(self.captures)
++        with tempfile.TemporaryDirectory() as tmp:
++            self.stage(tmp)
++            result = CHECKER.run(tmp, SYNTHETIC_RECORD, pins=pins)
++        self.assertTrue(result["all_passed"])
++        self.assertTrue(result["pinned_sha256_verified_before_parsing"])
++        self.assertEqual({i["name"]: i["sha256"] for i in result["inputs"]},
++                         {n: p["sha256"] for n, p in pins.items()})
++        self.assertEqual(result["checks_failed"], 0)
++
++    def test_missing_file_rejected_before_parsing(self):
++        pins = synthetic_pins(self.captures)
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
++            self.stage(tmp, omit="synthetic-capture-IDLE.csv")
++            with self.assertRaisesRegex(CHECKER.ArtifactError, "missing: synthetic-capture-IDLE.csv"):
++                CHECKER.run(tmp, SYNTHETIC_RECORD, pins=pins)
++            parser.assert_not_called()
++
++    def test_hash_mismatch_same_size_rejected_before_parsing(self):
++        pins = synthetic_pins(self.captures)
++        original = self.captures["synthetic-capture-A.csv"]
++        changed = original.replace(b"2.00 W", b"3.00 W", 1)
++        self.assertEqual(len(changed), len(original))
++        self.assertNotEqual(changed, original)
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
++            self.stage(tmp, {"synthetic-capture-A.csv": changed})
++            with self.assertRaisesRegex(CHECKER.ArtifactError, "hash mismatch: synthetic-capture-A.csv"):
++                CHECKER.run(tmp, SYNTHETIC_RECORD, pins=pins)
++            parser.assert_not_called()
++
++    def test_size_mismatch_rejected_before_parsing(self):
++        pins = synthetic_pins(self.captures)
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
++            self.stage(tmp, {"synthetic-capture-A.csv": self.captures["synthetic-capture-A.csv"] + b"\n"})
++            with self.assertRaisesRegex(CHECKER.ArtifactError, "size mismatch: synthetic-capture-A.csv"):
++                CHECKER.run(tmp, SYNTHETIC_RECORD, pins=pins)
++            parser.assert_not_called()
++
++    def test_one_bad_file_rejects_the_whole_directory(self):
++        pins = synthetic_pins(self.captures)
++        bad = b"x" * len(self.captures["synthetic-capture-IDLE.csv"])
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
++            self.stage(tmp, {"synthetic-capture-IDLE.csv": bad})
++            with self.assertRaises(CHECKER.ArtifactError):
++                CHECKER.run(tmp, SYNTHETIC_RECORD, pins=pins)
++            parser.assert_not_called()
++
++    def test_empty_directory_rejected(self):
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
++            with self.assertRaises(CHECKER.ArtifactError):
++                CHECKER.run(tmp, SYNTHETIC_RECORD, pins=synthetic_pins(self.captures))
++            parser.assert_not_called()
++
++    def test_run_preserves_literal_json_power_limit_precision(self):
++        cases = (("power_limit", "5.0", "5.0000000000000001"),
++                 ("power_min_limit", "1.0", "1.0000000000000001"),
++                 ("power_max_limit", "9.0", "9.0000000000000001"))
++        with tempfile.TemporaryDirectory() as tmp:
++            self.stage(tmp)
++            record_path = Path(tmp) / "record.json"
++            for label, original, replacement in cases:
++                with self.subTest(limit=label):
++                    source = SYNTHETIC_RECORD.read_text()
++                    token = '"%s_w": %s' % (label, original)
++                    self.assertIn(token, source)
++                    record_path.write_text(source.replace(token, '"%s_w": %s' % (label, replacement), 1))
++                    result = CHECKER.run(tmp, record_path, pins=synthetic_pins(self.captures))
++                    self.assertFalse(result["all_passed"])
++                    self.assertIn("limits_identity." + label,
++                                  {c["check"] for c in result["checks"] if not c["passed"]})
++
++    def test_cli_rejects_pinned_wrong_units_without_writing_a_result(self):
++        captures = self.mutated_captures(A_FILE, "100 %, 10 MiB", "100 bananas, 10 MiB")
++        with tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stderr"):
++            self.stage(tmp, overrides=captures)
++            out = Path(tmp) / "result.json"
++            with mock.patch.object(CHECKER, "PINS", synthetic_pins(captures)):
++                with self.assertRaises(SystemExit) as raised:
++                    CHECKER.main(["--artifact-dir", tmp, "--record", str(SYNTHETIC_RECORD),
++                                  "--output", str(out)])
++            self.assertEqual(raised.exception.code, 2)
++            self.assertFalse(out.exists())
++
++    def test_cli_requires_artifact_dir_and_rejects_an_empty_one(self):
++        with self.assertRaises(SystemExit) as raised, mock.patch("sys.stderr"):
++            CHECKER.main([])
++        self.assertEqual(raised.exception.code, 2)
++        with tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser, mock.patch("sys.stderr"):
++            with self.assertRaises(SystemExit) as raised:
++                CHECKER.main(["--artifact-dir", tmp])
++            self.assertEqual(raised.exception.code, 2)
++            parser.assert_not_called()
++
++    def test_cli_refuses_to_overwrite_an_output_file(self):
++        with tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stderr"):
++            out = Path(tmp) / "result.json"
++            out.write_text("keep")
++            with self.assertRaises(SystemExit):
++                CHECKER.main(["--artifact-dir", tmp, "--output", str(out)])
++            self.assertEqual(out.read_text(), "keep")
++
++    def test_real_pins_name_the_published_redacted_files(self):
++        self.assertEqual(set(CHECKER.PINS), {A_NAME, IDLE_NAME})
++        for pin in CHECKER.PINS.values():
++            self.assertRegex(pin["sha256"], r"^[0-9a-f]{64}$")
++            self.assertGreater(pin["bytes"], 0)
++
++    def test_no_real_capture_is_stored_in_the_repository(self):
++        raw = ROOT / "research/T2-infrastructure/measurements/raw"
++        self.assertEqual(sorted(raw.glob("*.csv")) if raw.exists() else [], [])
++        for name in CHECKER.PINS:
++            self.assertEqual(list((ROOT / "research").rglob(name)), [], name)
++
++
++class RecordStructure(unittest.TestCase):
++    """Checks that need no capture bytes."""
++
++    @classmethod
++    def setUpClass(cls):
++        cls.text = RECORD.read_text()
++        cls.record = json.loads(cls.text)
++
++    def test_csv_hashes_match_record(self):
++        listed = {f["manifest_id"]: f for f in self.record["raw_evidence"]["files"]}
++        by_name = {"power-raw-capture-A": A_NAME, "power-raw-capture-IDLE": IDLE_NAME}
++        self.assertEqual(set(listed), set(by_name))
++        for manifest_id, name in by_name.items():
++            self.assertEqual(listed[manifest_id]["sha256"], CHECKER.PINS[name]["sha256"], name)
++            self.assertEqual(listed[manifest_id]["bytes"], CHECKER.PINS[name]["bytes"], name)
++        self.assertEqual(len(listed), 2)
++
++    def test_record_names_no_repository_capture_path_or_url(self):
++        raw = self.record["raw_evidence"]
++        self.assertNotIn("research/T2-infrastructure/measurements/raw", self.text)
++        for entry in raw["files"]:
++            for key in ("path", "uri", "url"):
++                self.assertNotIn(key, entry)
++        self.assertNotIn("http", json.dumps(raw))
++
++    def test_published_csvs_carry_no_gpu_uuid(self):
++        # The capture bytes are not in the repository; this only checks that the
++        # record keeps declaring the redaction. The bytes are checked by the
++        # checker (no_gpu_uuid_string / uuid_column_redacted) on supplied files.
++        self.assertIn("uuid", self.record["raw_evidence"]["redaction"].lower())
++
++    def test_redaction_is_declared_with_original_hashes(self):
++        raw = self.record["raw_evidence"]
++        self.assertIs(raw["original_capture_hashes_verified"], False)
++        # A formatted digest is a declaration; these bytes are not available here.
++        self.assertTrue(raw["published_hash_scope"])
++        self.assertTrue(raw["redaction"])
++        for entry in raw["files"]:
++            self.assertRegex(entry["original_sha256"], r"^[0-9a-f]{64}$")
++            self.assertNotEqual(entry["original_sha256"], entry["sha256"])
++
++    def test_datasheet_power_matches_quote_and_driver_limit(self):
++        card = self.record["card"]
++        quoted = re.findall(r"(\d+)\s*W\b", card["datasheet"]["quote"])
++        self.assertEqual(len(quoted), 1, "datasheet quote must hold exactly one 'N W' figure")
++        self.assertEqual(card["datasheet_total_board_power_w"], int(quoted[0]), "datasheet figure vs quote")
++        self.assertEqual(card["datasheet_total_board_power_w"], card["power_limit_w"], "datasheet figure vs driver limit")
++
++    def test_series_bind_to_actual_capture_and_device_without_aggregation(self):
++        declared = {(d["index"], d["pci_bus_id"]) for d in self.record["observed_device_identifiers"]}
++        self.assertEqual(declared, {("0", "00000000:01:00.0"), ("1", "00000000:05:00.0")})
++        expected = {"A_gpu_index_0": (A_NAME, "0"), "A_gpu_index_1": (A_NAME, "1"),
++                    "IDLE_gpu_index_1": (IDLE_NAME, "1")}
++        self.assertEqual(set(self.record["load"]["series"]), set(expected))
++        for name, (filename, index) in expected.items():
++            series = self.record["load"]["series"][name]
++            self.assertEqual(series["source_file"], filename)
++            self.assertEqual(series["device"]["index"], index)
++            self.assertIn((series["device"]["index"], series["device"]["pci_bus_id"]), declared)
++        self.assertEqual(self.record["idle"]["source_file"], IDLE_NAME)
++        self.assertEqual(self.record["idle"]["device"]["index"], "0")
++        self.assertIn(("0", self.record["idle"]["device"]["pci_bus_id"]), declared)
++        aggregation = self.record["aggregation"]
++        self.assertEqual(aggregation["unit"], "per-device series")
++        for key in ("pooled_across_devices", "summed_across_devices", "cross_device_scaling_claim"):
++            self.assertIs(aggregation[key], False, key)
++
++    def test_record_states_observed_wording_and_status(self):
++        self.assertEqual(self.record["evidence_disposition"], "unverified_contributor_report")
++        self.assertEqual(self.record["status"], "contributor_reported_execution")
++        for key in ("workload_verified", "model_residency_verified",
++                    "utc_timezone_verified", "physical_power_calibration_verified"):
++            self.assertIs(self.record["context_verification"][key], False, key)
++        self.assertNotIn("observed_utc", self.record)
++        self.assertTrue(self.record["timestamp_provenance"])
++        for section in [self.record["idle"], *self.record["load"]["series"].values()]:
++            self.assertNotIn("first_sample_utc", section)
++            self.assertNotIn("last_sample_utc", section)
++            self.assertTrue(section["first_sample_reported_utc"])
++            self.assertTrue(section["last_sample_reported_utc"])
++        for key in ("workload_pinned", "model_pinned", "engine_pinned"):
++            self.assertIs(self.record["load"][key], False, key)
++
++
++if __name__ == "__main__":
++    unittest.main()

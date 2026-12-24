@@ -1,0 +1,193 @@
+diff --git a/research/T2-infrastructure/README.md b/research/T2-infrastructure/README.md
+index d26dfae..a737a6b 100644
+--- a/research/T2-infrastructure/README.md
++++ b/research/T2-infrastructure/README.md
+@@ -6,7 +6,7 @@ Submission: [PR #75](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/
+ 
+ Continuation audit on 2026-10-16 re-read live issues, comments, native relationships and the existing PR. Hosting and engine researchers checked source conditions, and an independent compute researcher audited arithmetic. The orchestrator completed compute corrections and shared integration through this existing PR. See [validation.md](validation.md) for corrections and the independent integration review; owner acceptance remains pending.
+ 
+-**Status: records and summary merged; research completion is not claimed.** Consuming-owner confirmations and remaining issue criteria still apply. No product implementation, runtime deployment, provisioning or training job is included.
++**Status: records and summary merged; full T2 workstream completion remains open.** The [final #11 assessment](inference-engine.md#final-research-criterion-assessment--2026-10-18) finds all nine literal engine research criteria satisfied by merged artifacts and actual receiving-owner agreements. #8/#9/#10 retain their remaining criteria. No product implementation, runtime deployment, provisioning or training job is included.
+ 
+ ## Decision records and artifacts
+ 
+@@ -45,14 +45,14 @@ Rule groups separate fixed-severity constraints from evidence and applicability
+ 
+ ## Acceptance, handoffs and tracking
+ 
+-The [acceptance matrix](acceptance-matrix.md) preserves every criterion in #8–#11 and maps it to artifacts, evidence and reviewers. All required owner acknowledgements are in [handoffs.md](handoffs.md): seven from Hosting, four from Compute, five from Engine. The original publication had no receipts. As reconciled on 2026-10-18, Hosting has scoped #10/#27/#31 receipts, Compute #9/#11/#31, and Engine #10/#25/#33. Reciprocal #25 -> #11 is accepted with constraints by both #11 co-owners; #27/#28 -> #9 is accepted with constraints by Mattycodes69 only. A receipt does not accept every co-owner's scope or establish runtime support. The linked ledger records the actual comments.
++The [acceptance matrix](acceptance-matrix.md) preserves every criterion in #8–#11 and maps it to artifacts, evidence and reviewers. Required receiving interfaces are listed in [handoffs.md](handoffs.md): seven from Hosting, four from Compute, five from Engine. The original publication had no receipts. The later ledger preserves each scoped Hosting/Compute response and all five Engine confirmations: #10/#25/#33/#37/#38. The final #11 assessment includes PUSHINGSQUARES's `9192d5d` response and the separate earlier appletechie pin; #38 accepts source/evidence inputs with explicit narrowing. Reciprocal #25 -> #11 is accepted with constraints by both #11 co-owners; #27/#28 -> #9 is accepted with constraints by Mattycodes69 only. A receipt does not accept every co-owner's scope or establish runtime support. The linked ledger records the actual comments.
+ 
+ | Issue | Live coassignees (2026-10-18) | Current research state |
+ | --- | --- | --- |
+ | #8 | @zwright8, @Mattycodes69 | Open; merged summary and records, full child acceptance remains |
+ | #9 | @Mattycodes69, @appletechie | Open; four required receiving interfaces unconfirmed; region/billing decisions remain |
+ | #10 | @Mattycodes69, @appletechie | Open; #39 receipt, other co-owner decisions and measurement/headroom work remain |
+-| #11 | @zwright8, @Mattycodes69 | Open; #37/#38 receipts, exact tuple evidence and retention/lifecycle decisions remain |
++| #11 | @zwright8, @Mattycodes69 | All nine literal research criteria assessed as satisfied; final review/merge and GitHub closure follow this assessment. Runtime tuples and named lifecycle/#42 follow-ups keep their existing limits |
+ 
+ The original Project observations were made on 2026-10-16: `Backlog`, `Tier = T2 Infrastructure`, `Readiness = Ready`, with #8/#10/#11 Critical and #9 High. They are historical, not current board state. Project readback on 2026-10-18 again failed with `INSUFFICIENT_SCOPES` (`read:project` missing); no board write or current value is claimed. Preserve live fields and priorities. An authorized administrator must read current work before any status change; merged partial research alone is insufficient for Done.
+ 
+@@ -72,10 +72,10 @@ See [validation.md](validation.md) for exact checks, independent review findings
+ | Confirm hosting/storage boundary and retrieval-consumer requirements | #13/#14/#15/#16 @zabyxc01 |
+ | T4 incoming boundaries accepted with constraints; actual tuple specifications/execution remain; #9 co-owner scope separate | #25/#27/#28 @CompleteDotTech |
+ | T5 scoped reuse and lineage receipts are recorded; missing records and reverse-direction decisions remain separate | #31/#33 live co-owners in [ledger](handoffs.md) |
+-| Confirm deployment/monitoring handoffs and pricing aggregation/unit policy | #37/#38/#39 @PUSHINGSQUARES |
++| Engine research inputs for #37/#38 are confirmed within the recorded constraints; other T2 handoffs, selected-service evidence and pricing aggregation/unit policy remain separate | #37/#38/#39 @PUSHINGSQUARES |
+ | Read current Project fields with authorized access before any status update; do not replay historical instructions | @Mattycodes69 / organization Project administrator |
+ 
+-Use `Refs #8, #9, #10, #11`. Close no scoped issue until its merged record and full acceptance criteria—including actual owner confirmations—are satisfied; close #8 only after all children and the merged summary meet their gates.
++Use `Refs` for partial contributions. The final #11 assessment supports its research closure after independent review and ordinary merge; preserve the other issues' unmet criteria and report Project access limits. Close #8 only after all children and the merged summary meet their own gates.
+ 
+ 
+ 2026-10-18 supplement: A100 80GB shared-variant facts, RTX 4090 reference-design facts, the P4de default profile and S3 Standard identity are documented in the existing GPU/hosting records. S3 Standard and the subsequent RTX 4090 precision follow-up have catalog proposals. A100/P4de remain note-only because unresolved precision coverage is unsafe under frozen-v1 membership rules. No rates or measured results are added.
+diff --git a/research/T2-infrastructure/acceptance-matrix.md b/research/T2-infrastructure/acceptance-matrix.md
+index 4f3f2fc..3e5067b 100644
+--- a/research/T2-infrastructure/acceptance-matrix.md
++++ b/research/T2-infrastructure/acceptance-matrix.md
+@@ -1,8 +1,8 @@
+ # T2 acceptance matrix
+ 
+-Issue criteria copied verbatim from the live issues on 2026-10-16. `Prepared` means an artifact is supplied for review; it does not satisfy merged-work or owner-confirmation requirements. All issues remain open.
++Issue criteria copied verbatim from the live issues on 2026-10-16. `Prepared` means an artifact is supplied for review; it does not satisfy merged-work or owner-confirmation requirements. The final #11 assessment below finds all nine literal research criteria satisfied; #8/#9/#10 retain their remaining gates. GitHub closure and Project reconciliation follow the reviewed assessment, rather than automation alone.
+ 
+-Continuation audit: all **32 criteria** were compared verbatim against fresh #8–#11 issue bodies on 2026-10-16. That historical matrix counted 24 prepared content criteria and eight then-unmet gates. The 2026-10-18 readback records completed merges; the later [#11 criterion audit](inference-engine.md#criterion-and-integration-audit--2026-10-18) assesses its eight artifact criteria against the merged, owner-reviewed record and preserves the incomplete receiving criterion. Passing automation alone does not certify evidence or owner acceptance. Source corrections and fixed-severity rule clauses are recorded in [validation.md](validation.md).
++Continuation audit: all **32 criteria** were compared verbatim against fresh #8–#11 issue bodies on 2026-10-16. That historical matrix counted 24 prepared content criteria and eight then-unmet gates. The 2026-10-18 readback records completed merges; the earlier [#11 criterion audit](inference-engine.md#criterion-and-integration-audit--2026-10-18) assessed its eight artifact criteria against the merged, owner-reviewed record. The [final handoff assessment](inference-engine.md#final-research-criterion-assessment--2026-10-18) now accounts for all five required consuming interfaces using the actual scoped receipts. Passing automation alone does not certify evidence or owner acceptance. Source corrections and fixed-severity rule clauses are recorded in [validation.md](validation.md).
+ 
+ | ID | Acceptance criterion (unchanged) | Artifact / evidence to inspect | Reviewer / consuming owner | Status |
+ | --- | --- | --- | --- | --- |
+@@ -31,12 +31,12 @@ Continuation audit: all **32 criteria** were compared verbatim against fresh #8
+ | 10.10 | Open questions recorded with a named follow-up owner | [gpu-compute.md](gpu-compute.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Prepared; owner review pending |
+ | 11.1 | Support matrix keyed by engine version with sources | [inference-engine.md](inference-engine.md) evidence table and claim references | #41 @tynamite; @Mattycodes69 | Artifact criterion satisfied: three examined releases and three historical rows with scoped sources; no runtime certification |
+ | 11.2 | Rules in the #40 format, including `unknown` for unverified combinations | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Artifact criterion satisfied: shared proposal template and E27 owner decisions; unknown for missing eligible evidence, with documented outcomes/evidence status distinct; executable approval separate |
+-| 11.3 | Decision record merged at `research/T2-infrastructure/inference-engine.md` following the research method | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Merged in #75; full issue acceptance remains open |
++| 11.3 | Decision record merged at `research/T2-infrastructure/inference-engine.md` following the research method | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Satisfied: original record merged in #75, with reviewed source, integration and receipt corrections through #285 |
+ | 11.4 | Candidate set covers the relevant deployment modes (API / managed / self-hosted) or states why a mode does not apply | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Artifact criterion satisfied: all three modes and undisclosed managed-version unknowns are addressed; lifecycle/expansion decisions retain their scope |
+ | 11.5 | Comparison fields defined with type, unit, and evidence requirement | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Artifact criterion satisfied: 15 typed field groups with units/semantics and evidence requirements; note-only extensions remain proposals |
+ | 11.6 | Compatibility rules and warnings use the shared format from #40; verified rules are separated from hypotheses | [inference-engine.md](inference-engine.md) compatibility proposals; [contract-proposals.md](contract-proposals.md) | #40 @tynamite; @Mattycodes69 | Artifact criterion satisfied: fixed-severity proposal clauses, sourced premises, evidence status and synthetic examples remain distinct; no independently verified joint rule is claimed |
+ | 11.7 | Every factual or numeric claim cites a primary source with access date (and version / region / currency where relevant) | [inference-engine.md](inference-engine.md) evidence table and claim references | #41 @tynamite; @Mattycodes69 | Artifact criterion satisfied for the bounded documentation findings: dated E01–E28/H01–H09 and build-supplement primary locators preserve version/conditions; no new measurement or blanket source recheck |
+-| 11.8 | Each handoff listed under Dependencies is confirmed by the consuming issue's owner (link the comment or PR review) | [handoffs.md](handoffs.md); linked owner acknowledgements required | @Mattycodes69; #10 @Mattycodes69, #25 @CompleteDotTech, #33 @appletechie, #37/#38 @PUSHINGSQUARES | Scoped #10/#25/#33 and both #37/#38 co-owner responses are linked. PUSHINGSQUARES's [6247689868](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6247689868), checking `9192d5d`, confirms the delivered #37 research map with constraints and narrows #38 to evidence inputs. Appletechie's `66b46d4` pin remains historical; final criterion disposition must assess the actual scoped receipts, not infer runtime or other-owner acceptance |
++| 11.8 | Each handoff listed under Dependencies is confirmed by the consuming issue's owner (link the comment or PR review) | [handoffs.md](handoffs.md); [final receipt assessment](inference-engine.md#final-research-criterion-assessment--2026-10-18) | @Mattycodes69; #10 @Mattycodes69, #25 @CompleteDotTech, #33 @appletechie, #37/#38 @PUSHINGSQUARES | Satisfied within the agreed research interfaces: actual receiving-owner confirmations cover #10/#25/#33/#37/#38. PUSHINGSQUARES's [6247689868](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6247689868), checking `9192d5d`, confirms the delivered #37 map and accepts #38 source/evidence inputs with the stated narrowing. Appletechie's earlier `66b46d4` scope remains separate; no runtime result or another owner's decision is inferred |
+ | 11.9 | Open questions recorded with a named follow-up owner | [inference-engine.md](inference-engine.md) | @Mattycodes69; @CompleteDotTech (repository default reviewer) | Artifact criterion satisfied: named follow-up owners are recorded; unresolved decisions are not treated as accepted |
+ 
+ ## Baseline and tracking audit
+diff --git a/research/T2-infrastructure/handoffs.md b/research/T2-infrastructure/handoffs.md
+index 679b373..b8311e6 100644
+--- a/research/T2-infrastructure/handoffs.md
++++ b/research/T2-infrastructure/handoffs.md
+@@ -77,7 +77,18 @@ At the original publication snapshot, [PR #75](https://github.com/Pick-Your-AI/p
+ 
+ ## Closure gates
+ 
+-All three decision records and the T2 summary merged in #75; the focused corrections #100/#101/#103 and S3 supplement #158 also merged. These delivery gates are complete; no repeated merge is required. Every required handoff above must have an actual consuming-owner acknowledgement, and all issue acceptance criteria must be satisfied. Until then use `Refs #n`, leave #8–#11 open, and report any Project update limitation explicitly.
++All three decision records and the T2 summary merged in #75; the focused corrections #100/#101/#103 and S3 supplement #158 also merged. These delivery gates are complete; no repeated merge is required. Every required handoff must have an actual consuming-owner acknowledgement, and each issue's own acceptance criteria must be satisfied before its closure. #8/#9/#10 retain their remaining gates; their state does not add a dependency to #11. Report any Project update limitation explicitly.
++
++The [final #11 assessment](inference-engine.md#final-research-criterion-assessment--2026-10-18)
++accounts for all five required #11 consumers using the actual comments above.
++Their confirmations satisfy criterion 11.8 within the agreed research interfaces,
++including #38's expressly accepted narrowing to source/evidence inputs. The
++earlier #266 audit supplied the eight artifact criteria; #285 reconciled the
++later T6 receipt. Together these support completion of #11's existing research
++deliverable after review of the final assessment. This neither broadens a
++receipt into runtime acceptance nor supplies another co-owner's decision. Named
++lifecycle/#42 follow-ups remain recorded; the parent and receiving issues retain
++their own completion requirements.
+ 
+ 
+ ## Reciprocal engine receipt (2026-10-18)
+diff --git a/research/T2-infrastructure/inference-engine.md b/research/T2-infrastructure/inference-engine.md
+index 54c9818..465ac53 100644
+--- a/research/T2-infrastructure/inference-engine.md
++++ b/research/T2-infrastructure/inference-engine.md
+@@ -1,7 +1,7 @@
+ # Inference engine: release-scoped serving support
+ 
+ Issue: #11 · Contract: 1.0.0 · Kind: `inference_engine`
+-Status: partial research and central corrections merged in #75/#101; scoped receipts reconciled; runtime tuples remain unverified
++Status: all nine literal research criteria assessed as satisfied; merged records and scoped receiving receipts linked below; runtime tuples remain unverified
+ Last vendor research: 2026-10-16 (main matrix); 2026-10-18 (build supplement; lifecycle source recheck) · Owner-decision reconciliation: 2026-10-18 · Research owners: @Mattycodes69, @zwright8 (live GitHub assignees)
+ 
+ ## User decision
+@@ -269,10 +269,10 @@ Follow-up validation on **2026-10-17**, Python **3.12.14**: the shared runtime's
+ | Comparison fields defined with type, unit and evidence requirement | Comparison-fields table | Research artifact criterion satisfied: 15 field groups define types, units or non-numeric semantics, and evidence requirements; canonical fields are distinguished from note-only proposals. |
+ | Compatibility rules/warnings shared format; verified rules separated from hypotheses | Proposed rules, sourced premises, evidence status | Research artifact criterion satisfied: fixed severities, outcomes, applicability, unknown policy and synthetic examples are explicit. The proposals make no independently verified joint-compatibility claim. |
+ | Every factual/numeric claim primary-sourced with access date and relevant conditions | Claim-source matrices and dated evidence table; build supplement | Research artifact criterion satisfied for the bounded documentation findings: E01–E28/H01–H09 and the separately dated supplement preserve primary locators, versions, access dates and claim conditions. No fresh vendor measurement or blanket source recheck is claimed by this criterion audit. |
+-| Each downstream handoff confirmed by consuming owner, linked | Required-consumer table; dated T6 receipt below | Scoped #10/#25/#33 receipts linked. Appletechie's #37/#38 response retains `66b46d4`; PUSHINGSQUARES's later `9192d5d` response confirms the delivered #37 research map with constraints and narrows #38 to evidence inputs. Final criterion assessment must preserve each receipt's scope; no runtime or another owner's acceptance is inferred. |
++| Each downstream handoff confirmed by consuming owner, linked | Required-consumer table; dated T6 receipt and final assessment below | Satisfied within the agreed research interfaces: all five required consumers have an actual linked receiving-owner confirmation. Appletechie's #37/#38 response retains `66b46d4`; PUSHINGSQUARES's later `9192d5d` response confirms the delivered #37 research map with constraints and accepts the narrowed #38 evidence inputs. No runtime or another owner's acceptance is inferred. |
+ | Open questions recorded with named follow-up owner | Open-decision table | Research artifact criterion satisfied: retention, exact tuples, plugins/builds, lineage, context, managed-version disclosure and source policy each have named follow-up owners. Recording a question does not accept the owner's decision. |
+ 
+-This issue remains open pending final assessment of the scoped receiving evidence. The #246 source integration is delivered, and the later PUSHINGSQUARES response below records its #37 confirmation and #38 narrowing without rewriting appletechie's earlier response. Mattycodes69's retention/lifecycle concurrence and #42's receiving decision are still recorded as unresolved decisions. Exact installed tuples and a versioned executable ruleset remain future work in their owning scopes; the literal research criteria above require documented evidence, proposals and handoffs, and do not add an engine-execution requirement. The merged supplement does not certify an installed tuple. GitHub checklists and Project values must follow the reviewed criterion assessment and actual receiving evidence; this attribution correction does not change them.
++The final assessment below finds the receiving criterion satisfied within the actual agreed research interfaces. The #246 source integration is delivered, and PUSHINGSQUARES's response records its #37 confirmation and #38 narrowing without rewriting appletechie's earlier response. Mattycodes69's retention/lifecycle concurrence and #42's receiving decision remain recorded as unresolved decisions. Exact installed tuples and a versioned executable ruleset remain future work in their owning scopes; the literal research criteria above require documented evidence, proposals and handoffs, and do not add an engine-execution requirement. GitHub checklists, closure and Project values must follow the reviewed final assessment; an inaccessible Project field must be reported rather than represented as updated.
+ 
+ ### Criterion and integration audit — 2026-10-18
+ 
+@@ -280,8 +280,8 @@ The nine live #11 criteria were checked against main
+ `227f44049444fd77bac083dd65bd7e7b461f31bf`, the current record, the shared rule
+ template and actual linked owner responses. The eight artifact criteria above are
+ supplied by the merged record and its reviewed corrections. The consuming-owner
+-criterion remains pending; this assessment is not a new receipt from another
+-owner or permission to close #11.
++criterion remained pending at that audit; its later disposition is recorded in
++the final assessment below. The earlier audit supplied no new receiving receipt.
+ 
+ [#246](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/246), merged as
+ `1ab7bf9715c577dfec05e0d2d90b853e0d3c7d2a`, supplies the
+@@ -311,11 +311,53 @@ The receipt explicitly identifies these as consuming co-owner research
+ dispositions, not an independent runtime check or completion of #11/#37/#38.
+ It supersedes statements that PUSHINGSQUARES has supplied no #37/#38 response;
+ it does not broaden the earlier appletechie pin or convert source mapping into
+-metric exposition. The existing owners should assess criterion11.8 against these
+-actual scoped receipts and identify any precise remaining handoff requirement.
+-No new execution requirement, source fact, lifecycle adoption or closure is
+-introduced by recording the response. The canonical market #59 ledger and all
+-issue metadata remain with their existing owners.
++metric exposition. The receipt reconciliation in [#285](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/285)
++left the criterion disposition for the separate final assessment below. Recording
++the response introduced no new execution requirement, source fact or lifecycle
++adoption. The canonical market #59 ledger remains with its existing owners.
++
++### Final research criterion assessment — 2026-10-18
++
++The live issue's only unchecked research criterion was 11.8: each handoff listed
++under Dependencies must be confirmed by the consuming issue's owner with a
++linked comment or review. Its downstream-consumer list is exactly #10, #25,
++#33, #37 and #38. The original comments and their authors were read directly,
++then compared with the current consuming-issue assignees and the merged records
++at `b7c3056c1d99bcc2661d590e5cc790ecc5225641`.
++
++| Required direction | Actual receiving-owner evidence | Criterion disposition and preserved limit |
++| --- | --- | --- |
++| #11 → #10 | [Mattycodes69, 6245205057](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/10#issuecomment-6245205057); [appletechie, 6245668221](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/10#issuecomment-6245668221) | Confirmed with constraints: exact-release sizing inputs, separate dtype/adapter roles and per-device capacity. Historical estimates do not establish support for a changed release. |
++| #11 → #25 | [CompleteDotTech, 6233323334](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6233323334) | Confirmed with constraints: the complete conditional request/runtime tuple is the agreed research interface. Missing eligible evidence remains unknown; synthetic consumer specifications do not certify execution. |
++| #11 → #33 | [appletechie, 6230482684](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6230482684) | Confirmed with the recorded tokenizer/template narrowing: artifact and immutable lineage responsibilities are agreed, while actual engine acceptance remains tuple-specific. |
++| #11 → #37 | [PUSHINGSQUARES, 6247689868](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6247689868), checking `9192d5d`; [appletechie's earlier receipt](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6245668428), checking `66b46d4` | Confirmed with constraints after #246 delivered the ENGINE map. The later owner identifies the S45/R30 engine-route mapping; selected-service build and runtime evidence remain separate. |
++| #11 → #38 | [PUSHINGSQUARES, 6247689868](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6247689868), aligned with [appletechie's earlier narrowing](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/11#issuecomment-6245668428) | Confirmed as the expressly accepted, narrowed source/evidence inputs: version/build/config are record fields, not required metric labels. Actual `_total` exposition needs a scrape; missing series are unavailable; new llama.cpp signal IDs wait for a selected build. |
++
++Criterion **11.8 is satisfied** by these actual consuming-owner agreements. In
++particular, the #38 response explicitly accepts the evidence inputs with a
++specified narrowing; requiring a live scrape before acknowledging that research
++handoff would add a runtime condition to the literal criterion. This assessment
++does not restate an in-session reviewer as a consuming owner or infer approval
++from shared assignment. Each linked receipt retains its own author, revision,
++direction and limits.
++
++The other eight literal criteria were already assessed in merged
++[#266](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/266), with
++[independent review 5561924936](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/266#pullrequestreview-5561924936).
++The attribution correction in #285 has also merged with
++[independent review 5562309268](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/285#pullrequestreview-5562309268).
++Together, the merged artifacts and the five receiving interfaces support
++completion of the existing research deliverable after review of this final
++assessment. All original criterion wording remains unchanged.
++
++The named follow-ups above remain visible under criterion 11.9. Mattycodes69's
++lifecycle concurrence and #42's retention representation are unresolved; #42 is
++not an additional entry in #11's required downstream list. This assessment does
++not decide them. Selected tuple execution, actual metrics, successor-contract
++adoption and the full #37/#38/#40/#42 criteria keep their existing owners and
++evidence requirements. Completion of #11 does not complete the T2 parent or the
++builder. Project state must be read back separately and any access limitation
++reported explicitly.
+ 
+ ### Lifecycle and receipt follow-up validation — 2026-10-18
+ 

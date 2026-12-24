@@ -1,0 +1,29 @@
+diff --git a/research/T0-configuration/coverage-ledger-proposal.md b/research/T0-configuration/coverage-ledger-proposal.md
+index ac89426..b929386 100644
+--- a/research/T0-configuration/coverage-ledger-proposal.md
++++ b/research/T0-configuration/coverage-ledger-proposal.md
+@@ -1,5 +1,24 @@
+ # Stage 0 coverage and entity boundaries — proposal
+ 
++## G02 evidence update — 2026-12-12
++
++Research `main` at `713d22060594552e6d541aa086af9079e22427d0` includes publisher
++checkpoint metadata for 20 distinct T1 inventory rows. The
++[10 retrieval rows](../T1-model-selection/retrieval-checkpoint-identities.json),
++[five OCR rows](../T1-model-selection/ocr-checkpoint-identities.json) and
++[five speech rows](../T1-model-selection/speech-checkpoint-identities.json)
++match the existing inventory by row index, row digest and source IDs. Checkpoint
++digests are publisher declarations. Sizes are publisher declarations or, for
++Whisper, response-header observations. Artifact verification and runtime
++measurements require separate evidence.
++
++[PR #526](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/526) tracks the
++wider historical row-by-row assessment. G02 still needs canonical family, release,
++artifact and offering bindings and decisions on aliases and duplicates through the
++existing T1 and #40 review paths. Any projection for
++[website #15](https://github.com/Pick-Your-AI/pick-your-ai-website/issues/15) needs
++its own field-level source and intended-use decisions and consumer acceptance.
++
+ ## Current reconciliation — 2026-11-19
+ 
+ The T1 inventory/source validation contribution [#512](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/512) is merged in accepted main `d58106750bb76f72c270653993edf808f29c49bb`. It checks record/source integrity; the G02 canonical family/release/artifact/offering crosswalk remains unfinished. The historical source and relationship observations below keep their original cutoffs.

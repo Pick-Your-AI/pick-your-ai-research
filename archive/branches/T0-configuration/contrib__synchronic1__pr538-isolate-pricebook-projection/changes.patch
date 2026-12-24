@@ -1,0 +1,749 @@
+diff --git a/research/T0-configuration/component-schema-compatibility.md b/research/T0-configuration/component-schema-compatibility.md
+index dc17d68..a239d90 100644
+--- a/research/T0-configuration/component-schema-compatibility.md
++++ b/research/T0-configuration/component-schema-compatibility.md
+@@ -1419,6 +1419,8 @@ provide mechanics for that review, not receiving acceptance or issue closure.
+ 
+ ## Contract versions and migration (CD-7, Proposal)
+ 
++The [successor contract and storage integration proposal](successor-storage-integration.md) (2026-12-04, unaccepted) compares the public schema, hardware, Voice Builder and planner-operation drafts against this section, and lists their agreements, conflicts and remaining decisions.
++
+ **Constraints from v1.** The import is frozen: a next version is a new sibling (`contracts/v1.1/`, later `contracts/v2/`) that carries its own generator, schemas, docs, fixtures and tests, and the import-hash test keeps v1 untouched (`contracts/v1/ADOPTION.md`). v1 pins `schema_version` to `1.0.0`, the build rejects unknown top-level fields, and only namespaced `x_` keys are allowed in `extensions` (`common.schema.json`).
+ 
+ **v1.1, additive.** A v1.1 reader accepts every 1.0.0 document unchanged, and a 1.0.0 document evaluates exactly as before under the v1 baseline ruleset.
+diff --git a/research/T0-configuration/successor-storage-integration.md b/research/T0-configuration/successor-storage-integration.md
+new file mode 100644
+index 0000000..e9a8abd
+--- /dev/null
++++ b/research/T0-configuration/successor-storage-integration.md
+@@ -0,0 +1,177 @@
++# Successor contract and catalog storage: integration proposal
++
++Status: **unaccepted research proposal**, observed 2026-12-04. It supplements the [#40 decision record](component-schema-compatibility.md#contract-versions-and-migration-cd-7-proposal) and the [service-operation proposal](service-operation-proposal.md); it replaces neither. Frozen `contracts/v1/` is unchanged. This document creates no contract version, schema, migration or activation. It compares the public drafts listed below and records where they already agree and what still has to be decided.
++
++## Inputs compared
++
++Every claim below cites one of these immutable commits. The pull requests are open and unaccepted; all are drafts except hardware #2, which is marked ready for review. The pipeline decisions are on `main` and have an empty `accepted_by`. Hardware #5's current head `c41c85ec` differs from the compared commit only in `README.md`.
++
++| Area | Public change | Commit | What it proposes |
++| --- | --- | --- | --- |
++| IDs | [schema #3](https://github.com/Pick-Your-AI/pick-your-ai-schema/pull/3) | `cba29ba1e30cfcfc0d1259718f10a8ecba59d0a5` | Field `id`. A dot grammar that is a strict subset of the v1 pattern. Exclusive namespaces. Versions kept out of ids. Exact legacy aliases. |
++| Registries | [schema #2](https://github.com/Pick-Your-AI/pick-your-ai-schema/pull/2) | `054311a1f27ea7b320bb7c4821b55182c9062e18` | `pya_registry` tables for organizations, licences, regions, currencies and rate meters. A resolution state for every raw v1 value. Amendments A1–A5. |
++| Model hierarchy | [schema #4](https://github.com/Pick-Your-AI/pick-your-ai-schema/pull/4) | `d07135d16b38673a1b9bc24b2922b9998b867267` | Family → release → artifact → file, plus offerings. The v1 `model` id moves to the offering. A projection back to v1 that never invents values. |
++| Storage | [schema #5](https://github.com/Pick-Your-AI/pick-your-ai-schema/pull/5) | `7590936ca565f3557b89e338d4e971bc1f6763fe` | Option C: normalized `catalog_store` authoring tables, publishing immutable v1 documents into unchanged `ai_builder` tables. Stored wire bytes. Adoption of existing snapshots. |
++| PC parts | [hardware #2](https://github.com/Pick-Your-AI/pick-your-ai-hardware/pull/2), [#3](https://github.com/Pick-Your-AI/pick-your-ai-hardware/pull/3) | `27969803…`, `8c479b69…` | 240 proposed records in 11 non-v1 kinds. Typed compatibility fields and a reference check. |
++| Accelerators, prices | [hardware #4](https://github.com/Pick-Your-AI/pick-your-ai-hardware/pull/4), [#5](https://github.com/Pick-Your-AI/pick-your-ai-hardware/pull/5), [#6](https://github.com/Pick-Your-AI/pick-your-ai-hardware/pull/6) | `562ecdb9…`, `f454ce68…`, `c36f27f2…` | Vendor records, each with a v1 projection or its blockers. Spec field proposals. Pricebook gaps (`instance_hour`, `price_basis`, an availability observation). |
++| Voice Builder | [voice-builder #2](https://github.com/Pick-Your-AI/pick-your-ai-voice-builder/pull/2) | `7e2307fce80f2ead2eac089894c8354458629d43` | v1 snapshot and pricebook outputs, plus 71 vNext records. It reuses research accelerator ids at a newer version. |
++| Measurements | [data-quality #2](https://github.com/Pick-Your-AI/pick-your-ai-data-quality/pull/2) | `8303fd58…` | Measurement runs and values linked to catalog ids. |
++| Operations | research [#534](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/534), website [#368](https://github.com/Pick-Your-AI/pick-your-ai-website/pull/368) | `31cf807a…`, `c966fb9f…` | Activation pointer, staged ingest, and a revision-scoped estimate read. A local pilot that serves stored bytes. |
++| Coverage | research [#513](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/513) | `2f94c319…` | The G01–G18 routing ledger. G02 (the model identity crosswalk) is still open. |
++| Pipeline | [catalog-pipeline](https://github.com/Pick-Your-AI/pick-your-ai-catalog-pipeline/blob/a568ef2ebe4035175c51f2fee521a630981cc39a/planning/decision-register.json) D-004, D-008 | `a568ef2e…` | One canonical planner API on PostgreSQL. A separately versioned envelope that projects only compatible subsets. |
++
++**Related public drafts, not compared here.** These are listed for receiving review; their owners decide acceptance:
++
++- data-quality [#3](https://github.com/Pick-Your-AI/pick-your-ai-data-quality/pull/3) (`dc83fb8a`): rulesets.
++- data-quality [#4](https://github.com/Pick-Your-AI/pick-your-ai-data-quality/pull/4) (`092c160e`) with research [#536](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/536) (`f1e04d33`): kind coverage and proposals.
++- catalog-pipeline [#116](https://github.com/Pick-Your-AI/pick-your-ai-catalog-pipeline/pull/116) (`8b439778`) with cloud-agents [#6](https://github.com/Pick-Your-AI/pick-your-ai-cloud-agents/pull/6) (`7df74d42`): directory-to-kind mapping.
++
++Any id they mint falls under I1.
++
++**Numbering hazard.** The schema drafts use `#41` for storage and `#42` for registries. In this repository, research [#41](catalog-data-sources.md) is catalog sources and freshness, and research [#42](saved-shared-builds.md) is saved and shared builds. Cite schema PR numbers or commits in review so that nobody confuses the two.
++
++## Where the drafts already agree
++
++1. **Frozen v1 stays byte-identical.** Every draft is additive or vNext. Every draft that emits v1 projects only representable subsets and withholds the rest. This holds for storage #5, the #4 projection, the voice-builder `v1_projection`, the hardware #4 blockers and #2's `vnext_only` meters.
++2. **NULL or absent means no assertion.** It never becomes false, zero, a default or `unknown`: #2's `absent` vs `unknown` vs `unrecognized`, #4's fact columns, hardware #6's "checked, no price" observation, and the voice-builder `state: unknown` prices.
++3. **Identity is never inferred from spelling.** #3, #4 (no family inferred from names), hardware #4 (one device, one record) and #2 (the region scope comes from a link, not the string) all agree.
++4. **The version is separate from the id.** #3 (`entity_ref {id, version}`), #4 (`model_release.version`) and storage #5 (`item_versions(item_id, version)`) agree.
++5. **A digest names bytes.** Storage #5 (`wire_sha256` / `received_wire_sha256` vs `body_jsonb_sha256`), #534 ("re-serializing equivalent JSON can change its byte digest") and the #368 pilot (stored `bytes`, `ETag: "sha256:…"`) agree.
++6. **Activation is independent of import.** #534 (registration returns `activated: false`), #368 (compare-and-swap promotion; staged snapshots kept private) and storage #5 (publication does not depend on any current pointer) agree.
++
++## Integration decisions
++
++### I1. Legacy ids
++
++**Proposal.** Adopt #3's grammar as the successor rule. Existing values become exact aliases. In addition, resolve the conflicts below. The [check](#executable-check) turns each one into a test:
++
++| Observed (source) | Under #3 as drafted | Proposed resolution |
++| --- | --- | --- |
++| `rel.…`, `art.…`, `off.…` (#4 public fixture) | Unregistered namespaces. #3 gives `release`, `family` and `offering` to applications. | Mint `cat.model_family.*`, `cat.model_release.*`, `cat.model_artifact.*` and `cat.provider_offering.*`, using the pipeline/#114 kind names, once those kinds are accepted. Until then the ids are not minted. |
++| Hardware #2 `storage` (an SSD) | v1 already has the kind `storage` (for example `postgresql`), so `cat.storage.*` would collide | Rename the hardware kind before conversion, as hardware #3 asks. The check refuses to mint into a v1 kind name. |
++| `voice-builder.model_provider.*` | Unregistered namespace | Mint under `cat.model_provider.*` with aliases, or register a namespace. This is an owner choice. |
++| `LicenseRef-pya-…`, `USD` (#2 seeds) | Not lowercase ids | Keep them as external standard keys (SPDX, ISO 4217) in their registries. Do not mint ids for them. |
++| `urn:pya:…` (pipeline, fictional examples) | Alias only | Unchanged until the pipeline decides whether the trailing `:<n>` is identity or revision. |
++
++**Cutover.** v1 snapshots that are already published keep their ids and bytes. A new v1 projection emits either legacy ids or canonical ids, never a mix, and only from a declared cutover snapshot. Builds pinned to older snapshots resolve through the alias table. The migration example below validates both projections against the frozen schema.
++
++### I2. Separate versions
++
++The voice-builder output reuses `nvidia-geforce-rtx-5090` at `2026-12-02`. Research holds the same id at `2026-10-18`. Research intake allows one version per id ([workflow](../../docs/RESEARCH_WORKFLOW.md)), because v1 spec references carry no version. Storage #5 can hold both versions in `item_versions`.
++
++**Proposal.** Storage may keep many versions. **A single v1 projection holds at most one version per id**, and history lives across snapshots. Multi-version intake in research stays a #40 decision. Until it is made, the newer voice-builder version is staged in successor storage only and is not submitted as a research proposal.
++
++### I3. Registry and null semantics
++
++**Proposal.** Use #2's resolution states as the single vocabulary. An absent field gets no row. Projection rules:
++
++- A v1 pricebook projection withholds non-v1 meters: #2 A5 `egress_internet_gb` and `egress_inter_region_gb`, hardware #6 `instance_hour`, and voice-builder `electricity_kwh`. A known `0` stays a rate in the successor document.
++- Availability-only observations never become rates.
++- Storage #5's `price_rates.meter` CHECK becomes a foreign key to `pya_registry.rate_meter` only together with that withholding rule.
++
++**Gap.** #2 seeds only the egress meters. `instance_hour` and `electricity_kwh` are proposed elsewhere and are not yet in `rate_meters.csv`.
++
++### I4. JSONB projection versus authentic wire-byte digest
++
++PostgreSQL 18.7 behaviour, observed for this proposal:
++
++- `'1'::jsonb = '1.0'::jsonb` is true, but `'true'::jsonb = '1'::jsonb` is false.
++- Long decimals stay distinct.
++- With duplicate keys, only the last one is kept.
++- `convert_from` refuses invalid UTF-8.
++
++**Proposal.**
++
++- The digest in the activation pointer (#534/#368) and in the v1 `ETag` is `sha256(bytes served)`. Storage #5's `wire_artifact()` chooses those bytes: received bytes when they exist, otherwise the bytes generated once at publication.
++- `body_jsonb_sha256` is an internal consistency check only. It is never published as an artifact digest.
++- Received bytes and generated bytes must both be strict UTF-8 with no NaN/Infinity, and received bytes must match the generated body under jsonb scalar equality.
++- Refusing duplicate keys is a proposed **intake policy**. Storage #5's SQL does not enforce it today, because jsonb folds duplicates silently.
++
++**Open.** The generated-byte format: `jsonb::text` stored at publication, or a canonical form such as RFC 8785. This is storage #5 decision 3.
++
++### I5. Staged ingest versus activation
++
++**Gap.**
++
++- #534's `POST /ingest/catalog-snapshots` receives producer bytes.
++- Storage #5's `import_v1_catalog_snapshot(p_doc jsonb)` takes `jsonb`, so it loses the bytes.
++- `adopt_v1_catalog_snapshot` keeps received bytes, but only for a row that already exists in `ai_builder.catalog_snapshots`.
++- The frozen v1 read serves any stored snapshot. #368 serves only activated snapshots (`c966fb9`, "Keep staged snapshots private").
++
++**Proposal.**
++
++1. Stage the received bytes with their digest, without activation and without v1 visibility.
++2. Import them into authoring rows and record them as `received` wire bytes.
++3. Promote by compare-and-swap on `(snapshot_id, sha256)`.
++4. A failed stage leaves the pointer unchanged.
++
++Where the staged rows live is an open choice: an `ai_builder` row hidden behind a service-side visibility filter, or a separate staging table. Saved builds keep their pinned ids, whatever the pointer says.
++
++### I6. Schema owner versus operating owner
++
++The schema repository designs DDL and migrations. Pipeline D-004 places the one canonical planner API and its PostgreSQL database with the existing shared-service owner, and its `accepted_by` field is empty. Storage #5 decision 2 and the #368 placement review are both still open.
++
++**Proposal.** Treat a schema draft as reviewed design only. Applying it to the D-004 database needs a separate confirmation from the operating owner covering schema placement, roles, migration runner, backup and rollback. Membership in a team or repository access is not that confirmation.
++
++### I7. Merge and dependency order
++
++1. **IDs (schema #3) first.** The other drafts need only mechanical renames afterwards (#2 decision 1, #4 decision 1).
++2. **Storage (schema #5).** #2's optional `0101_bind_catalog_store` and #4's future foreign key to `item_versions` depend on it. #2 core and #4 do not.
++3. **Registries (schema #2):** the core tables, then the binding after #5.
++4. **Model hierarchy (schema #4)**, after the I1 namespace decision. This also closes #513 G02's table shape, but not its row crosswalk.
++5. **Hardware #2 → #3**, after the kind names are settled. Hardware #4–#6 v1 projections can be reviewed now. Their successor fields wait for the vNext package.
++6. **Voice Builder #2**, after I2. **Data-quality #2**, after I1 aliases exist for its catalog links.
++7. **Research #534 and website #368** semantics can be reviewed in parallel. Running them against storage #5 needs I4 and I5.
++8. **A versioned successor contract package** in research, through #40, comes last. It has its own generator, schemas, fixtures, tests and migration notes ([ADOPTION](../../contracts/v1/ADOPTION.md)).
++
++## Migration examples
++
++| Case | Before | After (successor) | v1 consumer |
++| --- | --- | --- | --- |
++| Research bare slug | `nvidia-a100-80gb@2026-10-18` | `cat.accelerator.nvidia-a100-80gb@2026-10-18`, alias `research.v1_id = nvidia-a100-80gb` | The legacy projection equals the proposal JSON exactly. The canonical projection is also schema-valid. |
++| Research kind-dot | `tool.anthropic.web-fetch` | `cat.tool.anthropic.web-fetch` plus an alias | Unchanged until cutover |
++| Model route | `cat.model.sonnet55_anthropic` | Kept on the offering (#4). The release gets a `cat.model_release.*` id. | The #4 projection round-trips it |
++| Second version | `nvidia-geforce-rtx-5090@2026-12-02` (voice builder) | A second `item_versions` row | Not in the same v1 snapshot as `@2026-10-18` |
++| Egress rate | None in v1 | `egress_internet_gb`, `0` = known free | Withheld. The projected pricebook is v1-valid. |
++| Dataset version | `dataset.x@1.0.0` as an id | `{id: dataset.x, version: 1.0.0}` | Reference text only |
++
++## Executable check
++
++[`tests/test_t0_successor_integration.py`](../../tests/test_t0_successor_integration.py) with [`t0_successor_integration_prototype.py`](../../tests/t0_successor_integration_prototype.py) and [its fixture](../../tests/fixtures/t0-successor-integration.json) checks the following:
++
++- 15 identifiers observed in the drafts are classified, two of them from explicitly fictional examples.
++- The I1 namespace and kind collisions.
++- One version per id in a v1 projection. Current intake has none duplicated.
++- Absent vs unknown licences on all real proposals.
++- The pricebook projection, using the frozen validator and its registry.
++- I4: the manifest digest of `examples/catalog.json`, a re-encoding that changes the digest, the received-bytes preference, and the jsonb scalar cases.
++- The exact-alias migration of a real proposal.
++
++```bash
++python -m unittest tests/test_t0_successor_integration.py -v
++# also re-read every value at its pinned public commit (read-only git show):
++PYA_SOURCE_MANIFEST=sources.json python -m unittest tests/test_t0_successor_integration.py
++```
++
++The check proves that the drafts fit together structurally. It does not accept any draft, verify any vendor fact, or test PostgreSQL behaviour beyond the observations recorded above.
++
++## Decisions still required
++
++| # | Decision | Accountable role |
++| --- | --- | --- |
++| 1 | Accept or replace #3's grammar and namespaces. Choose between the `cat.<kind>` resolution and separate namespaces for model hierarchy and voice-builder ids. Rename the hardware `storage` kind. | Research #40 lead with the affected repository owners |
++| 2 | Whether release ids may embed a revision fragment (#4 `rel.qwen.qwen3-8b.b968826`) when `version` already holds the revision | #40 lead with the #4 author |
++| 3 | Multi-version research intake (I2) | #40 lead |
++| 4 | Generated-byte format: `jsonb::text` or RFC 8785 (I4) | Storage #5 reviewer with the planner API owner |
++| 5 | Location of staged rows and v1 visibility before activation (I5) | Planner API operating owner with storage #5 |
++| 6 | Placement, roles and migration operation in the D-004 database (I6) | Existing shared-service owner (not inferred) |
++| 7 | Meter registry contents (`instance_hour`, `electricity_kwh`) and the CHECK → FK change (I3) | #40 lead with the #2 and #5 reviewers |
++| 8 | Cutover snapshot for canonical ids, and how long aliases are kept (I1) | #40 lead with website/mobile consumers |
++
++## Handoffs requested, not assumed
++
++- Schema #2 and #4 drafts: cite schema #5 by PR or commit instead of `#41`.
++- Schema #2: add the meters proposed by hardware #6 and voice-builder #2, or record them as out of scope.
++- Schema #5: a received-bytes staging path (I5), or confirmation that the service owns staging.
++- Research #534 and website #368: the pointer digest is the `wire_artifact()` digest (I4).
++- Research #513: map the proposed hardware and model-hierarchy kinds in the coverage ledger once they are accepted.
+diff --git a/tests/fixtures/t0-successor-integration.json b/tests/fixtures/t0-successor-integration.json
+new file mode 100644
+index 0000000..304e358
+--- /dev/null
++++ b/tests/fixtures/t0-successor-integration.json
+@@ -0,0 +1,56 @@
++{
++  "description": "Identifiers and versions observed in public pinned drafts, used to check that the successor-contract and storage proposals fit together. Values are copied byte for byte; each entry names the commit and path that contain it. Not catalog evidence and not a migration of any record.",
++  "evidence_grade": "identifier spelling only; no field facts are asserted. Each entry says whether its source record is real research or an explicitly synthetic example.",
++  "sources": {
++    "research": {"repo": "Pick-Your-AI/pick-your-ai-research", "sha": "01608126652bd67bafd61763039a2e2d9ffaf8e1"},
++    "schema_ids": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 3, "sha": "cba29ba1e30cfcfc0d1259718f10a8ecba59d0a5"},
++    "schema_registries": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 2, "sha": "054311a1f27ea7b320bb7c4821b55182c9062e18"},
++    "schema_models": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 4, "sha": "d07135d16b38673a1b9bc24b2922b9998b867267"},
++    "schema_storage": {"repo": "Pick-Your-AI/pick-your-ai-schema", "pr": 5, "sha": "7590936ca565f3557b89e338d4e971bc1f6763fe"},
++    "hardware": {"repo": "Pick-Your-AI/pick-your-ai-hardware", "pr": 2, "sha": "27969803ab491435f59d1fb87a26ff5d9edea21d"},
++    "voice_builder": {"repo": "Pick-Your-AI/pick-your-ai-voice-builder", "pr": 2, "sha": "7e2307fce80f2ead2eac089894c8354458629d43"},
++    "catalog_pipeline": {"repo": "Pick-Your-AI/pick-your-ai-catalog-pipeline", "sha": "a568ef2ebe4035175c51f2fee521a630981cc39a"},
++    "datasets": {"repo": "Pick-Your-AI/pick-your-ai-datasets", "pr": 90, "sha": "a781e84cf3ec9de25de8cee010fd9926788b3486"}
++  },
++  "observed_ids": [
++    {"value": "cat.model.sonnet55_anthropic", "kind": "model", "source": "research", "path": "catalog/proposals/t1-model-sonnet55-anthropic.json",
++     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
++    {"value": "tool.anthropic.web-fetch", "kind": "tool", "source": "research", "path": "catalog/proposals/t4b-anthropic-web-fetch.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.tool.anthropic.web-fetch"}},
++    {"value": "nvidia-a100-80gb", "kind": "accelerator", "source": "research", "path": "catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.accelerator.nvidia-a100-80gb"}},
++    {"value": "org.anthropic", "kind": "organization", "source": "schema_registries", "path": "registries/seed/organizations.csv",
++     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
++    {"value": "region.amazon-web-services.us-east-1", "kind": "region", "source": "schema_registries", "path": "registries/seed/regions.csv",
++     "expect": {"v1_valid": true, "canonical": true, "adoption": "keep"}},
++    {"value": "LicenseRef-pya-openai-services-agreement", "kind": "license", "source": "schema_registries", "path": "registries/seed/licenses.csv",
++     "expect": {"v1_valid": false, "canonical": false, "adoption": "external_key"}},
++    {"value": "USD", "kind": "currency", "source": "schema_registries", "path": "registries/seed/currencies.csv",
++     "expect": {"v1_valid": false, "canonical": false, "adoption": "external_key"}},
++    {"value": "rel.qwen.qwen3-8b.b968826", "kind": "model_release", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
++    {"value": "art.qwen.qwen3-8b.b968826.safetensors", "kind": "model_artifact", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
++    {"value": "off.anthropic.claude-sonnet-5-5.aws_bedrock", "kind": "provider_offering", "source": "schema_models", "path": "model-hierarchy/fixtures/public-evidence.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
++    {"value": "amd-epyc-4565p", "kind": "cpu", "source": "hardware", "path": "catalog/proposed/cpu/amd-epyc-4565p.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias", "mint": "cat.cpu.amd-epyc-4565p"}},
++    {"value": "samsung-990-pro-2tb", "kind": "storage", "source": "hardware", "path": "catalog/proposed/storage/samsung-990-pro-2tb.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "kind_collision"}},
++    {"value": "voice-builder.model_provider.openai-hf", "kind": "model_provider", "source": "voice_builder", "path": "catalog_import/out/v1/catalog-snapshot.json",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "unregistered_namespace"}},
++    {"value": "urn:pya:synthetic:model_release:synthetic-model:1", "kind": "model_release", "source": "catalog_pipeline", "path": "examples/synthetic-release.json", "synthetic": true, "note": "fictional pipeline example; tests the URN grammar only",
++     "expect": {"v1_valid": true, "canonical": false, "adoption": "alias_only"}},
++    {"value": "dataset.synthetic-example-corpus@1.0.0", "kind": "dataset", "source": "datasets", "path": "examples/synthetic-dataset-record.json", "synthetic": true, "note": "fictional datasets example; tests the reference grammar only",
++     "expect": {"v1_valid": false, "canonical": false, "adoption": "reference_text", "ref": ["dataset.synthetic-example-corpus", "1.0.0"]}}
++  ],
++  "observed_versions": [
++    {"id": "nvidia-geforce-rtx-5090", "version": "2026-10-18", "source": "research", "path": "catalog/proposals/t2-compute-nvidia-geforce-rtx-5090-2026-10-18.json"},
++    {"id": "nvidia-geforce-rtx-5090", "version": "2026-12-02", "source": "voice_builder", "path": "catalog_import/out/v1/catalog-snapshot.json"}
++  ],
++  "v1_kinds_from_hardware_with_v1_name": {
++    "note": "Hardware PR #2 uses kind `storage` for SSDs; v1 `storage` is a data-storage service kind (for example PostgreSQL). Hardware PR #3 lists this as a name collision to resolve before conversion.",
++    "kind": "storage",
++    "v1_example": {"id": "postgresql", "source": "research", "path": "catalog/proposals/t2-storage-postgresql.json"}
++  }
++}
+diff --git a/tests/t0_successor_integration_prototype.py b/tests/t0_successor_integration_prototype.py
+new file mode 100644
+index 0000000..999401f
+--- /dev/null
++++ b/tests/t0_successor_integration_prototype.py
+@@ -0,0 +1,232 @@
++"""Compatibility check across the successor-contract and storage drafts.
++
++Research-only. Not a released adapter, importer or contract reader. It encodes
++the integration rules proposed in
++research/T0-configuration/successor-storage-integration.md so reviewers can run
++them against the identifiers the public drafts actually use. Frozen contracts/v1
++is read, never changed.
++
++The proposed canonical grammar and namespace registry are copied from
++pick-your-ai-schema PR #3 (identity/pya_identity.py at cba29ba). They are
++unadopted; the check reports where the sibling drafts disagree with them.
++"""
++from __future__ import annotations
++
++import copy
++from decimal import Decimal
++import hashlib
++import json
++import re
++from pathlib import Path
++
++from jsonschema import Draft202012Validator, FormatChecker
++from referencing import Registry, Resource
++
++ROOT = Path(__file__).resolve().parents[1]
++V1 = ROOT / 'contracts/v1'
++_COMMON = json.loads((V1 / 'schemas/common.schema.json').read_text())
++V1_ID = re.compile(_COMMON['$defs']['id']['pattern'])
++V1_KINDS = frozenset(json.loads((V1 / 'schemas/component-registry.json').read_text())['kinds'])
++V1_METERS = frozenset(json.loads((V1 / 'schemas/pricebook.schema.json').read_text())
++                      ['properties']['rates']['items']['properties']['meter']['enum'])
++_REGISTRY = Registry().with_resources(
++    (s['$id'], Resource.from_contents(s))
++    for s in (json.loads(p.read_text()) for p in (V1 / 'schemas').glob('*.schema.json')))
++
++
++def v1_validator(schema_name):
++    schema = json.loads((V1 / 'schemas' / schema_name).read_text())
++    return Draft202012Validator(schema, registry=_REGISTRY, format_checker=FormatChecker())
++
++
++# Copied from schema PR #3 (cba29ba) identity/pya_identity.py; unadopted.
++_SEGMENT = r'[a-z0-9]+(?:[_-][a-z0-9]+)*'
++_NAMESPACE = r'[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*'
++CANONICAL = re.compile(rf'^(?=.{{3,120}}$){_NAMESPACE}(?:\.{_SEGMENT})+$')
++NAMESPACES = {
++    'cat': 'research', 'dataset': 'datasets', 'benchmark': 'datasets',
++    'paper': 'papers', 'manifestation': 'papers',
++    'app': 'applications', 'offering': 'applications', 'release': 'applications',
++    'vendor': 'applications', 'integration': 'applications', 'family': 'applications',
++    'price': 'applications', 'org': 'schema', 'region': 'schema',
++}
++# Registries whose keys stay external standard identifiers (schema PR #2):
++# SPDX / LicenseRef-* licence ids and ISO 4217 codes are uppercase by standard.
++EXTERNAL_KEY = {
++    'license': re.compile(r'^(?:LicenseRef-[A-Za-z0-9.-]+|[A-Za-z0-9][A-Za-z0-9.+-]*)$'),
++    'currency': re.compile(r'^[A-Z]{3}$'),
++}
++VERSION_LABEL = re.compile(r'^[\x21-\x7e]{1,128}$')
++
++
++def is_canonical(value):
++    return bool(CANONICAL.fullmatch(value)) and value.split('.', 1)[0] in NAMESPACES
++
++
++def parse_ref(text):
++    """`<id>@<version>` reference text -> (id, version). Ids cannot contain '@'."""
++    entity_id, sep, version = text.partition('@')
++    if not sep or not is_canonical(entity_id) or not VERSION_LABEL.fullmatch(version):
++        raise ValueError(f'not an exact reference: {text!r}')
++    return entity_id, version
++
++
++def classify(value, kind, successor_kinds=frozenset()):
++    """Return (v1_valid, canonical, adoption, minted_or_None) for one observed value.
++
++    `kind` is the record's own declared kind; it is never inferred from spelling.
++    `successor_kinds` lists non-v1 kinds whose names have been accepted for
++    `cat.<kind>.` minting. A non-v1 kind that reuses a v1 kind name is a
++    collision and is never minted into that v1 namespace.
++    """
++    v1_valid = bool(V1_ID.fullmatch(value))
++    if is_canonical(value):
++        return v1_valid, True, 'keep', None
++    if kind in EXTERNAL_KEY and EXTERNAL_KEY[kind].fullmatch(value):
++        return v1_valid, False, 'external_key', None
++    if '@' in value:
++        parse_ref(value)
++        return v1_valid, False, 'reference_text', None
++    if value.startswith('urn:'):
++        return v1_valid, False, 'alias_only', None
++    head = value.split('.', 1)[0]
++    if '.' in value and head not in NAMESPACES and head != kind:
++        return v1_valid, False, 'unregistered_namespace', None
++    local = value[len(kind) + 1:] if value.startswith(kind + '.') else value
++    if kind in V1_KINDS or kind in successor_kinds:
++        minted = f'cat.{kind}.{local}'
++        if is_canonical(minted):
++            return v1_valid, False, 'alias', minted
++    return v1_valid, False, 'unmapped', None
++
++
++def classify_hardware(value, kind, hardware_kinds):
++    """Hardware PR #2 records: a kind name already used by v1 is a collision."""
++    if kind in V1_KINDS:
++        return bool(V1_ID.fullmatch(value)), False, 'kind_collision', None
++    return classify(value, kind, frozenset(hardware_kinds))
++
++
++def v1_projection_conflicts(members):
++    """A v1 snapshot can hold one version per id: v1 spec refs carry no version.
++
++    `members` is a list of (id, version). Returns ids that would be ambiguous.
++    History lives across snapshots, not inside one projection.
++    """
++    seen = {}
++    for item_id, version in members:
++        seen.setdefault(item_id, set()).add(version)
++    return sorted(i for i, versions in seen.items() if len(versions) > 1)
++
++
++# ---- registry null semantics -------------------------------------------------
++ABSENT = 'absent'  # the document makes no assertion: no field, no row
++
++
++def license_state(item):
++    """v1 item -> resolution state. Absent stays absent; it never becomes unknown."""
++    lic = item.get('license')
++    if lic is None:
++        return ABSENT
++    spdx = lic.get('spdx_id')
++    if spdx in ('NOASSERTION', 'NONE'):
++        return 'unknown'
++    return 'asserted' if spdx else ABSENT
++
++
++def project_v1_pricebook(doc):
++    """Successor pricebook -> v1 pricebook. Returns (v1_doc, withheld_rate_ids).
++
++    Rates whose meter is not a v1 meter (for example the proposed egress
++    meters) are withheld. Successor availability observations ("checked, no
++    price") live outside `rates` and are never projected, so a missing price
++    cannot become a zero or default rate.
++    """
++    out = {k: copy.deepcopy(v) for k, v in doc.items() if k != 'x_availability'}
++    out['rates'] = [r for r in out['rates'] if r['meter'] in V1_METERS]
++    return out, [r['id'] for r in doc['rates'] if r['meter'] not in V1_METERS]
++
++
++# ---- exact bytes versus JSON projection -------------------------------------
++
++def sha256_hex(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def _no_duplicates(pairs):
++    keys = [k for k, _ in pairs]
++    if len(keys) != len(set(keys)):
++        # Proposed intake policy, not current SQL behaviour: PostgreSQL jsonb
++        # keeps the last duplicate and other parsers differ, so refuse.
++        raise ValueError('duplicate object key')
++    return dict(pairs)
++
++
++def _reject_constant(name):
++    raise ValueError(f'non-JSON constant {name}')
++
++
++def _typed(value):
++    """Tag scalars so true/false never equal 1/0. Numbers compare as exact
++    decimals, as jsonb numeric equality does (1 == 1.0; long decimals differ)."""
++    if isinstance(value, dict):
++        return ('object', {k: _typed(v) for k, v in value.items()})
++    if isinstance(value, list):
++        return ('array', [_typed(v) for v in value])
++    if isinstance(value, bool) or value is None:
++        return ('literal', value)
++    if isinstance(value, Decimal):
++        return ('number', value)
++    return ('string', value)
++
++
++def strict_json(data: bytes):
++    """Strict UTF-8, no duplicate keys, no NaN/Infinity, exact numbers."""
++    text = data.decode('utf-8')  # strict: invalid sequences raise
++    return _typed(json.loads(text, parse_float=Decimal, parse_int=Decimal,
++                             parse_constant=_reject_constant,
++                             object_pairs_hook=_no_duplicates))
++
++
++def served_artifact(received: bytes | None, generated: bytes):
++    """Storage PR #5 rule: serve received bytes when they exist, else the bytes
++    generated once at publication. Both must decode to equal JSON values.
++    The generated document is validated even when nothing was received."""
++    expected = strict_json(generated)
++    if received is not None and strict_json(received) != expected:
++        raise ValueError('received and generated artifacts are not JSON-equal')
++    data = received if received is not None else generated
++    return data, sha256_hex(data)
++
++
++def pointer_matches(pointer_sha256: str, served: bytes) -> bool:
++    """An activation pointer's digest names bytes, not JSON content."""
++    return pointer_sha256 == sha256_hex(served)
++
++
++def reencode(data: bytes) -> bytes:
++    """A JSON-equal re-serialization, standing in for any normalizing store."""
++    return json.dumps(json.loads(data), separators=(',', ':'), sort_keys=True).encode()
++
++
++# ---- migration example -------------------------------------------------------
++
++def successor_record(v1_item, minted_id):
++    """Keep the v1 item and record the canonical id plus its exact legacy alias."""
++    return {
++        'id': minted_id,
++        'version': v1_item['version'],
++        'aliases': [{'scheme': 'research.v1_id', 'value': v1_item['id']}],
++        'v1_item': copy.deepcopy(v1_item),
++    }
++
++
++def project_v1_item(record, id_mode):
++    """`legacy`: emit the alias, so snapshots for pinned builds keep their ids.
++    `canonical`: emit the canonical id, only from a declared cutover snapshot."""
++    item = copy.deepcopy(record['v1_item'])
++    if id_mode == 'canonical':
++        item['id'] = record['id']
++    elif id_mode != 'legacy':
++        raise ValueError(id_mode)
++    return item
+diff --git a/tests/test_t0_successor_integration.py b/tests/test_t0_successor_integration.py
+new file mode 100644
+index 0000000..65f26a3
+--- /dev/null
++++ b/tests/test_t0_successor_integration.py
+@@ -0,0 +1,247 @@
++"""Successor-contract and storage integration checks (research only).
++
++Offline by default. Set PYA_SOURCE_MANIFEST to a JSON file of the form
++{"<repo key>": {"root": "<local clone>"}} to re-read every fixture value from
++its pinned public commit with `git show` (nothing is checked out or written).
++"""
++import copy
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'tests'))
++import t0_successor_integration_prototype as p  # noqa: E402
++
++FIXTURE = json.loads((ROOT / 'tests/fixtures/t0-successor-integration.json').read_text())
++HARDWARE_KINDS = {'cpu', 'motherboard', 'memory_module', 'cooler', 'chassis', 'psu', 'gpu', 'system'}
++MANIFEST_KEY = {
++    'research': 'research', 'schema_ids': 'schema', 'schema_registries': 'schema',
++    'schema_models': 'schema', 'schema_storage': 'schema', 'hardware': 'hardware',
++    'voice_builder': 'voice-builder', 'catalog_pipeline': 'catalog-pipeline', 'datasets': 'datasets',
++}
++
++
++def classify(entry):
++    if entry['source'] == 'hardware':
++        return p.classify_hardware(entry['value'], entry['kind'], HARDWARE_KINDS)
++    return p.classify(entry['value'], entry['kind'])
++
++
++class IdentifierFit(unittest.TestCase):
++    def test_observed_identifiers_classify_as_documented(self):
++        for entry in FIXTURE['observed_ids']:
++            with self.subTest(value=entry['value']):
++                v1_valid, canonical, adoption, minted = classify(entry)
++                expect = entry['expect']
++                self.assertEqual(v1_valid, expect['v1_valid'])
++                self.assertEqual(canonical, expect['canonical'])
++                self.assertEqual(adoption, expect['adoption'])
++                self.assertEqual(minted, expect.get('mint'))
++                if minted:
++                    self.assertTrue(p.V1_ID.fullmatch(minted), 'minted id must stay v1-valid')
++                if 'ref' in expect:
++                    self.assertEqual(list(p.parse_ref(entry['value'])), expect['ref'])
++
++    def test_synthetic_sources_are_labelled_individually(self):
++        self.assertNotIn('synthetic', FIXTURE)
++        for entry in FIXTURE['observed_ids']:
++            fictional = 'synthetic' in entry['path'] or entry['path'].startswith('examples/')
++            with self.subTest(value=entry['value']):
++                self.assertEqual(entry.get('synthetic', False), fictional)
++                if fictional:
++                    self.assertIn('fictional', entry['note'])
++
++    def test_every_canonical_id_is_also_a_v1_id(self):
++        for entry in FIXTURE['observed_ids']:
++            if p.is_canonical(entry['value']):
++                self.assertTrue(p.V1_ID.fullmatch(entry['value']), entry['value'])
++
++    def test_model_hierarchy_prefixes_need_a_namespace_decision(self):
++        # Schema PR #4 uses rel./art./off.; schema PR #3 registers none of them and
++        # assigns release/family/offering to applications.
++        for prefix in ('rel', 'art', 'off'):
++            self.assertNotIn(prefix, p.NAMESPACES)
++        for prefix in ('release', 'family', 'offering'):
++            self.assertEqual(p.NAMESPACES[prefix], 'applications')
++        # Proposed resolution: pipeline kind names under cat., once accepted.
++        kinds = frozenset({'model_family', 'model_release', 'model_artifact', 'provider_offering'})
++        _, _, adoption, minted = p.classify('qwen-qwen3-8b', 'model_release', kinds)
++        self.assertEqual((adoption, minted), ('alias', 'cat.model_release.qwen-qwen3-8b'))
++        _, _, adoption, _ = p.classify('qwen-qwen3-8b', 'model_release')
++        self.assertEqual(adoption, 'unmapped', 'no minting before the kind is accepted')
++
++    def test_hardware_kind_reusing_a_v1_name_is_never_minted_into_it(self):
++        self.assertIn('storage', p.V1_KINDS)
++        _, _, adoption, minted = p.classify_hardware('samsung-990-pro-2tb', 'storage', HARDWARE_KINDS)
++        self.assertEqual((adoption, minted), ('kind_collision', None))
++        example = FIXTURE['v1_kinds_from_hardware_with_v1_name']['v1_example']
++        item = json.loads((ROOT / example['path']).read_text())
++        self.assertEqual((item['id'], item['kind']), (example['id'], 'storage'))
++
++    def test_spelling_never_merges_entities(self):
++        # The same slug under two kinds stays two ids.
++        a = p.classify('nvidia-rtx-pro-6000-blackwell-workstation', 'accelerator')[3]
++        g = p.classify('nvidia-rtx-pro-6000-blackwell-workstation', 'gpu', frozenset({'gpu'}))[3]
++        self.assertNotEqual(a, g)
++
++    def test_reference_text_rejects_malformed_values(self):
++        for bad in ('cat.model.x', 'cat.model.x@', 'Cat.model.x@1', 'cat.model.x@1 2', 'unknownns.x@1'):
++            with self.subTest(bad=bad), self.assertRaises(ValueError):
++                p.parse_ref(bad)
++        self.assertEqual(p.parse_ref('cat.accelerator.x@2.0.0+B'), ('cat.accelerator.x', '2.0.0+B'))
++
++
++class VersionFit(unittest.TestCase):
++    def test_two_versions_of_one_id_cannot_share_a_v1_projection(self):
++        members = [(v['id'], v['version']) for v in FIXTURE['observed_versions']]
++        self.assertEqual(p.v1_projection_conflicts(members), ['nvidia-geforce-rtx-5090'])
++        for member in members:
++            self.assertEqual(p.v1_projection_conflicts([member]), [])
++
++    def test_current_research_intake_holds_one_version_per_id(self):
++        ids = {}
++        for path in sorted((ROOT / 'catalog/proposals').glob('*.json')):
++            item = json.loads(path.read_text())
++            ids.setdefault(item['id'], set()).add(item['version'])
++        self.assertEqual([i for i, v in ids.items() if len(v) > 1], [])
++        self.assertEqual(ids['nvidia-geforce-rtx-5090'], {'2026-10-18'})
++
++
++class NullSemantics(unittest.TestCase):
++    def test_absent_licence_stays_absent(self):
++        states = {}
++        for path in sorted((ROOT / 'catalog/proposals').glob('*.json')):
++            state = p.license_state(json.loads(path.read_text()))
++            states[state] = states.get(state, 0) + 1
++        self.assertGreater(states.get(p.ABSENT, 0), 0)
++        self.assertGreater(states.get('asserted', 0), 0)
++        self.assertEqual(p.license_state({'license': {'spdx_id': 'NOASSERTION'}}), 'unknown')
++        self.assertEqual(p.license_state({}), p.ABSENT)
++
++    def test_successor_pricebook_projects_to_a_valid_v1_pricebook(self):
++        base = json.loads((ROOT / 'contracts/v1/examples/pricebook.json').read_text())
++        successor = copy.deepcopy(base)
++        known_zero = copy.deepcopy(base['rates'][0])
++        known_zero.update({'id': 'synthetic-egress-free', 'meter': 'egress_internet_gb',
++                           'unit_price': {'amount': '0', 'currency': base['rates'][0]['unit_price']['currency']}})
++        successor['rates'].append(known_zero)
++        successor['x_availability'] = [{'catalog_item_id': base['rates'][0]['catalog_item_id'],
++                                         'state': 'unknown', 'reason': 'synthetic: no price shown'}]
++        projected, withheld = p.project_v1_pricebook(successor)
++        self.assertEqual(withheld, ['synthetic-egress-free'])
++        self.assertEqual(projected, base)
++        errors = list(p.v1_validator('pricebook.schema.json').iter_errors(projected))
++        self.assertEqual(errors, [])
++        # Without projection, v1 rejects the successor document.
++        self.assertTrue(list(p.v1_validator('pricebook.schema.json').iter_errors(successor)))
++        # The known zero is kept in the successor document, not dropped as missing.
++        self.assertEqual(successor['rates'][-1]['unit_price']['amount'], '0')
++
++    def test_projected_rates_do_not_share_nested_values_with_source(self):
++        source = json.loads((ROOT / 'contracts/v1/examples/pricebook.json').read_text())
++        original = copy.deepcopy(source)
++        projected, _ = p.project_v1_pricebook(source)
++        projected['rates'][0]['unit_price']['amount'] = '100'
++        self.assertEqual(source, original)
++
++
++class DigestBoundary(unittest.TestCase):
++    def setUp(self):
++        self.original = (ROOT / 'contracts/v1/examples/catalog.json').read_bytes()
++        manifest = json.loads((ROOT / 'contracts/v1/IMPORT_MANIFEST.json').read_text())
++        rows = manifest['files'] if isinstance(manifest, dict) else manifest
++        self.recorded = next(r['sha256'] for r in rows if r['path'] == 'examples/catalog.json')
++
++    def test_digest_names_bytes_not_json_content(self):
++        self.assertEqual(p.sha256_hex(self.original), self.recorded)
++        projection = p.reencode(self.original)
++        self.assertEqual(json.loads(projection), json.loads(self.original))
++        self.assertNotEqual(p.sha256_hex(projection), self.recorded)
++
++    def test_received_bytes_win_and_the_pointer_must_name_them(self):
++        generated = p.reencode(self.original)
++        served, digest = p.served_artifact(self.original, generated)
++        self.assertEqual((served, digest), (self.original, self.recorded))
++        self.assertTrue(p.pointer_matches(self.recorded, served))
++        self.assertFalse(p.pointer_matches(p.sha256_hex(generated), served))
++        served, digest = p.served_artifact(None, generated)
++        self.assertEqual(served, generated)
++
++    def test_non_equal_received_bytes_are_refused(self):
++        changed = json.loads(self.original)
++        changed['revision'] = changed['revision'] + 1
++        with self.assertRaises(ValueError):
++            p.served_artifact(json.dumps(changed).encode(), p.reencode(self.original))
++
++    def test_equality_matches_jsonb_scalar_semantics(self):
++        # Observed on PostgreSQL 18.7: '1'::jsonb = '1.0'::jsonb, 'true' <> '1',
++        # long decimals stay distinct, invalid UTF-8 is refused.
++        p.served_artifact(b'{"a":[1]}', b'{"a": [1.0]}')
++        refused = [
++            (b'{"a":{"b":true}}', b'{"a":{"b":1}}'),
++            (b'{"a":[false]}', b'{"a":[0]}'),
++            (b'{"a":null}', b'{"a":0}'),
++            (b'{"a":0.10000000000000000001}', b'{"a":0.1}'),
++            (b'{"a":"1"}', b'{"a":1}'),
++            (b'{"a":"\xff"}', b'{"a":"x"}'),
++            (b'{"a":1,"a":2}', b'{"a":2}'),
++            (b'{"a":NaN}', b'{"a":NaN}'),
++        ]
++        for received, generated in refused:
++            with self.subTest(received=received), self.assertRaises(ValueError):
++                p.served_artifact(received, generated)
++        for generated in (b'{"a":"\xff"}', b'{"a":1,"a":2}', b'{"a":NaN}', b'not json'):
++            with self.subTest(generated_only=generated), self.assertRaises(ValueError):
++                p.served_artifact(None, generated)
++
++
++class MigrationExample(unittest.TestCase):
++    def test_real_proposal_keeps_v1_bytes_and_gains_an_exact_alias(self):
++        path = ROOT / 'catalog/proposals/t2-compute-nvidia-a100-80gb-2026-10-18.json'
++        item = json.loads(path.read_text())
++        _, _, adoption, minted = p.classify(item['id'], item['kind'])
++        self.assertEqual(adoption, 'alias')
++        record = p.successor_record(item, minted)
++        legacy = p.project_v1_item(record, 'legacy')
++        canonical = p.project_v1_item(record, 'canonical')
++        self.assertEqual(legacy, item)
++        self.assertEqual(canonical['id'], 'cat.accelerator.nvidia-a100-80gb')
++        self.assertEqual(record['aliases'][0]['value'], item['id'])
++        validator = p.v1_validator('catalog-item.schema.json')
++        for projected in (legacy, canonical):
++            self.assertEqual(list(validator.iter_errors(projected)), [])
++        with self.assertRaises(ValueError):
++            p.project_v1_item(record, 'mixed')
++
++
++@unittest.skipUnless(os.environ.get('PYA_SOURCE_MANIFEST'), 'PYA_SOURCE_MANIFEST not set')
++class PinnedSources(unittest.TestCase):
++    def test_every_fixture_value_occurs_at_its_pinned_commit(self):
++        manifest = json.loads(Path(os.environ['PYA_SOURCE_MANIFEST']).read_text())
++        entries = [(e['source'], e['path'], e['value']) for e in FIXTURE['observed_ids']]
++        entries += [(v['source'], v['path'], v['version']) for v in FIXTURE['observed_versions']]
++        entries += [(v['source'], v['path'], v['id']) for v in FIXTURE['observed_versions']]
++        for source, path, value in entries:
++            with self.subTest(source=source, path=path, value=value):
++                root = manifest[MANIFEST_KEY[source]]['root']
++                sha = FIXTURE['sources'][source]['sha']
++                text = subprocess.run(['git', '-C', root, 'show', f'{sha}:{path}'],
++                                      check=True, capture_output=True, text=True).stdout
++                self.assertIn(value, text)
++
++    def test_cited_draft_commits_exist(self):
++        manifest = json.loads(Path(os.environ['PYA_SOURCE_MANIFEST']).read_text())
++        for source, pin in FIXTURE['sources'].items():
++            with self.subTest(source=source):
++                root = manifest[MANIFEST_KEY[source]]['root']
++                kind = subprocess.run(['git', '-C', root, 'cat-file', '-t', pin['sha']],
++                                      check=True, capture_output=True, text=True).stdout.strip()
++                self.assertEqual(kind, 'commit')
++
++
++if __name__ == '__main__':
++    unittest.main()
