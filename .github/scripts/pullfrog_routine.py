@@ -9,7 +9,7 @@ import sys
 from urllib.parse import quote
 
 ROLES = {
-    "behavior": ("openai/gpt-luna", r"openai/gpt-[0-9]+(?:\.[0-9]+)*-luna",
+    "behavior": ("openai/gpt-terra", r"openai/gpt-[0-9]+(?:\.[0-9]+)*-terra",
                  "Which changed execution path produces an incorrect result, and what input demonstrates it?"),
     "contracts": ("anthropic/claude-sonnet", r"anthropic/claude-sonnet-[0-9]+(?:-[0-9]+)*",
                   "Does the changed interface or permission contract break an existing caller? Trace one affected caller."),
