@@ -312,6 +312,12 @@ def stage_evidence(c, specialists=None, *, expected_model=None):
         policies.append({"action":"tool.use","resource":f"read:*/{name}","effect":"allow"})
         policies.append({"action":"tool.use","resource":f"read:{name}","effect":"allow"})
     (root / "opencode.json").write_text(json.dumps({"policies":policies}))
+    # Pullfrog reads untracked files as unpushed work and asks the model to push
+    # them, which can replace a finished review with "incomplete".
+    exclude = Path(".git/info/exclude")
+    exclude.parent.mkdir(exist_ok=True)
+    with exclude.open("a", encoding="utf-8") as handle:
+        handle.write("\n/review/\n/.github/scripts/__pycache__/\n")
     return pages
 
 
