@@ -47,7 +47,7 @@ GitHub **Assignees** are the source of truth for ownership. Do not duplicate own
 
 ## Access, branches and reviews
 
-Early contributors push branches named `contrib/<your-login>/<topic>` to this repository; other contributors work from a fork. Every pull request into `main` needs one approval from someone other than its author, and only maintainers merge. The [organization contributing rules](https://github.com/Pick-Your-AI/.github/blob/main/CONTRIBUTING.md) define roles, credentials and enforcement.
+Early contributors push branches named `contrib/<your-login>/<topic>` to this repository; other contributors work from a fork. Every pull request into `main` needs approvals from two different reviewers other than the author, and only maintainers merge. The [organization contributing rules](https://github.com/Pick-Your-AI/.github/blob/main/CONTRIBUTING.md) define roles, credentials and enforcement.
 
 Access follows the organization's team hierarchy. The `Research` parent team has Triage, which lets members label and triage issues and pull requests but not push. Write comes from the child teams `AI Builder`, `Funding, Grants & Sustainability` and `Market & Competitive Intelligence`, and the `Lead Maintainers - Research` team receives an Admin grant. Early Contributors have Write for their `contrib/<your-login>/<topic>` branches. Team membership and settings are managed by organization owners and designated GitHub team maintainers under the [accepted delegation record](https://github.com/Pick-Your-AI/.github/issues/18); repository Admin access and operational ownership are separate.
 
