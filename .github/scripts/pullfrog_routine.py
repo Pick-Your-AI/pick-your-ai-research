@@ -175,6 +175,13 @@ def prepare():
                         or record.get("focus_id") != focus_digest(c.get("repository_review_focus", ""))):
                     raise ValueError("Specialist reported on a stale candidate")
                 reports.append(record)
+    if role == "lead" and c.get("diff_parts"):
+        # A large diff arrives in escaped parts. Rebuild it so it is numbered too.
+        c["diff"] = fragments(c["diff_parts"], c["evidence_files"])
+        for name in c["diff_parts"]:
+            (CONTEXT.parent / name).unlink()
+        c["evidence_files"] = [n for n in c["evidence_files"] if n not in c["diff_parts"]]
+        c["diff_parts"] = []
     if c.get("diff"):
         c["diff"] = numbered(c["diff"])
     stage_evidence(c, reports or None, expected_model=expected)
