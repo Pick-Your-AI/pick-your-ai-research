@@ -6,8 +6,39 @@ import re
 KEYWORD = r"(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)"
 TARGET = r"(?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[1-9][0-9]*|https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[1-9][0-9]*"
 CANDIDATE = re.compile(rf"(?<![A-Za-z0-9]){KEYWORD}(?![A-Za-z0-9])[\s:*`_\[<]*(?P<target>{TARGET})", re.I)
-EXPLICIT = re.compile(rf"{KEYWORD}:?\s+(?P<target>{TARGET})", re.I)
+EXPLICIT = re.compile(rf"{KEYWORD}:?[ \t]+(?P<target>{TARGET})", re.I)
 FENCE = re.compile(r" {0,3}(?P<marker>`{3,}|~{3,})(?P<tail>.*)$")
+
+
+def normalize_newlines(text):
+    """Normalize CRLF and lone CR line endings to LF."""
+    return text.replace('\r\n', '\n').replace('\r', '\n')
+
+
+def _split_lines(text):
+    """Split LF-normalized text on LF only so line counts stay aligned."""
+    if not text:
+        return []
+    if text.endswith('\n'):
+        text = text[:-1]
+    return text.split('\n')
+
+
+def _iter_paragraphs(text):
+    """Yield (first_line, lines) for each non-blank paragraph in LF text."""
+    paragraph = []
+    first_line = 1
+    for number, line in enumerate(_split_lines(text), 1):
+        if not line.strip(' \t'):
+            if paragraph:
+                yield first_line, paragraph
+                paragraph = []
+        else:
+            if not paragraph:
+                first_line = number
+            paragraph.append(line)
+    if paragraph:
+        yield first_line, paragraph
 
 
 def fenced_lines(text):
@@ -18,14 +49,14 @@ def fenced_lines(text):
     """
     protected = set()
     active = None
-    for number, line in enumerate(text.splitlines(), 1):
+    for number, line in enumerate(_split_lines(normalize_newlines(text)), 1):
         fence = FENCE.fullmatch(line)
         if active is not None:
             protected.add(number)
             if (fence is not None
                     and fence.group('marker')[0] == active[0]
                     and len(fence.group('marker')) >= len(active)
-                    and not fence.group('tail').strip()):
+                    and not fence.group('tail').strip(' \t')):
                 active = None
         elif fence is not None:
             marker, tail = fence.group('marker', 'tail')
@@ -42,23 +73,21 @@ def check_text(text, allowed=()):
     Scan raw text, including quotes/code, so negation and ranges cannot silently
     excuse a directive. False positives should be rewritten using Refs.
     """
+    text = normalize_newlines(text)
     allowed = set(allowed)
     protected = fenced_lines(text)
     errors = []
-    offset = 0
-    for paragraph in re.split(r"\n[ \t]*\n", text):
-        start = text.find(paragraph, offset)
-        offset = start + len(paragraph)
-        first_line = text.count('\n', 0, start) + 1
-        directives = [EXPLICIT.fullmatch(line.rstrip()) for line in paragraph.splitlines()]
+    for first_line, lines in _iter_paragraphs(text):
+        directives = [EXPLICIT.fullmatch(line.rstrip(' \t')) for line in lines]
         intentional = bool(directives) and all(
             directive is not None and directive.group('target') in allowed
             and first_line + index not in protected
             for index, directive in enumerate(directives)
         )
         if not intentional:
+            paragraph = '\n'.join(lines)
             for match in CANDIDATE.finditer(paragraph):
-                line = text.count('\n', 0, start + match.start()) + 1
+                line = first_line + paragraph.count('\n', 0, match.start())
                 errors.append((line, match.group('target')))
     return errors
 
