@@ -202,6 +202,7 @@ jobs:
         with: *packet-inputs
       - name: Publish the verdict for the exact candidate
         env:
+          PULLFROG_REVIEW_FOCUS: ${{ vars.PULLFROG_REVIEW_FOCUS }}
           GH_TOKEN: ${{ github.token }}
           MODEL_JOBS_OK: ${{ needs.astra.result == 'success' && needs.opus.result == 'success' && needs.lead.result == 'success' }}
           EXPECTED_HEAD: ${{ needs.candidate.outputs.head }}
