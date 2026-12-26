@@ -1,0 +1,963 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ai-builder.example/proposals/hardware-kinds/0.1.0/hardware-item.schema.json",
+  "title": "Proposed hardware item: chip, module or system",
+  "description": "Unaccepted research proposal. Not contracts/v1 and not an adopted contracts/v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "hardware-kinds/0.1.0"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "chip",
+        "module",
+        "system"
+      ]
+    },
+    "tier": {
+      "const": "T2"
+    },
+    "name": {
+      "$ref": "#/$defs/text"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "preview",
+        "deprecated",
+        "retired"
+      ]
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scheme": {
+            "const": "research.v1_id"
+          },
+          "value": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "scheme",
+          "value"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "spec": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provenance"
+      },
+      "minItems": 1
+    },
+    "updated_at": {
+      "$ref": "#/$defs/timestamp"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "tier",
+    "name",
+    "version",
+    "status",
+    "spec",
+    "provenance",
+    "updated_at"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "chip"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/spec_chip"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "module"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/spec_module"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "system"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "$ref": "#/$defs/spec_system"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._:-]{2,119}$",
+      "description": "Same pattern as contracts/v1."
+    },
+    "local_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+      "description": "Unique inside one record. Contains no dot, because dots separate path steps."
+    },
+    "processing_unit_path": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,39}(\\.[a-z][a-z0-9_-]{0,39}){0,2}$",
+      "description": "Processing unit seen from this record: unit, component.unit or component.component.unit."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "cuda",
+        "rocm",
+        "oneapi",
+        "metal",
+        "tpu",
+        "cpu",
+        "vulkan",
+        "openvino",
+        "intel_gaudi",
+        "hailort",
+        "edgetpu",
+        "qnn",
+        "neuropilot",
+        "rknn",
+        "onnxruntime"
+      ]
+    },
+    "precision": {
+      "type": "string",
+      "enum": [
+        "fp64",
+        "fp32",
+        "tf32",
+        "bf16",
+        "fp16",
+        "fp8",
+        "fp6",
+        "fp4",
+        "int16",
+        "int8",
+        "int4"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_uri": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s@]+$"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "user_supplied",
+            "estimated",
+            "unverified"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "checked_at",
+        "verification_status"
+      ],
+      "if": {
+        "properties": {
+          "verification_status": {
+            "enum": [
+              "verified",
+              "unverified"
+            ]
+          }
+        },
+        "required": [
+          "verification_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "source_uri"
+        ]
+      }
+    },
+    "throughput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "precision": {
+          "type": "string",
+          "enum": [
+            "fp64",
+            "fp32",
+            "tf32",
+            "bf16",
+            "fp16",
+            "fp8",
+            "fp6",
+            "fp4",
+            "int16",
+            "int8",
+            "int4",
+            "unspecified"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "TFLOPS",
+            "TOPS"
+          ]
+        },
+        "sparsity": {
+          "type": "string",
+          "enum": [
+            "dense",
+            "sparse",
+            "unspecified"
+          ]
+        },
+        "rate_basis": {
+          "type": "string",
+          "enum": [
+            "vendor_peak",
+            "measured"
+          ]
+        }
+      },
+      "required": [
+        "precision",
+        "value",
+        "unit",
+        "sparsity",
+        "rate_basis"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "precision": {
+                "enum": [
+                  "int16",
+                  "int8",
+                  "int4"
+                ]
+              }
+            },
+            "required": [
+              "precision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "TOPS"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "precision": {
+                "enum": [
+                  "fp64",
+                  "fp32",
+                  "tf32",
+                  "bf16",
+                  "fp16",
+                  "fp8",
+                  "fp6",
+                  "fp4"
+                ]
+              }
+            },
+            "required": [
+              "precision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "TFLOPS"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "processing_unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "processing_unit_id": {
+          "$ref": "#/$defs/local_id"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "cpu",
+            "gpu",
+            "npu",
+            "tpu",
+            "other"
+          ]
+        },
+        "architecture": {
+          "$ref": "#/$defs/text",
+          "description": "Design the unit is built on, as its maker names it. Absent means not known. It never implies a backend, precision or speed."
+        },
+        "backends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/backend"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "precisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/precision"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "throughput": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/throughput"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "processing_unit_id",
+        "type"
+      ],
+      "description": "One CPU, GPU, NPU or similar unit inside a chip that can run a model. A missing list means not known, never unsupported."
+    },
+    "memory_pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pool_id": {
+          "$ref": "#/$defs/local_id"
+        },
+        "capacity_gb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "capacity_options_gb": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "memory_type": {
+          "type": "string",
+          "enum": [
+            "gddr6",
+            "gddr6x",
+            "gddr7",
+            "hbm2",
+            "hbm2e",
+            "hbm3",
+            "hbm3e",
+            "hbm4",
+            "lpddr4",
+            "lpddr4x",
+            "lpddr5",
+            "lpddr5x",
+            "ddr4",
+            "ddr5",
+            "sram"
+          ]
+        },
+        "bandwidth_gb_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "access": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "processing_unit": {
+                "$ref": "#/$defs/processing_unit_path"
+              },
+              "max_addressable_gb": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "processing_unit"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "pool_id",
+        "access"
+      ],
+      "not": {
+        "required": [
+          "capacity_gb",
+          "capacity_options_gb"
+        ]
+      },
+      "description": "One physical pool. Declared once, on the part whose maker fixes its size. GB means 10^9 bytes."
+    },
+    "dimensions_mm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "length",
+        "width",
+        "height"
+      ]
+    },
+    "host_interface": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bus": {
+              "const": "pcie"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "lanes": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ]
+            }
+          },
+          "required": [
+            "bus"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bus": {
+              "const": "usb"
+            },
+            "version": {
+              "type": "string",
+              "enum": [
+                "2.0",
+                "3.0",
+                "3.1",
+                "3.2",
+                "4"
+              ]
+            }
+          },
+          "required": [
+            "bus"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bus": {
+              "const": "proprietary"
+            },
+            "name": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "bus",
+            "name"
+          ]
+        }
+      ]
+    },
+    "cooling": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "axial",
+            "blower",
+            "hybrid",
+            "passive",
+            "liquid"
+          ]
+        },
+        "requires_chassis_airflow": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "style",
+        "requires_chassis_airflow"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "style": {
+                "enum": [
+                  "axial",
+                  "blower",
+                  "hybrid"
+                ]
+              }
+            },
+            "required": [
+              "style"
+            ]
+          },
+          "then": {
+            "properties": {
+              "requires_chassis_airflow": {
+                "const": false
+              }
+            }
+          }
+        }
+      ],
+      "description": "A passive part must say whether it depends on airflow from the chassis."
+    },
+    "module_component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/local_id"
+        },
+        "chip_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "component_id",
+        "chip_ref"
+      ]
+    },
+    "system_component": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "component_id": {
+              "$ref": "#/$defs/local_id"
+            },
+            "chip_ref": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "component_id",
+            "chip_ref"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "component_id": {
+              "$ref": "#/$defs/local_id"
+            },
+            "module_ref": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "component_id",
+            "module_ref"
+          ]
+        }
+      ]
+    },
+    "spec_chip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vendor": {
+          "$ref": "#/$defs/text"
+        },
+        "model_name": {
+          "$ref": "#/$defs/text"
+        },
+        "processing_units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/processing_unit"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "memory_pools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memory_pool"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "rated_power_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "vendor",
+        "model_name",
+        "processing_units"
+      ],
+      "description": "One package, however many dies it contains."
+    },
+    "spec_module": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vendor": {
+          "$ref": "#/$defs/text"
+        },
+        "model_name": {
+          "$ref": "#/$defs/text"
+        },
+        "form_factor": {
+          "type": "string",
+          "enum": [
+            "pcie_card",
+            "sxm_module",
+            "oam_module",
+            "mxm_module",
+            "m2_module",
+            "usb_device",
+            "som_module",
+            "superchip_module"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/module_component"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "memory_pools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memory_pool"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "host_interface": {
+          "$ref": "#/$defs/host_interface"
+        },
+        "cooling": {
+          "$ref": "#/$defs/cooling"
+        },
+        "rated_power_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "slot_width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/dimensions_mm"
+        }
+      },
+      "required": [
+        "vendor",
+        "model_name",
+        "form_factor",
+        "components"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "form_factor": {
+                "enum": [
+                  "pcie_card",
+                  "mxm_module"
+                ]
+              }
+            },
+            "required": [
+              "form_factor"
+            ]
+          },
+          "then": {
+            "properties": {
+              "host_interface": {
+                "properties": {
+                  "bus": {
+                    "enum": [
+                      "pcie"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "form_factor": {
+                "enum": [
+                  "m2_module"
+                ]
+              }
+            },
+            "required": [
+              "form_factor"
+            ]
+          },
+          "then": {
+            "properties": {
+              "host_interface": {
+                "properties": {
+                  "bus": {
+                    "enum": [
+                      "pcie",
+                      "usb"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "form_factor": {
+                "enum": [
+                  "usb_device"
+                ]
+              }
+            },
+            "required": [
+              "form_factor"
+            ]
+          },
+          "then": {
+            "properties": {
+              "host_interface": {
+                "properties": {
+                  "bus": {
+                    "enum": [
+                      "usb"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "slot_width"
+            ]
+          },
+          "then": {
+            "properties": {
+              "form_factor": {
+                "const": "pcie_card"
+              }
+            }
+          }
+        }
+      ],
+      "description": "A part that carries chips and must be plugged into a host or carrier to run."
+    },
+    "spec_system": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vendor": {
+          "$ref": "#/$defs/text"
+        },
+        "model_name": {
+          "$ref": "#/$defs/text"
+        },
+        "system_type": {
+          "type": "string",
+          "enum": [
+            "phone",
+            "tablet",
+            "laptop",
+            "mini_pc",
+            "desktop",
+            "workstation",
+            "server",
+            "single_board_computer",
+            "developer_kit",
+            "rack"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/system_component"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "memory_pools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memory_pool"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "provides_chassis_airflow": {
+          "type": "boolean"
+        },
+        "rated_power_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "weight_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "dimensions_mm": {
+          "$ref": "#/$defs/dimensions_mm"
+        }
+      },
+      "required": [
+        "vendor",
+        "model_name",
+        "system_type",
+        "components"
+      ],
+      "description": "A product that runs without being plugged into a host or carrier."
+    }
+  }
+}
