@@ -1,5 +1,5 @@
-# Default reviewer: organization owner. Later, more specific rules take precedence.
-*                                          @CompleteDotTech
+# The organization owner and research leads review paths without a more specific rule.
+*                                          @CompleteDotTech @Pick-Your-AI/lead-maintainers-research
 /contracts/                                @CompleteDotTech
 /schemas/                                  @CompleteDotTech
 
