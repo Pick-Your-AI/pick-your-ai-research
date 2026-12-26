@@ -1,5 +1,8 @@
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
+import tempfile
 import unittest
 
 SPEC = importlib.util.spec_from_file_location('closing', Path(__file__).parents[1] / 'scripts/check_closing_directives.py')
@@ -86,3 +89,96 @@ class ClosingDirectivesTests(unittest.TestCase):
     def test_closed_fence_allows_later_plain_directive(self):
         text = '  ~~~text\n\nCloses #34\n\n  ~~~~\n\nFixes #35'
         self.assertEqual(closing.check_text(text, ['#34', '#35']), [(3, '#34')])
+
+    def test_crlf_isolated_directive_paragraphs_are_allowlisted(self):
+        pr_body = (
+            '## Research contribution\r\n'
+            '\r\n'
+            '- [x] Ran the validation commands\r\n'
+            '\r\n'
+            '<!-- reviewer note -->\r\n'
+            '\r\n'
+            'Closes #34   \r\n'
+            'Fixes #35\t\r\n'
+        )
+        self.assertEqual(closing.check_text(pr_body, ['#34', '#35']), [])
+        self.assertEqual(closing.check_text(pr_body), [(7, '#34'), (8, '#35')])
+        self.assertEqual(closing.check_text('Closes #34\r\n\r\nAccepted evidence.\r\n', ['#34']), [])
+        self.assertEqual(closing.check_text('Accepted evidence.\r\n \t \r\nCloses #34\r\n', ['#34']), [])
+
+    def test_crlf_fenced_and_mixed_paragraphs_preserve_protection_and_line_numbers(self):
+        closed_fence = '  ~~~text\r\n\r\nCloses #34\r\n\r\n  ~~~~\r\n\r\nFixes #35\r\n'
+        self.assertEqual(closing.check_text(closed_fence, ['#34', '#35']), [(3, '#34')])
+
+        unclosed_fence = '```text\r\n\r\nExample.\r\n\r\nCloses #34\r\n\r\nFixes #35\r\n'
+        self.assertEqual(closing.check_text(unclosed_fence, ['#34', '#35']), [(5, '#34'), (7, '#35')])
+
+        negated_then_allowed = 'Accepted.\r\n\r\nDoes not close #34\r\n\r\nFixes #35\r\n'
+        self.assertEqual(closing.check_text(negated_then_allowed, ['#34', '#35']), [(3, '#34')])
+
+        bullet_then_allowed = '## Summary\r\n\r\n- Closes #34\r\n\r\nFixes #35\r\n'
+        self.assertEqual(closing.check_text(bullet_then_allowed, ['#34', '#35']), [(3, '#34')])
+
+        self.assertEqual(closing.check_text('<!-- comment -->\r\nCloses #34\r\n', ['#34']), [(2, '#34')])
+        self.assertEqual(closing.check_text('<!--\r\nCloses #34\r\n-->\r\n', ['#34']), [(2, '#34')])
+        self.assertEqual(closing.check_text('does not\r\nclose #34', ['#34']), [(2, '#34')])
+        self.assertEqual(closing.check_text('does not close\r\n#34', ['#34']), [(1, '#34')])
+        self.assertEqual(closing.check_text('Closes #34\r\nthrough #39', ['#34']), [(1, '#34')])
+
+    def test_multiple_blank_lines_and_leading_or_trailing_blank_lines(self):
+        for text, expected_line in [
+            ('Accepted evidence.\n\n\nCloses #34', 4),
+            ('Accepted evidence.\r\n\r\n\r\nCloses #34', 4),
+            ('Accepted evidence.\r\n \r\n\t\r\nCloses #34\r\n', 4),
+            ('\r\nCloses #34\r\n', 2),
+            ('Closes #34\r\n   \r\n', 1),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(closing.check_text(text, ['#34']), [])
+                self.assertEqual(closing.check_text(text), [(expected_line, '#34')])
+
+    def test_cr_only_and_mixed_line_endings(self):
+        self.assertEqual(closing.check_text('Accepted evidence.\r\rCloses #34', ['#34']), [])
+        self.assertEqual(closing.check_text('Refs #1\rDo not close #34'), [(2, '#34')])
+        mixed = '## Summary\r\n\r\nAccepted.\n\nCloses #34\r\nFixes #35\r'
+        self.assertEqual(closing.check_text(mixed, ['#34', '#35']), [])
+        self.assertEqual(
+            closing.fenced_lines('```text\r\n\r\nCloses #34\r\n\r\n```\r\n\r\nFixes #35\r\n'),
+            {1, 2, 3, 4, 5},
+        )
+        self.assertEqual(
+            closing.fenced_lines('```text\r\rCloses #34\r\r```\r\rFixes #35\r'),
+            {1, 2, 3, 4, 5},
+        )
+
+    def test_cr_and_non_lf_line_separators_cannot_bypass_fence_protection(self):
+        cr_before_fence = 'a\rb\rc\rd\n\n```\n\nCloses #34\n\n```'
+        self.assertEqual(closing.check_text(cr_before_fence, ['#34']), [(8, '#34')])
+
+        for sep in ['\u2028', '\u2029', '\x85', '\x0b', '\x0c']:
+            with self.subTest(sep=repr(sep)):
+                text = f'a{sep}b{sep}c{sep}d\n\n```\n\nCloses #34\n\n```'
+                self.assertEqual(closing.check_text(text, ['#34']), [(5, '#34')])
+                self.assertEqual(closing.check_text(f'Closes #34{sep}Fixes #35', ['#34', '#35']),
+                                 [(1, '#34'), (1, '#35')])
+                self.assertEqual(closing.check_text(f'Closes{sep}#34', ['#34']), [(1, '#34')])
+
+    def test_cli_main_handles_crlf_files(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ok_path = Path(tmpdir) / 'ok-pr-body.txt'
+            ok_path.write_bytes(b'Accepted evidence.\r\n\r\n\r\nCloses #34\r\nFixes #35\r\n')
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = closing.main([str(ok_path), '--allow', '#34', '--allow', '#35'])
+            self.assertEqual(code, 0)
+            self.assertIn('Text check passed', stdout.getvalue())
+
+            bad_path = Path(tmpdir) / 'fenced-pr-body.txt'
+            bad_path.write_bytes(
+                'a\u2028b\u2028c\u2028d\r\n\r\n```\r\n\r\nCloses #34\r\n\r\n```\r\n'.encode('utf-8')
+            )
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = closing.main([str(bad_path), '--allow', '#34'])
+            self.assertEqual(code, 1)
+            self.assertIn(f'{bad_path}:5: review closing directive for #34', stdout.getvalue())
