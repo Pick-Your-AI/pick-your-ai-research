@@ -1,0 +1,1758 @@
+diff --git a/catalog/proposals/t0-deployment-mode-api.json b/catalog/proposals/t0-deployment-mode-api.json
+new file mode 100644
+index 0000000..6603aad
+--- /dev/null
++++ b/catalog/proposals/t0-deployment-mode-api.json
+@@ -0,0 +1,32 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_mode.api",
++  "kind": "deployment_mode",
++  "tier": "T0",
++  "name": "API (provider-operated, shared capacity)",
++  "version": "t0-deployment-mode-r7",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "mode": "api"
++  },
++  "description": "Project-authored definition of the v1 mode value \"api\": the provider operates the serving runtime on capacity shared with other customers. Billing never decides the mode. This research definition does not classify any concrete offering, select allowed regions or establish adoption. The T0 note also defines \"unknown\", which v1 cannot express (vNext item for #40).",
++  "tags": [
++    "definition"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/deployment-mode.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Classification test in \"Definitions (Proposal)\": who operates the serving runtime (self or provider), then capacity (shared, reserved_throughput, dedicated_instances); mode is set per serving component. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T2-infrastructure/hosting.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Hosting decision applies the same operator/capacity test per serving component. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t0-deployment-mode-hybrid.json b/catalog/proposals/t0-deployment-mode-hybrid.json
+new file mode 100644
+index 0000000..026fc78
+--- /dev/null
++++ b/catalog/proposals/t0-deployment-mode-hybrid.json
+@@ -0,0 +1,32 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_mode.hybrid",
++  "kind": "deployment_mode",
++  "tier": "T0",
++  "name": "Hybrid (serving components in different modes)",
++  "version": "t0-deployment-mode-r7",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "mode": "hybrid"
++  },
++  "description": "Project-authored definition of the v1 mode value \"hybrid\": serving components of one build are in different modes. Billing never decides the mode. This research definition does not classify any concrete offering, select allowed regions or establish adoption. The T0 note also defines \"unknown\", which v1 cannot express (vNext item for #40).",
++  "tags": [
++    "definition"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/deployment-mode.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Classification test in \"Definitions (Proposal)\": who operates the serving runtime (self or provider), then capacity (shared, reserved_throughput, dedicated_instances); mode is set per serving component. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/contracts/v1/baseline/core-ruleset.json",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Frozen v1 rules test the literal mode == \"self_hosted\", so hybrid builds skip those 17 rules (C3/C4 in the T0 note). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t0-deployment-mode-managed.json b/catalog/proposals/t0-deployment-mode-managed.json
+new file mode 100644
+index 0000000..bec89b9
+--- /dev/null
++++ b/catalog/proposals/t0-deployment-mode-managed.json
+@@ -0,0 +1,32 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_mode.managed",
++  "kind": "deployment_mode",
++  "tier": "T0",
++  "name": "Managed (provider-operated, reserved or dedicated capacity)",
++  "version": "t0-deployment-mode-r7",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "mode": "managed"
++  },
++  "description": "Project-authored definition of the v1 mode value \"managed\": the provider operates the serving runtime on reserved throughput or dedicated instances. Billing never decides the mode. This research definition does not classify any concrete offering, select allowed regions or establish adoption. The T0 note also defines \"unknown\", which v1 cannot express (vNext item for #40).",
++  "tags": [
++    "definition"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/deployment-mode.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Classification test in \"Definitions (Proposal)\": who operates the serving runtime (self or provider), then capacity (shared, reserved_throughput, dedicated_instances); mode is set per serving component. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/guides/configuration",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Dedicated Inference Endpoints configuration (min/max replicas per endpoint) is an example of provider-operated dedicated instances. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t0-deployment-mode-self_hosted.json b/catalog/proposals/t0-deployment-mode-self_hosted.json
+new file mode 100644
+index 0000000..8a01264
+--- /dev/null
++++ b/catalog/proposals/t0-deployment-mode-self_hosted.json
+@@ -0,0 +1,32 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_mode.self_hosted",
++  "kind": "deployment_mode",
++  "tier": "T0",
++  "name": "Self-hosted (customer-operated runtime)",
++  "version": "t0-deployment-mode-r7",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "mode": "self_hosted"
++  },
++  "description": "Project-authored definition of the v1 mode value \"self_hosted\": the user or their contractor installs, configures, updates and runs the serving process. Billing never decides the mode. This research definition does not classify any concrete offering, select allowed regions or establish adoption. The T0 note also defines \"unknown\", which v1 cannot express (vNext item for #40).",
++  "tags": [
++    "definition"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/deployment-mode.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Classification test in \"Definitions (Proposal)\": who operates the serving runtime (self or provider), then capacity (shared, reserved_throughput, dedicated_instances); mode is set per serving component. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/catalog/proposals/t2-engine-vllm-v0.31.0.json",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "An existing customer-operated inference engine proposal (vLLM). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-interactive.json b/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-interactive.json
+new file mode 100644
+index 0000000..61f4e55
+--- /dev/null
++++ b/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-interactive.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.workload.mlperf-inference-llama2-70b-interactive",
++  "kind": "workload",
++  "tier": "T0",
++  "name": "MLPerf Inference Llama2-70b interactive scenario",
++  "version": "inference_policies@d3eba2f",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "workload_type": "completion",
++    "modalities": [
++      "text"
++    ]
++  },
++  "description": "Benchmark-scenario preset: the T0 note keeps named presets only as a way to fill editable values (workload-use-case.md option C); this is not a user workload or a measured result. MLCommons Llama2-70b datacenter LLM scenario on OpenOrca (max_seq_len=1024); Interactive category latency limits TTFT 450 ms / TPOT 40 ms. v1 has a single latency_budget_ms and no TTFT/TPOT fields, so the limits are carried in namespaced extensions; concurrency, request volume and token averages are not stated by the rules and are omitted. workload_type completion reflects single-prompt benchmark requests; the T0 note records that the v1 enum mixes concepts.",
++  "tags": [
++    "benchmark_scenario",
++    "preset"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/mlcommons/inference_policies/blob/d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3/inference_rules.adoc",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Rules table row for Llama2-70b: dataset \"OpenOrca (max_seq_len=1024)\", QSL size 24576, \"Interactive category\" TTFT/TPOT 450 ms/40 ms; footnote defines TTFT and TPOT. Section 3 scenario table gives 99% tail latency for Server/Interactive. The document states no round/version; pinned by commit. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/workload-use-case.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T0 decision record: v1 workload fields are not read by any baseline rule; named presets are allowed only to fill shown, editable values. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z",
++  "extensions": {
++    "x_mlperf_ttft_limit_ms": 450,
++    "x_mlperf_tpot_limit_ms": 40,
++    "x_mlperf_latency_percentile": 99,
++    "x_mlperf_dataset": "OpenOrca (max_seq_len=1024)",
++    "x_mlperf_min_query_sample_library_size": 24576
++  }
++}
+diff --git a/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-server.json b/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-server.json
+new file mode 100644
+index 0000000..6dac4a5
+--- /dev/null
++++ b/catalog/proposals/t0-workload-mlperf-inference-llama2-70b-server.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.workload.mlperf-inference-llama2-70b-server",
++  "kind": "workload",
++  "tier": "T0",
++  "name": "MLPerf Inference Llama2-70b conversational (Server) scenario",
++  "version": "inference_policies@d3eba2f",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "workload_type": "completion",
++    "modalities": [
++      "text"
++    ]
++  },
++  "description": "Benchmark-scenario preset: the T0 note keeps named presets only as a way to fill editable values (workload-use-case.md option C); this is not a user workload or a measured result. MLCommons Llama2-70b datacenter LLM scenario on OpenOrca (max_seq_len=1024); Conversational category latency limits TTFT 2000 ms / TPOT 200 ms. v1 has a single latency_budget_ms and no TTFT/TPOT fields, so the limits are carried in namespaced extensions; concurrency, request volume and token averages are not stated by the rules and are omitted. workload_type completion reflects single-prompt benchmark requests; the T0 note records that the v1 enum mixes concepts.",
++  "tags": [
++    "benchmark_scenario",
++    "preset"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/mlcommons/inference_policies/blob/d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3/inference_rules.adoc",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Rules table row for Llama2-70b: dataset \"OpenOrca (max_seq_len=1024)\", QSL size 24576, \"Conversational category\" TTFT/TPOT 2000 ms/200 ms; footnote defines TTFT and TPOT. Section 3 scenario table gives 99% tail latency for Server/Interactive. The document states no round/version; pinned by commit. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/workload-use-case.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T0 decision record: v1 workload fields are not read by any baseline rule; named presets are allowed only to fill shown, editable values. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z",
++  "extensions": {
++    "x_mlperf_ttft_limit_ms": 2000,
++    "x_mlperf_tpot_limit_ms": 200,
++    "x_mlperf_latency_percentile": 99,
++    "x_mlperf_dataset": "OpenOrca (max_seq_len=1024)",
++    "x_mlperf_min_query_sample_library_size": 24576
++  }
++}
+diff --git a/catalog/proposals/t0-workload-mlperf-inference-llama3-1-405b-server.json b/catalog/proposals/t0-workload-mlperf-inference-llama3-1-405b-server.json
+new file mode 100644
+index 0000000..31da446
+--- /dev/null
++++ b/catalog/proposals/t0-workload-mlperf-inference-llama3-1-405b-server.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.workload.mlperf-inference-llama3-1-405b-server",
++  "kind": "workload",
++  "tier": "T0",
++  "name": "MLPerf Inference Llama3.1-405B text generation Server scenario",
++  "version": "inference_policies@d3eba2f",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "workload_type": "completion",
++    "modalities": [
++      "text"
++    ]
++  },
++  "description": "Benchmark-scenario preset: the T0 note keeps named presets only as a way to fill editable values (workload-use-case.md option C); this is not a user workload or a measured result. MLCommons Llama3.1-405B datacenter LLM scenario on Subset of LongBench, LongDataCollections, Ruler, GovReport; Server latency limits TTFT 6000 ms / TPOT 175 ms. v1 has a single latency_budget_ms and no TTFT/TPOT fields, so the limits are carried in namespaced extensions; concurrency, request volume and token averages are not stated by the rules and are omitted. workload_type completion reflects single-prompt benchmark requests; the T0 note records that the v1 enum mixes concepts.",
++  "tags": [
++    "benchmark_scenario",
++    "preset"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/mlcommons/inference_policies/blob/d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3/inference_rules.adoc",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Rules table row for Llama3.1-405B: dataset \"Subset of LongBench, LongDataCollections, Ruler, GovReport\", QSL size 8313, \"Server\" TTFT/TPOT 6000 ms/175 ms; footnote defines TTFT and TPOT. Section 3 scenario table gives 99% tail latency for Server/Interactive. The document states no round/version; pinned by commit. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/workload-use-case.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T0 decision record: v1 workload fields are not read by any baseline rule; named presets are allowed only to fill shown, editable values. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z",
++  "extensions": {
++    "x_mlperf_ttft_limit_ms": 6000,
++    "x_mlperf_tpot_limit_ms": 175,
++    "x_mlperf_latency_percentile": 99,
++    "x_mlperf_dataset": "Subset of LongBench, LongDataCollections, Ruler, GovReport",
++    "x_mlperf_min_query_sample_library_size": 8313
++  }
++}
+diff --git a/catalog/proposals/t0-workload-mlperf-inference-llama3-1-8b-server.json b/catalog/proposals/t0-workload-mlperf-inference-llama3-1-8b-server.json
+new file mode 100644
+index 0000000..8818e0c
+--- /dev/null
++++ b/catalog/proposals/t0-workload-mlperf-inference-llama3-1-8b-server.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.workload.mlperf-inference-llama3-1-8b-server",
++  "kind": "workload",
++  "tier": "T0",
++  "name": "MLPerf Inference Llama3.1-8B summarization conversational (Server) scenario",
++  "version": "inference_policies@d3eba2f",
++  "status": "preview",
++  "billing_class": "unknown",
++  "spec": {
++    "workload_type": "completion",
++    "modalities": [
++      "text"
++    ]
++  },
++  "description": "Benchmark-scenario preset: the T0 note keeps named presets only as a way to fill editable values (workload-use-case.md option C); this is not a user workload or a measured result. MLCommons Llama3.1-8B datacenter LLM scenario on CNN Dailymail (v3.0.0, max_seq_len=2048); Conversational category latency limits TTFT 2000 ms / TPOT 100 ms. v1 has a single latency_budget_ms and no TTFT/TPOT fields, so the limits are carried in namespaced extensions; concurrency, request volume and token averages are not stated by the rules and are omitted. workload_type completion reflects single-prompt benchmark requests; the T0 note records that the v1 enum mixes concepts.",
++  "tags": [
++    "benchmark_scenario",
++    "preset"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/mlcommons/inference_policies/blob/d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3/inference_rules.adoc",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Rules table row for Llama3.1-8B: dataset \"CNN Dailymail (v3.0.0, max_seq_len=2048)\", QSL size 13368, \"Conversational category\" TTFT/TPOT 2000 ms/100 ms; footnote defines TTFT and TPOT. Section 3 scenario table gives 99% tail latency for Server/Interactive. The document states no round/version; pinned by commit. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/workload-use-case.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T0 decision record: v1 workload fields are not read by any baseline rule; named presets are allowed only to fill shown, editable values. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z",
++  "extensions": {
++    "x_mlperf_ttft_limit_ms": 2000,
++    "x_mlperf_tpot_limit_ms": 100,
++    "x_mlperf_latency_percentile": 99,
++    "x_mlperf_dataset": "CNN Dailymail (v3.0.0, max_seq_len=2048)",
++    "x_mlperf_min_query_sample_library_size": 13368
++  }
++}
+diff --git a/catalog/proposals/t3-data-source-hf-databricks-dolly-15k.json b/catalog/proposals/t3-data-source-hf-databricks-dolly-15k.json
+new file mode 100644
+index 0000000..9c10f60
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-hf-databricks-dolly-15k.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.hf-databricks-dolly-15k",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "Hugging Face Hub dataset repository databricks/databricks-dolly-15k",
++  "version": "bdd27f4d94b9",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": false,
++    "access_controlled": false
++  },
++  "description": "Instruction/response records written by Databricks employees. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/api/datasets/databricks/databricks-dolly-15k",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Hub API: sha bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a; cardData license cc-by-sa-3.0. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "CC-BY-SA-3.0"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t3-data-source-hf-oasst1.json b/catalog/proposals/t3-data-source-hf-oasst1.json
+new file mode 100644
+index 0000000..0e15511
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-hf-oasst1.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.hf-oasst1",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "Hugging Face Hub dataset repository OpenAssistant/oasst1",
++  "version": "fdf72ae0827c",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": false,
++    "access_controlled": false
++  },
++  "description": "Crowd-sourced assistant conversations: 161,443 messages in 35 languages with 461,292 quality ratings (2023-04-12 export). Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/api/datasets/OpenAssistant/oasst1",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Hub API: sha fdf72ae0827c1cda404aff25b6603abec9e3399b; cardData license apache-2.0. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "Apache-2.0"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t3-data-source-hf-openhermes-2-5.json b/catalog/proposals/t3-data-source-hf-openhermes-2-5.json
+new file mode 100644
+index 0000000..f10fbb2
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-hf-openhermes-2-5.json
+@@ -0,0 +1,35 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.hf-openhermes-2-5",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "Hugging Face Hub dataset repository teknium/OpenHermes-2.5",
++  "version": "b82037821055",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": false,
++    "access_controlled": false
++  },
++  "description": "Compilation of open datasets and synthetic, primarily GPT-4 generated data; single openhermes2_5.json file; no licence declared. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/api/datasets/teknium/OpenHermes-2.5",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Hub API: sha b82037821055c377bed0d495e72e46de3bc72e84; cardData license not declared. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t3-data-source-hf-ultrachat-200k.json b/catalog/proposals/t3-data-source-hf-ultrachat-200k.json
+new file mode 100644
+index 0000000..41a3259
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-hf-ultrachat-200k.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.hf-ultrachat-200k",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "Hugging Face Hub dataset repository HuggingFaceH4/ultrachat_200k",
++  "version": "8049631c405a",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": false,
++    "access_controlled": false
++  },
++  "description": "Heavily filtered UltraChat (originally 1.4M ChatGPT-generated dialogues) used to train Zephyr-7B-beta. Version is the pinned Hub commit. The Hub licence label is recorded as published; per the T5 rights checklist (C13, C14) it is not a verified grant and generating-model terms may travel with synthetic content.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card description and licence label. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/api/datasets/HuggingFaceH4/ultrachat_200k",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Hub API: sha 8049631c405ae6576f93f445c6b8166f76f5505a; cardData license mit. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "MIT"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t3-data-source-msmarco-passage-collection.json b/catalog/proposals/t3-data-source-msmarco-passage-collection.json
+new file mode 100644
+index 0000000..3f94f9e
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-msmarco-passage-collection.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.msmarco-passage-collection",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "MS MARCO passage collection (collection.tar.gz)",
++  "version": "v1-2018-10-26",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": false,
++    "access_controlled": false
++  },
++  "description": "Microsoft MS MARCO passage ranking collection: 8,841,823 passages (TSV pid, passage) drawn from Bing web results. Publicly downloadable but restricted to non-commercial research. The passage leaderboard is retired; files remain hosted.",
++  "provenance": [
++    {
++      "source_uri": "https://microsoft.github.io/msmarco/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"There are 8.8 million passages\"; \"intended for non-commercial research purposes only\"; passage retrieval leaderboard retired 2023-01-01. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://microsoft.github.io/msmarco/Datasets.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "collection.tar.gz listed with 8,841,823 rows, tsv: pid, passage. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "commercial_use_allowed": false
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-data-source-wikimedia-enwiki-dumps.json b/catalog/proposals/t3-data-source-wikimedia-enwiki-dumps.json
+new file mode 100644
+index 0000000..cb24479
+--- /dev/null
++++ b/catalog/proposals/t3-data-source-wikimedia-enwiki-dumps.json
+@@ -0,0 +1,39 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.data_source.wikimedia-enwiki-dumps",
++  "kind": "data_source",
++  "tier": "T3",
++  "name": "Wikimedia database dumps (English Wikipedia)",
++  "version": "checked-2026-12-04",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "source_type": "file",
++    "modalities": [
++      "text"
++    ],
++    "classification": "public",
++    "refresh_supported": true,
++    "access_controlled": false
++  },
++  "description": "Public Wikimedia XML database dumps; snapshots are published monthly. Wikimedia states the XML dumps \"will be sunset in January 2027\" in favour of MediaWiki Content File Exports, so a successor record will be needed. Downloads are capped at 3 connections per IP.",
++  "provenance": [
++    {
++      "source_uri": "https://dumps.wikimedia.org/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"These snapshots are provided monthly.\"; sunset of XML dumps in January 2027; connection cap. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://dumps.wikimedia.org/legal.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Original text under GFDL and CC BY-SA 4.0; Wikidata CC0; media licences vary. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "CC-BY-SA-4.0",
++    "commercial_use_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-knowledge-base-kilt-wikipedia-2019-08-01.json b/catalog/proposals/t3-knowledge-base-kilt-wikipedia-2019-08-01.json
+new file mode 100644
+index 0000000..a356042
+--- /dev/null
++++ b/catalog/proposals/t3-knowledge-base-kilt-wikipedia-2019-08-01.json
+@@ -0,0 +1,33 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.knowledge_base.kilt-wikipedia-2019-08-01",
++  "kind": "knowledge_base",
++  "tier": "T3",
++  "name": "KILT knowledge source (Wikipedia 2019-08-01)",
++  "version": "kilt_knowledgesource.json",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.wikimedia-enwiki-dumps"
++    ],
++    "supported_modalities": [
++      "text"
++    ],
++    "supports_acl": false,
++    "supports_incremental_sync": false
++  },
++  "description": "Curated corpus of 5,903,530 Wikipedia pages built from the 2019/08/01 English Wikipedia dump, distributed as one 34.76 GiB JSON file for the KILT knowledge-intensive benchmark. The repository is archived (read-only since 2023-10-31); the corpus is a fixed snapshot. The current Wikimedia dumps site no longer serves the 2019 dump; the data_source reference records the publisher channel.",
++  "tags": [
++    "benchmark_corpus"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/facebookresearch/KILT/tree/2664322b9a994be686e4c3a9e8f75a0b70927f22",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"based on the 2019/08/01 Wikipedia dump\"; usage example counts 5903530 entries; kilt_knowledgesource.json (34.76GiB); \"KILT is MIT licensed\"; repository archived. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-knowledge-base-msmarco-passage-v1.json b/catalog/proposals/t3-knowledge-base-msmarco-passage-v1.json
+new file mode 100644
+index 0000000..114ed39
+--- /dev/null
++++ b/catalog/proposals/t3-knowledge-base-msmarco-passage-v1.json
+@@ -0,0 +1,42 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.knowledge_base.msmarco-passage-v1",
++  "kind": "knowledge_base",
++  "tier": "T3",
++  "name": "MS MARCO passage corpus v1",
++  "version": "v1-2018-10-26",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.msmarco-passage-collection"
++    ],
++    "supported_modalities": [
++      "text"
++    ],
++    "supports_acl": false,
++    "supports_incremental_sync": false
++  },
++  "description": "Fixed 8,841,823-passage retrieval corpus used for MS MARCO passage ranking; non-commercial research use only.",
++  "tags": [
++    "benchmark_corpus"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://microsoft.github.io/msmarco/Datasets.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "collection.tar.gz 8,841,823 passages. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://microsoft.github.io/msmarco/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Non-commercial research terms; leaderboard retired. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "commercial_use_allowed": false
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-rag-pipeline-amazon-bedrock-knowledge-bases.json b/catalog/proposals/t3-rag-pipeline-amazon-bedrock-knowledge-bases.json
+new file mode 100644
+index 0000000..d4eeba0
+--- /dev/null
++++ b/catalog/proposals/t3-rag-pipeline-amazon-bedrock-knowledge-bases.json
+@@ -0,0 +1,56 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.rag_pipeline.amazon-bedrock-knowledge-bases",
++  "kind": "rag_pipeline",
++  "tier": "T3",
++  "name": "Amazon Bedrock Knowledge Bases (Retrieve / RetrieveAndGenerate)",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "retrieval_mode": "hybrid",
++    "supports_rerank": true,
++    "supported_chunking": [
++      "fixed",
++      "semantic",
++      "none"
++    ]
++  },
++  "description": "Managed retrieval and RAG over a knowledge base. Search type SEMANTIC or HYBRID; hybrid only on Amazon RDS, OpenSearch Serverless and MongoDB stores with a filterable text field, otherwise semantic. Reranking (Amazon Rerank 1.0, Cohere Rerank 3.5; text only; region-dependent, Amazon Rerank not in us-east-1). Chunking: default (~300 tokens), fixed-size, hierarchical, semantic, none; hierarchical has no v1 enum value. Whether metadata filters are a security boundary is unknown (rag-retrieval.md R12).",
++  "tags": [
++    "managed"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Default, fixed-size, hierarchical, semantic and no chunking. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "overrideSearchType HYBRID | SEMANTIC; hybrid store limits; Retrieve/RetrieveAndGenerate(Stream). Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/rerank.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Reranking for textual data in Retrieve or RetrieveAndGenerate. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Supported rerank models and region exclusion. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T3 candidate row Amazon Bedrock Knowledge Bases (R12). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-rag-pipeline-azure-ai-search.json b/catalog/proposals/t3-rag-pipeline-azure-ai-search.json
+new file mode 100644
+index 0000000..a2dbb22
+--- /dev/null
++++ b/catalog/proposals/t3-rag-pipeline-azure-ai-search.json
+@@ -0,0 +1,55 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.rag_pipeline.azure-ai-search",
++  "kind": "rag_pipeline",
++  "tier": "T3",
++  "name": "Azure AI Search (Foundry IQ) hybrid retrieval",
++  "version": "REST 2026-10-01",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "retrieval_mode": "hybrid",
++    "supports_rerank": true,
++    "supported_chunking": [
++      "fixed",
++      "semantic"
++    ]
++  },
++  "description": "Managed search: full-text (BM25) and vector queries run in parallel and merge with RRF; optional semantic ranker reranks the top 50 results (premium, usage-billed, select regions). Chunking via Text Split skill (pages or sentences; length 300-50000 characters, overlap) and semantic chunking through the Content Understanding skill, GA in REST API 2026-10-01. Native ACL enforcement features are preview (R11).",
++  "tags": [
++    "managed"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Parallel full-text and vector search merged with RRF; ms.date 2026-11-09. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://learn.microsoft.com/en-us/azure/search/semantic-search-overview",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Semantic ranker reranks top 50; premium feature; select regions. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"Semantic chunking is generally available in Search REST API 2026-10-01.\" Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://learn.microsoft.com/en-us/azure/search/cognitive-search-skill-textsplit",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "textSplitMode pages/sentences; maximumPageLength 300-50000, default 5000; pageOverlapLength. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T3 candidate row Azure AI Search (R10-R11). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-rag-pipeline-haystack.json b/catalog/proposals/t3-rag-pipeline-haystack.json
+new file mode 100644
+index 0000000..d992f6e
+--- /dev/null
++++ b/catalog/proposals/t3-rag-pipeline-haystack.json
+@@ -0,0 +1,49 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.rag_pipeline.haystack",
++  "kind": "rag_pipeline",
++  "tier": "T3",
++  "name": "Haystack (deepset)",
++  "version": "v3.5.0",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "retrieval_mode": "hybrid",
++    "supports_rerank": true,
++    "supported_chunking": [
++      "fixed",
++      "recursive"
++    ]
++  },
++  "description": "Self-hosted pipeline framework: BM25 sparse and dense embedding retrievers, hybrid via DocumentJoiner; DocumentSplitter (fixed units) and RecursiveDocumentSplitter; rankers including MaxSimRanker (new in v3.5.0). Enforcement of filters is delegated to the document store. Retriever documentation was read in the T3 note at v3.4.0; the v3.5.0 release notes were read for this version.",
++  "tags": [
++    "self_hosted",
++    "open_source"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/deepset-ai/haystack/releases/tag/v3.5.0",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Release v3.5.0 published 2026-11-10; DocumentSplitter, RecursiveDocumentSplitter, DocumentJoiner, MaxSimRanker named. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T3 candidate row Haystack v3.4.0: BM25 sparse, dense embedding, hybrid via DocumentJoiner, FilterRetriever (R18). Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/deepset-ai/haystack/blob/v3.5.0/LICENSE",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Apache-2.0. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "Apache-2.0",
++    "commercial_use_allowed": true,
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t3-rag-pipeline-llamaindex.json b/catalog/proposals/t3-rag-pipeline-llamaindex.json
+new file mode 100644
+index 0000000..c053f96
+--- /dev/null
++++ b/catalog/proposals/t3-rag-pipeline-llamaindex.json
+@@ -0,0 +1,61 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.rag_pipeline.llamaindex",
++  "kind": "rag_pipeline",
++  "tier": "T3",
++  "name": "LlamaIndex (Python framework)",
++  "version": "v0.14.26",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "retrieval_mode": "hybrid",
++    "supports_rerank": true,
++    "supported_chunking": [
++      "fixed",
++      "semantic"
++    ]
++  },
++  "description": "Self-hosted RAG framework. Hybrid retrieval by fusing BM25Retriever with a vector retriever (QueryFusionRetriever); rerankers are node postprocessors (SentenceTransformerRerank, CohereRerank, LLMRerank). Chunking: TokenTextSplitter/SentenceSplitter (fixed) and SemanticSplitterNodeParser (semantic). Permission enforcement is delegated to the backend. The README says primary focus has shifted to LlamaParse.",
++  "tags": [
++    "self_hosted",
++    "open_source"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/run-llama/llama_index/releases/tag/v0.14.26",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Release v0.14.26 published 2026-11-13. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://developers.llamaindex.ai/python/framework/module_guides/loading/node_parsers/modules/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "SentenceSplitter, TokenTextSplitter, SemanticSplitterNodeParser. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://developers.llamaindex.ai/python/framework/module_guides/models/rerankers/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Rerankers as node postprocessors. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://developers.llamaindex.ai/python/framework/integrations/retrievers/bm25_retriever/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "BM25Retriever fused with vector retrieval via QueryFusionRetriever. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/run-llama/llama_index/blob/v0.14.26/LICENSE",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "MIT. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "MIT",
++    "commercial_use_allowed": true,
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t5-training-compute-aws-ec2-g6e-xlarge-us-east-1-ebs-gp3.json b/catalog/proposals/t5-training-compute-aws-ec2-g6e-xlarge-us-east-1-ebs-gp3.json
+new file mode 100644
+index 0000000..69bd8bf
+--- /dev/null
++++ b/catalog/proposals/t5-training-compute-aws-ec2-g6e-xlarge-us-east-1-ebs-gp3.json
+@@ -0,0 +1,33 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_compute.aws-ec2-g6e-xlarge-us-east-1-ebs-gp3",
++  "kind": "training_compute",
++  "tier": "T5",
++  "name": "AWS EC2 g6e.xlarge (us-east-1) single-GPU fine-tuning host with EBS gp3",
++  "version": "checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "compute_profile_ref": "aws-ec2-g6e-xlarge-us-east-1",
++    "storage_ref": "aws-ebs-gp3"
++  },
++  "description": "Training use of the existing aws-ec2-g6e-xlarge-us-east-1 compute profile with the existing EBS gp3 storage proposal. Hourly prices stay in pricebooks. max_gpu_hours is a user budget and ephemeral depends on how the instance is run, so both are omitted rather than guessed. Fit for a given model and method must use the T5 memory method (training-compute.md), not this record.",
++  "tags": [
++    "cloud"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://aws.amazon.com/ec2/instance-types/g6e/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "G6e (L40S, 48 GB per GPU): \"well suited for cost-efficient single-node fine-tuning or training of smaller models\". Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-compute.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 estimation method and K-series capacity proposals. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t5-training-compute-aws-ec2-p4de-24xlarge-us-east-1-ebs-gp3.json b/catalog/proposals/t5-training-compute-aws-ec2-p4de-24xlarge-us-east-1-ebs-gp3.json
+new file mode 100644
+index 0000000..11ee95e
+--- /dev/null
++++ b/catalog/proposals/t5-training-compute-aws-ec2-p4de-24xlarge-us-east-1-ebs-gp3.json
+@@ -0,0 +1,33 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_compute.aws-ec2-p4de-24xlarge-us-east-1-ebs-gp3",
++  "kind": "training_compute",
++  "tier": "T5",
++  "name": "AWS EC2 p4de.24xlarge (us-east-1) training host with EBS gp3",
++  "version": "checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "compute_profile_ref": "aws-ec2-p4de-24xlarge-us-east-1",
++    "storage_ref": "aws-ebs-gp3"
++  },
++  "description": "Training use of the existing aws-ec2-p4de-24xlarge-us-east-1 compute profile with the existing EBS gp3 storage proposal. Hourly prices stay in pricebooks. max_gpu_hours is a user budget and ephemeral depends on how the instance is run, so both are omitted rather than guessed. Fit for a given model and method must use the T5 memory method (training-compute.md), not this record.",
++  "tags": [
++    "cloud"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://aws.amazon.com/ec2/instance-types/p4/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "P4d/P4de: \"High performance for ML training and HPC applications\"; p4de.24xlarge 8 A100 GPUs, 640 GB HBM2e (80 GB per GPU). Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-compute.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 estimation method and K-series capacity proposals. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t5-training-dataset-databricks-dolly-15k.json b/catalog/proposals/t5-training-dataset-databricks-dolly-15k.json
+new file mode 100644
+index 0000000..6db6171
+--- /dev/null
++++ b/catalog/proposals/t5-training-dataset-databricks-dolly-15k.json
+@@ -0,0 +1,44 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_dataset.databricks-dolly-15k",
++  "kind": "training_dataset",
++  "tier": "T5",
++  "name": "databricks/databricks-dolly-15k (training dataset)",
++  "version": "bdd27f4d94b9",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.hf-databricks-dolly-15k"
++    ],
++    "example_count": 15011,
++    "data_classification": "public",
++    "license_verified": false,
++    "held_out_test_set": false
++  },
++  "description": "Public training dataset. Single train split of 15,011 rows (Hub dataset viewer size API); human-written by Databricks employees. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card: Single train split of 15,011 rows (Hub dataset viewer size API); human-written by Databricks employees. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://datasets-server.huggingface.co/size?dataset=databricks/databricks-dolly-15k",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Viewer metadata; response X-Revision: bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a. Default split row counts: train=15011. example_count refers to train, not the sum of splits. Not a count of unique examples or a local content audit."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "CC-BY-SA-3.0"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t5-training-dataset-oasst1.json b/catalog/proposals/t5-training-dataset-oasst1.json
+new file mode 100644
+index 0000000..fbb5616
+--- /dev/null
++++ b/catalog/proposals/t5-training-dataset-oasst1.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_dataset.oasst1",
++  "kind": "training_dataset",
++  "tier": "T5",
++  "name": "OpenAssistant/oasst1 (training dataset)",
++  "version": "fdf72ae0827c",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.hf-oasst1"
++    ],
++    "example_count": 84437,
++    "data_classification": "public",
++    "license_verified": false
++  },
++  "description": "Public training dataset. Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card: Card splits train 84,437 / validation 4,401 rows; no test split is published, so held_out_test_set is omitted. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://datasets-server.huggingface.co/size?dataset=OpenAssistant/oasst1",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Viewer metadata; response X-Revision: fdf72ae0827c1cda404aff25b6603abec9e3399b. Default split row counts: train=84437, validation=4401. example_count refers to train, not the sum of splits. Not a count of unique examples or a local content audit."
++    }
++  ],
++  "license": {
++    "spdx_id": "Apache-2.0"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t5-training-dataset-openhermes-2-5.json b/catalog/proposals/t5-training-dataset-openhermes-2-5.json
+new file mode 100644
+index 0000000..644aebc
+--- /dev/null
++++ b/catalog/proposals/t5-training-dataset-openhermes-2-5.json
+@@ -0,0 +1,41 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_dataset.openhermes-2-5",
++  "kind": "training_dataset",
++  "tier": "T5",
++  "name": "teknium/OpenHermes-2.5 (training dataset)",
++  "version": "b82037821055",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.hf-openhermes-2-5"
++    ],
++    "example_count": 1001551,
++    "data_classification": "public",
++    "license_verified": false,
++    "held_out_test_set": false
++  },
++  "description": "Public training dataset. Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card: Single train file with 1,001,551 rows per the Hub dataset viewer size API; no licence declared; primarily GPT-4 generated content. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://datasets-server.huggingface.co/size?dataset=teknium/OpenHermes-2.5",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Viewer metadata; response X-Revision: b82037821055c377bed0d495e72e46de3bc72e84. Default split row counts: train=1001551. example_count refers to train, not the sum of splits. Not a count of unique examples or a local content audit."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t5-training-dataset-ultrachat-200k.json b/catalog/proposals/t5-training-dataset-ultrachat-200k.json
+new file mode 100644
+index 0000000..3bfa192
+--- /dev/null
++++ b/catalog/proposals/t5-training-dataset-ultrachat-200k.json
+@@ -0,0 +1,44 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.training_dataset.ultrachat-200k",
++  "kind": "training_dataset",
++  "tier": "T5",
++  "name": "HuggingFaceH4/ultrachat_200k (training dataset)",
++  "version": "8049631c405a",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "data_source_refs": [
++      "cat.data_source.hf-ultrachat-200k"
++    ],
++    "example_count": 207865,
++    "data_classification": "public",
++    "license_verified": false,
++    "held_out_test_set": true
++  },
++  "description": "Public training dataset. Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. license_verified is false: the Hub label has not been reviewed under the T5 rights checklist. privacy_approved is a deployment decision and is omitted.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Dataset card: Splits train_sft 207,865 / test_sft 23,110 / train_gen 256,032 / test_gen 28,304; example_count is train_sft. ChatGPT-generated source dialogues. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 rights checklist: hosting licence labels are not relied on alone (C14); model-output terms travel with synthetic data (C13). Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://datasets-server.huggingface.co/size?dataset=HuggingFaceH4/ultrachat_200k",
++      "checked_at": "2026-12-05T08:19:44Z",
++      "verification_status": "unverified",
++      "notes": "Viewer metadata; response X-Revision: 8049631c405ae6576f93f445c6b8166f76f5505a. Default split row counts: train_sft=207865, test_sft=23110, train_gen=256032, test_gen=28304. example_count refers to train_sft, not the sum of splits. Not a count of unique examples or a local content audit."
++    }
++  ],
++  "license": {
++    "spdx_id": "MIT"
++  },
++  "updated_at": "2026-12-05T08:19:44Z"
++}
+diff --git a/catalog/proposals/t6-deployment-target-huggingface-inference-endpoint.json b/catalog/proposals/t6-deployment-target-huggingface-inference-endpoint.json
+new file mode 100644
+index 0000000..07298b4
+--- /dev/null
++++ b/catalog/proposals/t6-deployment-target-huggingface-inference-endpoint.json
+@@ -0,0 +1,37 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_target.huggingface-inference-endpoint",
++  "kind": "deployment_target",
++  "tier": "T6",
++  "name": "Hugging Face Inference Endpoint",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "target_type": "api_endpoint",
++    "hosting_ref": "huggingface-endpoints-aws",
++    "supports_autoscale": true
++  },
++  "description": "Dedicated model endpoint with min/max replicas, utilisation-based replica autoscaling and optional scale-to-zero (min 0). No request queue: cold-start requests return 502. The scale-to-zero idle default conflicts between pages (15 minutes vs 1 hour). A commit revision can be pinned at deploy time; rollback is not documented on the pages read, so supports_rollback is omitted. Region is chosen per endpoint.",
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/autoscaling",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Replica autoscaling at 80% utilisation; scale-to-zero; no queueing. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://huggingface.co/docs/inference-endpoints/en/guides/configuration",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Min/max replicas; commit revision; scale-to-zero default stated as 1 hour. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/deployment.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 deployment readiness steps. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-deployment-target-modal-batch-function.json b/catalog/proposals/t6-deployment-target-modal-batch-function.json
+new file mode 100644
+index 0000000..cbda2e4
+--- /dev/null
++++ b/catalog/proposals/t6-deployment-target-modal-batch-function.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_target.modal-batch-function",
++  "kind": "deployment_target",
++  "tier": "T6",
++  "name": "Modal batch Function (map / spawn_map)",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "target_type": "batch_worker",
++    "hosting_ref": "modal-functions",
++    "supports_autoscale": true,
++    "supports_rollback": true
++  },
++  "description": "Batch execution of a Modal Function with .map / .starmap (ordered results) or .spawn_map (detached background jobs). Same autoscaling and app rollback as other deployed Modal apps. Result retention for spawned jobs is not stated.",
++  "provenance": [
++    {
++      "source_uri": "https://modal.com/docs/guide/batch-processing",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": ".map, .starmap, .spawn_map with modal run --detach. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://modal.com/docs/guide/scale",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Autoscaling and scale to zero. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://modal.com/docs/reference/cli/app",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "modal app rollback. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-deployment-target-modal-web-endpoint.json b/catalog/proposals/t6-deployment-target-modal-web-endpoint.json
+new file mode 100644
+index 0000000..e251d75
+--- /dev/null
++++ b/catalog/proposals/t6-deployment-target-modal-web-endpoint.json
+@@ -0,0 +1,38 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_target.modal-web-endpoint",
++  "kind": "deployment_target",
++  "tier": "T6",
++  "name": "Modal web endpoint",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "target_type": "api_endpoint",
++    "hosting_ref": "modal-functions",
++    "supports_autoscale": true,
++    "supports_rollback": true
++  },
++  "description": "HTTP endpoint from a Modal Function (fastapi_endpoint, asgi_app, wsgi_app, web_server). Containers autoscale with min/max/buffer settings and scale to zero by default (4,000 containers per Function hard limit; default 200 requests/s per Function). Deployed apps can be rolled back with \"modal app rollback\" (rolling or recreate).",
++  "provenance": [
++    {
++      "source_uri": "https://modal.com/docs/guide/webhooks",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Web endpoint decorators; rate limit; auth. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://modal.com/docs/guide/scale",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Scale to zero by default; autoscaler settings; container limit. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://modal.com/docs/reference/cli/app",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"modal app rollback\": \"Redeploy a previous version of an App.\" Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-deployment-target-runpod-serverless-endpoint.json b/catalog/proposals/t6-deployment-target-runpod-serverless-endpoint.json
+new file mode 100644
+index 0000000..231b83d
+--- /dev/null
++++ b/catalog/proposals/t6-deployment-target-runpod-serverless-endpoint.json
+@@ -0,0 +1,31 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.deployment_target.runpod-serverless-endpoint",
++  "kind": "deployment_target",
++  "tier": "T6",
++  "name": "RunPod Serverless endpoint",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "target_type": "api_endpoint",
++    "hosting_ref": "runpod-serverless",
++    "supports_autoscale": true
++  },
++  "description": "Queue-based (handler, retries) or load-balancing endpoint. Workers scale between active (default 0) and max workers (default 3) by queue delay or request count and scale to zero after an idle timeout. Versioned rollback is not documented on the pages read.",
++  "provenance": [
++    {
++      "source_uri": "https://docs.runpod.io/serverless/overview",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Queue-based and load-balancing endpoints; scale to zero after idle timeout. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://docs.runpod.io/serverless/endpoints/endpoint-configurations",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Active/max workers, autoscaling type, idle timeout. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-guardrail-amazon-bedrock-guardrails.json b/catalog/proposals/t6-guardrail-amazon-bedrock-guardrails.json
+new file mode 100644
+index 0000000..b08dfcd
+--- /dev/null
++++ b/catalog/proposals/t6-guardrail-amazon-bedrock-guardrails.json
+@@ -0,0 +1,47 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.guardrail.amazon-bedrock-guardrails",
++  "kind": "guardrail",
++  "tier": "T6",
++  "name": "Amazon Bedrock Guardrails",
++  "version": "docs-checked-2026-12-04",
++  "status": "active",
++  "billing_class": "metered",
++  "spec": {
++    "targets": [
++      "input",
++      "output"
++    ],
++    "policies": [
++      "content",
++      "prompt_injection",
++      "pii"
++    ],
++    "enforcement": "block"
++  },
++  "description": "Managed guardrail evaluating user inputs and model responses: content filters (including Prompt Attack), denied topics, word filters, sensitive-information filters (block or mask), contextual grounding and Automated Reasoning checks. ApplyGuardrail is decoupled from foundation models and accepts any text with source INPUT or OUTPUT. Masking would map to \"redact\"; v1 allows one enforcement value. InvokeGuardrailChecks is detect-only.",
++  "tags": [
++    "managed"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Policy types; evaluates input prompts and FM completions. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "\"ApplyGuardrail API is decoupled from foundational models.\" Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 hosted-service row Bedrock Guardrails. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-guardrail-meta-llama-guard-4-12b.json b/catalog/proposals/t6-guardrail-meta-llama-guard-4-12b.json
+new file mode 100644
+index 0000000..5f6562b
+--- /dev/null
++++ b/catalog/proposals/t6-guardrail-meta-llama-guard-4-12b.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.guardrail.meta-llama-guard-4-12b",
++  "kind": "guardrail",
++  "tier": "T6",
++  "name": "Meta Llama Guard 4 12B",
++  "version": "87acb4b94e93",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "targets": [
++      "input",
++      "output"
++    ],
++    "policies": [
++      "content"
++    ],
++    "enforcement": "audit"
++  },
++  "description": "Multimodal 12B safety classifier for prompts and responses on the MLCommons hazard taxonomy (S1-S14, S14 code interpreter abuse, text only). It returns a classification; blocking is the application's action, so enforcement is audit. No prompt-injection category. Gated, Llama 4 Community License (no SPDX identifier).",
++  "tags": [
++    "self_hosted",
++    "classifier"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/meta-llama/Llama-Guard-4-12B",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Prompt and response classification; MLCommons taxonomy; multimodal; license llama4. Hub commit 87acb4b94e930c3d679e6e7ee9d57e2feab9ea71, last modified 2025-04-29. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 classifier row Llama Guard 4 12B. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-guardrail-meta-llama-prompt-guard-2-86m.json b/catalog/proposals/t6-guardrail-meta-llama-prompt-guard-2-86m.json
+new file mode 100644
+index 0000000..d6a5246
+--- /dev/null
++++ b/catalog/proposals/t6-guardrail-meta-llama-prompt-guard-2-86m.json
+@@ -0,0 +1,43 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.guardrail.meta-llama-prompt-guard-2-86m",
++  "kind": "guardrail",
++  "tier": "T6",
++  "name": "Meta Llama Prompt Guard 2 86M",
++  "version": "a8ded8e697ce",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "targets": [
++      "input",
++      "retrieval"
++    ],
++    "policies": [
++      "prompt_injection"
++    ],
++    "enforcement": "audit"
++  },
++  "description": "Encoder classifier (mDeBERTa-base) that labels text benign or malicious for prompt injection and jailbreaks, including untrusted third-party data in the context window; 512-token window. Classification only, so enforcement is audit. Gated, Llama 4 Community License.",
++  "tags": [
++    "self_hosted",
++    "classifier"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Detects prompt injection and jailbreaking; untrusted third-party and user data; license llama4. Hub commit a8ded8e697ce7c355e395a0df51f94adb4a2fd27, last modified 2025-04-29. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 classifier row Llama Prompt Guard 2. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-guardrail-nvidia-nemo-guardrails.json b/catalog/proposals/t6-guardrail-nvidia-nemo-guardrails.json
+new file mode 100644
+index 0000000..2a50758
+--- /dev/null
++++ b/catalog/proposals/t6-guardrail-nvidia-nemo-guardrails.json
+@@ -0,0 +1,55 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.guardrail.nvidia-nemo-guardrails",
++  "kind": "guardrail",
++  "tier": "T6",
++  "name": "NVIDIA NeMo Guardrails",
++  "version": "v0.25.0",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "targets": [
++      "input",
++      "output",
++      "retrieval",
++      "tool"
++    ],
++    "policies": [
++      "content",
++      "prompt_injection",
++      "pii"
++    ],
++    "enforcement": "block"
++  },
++  "description": "Self-hosted guardrail library and server: input/output checks, detection or masking of sensitive data in retrieved content, tool-call and tool-result checks, jailbreak detection by heuristics or classifiers. Repository moved to NVIDIA-NeMo/Guardrails. Colang dialog runtimes are deprecated. Per-rail failure behaviour differs (guardrails.md E46); model-backed rails need a served model.",
++  "tags": [
++    "self_hosted",
++    "open_source"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://github.com/NVIDIA-NeMo/Guardrails/releases/tag/v0.25.0",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Release v0.25.0 published 2026-11-19. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/NVIDIA-NeMo/Guardrails",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Input/output checks, RAG sensitive-data masking, tool call/result checks, jailbreak detection, Apache-2.0. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 operator-run row NeMo Guardrails. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "Apache-2.0",
++    "commercial_use_allowed": true,
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/catalog/proposals/t6-guardrail-presidio.json b/catalog/proposals/t6-guardrail-presidio.json
+new file mode 100644
+index 0000000..c028d11
+--- /dev/null
++++ b/catalog/proposals/t6-guardrail-presidio.json
+@@ -0,0 +1,64 @@
++{
++  "schema_version": "1.0.0",
++  "id": "cat.guardrail.presidio",
++  "kind": "guardrail",
++  "tier": "T6",
++  "name": "Presidio analyzer and anonymizer",
++  "version": "2.2.366",
++  "status": "active",
++  "billing_class": "free",
++  "spec": {
++    "targets": [
++      "input",
++      "output",
++      "training"
++    ],
++    "policies": [
++      "pii"
++    ],
++    "enforcement": "redact"
++  },
++  "description": "Community-owned (formerly Microsoft) PII detection and anonymisation library and service; operators replace, redact, mask, hash, encrypt. CPU by default; English default configuration. Also listed by T5 as a training-data PII scan tool.",
++  "tags": [
++    "self_hosted",
++    "open_source"
++  ],
++  "provenance": [
++    {
++      "source_uri": "https://pypi.org/project/presidio-analyzer/2.2.366/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "presidio-analyzer 2.2.366 uploaded 2026-10-27; MIT. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://pypi.org/project/presidio-anonymizer/2.2.366/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Operators Replace, Redact, Hash, Mask, Encrypt; MIT. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://presidio.dataprivacystack.org/",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "Project transitioned to community ownership. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T6 row Presidio. Source checked on the access date; not independently reproduced."
++    },
++    {
++      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T5-training-fine-tuning/training-dataset.md",
++      "checked_at": "2026-12-04T00:40:00Z",
++      "verification_status": "unverified",
++      "notes": "T5 preparation tools: Presidio PII scan. Source checked on the access date; not independently reproduced."
++    }
++  ],
++  "license": {
++    "spdx_id": "MIT",
++    "commercial_use_allowed": true,
++    "self_hosting_allowed": true
++  },
++  "updated_at": "2026-12-04T00:40:00Z"
++}
+diff --git a/research/T3-knowledge-retrieval/knowledge-base.md b/research/T3-knowledge-retrieval/knowledge-base.md
+index 0167ca2..f820476 100644
+--- a/research/T3-knowledge-retrieval/knowledge-base.md
++++ b/research/T3-knowledge-retrieval/knowledge-base.md
+@@ -277,3 +277,12 @@ Research completion requires the above actual review, receiving and delivery evi
+ | Which source/transformation and intended training use have the needed rights/privacy and preparation/leakage disposition? | @PUSHINGSQUARES / @appletechie, #32/#36, coordinated with #60 for source-use scope. This research review supplies no permission, governance Boolean or execution |
+ | Which actual ingestion/parser/embedding/storage quantities and scoped rates make a selected cost result complete? | @appletechie / @PUSHINGSQUARES, #39; exact event/byte/time/region/currency/date conventions and missing quantities remain explicit, without double charging metadata or generation work |
+ | Which versioned declaration, path/evidence/lifecycle binding and terminal adapter implement this proposal while preserving frozen v1 and saved/shared boundaries? | @tynamite / @zwright8, #40, with #41/#42 and the affected consumers. Keep the current bound-pipeline limitation until its explicit replacement is adopted |
++
++## Coverage proposals and gaps, 2026-12-04
++
++Proposals added: `cat.knowledge_base.kilt-wikipedia-2019-08-01` and `cat.knowledge_base.msmarco-passage-v1`, with data sources `cat.data_source.wikimedia-enwiki-dumps` and `cat.data_source.msmarco-passage-collection`. Both are fixed public benchmark corpora. They are not customer knowledge and are not evidence for the managed paths above.
++
++Gaps kept here rather than forced into catalog JSON:
++- **Connector-type sources** (S3 for Bedrock Knowledge Bases, Blob for Azure AI Search indexers, SaaS connectors). v1 `data_source.spec.classification` is required, and the frozen enum has no `unknown`. A connector type's classification depends on the customer's content, so a catalog record would invent it. This is a vNext question for #40: optional or `unknown` classification for connector kinds, or a separate connector-type kind.
++- **DPR Wikipedia passages (`psgs_w100`)**. The DPR repository read on 2026-12-04 states neither the dump date nor the corpus size (it gives about 21 million passage vectors only), and its licence is CC-BY-NC 4.0. It is held until a primary source states both.
++- Wikimedia states the XML dumps sunset in January 2027. The `wikimedia-enwiki-dumps` record will need a MediaWiki Content File Exports successor.
+diff --git a/research/T5-training-fine-tuning/fine-tuned-model.md b/research/T5-training-fine-tuning/fine-tuned-model.md
+index 35d4996..f8c1f2f 100644
+--- a/research/T5-training-fine-tuning/fine-tuned-model.md
++++ b/research/T5-training-fine-tuning/fine-tuned-model.md
+@@ -465,3 +465,38 @@ The following are actual scoped decisions, not inferred reverse acceptances. His
+ | #37 Deployment | [6255762785](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/37#issuecomment-6255762785): actual #37 → #33 lifecycle/readiness acceptance | The same receipt separately records #33 → #37 artifact-input acceptance; [6232138142](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142) retains the older A-13/D-R87 lifecycle slice | Exact artifact/base/loaded identity, applicable evaluation and rehearsed rollback remain required. The classic-FAQ condition is more than 15 days without the named calls, deleting the deployment while retaining the model; it is not a universal Foundry policy or actual idle-deployment observation. |
+ 
+ The [H40-33 receipt 6254608662](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6254608662) separately accepts the selected research representation and retained conditions. It supplies no executable adoption of these A-series successors. Pricing, source lifecycle, unresolved artifact forms and the other named questions above retain their actual owners and evidence limits; this correction records no new disposition for those directions. The broader #32 four-note reconciliation remains with its existing writer. These receipts and this note establish no training/serving/evaluation execution, account entitlement, legal determination, production readiness or complete #33/#29 acceptance.
++
++## Public fine-tune candidates held as research, 2026-12-04
++
++**Decision: the gate remains.** No `fine_tuned_model` proposal is added. Intake requires `base_model_ref` to resolve to a `model` proposal in this repository. A v1 `model` requires both `/spec/context_window_tokens` and `/spec/max_output_tokens`, and neither is documented for the exact base artifact in weights-access scope. The base and provider records are therefore not submitted in this change. The model research note's rule applies: an output limit needs an actual published cap for the route ([context-window.md](../T1-model-selection/context-window.md) comparison fields). It is never inferred from context size, sliding window, generation defaults or an unrelated API host. All reads below were source-checked on 2026-12-04 (`unverified`).
++
++### Candidate lineages (complete except for the base model)
++
++| Candidate (Hub commit) | Base | Dataset → proposal | Framework → proposal | `artifact_format` / `adapter_only` | Licence label | Source |
++|---|---|---|---|---|---|---|
++| alignment-handbook/zephyr-7b-sft-full (`92f9fac4529acacb2c33a35c46917393690c6311`) | mistralai/Mistral-7B-v0.1 | HuggingFaceH4/ultrachat_200k → `cat.training_dataset.ultrachat-200k` | TRL (tags `trl`, `alignment-handbook`) → `cat.training_framework.trl` | `safetensors` / `false` (3 shards, BF16) | apache-2.0 | https://huggingface.co/alignment-handbook/zephyr-7b-sft-full |
++| alignment-handbook/zephyr-7b-sft-qlora (`156bec577ff12a65236cfc90860dcc61e96c6fd6`) | mistralai/Mistral-7B-v0.1 (adapter_config `base_model_name_or_path`) | ultrachat_200k → `cat.training_dataset.ultrachat-200k` | PEFT 0.7.1 with TRL; 4-bit bitsandbytes → `cat.training_framework.peft` | `safetensors` / `true` | apache-2.0 | https://huggingface.co/alignment-handbook/zephyr-7b-sft-qlora |
++| teknium/OpenHermes-2.5-Mistral-7B (`24c0bea14d53e6f67f1fbe2eca5bfe7cae389b33`) | mistralai/Mistral-7B-v0.1 | teknium/OpenHermes-2.5 → `cat.training_dataset.openhermes-2-5` | Axolotl ("Built with Axolotl") → `cat.training_framework.axolotl` | `safetensors` / `false` (pytorch `.bin` also published) | apache-2.0 | https://huggingface.co/teknium/OpenHermes-2.5-Mistral-7B |
++
++`supported_access_modes` would be `["weights"]` for all three. The OpenHermes dataset declares no licence, so that derived model's licence label is not a verified grant (C13/C14 in [training-dataset.md](training-dataset.md)).
++
++### The two v1 limits for the shared base, mistralai/Mistral-7B-v0.1 (`27d67f1b5f57dc0953326b2601d68371d40ea8da`)
++
++| v1 field | Status | Evidence |
++|---|---|---|
++| `context_window_tokens` | **Ambiguous**: three publisher figures with different meanings | [config.json at the pinned commit](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json): `max_position_embeddings` 32768, `sliding_window` 4096. [Mistral 7B paper, Table 1](https://arxiv.org/abs/2310.06825v1): `context_len` 8192, `window_size` 4096, and a "theoretical attention span of approximately 131K tokens". The [model card](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/README.md) states no context length. |
++| `max_output_tokens` | **Missing**: no publisher statement | The card and paper state no output limit. [generation_config.json](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/generation_config.json) sets no `max_new_tokens`/`max_length`. In weights scope the runtime chooses generation length. |
++
++Mistral AI `model_provider` facts could be sourced, but a provider record alone would resolve nothing. It is held back with the model.
++
++### Comparable bases checked and rejected (2026-12-04)
++
++- **Qwen/Qwen2.5-7B-Instruct** (`a09a35458c702b33eeacc393d103063234e8bc28`; existing `cat.model_provider.qwen`). The [card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/README.md) says "can generate up to 8K tokens" and "Context Length: Full 131,072 tokens and generation 8192 tokens". The same card also claims improvements in "generating long texts (over 8K tokens)". The 131,072 figure needs a user-added YaRN `rope_scaling` block; the shipped config is "set for context length up to 32,768 tokens" (`max_position_embeddings` 32768). The output figure is a self-contradicting capability statement, not a cap, and the T1 note already treats Qwen card output figures as recommendations. Its only reputable TRL-tagged fine-tune found, **simplescaling/s1.1-7B** (`ff0270ab653ee96811d034acba1a880e48612cc1`), declares no licence and no dataset in its metadata. Its `model_name` reads "Qwen2.5-14B-Instruct-…" and the card says "Not evaluated", so its lineage is not source-backed enough either. The other reputable Qwen2.5 fine-tunes found (open-thoughts, bespokelabs) are tagged LLaMA-Factory, which has no `training_framework` proposal. The NVIDIA ones state no framework.
++- **Google Gemma 3** (existing `cat.model_provider.google`). The [model card](https://ai.google.dev/gemma/docs/core/model_card_3) gives output as "up to 128K tokens … per request, subtracting the request input tokens". That is the shared context budget, not an independent output limit. The only reputable derived models found (NVIDIA content-safety classifiers) cite no catalogued training framework.
++
++### Choices that would unblock the kind
++
++1. **T1 model research.** Choose which Mistral 7B figure is `context_window_tokens` (8192 trained, 32768 configured), and record a policy for `max_output_tokens` on weights-access models where no publisher cap exists.
++2. **Contract vNext (#40).** Make `max_output_tokens` optional, or allow an explicit "bounded by context" value, for `access_modes: ["weights"]`. This is additive: existing records stay valid.
++3. **Contract vNext (#40), alternative.** Allow `fine_tuned_model.base_model_ref` to name an immutable external identity (repository plus commit) instead of a catalog ID.
++4. Otherwise `fine_tuned_model` stays empty until a base model with both limits documented is promoted. The three lineages above can then be added unchanged.
+diff --git a/research/T5-training-fine-tuning/receipts/hub-training-splits-2026-12-05.md b/research/T5-training-fine-tuning/receipts/hub-training-splits-2026-12-05.md
+new file mode 100644
+index 0000000..b3e06e3
+--- /dev/null
++++ b/research/T5-training-fine-tuning/receipts/hub-training-splits-2026-12-05.md
+@@ -0,0 +1,14 @@
++# Dataset viewer receipt: four training populations
++
++Checked the publisher’s `/size` response for the default configuration. Each response was complete. The table records the response header `X-Revision`, not an assumption about the live URL.
++
++| Dataset and pinned card | UTC observed | X-Revision | Default split rows | Count used by the proposal |
++|---|---|---|---|---|
++| [databricks/databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k/blob/bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a/README.md) · [size response](https://datasets-server.huggingface.co/size?dataset=databricks/databricks-dolly-15k) | 2026-12-05T13:51:34+00:00 | `bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a` | `train`: 15,011 | `train`: 15,011 |
++| [OpenAssistant/oasst1](https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md) · [size response](https://datasets-server.huggingface.co/size?dataset=OpenAssistant/oasst1) | 2026-12-05T13:51:34+00:00 | `fdf72ae0827c1cda404aff25b6603abec9e3399b` | `train`: 84,437; `validation`: 4,401 | `train`: 84,437 |
++| [teknium/OpenHermes-2.5](https://huggingface.co/datasets/teknium/OpenHermes-2.5/blob/b82037821055c377bed0d495e72e46de3bc72e84/README.md) · [size response](https://datasets-server.huggingface.co/size?dataset=teknium/OpenHermes-2.5) | 2026-12-05T13:51:35+00:00 | `b82037821055c377bed0d495e72e46de3bc72e84` | `train`: 1,001,551 | `train`: 1,001,551 |
++| [HuggingFaceH4/ultrachat_200k](https://huggingface.co/datasets/HuggingFaceH4/ultrachat_200k/blob/8049631c405ae6576f93f445c6b8166f76f5505a/README.md) · [size response](https://datasets-server.huggingface.co/size?dataset=HuggingFaceH4/ultrachat_200k) | 2026-12-05T13:51:35+00:00 | `8049631c405ae6576f93f445c6b8166f76f5505a` | `train_sft`: 207,865; `test_sft`: 23,110; `train_gen`: 256,032; `test_gen`: 28,304 | `train_sft`: 207,865 |
++
++To repeat: request the size URL, read `X-Revision`, and select that configuration and split. If the revision changes, record it as a new observation. The live endpoint may no longer return the historical revision.
++
++These are viewer row counts. They do not establish unique examples, content quality, license clearance or permission to redistribute data. No rows were copied.
+diff --git a/research/T5-training-fine-tuning/training-compute.md b/research/T5-training-fine-tuning/training-compute.md
+index a97be4b..aa51c68 100644
+--- a/research/T5-training-fine-tuning/training-compute.md
++++ b/research/T5-training-fine-tuning/training-compute.md
+@@ -481,3 +481,7 @@ This maps the nine literal #31 criteria without adding implementation or actual-
+ | Every factual or numeric claim cites a primary source with access date (and version / region / currency where relevant) | Dated E/B/P sources and C1 lifecycle readback; published versus derived quantities, corrected claim-level grades, exact source scopes and historical quote boundaries remain explicit |
+ | Each handoff listed under Dependencies is confirmed by the consuming issue's owner (link the comment or PR review) | Actual #9/#10/#30 input decisions and #31→#39 quantity/unit decision linked above; no missing co-assignee response or whole-consumer completion is inferred. This amended interface requires its own review of preserved boundaries |
+ | Open questions recorded with a named follow-up owner | Existing infrastructure breadth, rate/meter/field adoption, matched training calibration and selected-configuration questions retain their named owners; no actual training run or new quote is fabricated |
++
++## Coverage proposals and gap, 2026-12-04
++
++`training_compute` must reference an existing `compute_profile`, and only two exist: `aws-ec2-p4de-24xlarge-us-east-1` and `aws-ec2-g6e-xlarge-us-east-1`. Two proposals pair them with `aws-ebs-gp3`, citing AWS's published training positioning (P4d/P4de "ML training"; G6e "single-node fine-tuning or training of smaller models"). `max_gpu_hours` and `ephemeral` are omitted because they are run choices. More training compute (RunPod pods, Modal GPU functions, local RTX/workstation GPUs, managed training jobs) is blocked on corresponding `compute_profile` proposals from T2.

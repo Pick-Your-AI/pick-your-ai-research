@@ -1,0 +1,959 @@
+diff --git a/docs/outreach/00-techpowerup.md b/docs/outreach/00-techpowerup.md
+new file mode 100644
+index 0000000..2e11c66
+--- /dev/null
++++ b/docs/outreach/00-techpowerup.md
+@@ -0,0 +1,31 @@
++<!-- Contact source: https://www.techpowerup.com/database-licensing/ (checked 2026-12-03). -->
++<!-- Status: sent 2026-12-03 by Lars from his personal address. Record only; do not resend. Send follow-ups from lars@pickyour.ai. -->
++<!-- Follow-up: one only, after 10 working days from 2026-12-03 (earliest 2026-12-17), from lars@pickyour.ai. Stop if they say no. -->
++
++To: w1zzard@techpowerup.com
++From: (Lars's personal address)
++Subject: Licensing the GPU/CPU database for Pick Your AI (a volunteer "PCPartPicker for AI")
++
++Hi W1zzard,
++
++I'm Lars, one of the volunteers behind Pick Your AI (https://github.com/Pick-Your-AI). We're a small group of AI enthusiasts building something like PCPartPicker, but for AI. You tell it which model you want to run and how you'll use it, and it helps you pick a setup that runs it well: a GPU, a full PC or server, or a hosted option. We're doing it as a community project and setting it up as a non-profit.
++
++Running a model well depends on details your database has better than anyone: VRAM size and type, memory bus and bandwidth, PCIe generation and lanes, power and card size, and on the CPU side cores, memory channels, supported memory speeds and PCIe lanes. We'd rather license that data properly than scrape it or copy it secondhand. I saw your database licensing page (https://www.techpowerup.com/database-licensing/), so I'm writing to ask:
++
++1. What would a license cost for a non-profit, community project like ours, and what are the terms? We'd show the specs on a public website with attribution and a link back to TechPowerUp.
++2. Does the licensed data include these fields? Today the free API leaves them out or withholds them for some products:
++   - CPU PCIe lanes, maximum memory and memory channels, and AVX-512/AMX support
++   - GPU NVLink / peer-to-peer support
++   - Board-partner card sizes (length, slot width) and power connectors
++   - Workstation and server parts (RTX PRO, H100/H200, MI300X, EPYC, Threadripper, Xeon, Ryzen AI Max)
++3. How often is it updated, and is there a rate limit or a bulk export?
++
++We'd love to set up a short call to show you what we're building. We have a working local demo that you can drive by voice or by clicking. It covers everything from someone choosing between a ChatGPT subscription and a home setup to sizing a multi-GPU server. Any time that suits you works for us.
++
++Thanks for running such a useful resource; it's been the reference for years.
++
++Best,
++Lars van der Zande
++Pick Your AI (volunteer project)
++https://github.com/Pick-Your-AI
++(personal address)
+diff --git a/docs/outreach/01-geizhals.md b/docs/outreach/01-geizhals.md
+new file mode 100644
+index 0000000..a8952a9
+--- /dev/null
++++ b/docs/outreach/01-geizhals.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: Address from PRICE_SOURCES.md research; geizhals.at returned HTTP 403 to automated checks on 2026-12-03, so it is NOT re-verified on the official page. Confirm at https://geizhals.at (Kontakt/Impressum) before sending. -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: bd@geizhals.at
++Subject: API access for EU GPU prices – Pick Your AI
++
++Hi Geizhals team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++Many people building in the EU rely on Geizhals for GPU and component prices. We'd like to ask about access to the Geizhals API (DE/AT/UK/PL) to show current lowest prices for GPUs and parts, linked back to Geizhals with attribution.
++
++Could you tell us:
++- whether a free, non-commercial volunteer project is eligible, and on what terms (we understand access is on request and click-based)
++- what attribution and linking you require
++- any limits on request rate or caching
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/02-ebay.md b/docs/outreach/02-ebay.md
+new file mode 100644
+index 0000000..5a2f462
+--- /dev/null
++++ b/docs/outreach/02-ebay.md
+@@ -0,0 +1,22 @@
++<!-- Contact source: No direct email. Request via the eBay Developers Program support/ticket at the eBay Developers Program support / application request (https://developer.ebay.com/support — URL not re-verified; developer.ebay.com showed a captcha to automated checks). Marketplace Insights is Limited Release; community thread on requesting the scope: https://community.ebay.com/t5/eBay-APIs-Talk-to-your-fellow/Request-to-enable-Marketplace-Insights-API-scope-for-my/td-p/35048846 (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (eBay Developers Program support ticket, see comment)
++Subject: Marketplace Insights API access for a public pricing tool – Pick Your AI
++
++Hi eBay Developer team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++Many people building AI machines buy used GPUs (for example the RTX 3090) on eBay. We'd like to:
++
++1. Apply for access to the Marketplace Insights API (sold-item prices), so we can show a realistic used price range rather than asking prices only.
++2. Get written confirmation that using eBay data this way, in a free, public price-comparison tool, is allowed. We would keep eBay content visually separate, link back to the listings, and follow the display and freshness rules in the API License Agreement.
++
++Could you tell us what you need from us to apply, and whether the use above is acceptable? Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/03-puget.md b/docs/outreach/03-puget.md
+new file mode 100644
+index 0000000..11b107d
+--- /dev/null
++++ b/docs/outreach/03-puget.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: No address on the official contact page; use the contact form at https://www.pugetsystems.com/contact/ (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (contact form, see comment)
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Puget Systems team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/04-bizon.md b/docs/outreach/04-bizon.md
+new file mode 100644
+index 0000000..12f3292
+--- /dev/null
++++ b/docs/outreach/04-bizon.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: sales@bizon-tech.com — listed on https://bizon-tech.com/contact (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: sales@bizon-tech.com
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Bizon team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/05-exxact.md b/docs/outreach/05-exxact.md
+new file mode 100644
+index 0000000..c693651
+--- /dev/null
++++ b/docs/outreach/05-exxact.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: sales@exxactcorp.com — listed on https://www.exxactcorp.com/Contact-Us (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: sales@exxactcorp.com
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Exxact team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/06-thinkmate.md b/docs/outreach/06-thinkmate.md
+new file mode 100644
+index 0000000..678cc99
+--- /dev/null
++++ b/docs/outreach/06-thinkmate.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: tmsales@thinkmate.com — listed on https://www.thinkmate.com/contact (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: tmsales@thinkmate.com
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Thinkmate team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. This also covers Silicon Mechanics, which is becoming part of Thinkmate. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/07-silicon-mechanics.md b/docs/outreach/07-silicon-mechanics.md
+new file mode 100644
+index 0000000..105068b
+--- /dev/null
++++ b/docs/outreach/07-silicon-mechanics.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: tmsales@thinkmate.com — https://www.siliconmechanics.com/contact now redirects to Thinkmate ('Silicon Mechanics is becoming part of Thinkmate'), checked 2026-12-03. May merge with the Thinkmate email. -->
++<!-- Status: MERGED into 06-thinkmate.md. Do not send; 06 names both companies. -->
++
++To: tmsales@thinkmate.com
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Silicon Mechanics team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/08-lambda.md b/docs/outreach/08-lambda.md
+new file mode 100644
+index 0000000..d5dcc30
+--- /dev/null
++++ b/docs/outreach/08-lambda.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: No address extracted; use the Sales contact form at https://lambda.ai/contact ('Talk to our team'), checked 2026-12-03. -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (contact form, see comment)
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Lambda team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/09-broadberry.md b/docs/outreach/09-broadberry.md
+new file mode 100644
+index 0000000..b5868c3
+--- /dev/null
++++ b/docs/outreach/09-broadberry.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: sales@broadberry.co.uk — listed on https://www.broadberry.co.uk/contact.php (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: sales@broadberry.co.uk
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Broadberry team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/10-supermicro.md b/docs/outreach/10-supermicro.md
+new file mode 100644
+index 0000000..d9a1a63
+--- /dev/null
++++ b/docs/outreach/10-supermicro.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: No address found; use the email-us form at https://store.supermicro.com/us_en/contactus?request_type=business_account#email-us-form (linked from https://store.supermicro.com/us_en/contact, checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (contact form, see comment)
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi Supermicro eStore team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/11-it-creations.md b/docs/outreach/11-it-creations.md
+new file mode 100644
+index 0000000..99b6ede
+--- /dev/null
++++ b/docs/outreach/11-it-creations.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: sales@itcreations.com — listed on https://itcreations.com/contact (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: sales@itcreations.com
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi IT Creations team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/12-servermonkey.md b/docs/outreach/12-servermonkey.md
+new file mode 100644
+index 0000000..3882063
+--- /dev/null
++++ b/docs/outreach/12-servermonkey.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: No address extracted; use the contact form at https://www.servermonkey.com/contact-us (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (contact form, see comment)
++Subject: Showing your system prices on Pick Your AI (with attribution)
++
++Hi ServerMonkey team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We would like to include some of your configured systems as reference points next to DIY builds. Two questions:
++
++1. May we show prices for your configured systems on the site, with a clear attribution and a link back to the product page? If you prefer, a price list or product feed would be even better.
++2. How often do your prices change, so we can set a sensible re-check interval and avoid showing stale numbers?
++
++We would not show anything you are not comfortable with, and we'll remove anything on request.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/13-watt-and-rack.md b/docs/outreach/13-watt-and-rack.md
+new file mode 100644
+index 0000000..6321fb9
+--- /dev/null
++++ b/docs/outreach/13-watt-and-rack.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: No email address found on https://wattandrack.com/ or /colocation/pricing (checked 2026-12-03); the site only has a quote/request form on the homepage. Use that form or check the Method page https://wattandrack.com/method. -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: (contact form, see comment)
++Subject: Thanks for the open colo data + attribution question
++
++Hi Watt & Rack team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++Thank you for publishing your colocation rate cards as open data under CC BY 4.0. We use them, with credit, to estimate hosting costs for people who want to put their own AI servers in a data centre.
++
++Two quick questions:
++1. Is this attribution OK, or would you prefer another format?
++   "Colocation prices: Watt & Rack (https://wattandrack.com), CC BY 4.0, checked <date>"
++2. How often is the dataset updated, so we can match our refresh interval to yours?
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/14-coloprice.md b/docs/outreach/14-coloprice.md
+new file mode 100644
+index 0000000..0cf217a
+--- /dev/null
++++ b/docs/outreach/14-coloprice.md
+@@ -0,0 +1,24 @@
++<!-- Contact source: hello@coloprice.com — listed on https://coloprice.com/license/ (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: hello@coloprice.com
++Subject: Thanks for the open colo index + attribution question
++
++Hi Coloprice team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++Thank you for making the colocation price index open under CC BY 4.0. We use the wholesale $/kW figures, with credit, to estimate hosting costs.
++
++Two quick questions:
++1. Is this attribution OK, or would you prefer another format?
++   "Colocation index: Coloprice (https://coloprice.com), CC BY 4.0, checked <date>"
++2. We understand the index is quarterly. Is that right, and is there a date in the quarter we should re-check?
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/15-unitedcompute.md b/docs/outreach/15-unitedcompute.md
+new file mode 100644
+index 0000000..7a87350
+--- /dev/null
++++ b/docs/outreach/15-unitedcompute.md
+@@ -0,0 +1,25 @@
++<!-- Contact source: max@unitedcompute.ai — shown on https://unitedcompute.ai/ (checked 2026-12-03). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: max@unitedcompute.ai
++Subject: Thanks for the GPU price data + a few questions
++
++Hi Max,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. It is a free, non-commercial tool for now: a volunteer project; we are setting it up as a non-profit. One part is a voice-guided build planner that estimates hardware, power and hosting costs, and every price it shows carries its source and the date it was checked.
++
++We already use your GPU rental price data (CC BY 4.0; 671 offers from 48 clouds today), with credit, to compare renting against buying, so first of all: thank you.
++
++A few questions:
++1. Is this attribution OK, or would you prefer another format?
++   "GPU rental prices: UnitedCompute (https://unitedcompute.ai), CC BY 4.0, checked <date>"
++2. Some rows appear to come from Vast.ai. May those rows also be redistributed under CC BY, or should we treat them differently (for example show but not republish them)?
++3. We fetch the API from the browser at low volume today. If the site grows we may need more requests; is there a limit we should know about, or a preferred way to get higher volume later?
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/16-openrouter.md b/docs/outreach/16-openrouter.md
+new file mode 100644
+index 0000000..c9b2cbe
+--- /dev/null
++++ b/docs/outreach/16-openrouter.md
+@@ -0,0 +1,29 @@
++<!-- Contact source: support@openrouter.ai: the contact address in the OpenRouter Terms of Service, https://openrouter.ai/terms (checked 2026-12-04). Terms §12 bars use without express authorization, so this must be answered before any OpenRouter data is used. -->
++<!-- Status: ready to send from lars@pickyour.ai. Do not use OpenRouter data until written permission arrives. -->
++
++To: support@openrouter.ai
++Subject: Permission request: showing OpenRouter prices in a free, non-commercial tool
++
++Hi OpenRouter team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner, and every number it shows carries its source and the date it was checked.
++
++We would like to show model and endpoint information from your public API (https://openrouter.ai/docs/api-reference/list-endpoints-for-a-model), limited to:
++- per-token prices per provider endpoint,
++- quantization, and
++- data-retention / data-policy flags,
++in a free comparison of hosted APIs against running a model locally. The site is non-commercial for now. We have not used your data yet, because §12 of your Terms requires express authorization, so we are asking first.
++
++If you agree, we would:
++- credit OpenRouter next to every figure, with a link back to the model page and the date we checked it;
++- fetch the API at low volume, cache it, and follow any rate limit or format you prefer.
++
++If you would rather we show less, or want a different attribution, we will follow that. Please also tell us if we should not use the data at all.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/17-artificial-analysis.md b/docs/outreach/17-artificial-analysis.md
+new file mode 100644
+index 0000000..7e17a81
+--- /dev/null
++++ b/docs/outreach/17-artificial-analysis.md
+@@ -0,0 +1,27 @@
++<!-- Contact source: hello@artificialanalysis.ai: the contact e-mail in the Artificial Analysis Terms of Use (§10.8), https://artificialanalysis.ai/terms-of-use (checked 2026-12-04). The Data Platform Terms are linked from the site footer; §5c requires written consent for model-selection products. -->
++<!-- Status: ready to send from lars@pickyour.ai. Do not use Artificial Analysis data until written consent arrives. -->
++
++To: hello@artificialanalysis.ai
++Subject: Written consent request under Data Platform Terms §5c
++
++Hi Artificial Analysis team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner, and every number it shows carries its source and the date it was checked.
++
++Section 5c of your Data Platform Terms requires written consent for model-selection products. Our tool helps people choose between running a model locally and using a hosted API, so we are asking for that consent before using any of your data. We have not used it yet.
++
++What we would like to show from your free API (https://artificialanalysis.ai/data-api/docs): output speed, time to first token and price per model and provider, in a small "cloud alternative" panel. The site is free and non-commercial for now.
++
++If you agree, we would:
++- show the attribution you require, with a link to artificialanalysis.ai, next to every figure;
++- stay within the free-tier request limits and cache the results, with the date checked shown.
++
++If you prefer a different scope or wording, we will follow it. Please also tell us if you would rather we did not use the data.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/18-buildcores.md b/docs/outreach/18-buildcores.md
+new file mode 100644
+index 0000000..3ec5d4e
+--- /dev/null
++++ b/docs/outreach/18-buildcores.md
+@@ -0,0 +1,25 @@
++<!-- Contact source: BuildCores OpenDB licensing page, https://github.com/buildcores/buildcores-open-db/blob/main/docs/licensing/README.md (checked 2026-12-04): commercial or other requests go in a GitHub issue at https://github.com/buildcores/buildcores-open-db/issues/new. Write this as the issue text and keep it free of confidential details, as that page asks. No e-mail address is published. -->
++<!-- Status: ready to post from the Pick-Your-AI GitHub account or Lars's account. -->
++
++To: GitHub issue: buildcores/buildcores-open-db
++Subject: Licensing question: using OpenDB in a free non-commercial tool, and a future attribution grant
++
++Hi BuildCores team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner, and every number it shows carries its source and the date it was checked.
++
++Thank you for OpenDB. We use it for GPU and component specifications under CC BY-NC-SA 4.0, for now and only because the project is non-commercial. Concretely: we credit "BuildCores OpenDB" with a link, keep the licence notice, say what we changed, and keep OpenDB-derived data in its own dataset file under CC BY-NC-SA 4.0, separate from our other data.
++
++Two questions:
++1. If the project ever becomes commercial, or if you would like a different attribution format today, how should we ask for a licence? We would start a new inquiry as your licensing page describes; we are not asking for one now.
++2. May we contribute corrections back? While matching OpenDB against other spec sources we noticed a few fields where 0 seems to mean "unknown", for example `memory_bus: 0` on the RX 570, which has a 256-bit bus. We would be glad to send a PR with sourced fixes for these, following your CONTRIBUTING guide, if that is useful.
++
++We will not use anything beyond the CC BY-NC-SA terms without your written agreement.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/19-localscore.md b/docs/outreach/19-localscore.md
+new file mode 100644
+index 0000000..bc130ce
+--- /dev/null
++++ b/docs/outreach/19-localscore.md
+@@ -0,0 +1,28 @@
++<!-- Contact source: contact@localscore.ai: shown on https://www.localscore.ai (checked 2026-12-04). LocalScore is a Mozilla Builders project (site repo https://github.com/cjpais/LocalScore, CLI in https://github.com/mozilla-ai/llamafile/tree/main/localscore). -->
++<!-- Status: ready to send from lars@pickyour.ai. -->
++
++To: contact@localscore.ai
++Subject: Display rights for LocalScore results
++
++Hi LocalScore team,
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner, and every number it shows carries its source and the date it was checked.
++
++LocalScore is the broadest public set of local-AI results we have found. The weekly database export (blob.localscore.ai/db/localscore-latest.sqlite.gz) states no licence for the data itself, although the project code is Apache-2.0, so we want to ask before showing anything.
++
++Could you confirm that we may display LocalScore results (accelerator, model, prompt and generation tokens per second, time to first token, and power where reported) in a free, non-commercial tool? Until you answer, we use them only for private calibration and do not show them.
++
++If you agree, we would:
++- credit "LocalScore (Mozilla Builders)" with a link to the result page, and show the date we checked;
++- tell users that results come from a pinned llamafile runtime, so older numbers are not mistaken for current ones;
++- fetch the export no more than weekly.
++
++If you prefer a different attribution, or want us to use only part of the data, we will follow that.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/20-unlicensed-benchmark-repos.md b/docs/outreach/20-unlicensed-benchmark-repos.md
+new file mode 100644
+index 0000000..a21e986
+--- /dev/null
++++ b/docs/outreach/20-unlicensed-benchmark-repos.md
+@@ -0,0 +1,36 @@
++<!-- Contact source: GitHub issue text, not an e-mail. Post one issue per repo, on the repo's own Issues tab (or Discussions, or the site's contact link where there are no issues). Repos and their missing licences come from research/benchmarks/CALIBRATION.md and research/benchmarks/README.md; the P2 list is research/inference-data/SOURCES.md. Contact route for each was checked 2026-12-04 only as far as the URL below. -->
++<!-- Status: ready to post from the Pick-Your-AI GitHub account. Use one issue per repo; do not post the same text to several repos on the same day.
++
++Repos and routes:
++  - https://github.com/kyuz0/amd-strix-halo-toolboxes (Strix Halo JSON; no licence)
++  - https://github.com/BAEM1N/llm-bench (no licence)
++  - https://github.com/alesha-pro/4x3090-llm-benchmarks (no licence)
++  - https://github.com/bluepaun/amd-strix-halo-context-bench (no licence)
++  - https://omlx.ai/benchmarks/performance (oMLX; no stated licence; use the site's contact link)
++  - https://llamabench.ai (no licence, POST-only API; use the site's contact link)
++  - https://ktransformers.net/en/benchmarks (KTransformers board; no licence; use the site's contact link) -->
++
++To: GitHub issue on each repo above (see Status)
++Subject: Could you add a licence to the benchmark data? (CC BY or CC0)
++
++Hi <owner>,
++
++Thank you for publishing <repo / board name>. Your measurements fill gaps we could not find elsewhere (<for example: context length, MLX, multi-GPU, Strix Halo>).
++
++I volunteer on Pick Your AI (https://github.com/Pick-Your-AI), an open, static website that helps people work out what hardware they need to run AI models locally and what it costs. We are setting it up as a non-profit. One part is a voice-guided build planner, and every number it shows carries its source and the date it was checked.
++
++The repo has no licence file, so by default all rights are reserved and we cannot show or reuse your numbers. For now we use them only privately, to check our own estimates, and we do not display them.
++
++Could you either:
++1. add a licence to the data, for example CC BY 4.0 (credit required) or CC0 (no conditions), or
++2. tell us here that we may show your results with credit?
++
++If you agree, we would credit <name> next to each figure, link to the exact file or run, show the date we checked it, and not alter your numbers. The site is free and non-commercial for now. Anything you would rather we left out, we will leave out.
++
++Happy to do a short call and show you a demo of the builder, whatever suits you.
++
++Thanks,
++Lars van der Zande
++Pick Your AI (volunteer project; we are setting it up as a non-profit)
++lars@pickyour.ai
++https://github.com/Pick-Your-AI
+diff --git a/docs/outreach/README.md b/docs/outreach/README.md
+new file mode 100644
+index 0000000..8017bc7
+--- /dev/null
++++ b/docs/outreach/README.md
+@@ -0,0 +1,61 @@
++# Data outreach drafts
++
++Emails asking data owners for permission, API access or price feeds, so that the Pick Your AI builder can show their data with a source and a date. They were researched and drafted on 2026-12-03 and refreshed on 2026-12-04 (background: internal-discussion #19 "Data schema and database", members only). They are signed by Lars van der Zande and go out from **lars@pickyour.ai**.
++
++## Before sending
++
++1. **Keep the wording about our status:** "a volunteer project; we are setting it up as a non-profit", and say plainly that Pick Your AI is a free, non-commercial tool for now (drafts 01–15 do). Never write "registered non-profit". Our legal status is not yet verified, so don't call us a registered non-profit or charity.
++2. **Check the contact route** in the comment at the top of each file. Some vendors only take a contact form or a support ticket (see the "To" column). In that case paste the body into the form.
++3. **Silicon Mechanics** now redirects to Thinkmate. Draft 06 names both companies and is the only one sent; 07 is merged into it, don't send it.
++4. **Don't promise anything the drafts don't promise.** That covers affiliate deals, payments, logos and launch dates. The drafts offer only attribution, a link back, and a short demo call.
++
++5. **Facts about our data must match the builder's `docs/DATA_SOURCES.md`** (voice builder repo): for example United Compute supplies 671 offers from 48 clouds (CC BY 4.0); Watt & Rack and Coloprice are used with credit (CC BY 4.0). Recheck before sending if the snapshot changes.
++
++## Machine-readable manifest
++
++[send-manifest.json](send-manifest.json) has one entry per draft: file, channel (`email`, `contact-form`, `github-issue`, `support-ticket`), `to` (an address only for email), subject, order, earliest send day and status. In every draft file the subject is the `Subject:` line and the body is all text after it (from "Hi ..." to the signature); the `To:` line and the HTML comments are not part of the body. Earliest send days follow the plan below, with day 1 = 2026-12-05.
++
++## Sending plan: slowly, one at a time
++
++The domain is new, and a burst of cold emails from a new address can get it flagged as spam and hurt every later email from `@pickyour.ai`. So:
++
++1. **Mail authentication: done.** A test sent on 2026-12-05 to Port25's verifier passed SPF (outbound relay 64.68.190.80, inside `ip4:64.68.190.0/24`), iprev and DKIM (`d=pickyour.ai`, selector `pk8DF51C2F03AC362`, aligned with the From address). DMARC is `p=quarantine`, and aligned SPF and DKIM pass it. The DKIM key was not found earlier because the host uses a generated selector, not a common name. Re-run the check if the mail host changes.
++2. **Start with the warm contacts.** Send first to those who publish data under CC BY and gain from attribution: United Compute (15), Coloprice (14) and Watt & Rack (13). Then send to the API programmes: Geizhals (01) and eBay (02, a support ticket, not an email).
++   Permission requests come after the mail authentication step above, one per day at most and after the CC BY contacts: LocalScore (19), then BuildCores (18, a GitHub issue), then OpenRouter (16) and Artificial Analysis (17), then the unlicensed repo issues (20, one repo at a time). Until each of 16 and 17 is answered in writing, don't use that data; for 19 and 20 keep using it only for private calibration.
++3. **Then send to the system builders at 2–3 a day,** each written to that one company. Never BCC, never mail-merge, and never send the same text to several companies on the same day. Prefer contact forms where the vendor offers them.
++4. **Plain text,** with no tracking pixels, link shorteners or attachments. Use one link: the GitHub org.
++5. **Wait before following up.** Send at most one follow-up, after 10 working days (for 00 TechPowerUp, sent 2026-12-03: earliest 2026-12-17, from `lars@pickyour.ai`). Stop if someone says no.
++
++## After sending
++
++- Change the file's `Status` comment to `sent YYYY-MM-DD by <name>` and update the table below.
++- Post one line on internal-discussion #19 per email sent: who it went to and what was asked.
++- Record replies on #19 (licence terms, prices, conditions). Agreements and licence texts go in this folder as `NN-vendor-reply.md`, so the data team can check what we are allowed to show.
++
++## Drafts
++
++| File | Recipient | To | Ask | Status |
++|---|---|---|---|---|
++| [00-techpowerup.md](00-techpowerup.md) | TechPowerUp | w1zzard@techpowerup.com | Licence for the GPU/CPU spec database: price, fields, update cadence | **Sent** 2026-12-03 by Lars from his personal address. Record only; send follow-ups from `lars@pickyour.ai` |
++| [01-geizhals.md](01-geizhals.md) | Geizhals | bd@geizhals.at | API access for EU GPU and component prices | Ready |
++| [02-ebay.md](02-ebay.md) | eBay Developers Program | Support ticket (see file) | Marketplace Insights API access, plus written consent for a public price-comparison tool | Ready |
++| [03-puget.md](03-puget.md) | Puget Systems | Contact form (see file) | Permission to show configured-system prices with attribution, or a price list/feed; update cadence | Ready |
++| [04-bizon.md](04-bizon.md) | Bizon | sales@bizon-tech.com | Same as Puget | Ready |
++| [05-exxact.md](05-exxact.md) | Exxact | sales@exxactcorp.com | Same as Puget | Ready |
++| [06-thinkmate.md](06-thinkmate.md) | Thinkmate | tmsales@thinkmate.com | Same as Puget | Ready |
++| [07-silicon-mechanics.md](07-silicon-mechanics.md) | Silicon Mechanics (now part of Thinkmate) | tmsales@thinkmate.com | Same as Puget; merge with 06 | Merged into 06. Do not send |
++| [08-lambda.md](08-lambda.md) | Lambda | Contact form (see file) | Same as Puget | Ready |
++| [09-broadberry.md](09-broadberry.md) | Broadberry | sales@broadberry.co.uk | Same as Puget | Ready |
++| [10-supermicro.md](10-supermicro.md) | Supermicro eStore | Contact form (see file) | Same as Puget | Ready |
++| [11-it-creations.md](11-it-creations.md) | IT Creations | sales@itcreations.com | Same as Puget | Ready |
++| [12-servermonkey.md](12-servermonkey.md) | ServerMonkey | Contact form (see file) | Same as Puget | Ready |
++| [13-watt-and-rack.md](13-watt-and-rack.md) | Watt & Rack | Contact form (see file) | Thanks for the CC BY colocation data; confirm the attribution format; update cadence | Ready |
++| [14-coloprice.md](14-coloprice.md) | Coloprice | hello@coloprice.com | Same as Watt & Rack | Ready |
++| [15-unitedcompute.md](15-unitedcompute.md) | United Compute | max@unitedcompute.ai | Thanks; confirm attribution; ask whether Vast.ai-derived rows may be redistributed under CC BY; possible higher volume later | **Sent** 2026-12-05 from `lars@pickyour.ai`; follow up no earlier than 2026-12-18 |
++| [16-openrouter.md](16-openrouter.md) | OpenRouter | support@openrouter.ai | Permission (Terms §12) to show endpoint prices, quantization and data-retention flags from the public API, with attribution | Ready. Do not use the data before a reply |
++| [17-artificial-analysis.md](17-artificial-analysis.md) | Artificial Analysis | hello@artificialanalysis.ai | Written consent under Data Platform Terms §5c for a non-commercial model-selection tool | Ready. Do not use the data before a reply |
++| [18-buildcores.md](18-buildcores.md) | BuildCores OpenDB | GitHub issue (see file) | Using OpenDB under CC BY-NC-SA for now; how to ask for a future commercial or attribution grant; offer corrections for 0-as-unknown fields | Ready |
++| [19-localscore.md](19-localscore.md) | LocalScore (Mozilla Builders) | contact@localscore.ai | Display rights for results, with attribution | Ready |
++| [20-unlicensed-benchmark-repos.md](20-unlicensed-benchmark-repos.md) | Unlicensed benchmark repo owners (kyuz0, BAEM1N, alesha-pro, bluepaun, oMLX, llamabench.ai, KTransformers board) | GitHub issue per repo (see file) | Add a licence (CC BY or CC0) or give permission to show results | Ready |
++
++Each file's contact address or form was checked on 2026-12-03, and its source is cited at the top of the file.
+diff --git a/docs/outreach/send-manifest.json b/docs/outreach/send-manifest.json
+new file mode 100644
+index 0000000..ab88b18
+--- /dev/null
++++ b/docs/outreach/send-manifest.json
+@@ -0,0 +1,224 @@
++{
++  "sender": "lars@pickyour.ai",
++  "day1": "2026-12-05",
++  "format": "subject = the Subject: line; body = all text after the Subject: line (blank line, then Hi ... signature); to = To: line only for email",
++  "drafts": [
++    {
++      "file": "00-techpowerup.md",
++      "channel": "email",
++      "to": "w1zzard@techpowerup.com",
++      "subject": "Licensing the GPU/CPU database for Pick Your AI (a volunteer \"PCPartPicker for AI\")",
++      "order": 0,
++      "earliest_send_day": null,
++      "status": "sent",
++      "sent": "2026-12-03",
++      "follow_up_earliest": "2026-12-17",
++      "follow_up_from": "lars@pickyour.ai",
++      "follow_up_max": 1
++    },
++    {
++      "file": "01-geizhals.md",
++      "channel": "email",
++      "to": "bd@geizhals.at",
++      "subject": "API access for EU GPU prices – Pick Your AI",
++      "order": 4,
++      "earliest_send_day": "2026-12-08",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "02-ebay.md",
++      "channel": "support-ticket",
++      "to": null,
++      "subject": "Marketplace Insights API access for a public pricing tool – Pick Your AI",
++      "order": 5,
++      "earliest_send_day": "2026-12-09",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "03-puget.md",
++      "channel": "contact-form",
++      "to": null,
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 11,
++      "earliest_send_day": "2026-12-15",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "04-bizon.md",
++      "channel": "email",
++      "to": "sales@bizon-tech.com",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 12,
++      "earliest_send_day": "2026-12-15",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "05-exxact.md",
++      "channel": "email",
++      "to": "sales@exxactcorp.com",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 13,
++      "earliest_send_day": "2026-12-15",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "06-thinkmate.md",
++      "channel": "email",
++      "to": "tmsales@thinkmate.com",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 14,
++      "earliest_send_day": "2026-12-16",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "07-silicon-mechanics.md",
++      "channel": "email",
++      "to": "tmsales@thinkmate.com",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": null,
++      "earliest_send_day": null,
++      "status": "merged",
++      "merged_into": "06-thinkmate.md"
++    },
++    {
++      "file": "08-lambda.md",
++      "channel": "contact-form",
++      "to": null,
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 15,
++      "earliest_send_day": "2026-12-16",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "09-broadberry.md",
++      "channel": "email",
++      "to": "sales@broadberry.co.uk",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 16,
++      "earliest_send_day": "2026-12-16",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "10-supermicro.md",
++      "channel": "contact-form",
++      "to": null,
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 17,
++      "earliest_send_day": "2026-12-17",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "11-it-creations.md",
++      "channel": "email",
++      "to": "sales@itcreations.com",
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 18,
++      "earliest_send_day": "2026-12-17",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "12-servermonkey.md",
++      "channel": "contact-form",
++      "to": null,
++      "subject": "Showing your system prices on Pick Your AI (with attribution)",
++      "order": 19,
++      "earliest_send_day": "2026-12-17",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "13-watt-and-rack.md",
++      "channel": "contact-form",
++      "to": null,
++      "subject": "Thanks for the open colo data + attribution question",
++      "order": 3,
++      "earliest_send_day": "2026-12-07",
++      "status": "ready",
++      "requires_dkim": false
++    },
++    {
++      "file": "14-coloprice.md",
++      "channel": "email",
++      "to": "hello@coloprice.com",
++      "subject": "Thanks for the open colo index + attribution question",
++      "order": 2,
++      "earliest_send_day": "2026-12-06",
++      "status": "ready",
++      "requires_dkim": false
++    },
++    {
++      "file": "15-unitedcompute.md",
++      "channel": "email",
++      "to": "max@unitedcompute.ai",
++      "subject": "Thanks for the GPU price data + a few questions",
++      "order": 1,
++      "earliest_send_day": "2026-12-05",
++      "status": "sent",
++      "sent": "2026-12-05",
++      "follow_up_earliest": "2026-12-18",
++      "follow_up_max": 1,
++      "requires_dkim": false
++    },
++    {
++      "file": "16-openrouter.md",
++      "channel": "email",
++      "to": "support@openrouter.ai",
++      "subject": "Permission request: showing OpenRouter prices in a free, non-commercial tool",
++      "order": 8,
++      "earliest_send_day": "2026-12-12",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "17-artificial-analysis.md",
++      "channel": "email",
++      "to": "hello@artificialanalysis.ai",
++      "subject": "Written consent request under Data Platform Terms §5c",
++      "order": 9,
++      "earliest_send_day": "2026-12-13",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "18-buildcores.md",
++      "channel": "github-issue",
++      "to": null,
++      "subject": "Licensing question: using OpenDB in a free non-commercial tool, and a future attribution grant",
++      "order": 7,
++      "earliest_send_day": "2026-12-11",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "19-localscore.md",
++      "channel": "email",
++      "to": "contact@localscore.ai",
++      "subject": "Display rights for LocalScore results",
++      "order": 6,
++      "earliest_send_day": "2026-12-10",
++      "status": "ready",
++      "requires_dkim": true
++    },
++    {
++      "file": "20-unlicensed-benchmark-repos.md",
++      "channel": "github-issue",
++      "to": null,
++      "subject": "Could you add a licence to the benchmark data? (CC BY or CC0)",
++      "order": 10,
++      "earliest_send_day": "2026-12-14",
++      "status": "ready",
++      "requires_dkim": true,
++      "note": "one issue per repo, one repo at a time; subject/body are a template with <owner>, <repo> placeholders"
++    }
++  ]
++}
+\ No newline at end of file

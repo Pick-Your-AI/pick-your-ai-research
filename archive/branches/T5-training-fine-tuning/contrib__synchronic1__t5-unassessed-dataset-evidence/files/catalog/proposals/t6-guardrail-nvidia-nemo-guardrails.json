@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.guardrail.nvidia-nemo-guardrails",
+  "kind": "guardrail",
+  "tier": "T6",
+  "name": "NVIDIA NeMo Guardrails",
+  "version": "v0.25.0",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "targets": [
+      "input",
+      "output",
+      "retrieval",
+      "tool"
+    ],
+    "policies": [
+      "content",
+      "prompt_injection",
+      "pii"
+    ],
+    "enforcement": "block"
+  },
+  "description": "Self-hosted guardrail library and server: input/output checks, detection or masking of sensitive data in retrieved content, tool-call and tool-result checks, jailbreak detection by heuristics or classifiers. Repository moved to NVIDIA-NeMo/Guardrails. Colang dialog runtimes are deprecated. Per-rail failure behaviour differs (guardrails.md E46); model-backed rails need a served model.",
+  "tags": [
+    "self_hosted",
+    "open_source"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/NVIDIA-NeMo/Guardrails/releases/tag/v0.25.0",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Release v0.25.0 published 2026-11-19. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/NVIDIA-NeMo/Guardrails",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Input/output checks, RAG sensitive-data masking, tool call/result checks, jailbreak detection, Apache-2.0. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T6 operator-run row NeMo Guardrails. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "spdx_id": "Apache-2.0",
+    "commercial_use_allowed": true,
+    "self_hosting_allowed": true
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

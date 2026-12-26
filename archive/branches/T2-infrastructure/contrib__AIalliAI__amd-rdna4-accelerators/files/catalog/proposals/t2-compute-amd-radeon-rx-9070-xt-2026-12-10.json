@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "id": "amd-radeon-rx-9070-xt",
+  "kind": "accelerator",
+  "tier": "T2",
+  "name": "AMD Radeon RX 9070 XT (reference specifications)",
+  "version": "2026-12-10",
+  "status": "active",
+  "billing_class": "unknown",
+  "description": "Dated hardware specification proposal, projected from the pick-your-ai-hardware vendor record and re-read from AMD sources. Native arithmetic precision coverage is explained in the linked research note; stored quantization and joint engine/artifact support require separate evidence. Advertised memory and rated power do not establish free allocation, operating power, fit, throughput, availability or price.",
+  "spec": {
+    "accelerator_type": "gpu",
+    "vendor": "AMD",
+    "model_name": "Radeon RX 9070 XT",
+    "vram_gb": 16,
+    "backends": [
+      "rocm"
+    ],
+    "precisions": [
+      "fp32",
+      "bf16",
+      "fp16",
+      "fp8",
+      "int8",
+      "int4"
+    ],
+    "rated_power_w": 304,
+    "interconnect": "pcie"
+  },
+  "provenance": [
+    {
+      "source_uri": "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html",
+      "checked_at": "2026-12-10T14:00:06Z",
+      "verification_status": "unverified",
+      "notes": "Product page specification rows: Max Memory Size 16 GB GDDR6, Typical Board Power (Desktop) 304W, Bus Type PCIe 5.0 x16. Dense matrix rates: FP16 195 TFLOPs, FP8 (E5M2, E4M3) 389 TFLOPs, INT8 389 TOPs, INT4 779 TOPs; FP32 vector 48.7 TFLOPs. Partner boards can differ."
+    },
+    {
+      "source_uri": "https://rocm.docs.amd.com/en/latest/reference/precision-support.html",
+      "checked_at": "2026-12-10T14:00:06Z",
+      "verification_status": "unverified",
+      "notes": "ROCm 10.2.0 page. RDNA4 rows: bfloat16 supported on compute units and matrix cores; tensorfloat32 not supported on either. float8 E4M3/E5M2 supported on matrix cores. int8 supported on matrix cores. No int4 column; INT4 support comes from the product page rate."
+    },
+    {
+      "source_uri": "https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html",
+      "checked_at": "2026-12-10T14:00:06Z",
+      "verification_status": "unverified",
+      "notes": "ROCm 10.2.0 compatibility matrix lists AMD Radeon RX 9070 XT (gfx1201), RDNA 4. Linux and Windows driver versions are listed there. The older install-on-linux system-requirements URL now redirects here."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-hardware/blob/3bce0f6863bdb0aa161ebf64a74c08bc3bb3d897/catalog/accelerator-vendors/records/amd-radeon-rx-9070-xt.json",
+      "checked_at": "2026-12-10T14:00:06Z",
+      "verification_status": "unverified",
+      "notes": "Hardware catalog vendor record (facts read 2026-12-03) with an eligible v1 projection. All values in this proposal agree with it."
+    }
+  ],
+  "updated_at": "2026-12-10T14:00:06Z"
+}

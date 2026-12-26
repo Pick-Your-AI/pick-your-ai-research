@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.workload.mlperf-inference-llama2-70b-interactive",
+  "kind": "workload",
+  "tier": "T0",
+  "name": "MLPerf Inference Llama2-70b interactive scenario",
+  "version": "inference_policies@d3eba2f",
+  "status": "preview",
+  "billing_class": "unknown",
+  "spec": {
+    "workload_type": "completion",
+    "modalities": [
+      "text"
+    ]
+  },
+  "description": "Benchmark-scenario preset: the T0 note keeps named presets only as a way to fill editable values (workload-use-case.md option C); this is not a user workload or a measured result. MLCommons Llama2-70b datacenter LLM scenario on OpenOrca (max_seq_len=1024); Interactive category latency limits TTFT 450 ms / TPOT 40 ms. v1 has a single latency_budget_ms and no TTFT/TPOT fields, so the limits are carried in namespaced extensions; concurrency, request volume and token averages are not stated by the rules and are omitted. workload_type completion reflects single-prompt benchmark requests; the T0 note records that the v1 enum mixes concepts.",
+  "tags": [
+    "benchmark_scenario",
+    "preset"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/mlcommons/inference_policies/blob/d3eba2f21026d868ad65cdcad2bb81e4a17ce3d3/inference_rules.adoc",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Rules table row for Llama2-70b: dataset \"OpenOrca (max_seq_len=1024)\", QSL size 24576, \"Interactive category\" TTFT/TPOT 450 ms/40 ms; footnote defines TTFT and TPOT. Section 3 scenario table gives 99% tail latency for Server/Interactive. The document states no round/version; pinned by commit. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T0-configuration/workload-use-case.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T0 decision record: v1 workload fields are not read by any baseline rule; named presets are allowed only to fill shown, editable values. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z",
+  "extensions": {
+    "x_mlperf_ttft_limit_ms": 450,
+    "x_mlperf_tpot_limit_ms": 40,
+    "x_mlperf_latency_percentile": 99,
+    "x_mlperf_dataset": "OpenOrca (max_seq_len=1024)",
+    "x_mlperf_min_query_sample_library_size": 24576
+  }
+}

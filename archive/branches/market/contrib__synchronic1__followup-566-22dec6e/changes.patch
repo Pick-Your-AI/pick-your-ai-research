@@ -1,0 +1,392 @@
+diff --git a/docs/RESEARCH_WORKFLOW.md b/docs/RESEARCH_WORKFLOW.md
+index 4fe5e03..dfb8a0f 100644
+--- a/docs/RESEARCH_WORKFLOW.md
++++ b/docs/RESEARCH_WORKFLOW.md
+@@ -35,12 +35,15 @@ From the repository root, with Python 3.12:
+ python -m pip install -r requirements-research.txt
+ python -m unittest discover -s contracts/v1/tests -v
+ python -m unittest discover -s tests -v
++python scripts/check_docs.py --repo Pick-Your-AI/pick-your-ai-research
+ python scripts/validate_research.py
+ python scripts/validate_market_research.py
+ python scripts/validate_handoff_audit.py
+ python prompts/mobile/validate_prompts.py
+ ```
+ 
++The docs checker scans tracked Markdown files and `llms.txt` for broken local links, missing heading anchors, trailing whitespace and merge-conflict markers. It resolves this repository's GitHub `blob/main` and `tree/main` links locally and makes no network requests.
++
+ To inspect one payload separately:
+ 
+ ```bash
+diff --git a/research/T0-configuration/service-operation-proposal.md b/research/T0-configuration/service-operation-proposal.md
+index 58d68ee..0fde630 100644
+--- a/research/T0-configuration/service-operation-proposal.md
++++ b/research/T0-configuration/service-operation-proposal.md
+@@ -2,7 +2,7 @@
+ 
+ Status: **unaccepted research proposal**, observed 2026-10-18. Supplement to [#40's decision record](component-schema-compatibility.md), not a replacement. Refs research #10, #11, #40, #41, #42; receiving requests [website #16](https://github.com/Pick-Your-AI/pickyour.ai/issues/16) and [website #17](https://github.com/Pick-Your-AI/pickyour.ai/issues/17).
+ 
+-This document supplies reviewable choices for missing operations. It does not release an API version, select authentication or retention policy, assert a backend exists, or supply calibrated estimates. Do not merge it as an accepted shared contract without the affected owners' dispositions. Frozen `contracts/v1/` stays unchanged. The [saved-build proposal](saved-shared-builds.md#proposal-sequencing-decision--2026-10-18) merged in #114 under its recorded proposal-only sequencing decision. #42 completion still depends on #40 and its pending owner decisions; that merge does not approve these operations.
++This document supplies reviewable choices for missing operations. It does not release an API version, select authentication or retention policy, assert a backend exists, or supply calibrated estimates. Do not merge it as an accepted shared contract without the affected owners' dispositions. Frozen `contracts/v1/` stays unchanged. The [saved-build proposal](saved-shared-builds.md#proposal-sequencing-decision--2026-10-18-historical-state) merged in #114 under its recorded proposal-only sequencing decision. #42 completion still depends on #40 and its pending owner decisions; that merge does not approve these operations.
+ 
+ ## Inspected baseline and boundary
+ 
+diff --git a/research/T2-infrastructure/acceptance-matrix.md b/research/T2-infrastructure/acceptance-matrix.md
+index 5c8d47e..0bae094 100644
+--- a/research/T2-infrastructure/acceptance-matrix.md
++++ b/research/T2-infrastructure/acceptance-matrix.md
+@@ -60,7 +60,7 @@ explicit headroom/note-only observations is recorded in the continuation below;
+ Mattycodes69's disposition and future placement agreement remain open. For 10.9, the existing #31 scoped
+ receipt is present; Mattycodes69's #9/#11 interface receipts are now linked in the ledger, while appletechie's #39 response and other co-owner decisions keep their own scope. The interface receipts do not accept headroom, calibration or estimate placement. #61's full
+ empirical coverage, matching estimator errors and coordinator evidence acceptance
+-remain open in its [current acceptance map](../market/mr09-acceptance.md#current-1061-continuation-map-2026-10-18).
++remain open in its [current acceptance map](../market/mr09-acceptance.md#earlier-1061-continuation-map-2026-10-18).
+ No acceptance criterion, assignee, native relationship or Project value changes.
+ 
+ ## Scoped interface reconciliation (2026-10-18)
+diff --git a/research/T3-knowledge-retrieval/knowledge-base.md b/research/T3-knowledge-retrieval/knowledge-base.md
+index 0167ca2..8c577e0 100644
+--- a/research/T3-knowledge-retrieval/knowledge-base.md
++++ b/research/T3-knowledge-retrieval/knowledge-base.md
+@@ -51,7 +51,7 @@ The [catalog schema](../../contracts/v1/schemas/catalog-item.schema.json), [sele
+ | Storage anchor and actual layer profile | Actual `storage` selection; optional `/settings/region`, `/settings/provisioned_gb`, `/settings/encryption_key_ref`; proposed operator, namespace, retention/recovery and byte convention | Frozen region is a string, provisioned GB a nonnegative number and key reference opaque. Qualify every actual source/staging/index/cache/backup destination independently; no key reference or catalog region certifies deployed encryption or placement |
+ | Resource and cost inputs (proposed) | Exact operation/event counts, byte convention, retained storage and elapsed time with scope | Hand actual quantities and separately scoped rates to #39. Count an actual event once; preserve unknown rates and conditional re-embedding work rather than inventing a free update, monthly total or performance advantage |
+ 
+-Opaque secret references being structurally valid does not make them public-share content. The [CD-7 configuration-only sharing boundary](../T0-configuration/component-schema-compatibility.md#cd-7-configuration-only-share-and-fork-path-2026-10-18) and #114 preserve that separate restriction. Public research receipts carry sanitized evidence identity and scope without exporting customer content or confidential access details.
++Opaque secret references being structurally valid does not make them public-share content. The [CD-7 configuration-only sharing boundary](../T0-configuration/component-schema-compatibility.md#cd-7-configuration-only-share-and-fork-path-2026-10-18-test-only) and #114 preserve that separate restriction. Public research receipts carry sanitized evidence identity and scope without exporting customer content or confidential access details.
+ 
+ ## Compatibility proposals for #40
+ 
+diff --git a/research/market/synthesis.md b/research/market/synthesis.md
+index f5751c7..c15698a 100644
+--- a/research/market/synthesis.md
++++ b/research/market/synthesis.md
+@@ -169,7 +169,7 @@ Accepted #60, #64 and #66 research dispositions now support the narrowed compari
+ | #66 direct substitute (satisfied native prerequisite of #57/#58) | **Scoped observation and narrowing accepted.** The 2026-10-18 guest test detected the offline/hosted-model conflict and proposed a local relaxation. The tested save path retained a Docling bookmark without the prompt, explanation or ordered configuration; no result export/share control was observed in that flow, and Back returned to an empty input. This resolves the earlier access-only gap for that test. ModelFit and CanIRun.ai retain their narrower 2026-10-17 interface findings. Runtime feasibility, other tiers and uninspected export paths remain unknown. | [substitute-validation.md](substitute-validation.md#receiving-and-research-acceptance-review-2026-10-18), delivered through [#227](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/227) and [#304](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/304); [actual receipt](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/66#issuecomment-6248861238) | OBS; bounded research decision | tynamite, itisSomeone | Test the accepted prospective D-57-1/2/3 coherent decision-record comparison. Contradiction detection is useful observed capability; the impossible original conjunction cannot receive a satisfaction pass. Keep explicit adoption of a relaxation, exact reconstruction and whole-stack evidence separate. No historical observation is rescored. |
+ | #60 data rights | **Restrictive ten-source research disposition accepted.** The actual current decision excludes GPUs.io from product API retrieval, display and export. Paid access supplies no new permitted-use basis. Licensed paper material remains separate from unestablished repository/service material; BenchLM-owned outputs/feeds, Artificial Analysis and automated OpenRouter collection retain their restrictions. Unknown rights stay unknown, with conservative project exclusion rather than an invented legal prohibition. All ten integration inventory rows remain Not approved for integration. | [rights-validation.md](rights-validation.md#receiving-decisions-and-criterion-map); [actual #41/#39/#36/#62 receipt](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/60#issuecomment-6248616771); [integrations.json](integrations.json); [#41 source policy](../T0-configuration/catalog-data-sources.md) | PD/project decision | tynamite, appletechie | Preserve the accepted material/use conditions and separately attributed historical #5/#6/#27 receipts. Changed terms, material or use require a new source-specific decision. Narrow or stop a future comparison if no permitted source subset supports its required decision; documentary acceptance does not approve a production feed. |
+ | #62 benchmark comparability | **Open; bounded desk findings reviewed and merged.** #189 corrects pooled-versus-general table scope and mean/full-credit interpretation. #204 and #213 retain the literal missing-pin boundary: the inspected public release surfaces and readable configuration aggregates do not supply evaluated model snapshots, grader/run bindings or paired task results. G1 fails and G3 remains unknown. | [benchmark-validation.md](benchmark-validation.md) (#83/#189/#204/#213); [technical-feasibility.md](technical-feasibility.md) | PD/EST; source inspection, not reproduction | appletechie, PUSHINGSQUARES | **Remaining:** obtain the missing published-run identities and bindings, and record actual named receiving-owner dispositions. Accepting a negative audit does not meet the literal pinning criterion. Attributed publisher figures, if permitted, remain distinct from an eligible comparison or causal harness-effect claim. |
+-| #61 sizing reproducibility | **Empirical partial research.** The original cohort has 15 successful dense CUDA runs over 5 SmolLM2-135M configurations. A separate driver cohort adds three successful fresh-process runs of one short Granite3.1 GM1 MoE configuration. Twelve native two-byte KV component pairs show payload-arithmetic agreement; whole-runtime/peak-allocated pairs remain zero. Broader MoE variations, multi-GPU coverage and whole-runtime error bounds remain unmet. | [Sizing execution and estimator comparisons](sizing-validation.md#executed-estimator-comparisons--2026-10-18); [separate GM1 cohort](sizing-validation.md#supplemental-gm1-execution--2026-10-18); [current acceptance map](mr09-acceptance.md#current-1061-continuation-map-2026-10-18) | IM (bounded); deterministic component checks | Mattycodes69, appletechie | Retain the full empirical scope and existing guards. Match estimator/model/runtime/quantity identities and record a reviewed workload-specific tolerance before a calibrated fit/error claim. Additional component agreement does not supply a whole-runtime pair or waive architecture coverage. |
++| #61 sizing reproducibility | **Empirical partial research.** The original cohort has 15 successful dense CUDA runs over 5 SmolLM2-135M configurations. A separate driver cohort adds three successful fresh-process runs of one short Granite3.1 GM1 MoE configuration. Twelve native two-byte KV component pairs show payload-arithmetic agreement; whole-runtime/peak-allocated pairs remain zero. Broader MoE variations, multi-GPU coverage and whole-runtime error bounds remain unmet. | [Sizing execution and estimator comparisons](sizing-validation.md#executed-estimator-comparisons--2026-10-18); [separate GM1 cohort](sizing-validation.md#supplemental-gm1-execution--2026-10-18); [current acceptance map](mr09-acceptance.md#earlier-1061-continuation-map-2026-10-18) | IM (bounded); deterministic component checks | Mattycodes69, appletechie | Retain the full empirical scope and existing guards. Match estimator/model/runtime/quantity identities and record a reviewed workload-specific tolerance before a calibrated fit/error claim. Additional component agreement does not supply a whole-runtime pair or waive architecture coverage. |
+ | #63 paid demand | **Unexecuted approval package.** No one has been contacted. Decisions D-01 to D-17 and thresholds T-1 to T-5 remain unset. #54's revised concept/analysis design is accepted as a bounded input to D-14/D-15; it selects none of the missing operational values and supplies no participant evidence. | [customer-validation.md](customer-validation.md), [customers.md](customers.md), [#54 design-input receipt](monetization.md#9-actual-receiving-decisions-and-review-reconciliation-2026-10-18) | HYP/design proposal | zwright8, appletechie; approval by CompleteDotTech | Complete the recruitment, consent, storage, retention, concept and reporting decisions before any separately authorized contact. Set T-1 to T-5 prospectively; T-6 remains qualitative coordinator review. Report actual disconfirmation and inconclusive results without inventing demand or population willingness to pay. |
+ | #64 pricing | **Bounded desk research and three receiving scopes accepted.** Thirteen captured rates were rechecked on 2026-10-18 with no numeric drift. The later #317 review includes cloud-class, volume/GPU placement and transfer-path limits. Two assumption-based scenarios retain unpriced meters, regional/entitlement unknowns and event-based invalidation. Their partial subtotals establish no complete bill or service equivalence. | [pricing-validation.md](pricing-validation.md#scoped-receiving-package); [current #9/#39/#41 review](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/317#pullrequestreview-5562769687); [completion receipt](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/64#issuecomment-6249706653) | PD/EST/RS | appletechie, PUSHINGSQUARES | A later selected comparison needs its own eligible regional evidence, workload quantities, full meter coverage and equivalent-service basis before a complete-cost claim. Preserve each source access limit, the old #199 integration scope and the two later receiving revisions separately. |
+ 
+diff --git a/research/market/technical-feasibility.md b/research/market/technical-feasibility.md
+index e3e33be..582e4aa 100644
+--- a/research/market/technical-feasibility.md
++++ b/research/market/technical-feasibility.md
+@@ -153,7 +153,7 @@ This section records public GitHub metadata and already committed research, not
+ | [PR #80](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/80) | Merged into `research/market-intelligence` at `75188d16c62e5a68cc2f0dfcb25ad1255bb52ac1`, 2026-10-16T23:36:57Z | Its proposal-branch readback is historical; the next row supersedes its missing-main-merge claim. |
+ | [PR #67](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/67) | Merged to `main` at `a2d12b8709b34fc2bb718e5fe0670d44d2f58322`, 2026-10-16T23:39:05Z; includes the #79/#80 contributions | Canonical delivery is complete for those contributions. Child completion, exact handoffs and coordinator evidence/product decisions remain separate. |
+ 
+-The existing [#61 results](sizing-validation.md#executed-dense-results--15-real-runs) contain **15 successful dense CUDA runs**, five configurations with three fresh-process repetitions each, with synchronized allocated/reserved phase counters. The pinned SmolLM2-135M BF16-weight cases vary prompt length, BF16/INT4 KV representation and admitted sequences 1/2. No model-runtime error or OOM was observed in those recorded runs. This does not establish a whole-runtime error bound: **matched competitor/runtime pairs remain 0**, and the native KV payload agreement is a tensor-layout check. No MoE or multi-GPU execution is present in the recorded coverage. The historical spare-capacity preflight is not today's hardware availability; this reconciliation launches no workload, download, capacity probe or provisioning operation. #61's existing guards, coverage requirements and hardware/scope decisions remain with its owners.
++The existing [#61 results](sizing-validation.md#historical-executed-dense-results--15-real-runs-2026-10-16) contain **15 successful dense CUDA runs**, five configurations with three fresh-process repetitions each, with synchronized allocated/reserved phase counters. The pinned SmolLM2-135M BF16-weight cases vary prompt length, BF16/INT4 KV representation and admitted sequences 1/2. No model-runtime error or OOM was observed in those recorded runs. This does not establish a whole-runtime error bound: **matched competitor/runtime pairs remain 0**, and the native KV payload agreement is a tensor-layout check. No MoE or multi-GPU execution is present in the recorded coverage. The historical spare-capacity preflight is not today's hardware availability; this reconciliation launches no workload, download, capacity probe or provisioning operation. #61's existing guards, coverage requirements and hardware/scope decisions remain with its owners.
+ 
+ ### Exact scoped handoff responses
+ 
+diff --git a/scripts/check_docs.py b/scripts/check_docs.py
+new file mode 100644
+index 0000000..d4c71bf
+--- /dev/null
++++ b/scripts/check_docs.py
+@@ -0,0 +1,160 @@
++#!/usr/bin/env python3
++"""Check the Markdown and llms.txt files of this repository.
++
++Checks:
++- every relative link resolves to a file or folder in the repository;
++- every link to this repository on github.com (blob/tree/main) resolves locally;
++- every #anchor to a Markdown heading exists in the target file;
++- no line has trailing whitespace and no merge-conflict marker is left.
++
++Links to other hosts and other repositories are not fetched.
++Uses only the Python standard library. Exit 0 when clean, 1 when not.
++"""
++from __future__ import annotations
++
++import argparse
++import re
++import subprocess
++import sys
++import urllib.parse
++from pathlib import Path
++
++LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^<>\n]+)>|([^)\s]+))(?:\s+\"[^\"]*\")?\s*\)")
++HREF = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
++SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
++LINE_ANCHOR = re.compile(r"^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$")
++HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
++FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)")
++CONFLICT = re.compile(r"^(?:<{7}|>{7})(?: |$)")
++
++
++def tracked_files(root: Path) -> list[str]:
++    out = subprocess.run(["git", "-C", str(root), "ls-files"], check=True,
++                         capture_output=True, text=True).stdout
++    return [line for line in out.splitlines() if line]
++
++
++def slug(text: str) -> str:
++    """GitHub heading anchor: lower case, drop punctuation, spaces to '-'."""
++    text = re.sub(r"<[^>]+>", "", text)
++    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
++    text = text.replace("`", "").strip().lower()
++    text = re.sub(r"[^\w\- ]", "", text)
++    return text.replace(" ", "-")
++
++
++def unfenced_lines(text: str):
++    """Yield source line numbers and text outside Markdown code fences."""
++    opener = None
++    for number, line in enumerate(text.splitlines(), 1):
++        fence = FENCE.match(line)
++        if opener is not None:
++            if fence and fence.group(1).startswith(opener) and not fence.group(2).strip():
++                opener = None
++        elif fence:
++            opener = fence.group(1)
++        else:
++            yield number, line
++
++
++def anchors(path: Path) -> set[str]:
++    found: set[str] = set()
++    seen: dict[str, int] = {}
++    for _, line in unfenced_lines(path.read_text(encoding="utf-8")):
++        m = HEADING.match(line)
++        if not m:
++            continue
++        base = slug(m.group(2))
++        n = seen.get(base, 0)
++        seen[base] = n + 1
++        found.add(base if n == 0 else f"{base}-{n}")
++    for m in re.finditer(r"""<a\s+(?:name|id)=["']([^"']+)["']""",
++                         path.read_text(encoding="utf-8")):
++        found.add(m.group(1))
++    return found
++
++
++def link_targets(text: str):
++    for number, line in unfenced_lines(text):
++        stripped = re.sub(r"`[^`]*`", "", line)
++        for m in LINK.finditer(stripped):
++            yield number, m.group(1) or m.group(2)
++        for m in HREF.finditer(stripped):
++            yield number, m.group(1)
++
++
++def check(root: Path, repo: str) -> list[str]:
++    root = root.resolve()
++    files = tracked_files(root)
++    tracked = set(files)
++    own = re.compile(r"^https://github\.com/" + re.escape(repo)
++                     + r"/(?:blob|tree)/main/([^?#]*)(?:\?[^#]*)?(#.*)?$", re.I)
++    errors: list[str] = []
++    cache: dict[Path, set[str]] = {}
++
++    def exists(target: Path) -> bool:
++        rel = target.relative_to(root).as_posix() if target != root else ""
++        return (rel == "" or rel in tracked
++                or any(f.startswith(rel.rstrip("/") + "/") for f in files))
++
++    for name in files:
++        if not (name.endswith(".md") or name == "llms.txt"):
++            continue
++        path = root / name
++        text = path.read_text(encoding="utf-8")
++        for number, line in enumerate(text.splitlines(), 1):
++            if line != line.rstrip():
++                errors.append(f"{name}:{number}: trailing whitespace")
++            if CONFLICT.match(line):
++                errors.append(f"{name}:{number}: merge-conflict marker")
++        for number, url in link_targets(text):
++            fragment = ""
++            m = own.match(url)
++            if m:
++                rel, fragment = m.group(1), (m.group(2) or "")
++                target = (root / urllib.parse.unquote(rel)).resolve()
++            elif SKIP.match(url):
++                continue
++            else:
++                rel, _, fragment = url.partition("#")
++                fragment = "#" + fragment if fragment else ""
++                rel = urllib.parse.unquote(rel.split("?")[0])
++                if not rel:
++                    target = path
++                elif rel.startswith("/"):
++                    target = (root / rel.lstrip("/")).resolve()
++                else:
++                    target = (path.parent / rel).resolve()
++            try:
++                target.relative_to(root)
++            except ValueError:
++                errors.append(f"{name}:{number}: link leaves the repository: {url}")
++                continue
++            if not exists(target):
++                errors.append(f"{name}:{number}: missing link target: {url}")
++                continue
++            anchor = urllib.parse.unquote(fragment[1:]) if fragment else ""
++            if (anchor and target.suffix.lower() == ".md" and target.is_file()
++                    and not LINE_ANCHOR.match(anchor)):
++                if target not in cache:
++                    cache[target] = anchors(target)
++                if anchor.lower() not in cache[target]:
++                    errors.append(f"{name}:{number}: missing heading anchor: {url}")
++    return errors
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    parser.add_argument("--root", default=".", type=Path)
++    parser.add_argument("--repo", required=True,
++                        help="owner/name of this repository on github.com")
++    args = parser.parse_args(argv)
++    errors = check(args.root, args.repo)
++    for line in errors:
++        print(line)
++    print(f"{len(errors)} problem(s)", file=sys.stderr)
++    return 1 if errors else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/test_check_docs.py b/tests/test_check_docs.py
+new file mode 100644
+index 0000000..3affdde
+--- /dev/null
++++ b/tests/test_check_docs.py
+@@ -0,0 +1,135 @@
++"""Tests for scripts/check_docs.py and a docs check of this repository."""
++import subprocess
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
++import check_docs  # noqa: E402
++
++REPO = "Pick-Your-AI/pick-your-ai-research"
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def make_repo(files):
++    tmp = tempfile.TemporaryDirectory()
++    root = Path(tmp.name)
++    for name, text in files.items():
++        path = root / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text(text, encoding="utf-8")
++    subprocess.run(["git", "init", "-q", str(root)], check=True)
++    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
++    return tmp, root
++
++
++class CheckDocsTests(unittest.TestCase):
++    def run_check(self, files):
++        tmp, root = make_repo(files)
++        self.addCleanup(tmp.cleanup)
++        return check_docs.check(root, REPO)
++
++    def test_clean_repository_passes(self):
++        errors = self.run_check({
++            "README.md": "# Title\n\nSee [guide](docs/guide.md#first-step) and [top](#title).\n",
++            "docs/guide.md": "## First step\n\nBack to [README](../README.md).\n",
++        })
++        self.assertEqual(errors, [])
++
++    def test_missing_relative_target_fails(self):
++        errors = self.run_check({"README.md": "[gone](docs/missing.md)\n"})
++        self.assertEqual(errors, ["README.md:1: missing link target: docs/missing.md"])
++
++    def test_untracked_file_does_not_count(self):
++        tmp, root = make_repo({"README.md": "[later](later.md)\n"})
++        self.addCleanup(tmp.cleanup)
++        (root / "later.md").write_text("# Later\n", encoding="utf-8")
++        self.assertEqual(check_docs.check(root, REPO),
++                         ["README.md:1: missing link target: later.md"])
++
++    def test_missing_heading_anchor_fails(self):
++        errors = self.run_check({
++            "README.md": "[x](guide.md#old-name)\n",
++            "guide.md": "## New name\n",
++        })
++        self.assertEqual(errors, ["README.md:1: missing heading anchor: guide.md#old-name"])
++
++    def test_anchor_slug_rules(self):
++        errors = self.run_check({
++            "README.md": ("[a](g.md#plan--2026-10-18) [b](g.md#issue-2-pilot) "
++                          "[c](g.md#notes-1) [d](g.md#L3-L5) [e](g.md#custom)\n"),
++            "g.md": ("## Plan — 2026-10-18\n## Issue #2: `pilot`\n## Notes\n"
++                     "## Notes\n<a id=\"custom\"></a>\n```\n## not a heading\n```\n"),
++        })
++        self.assertEqual(errors, [])
++
++    def test_own_github_link_resolves_locally(self):
++        errors = self.run_check({
++            "llms.txt": (f"- [ok](https://github.com/{REPO}/blob/main/README.md)\n"
++                         f"- [bad](https://github.com/{REPO}/blob/main/NOPE.md)\n"
++                         "- [other](https://github.com/Pick-Your-AI/other/blob/main/NOPE.md)\n"),
++            "README.md": "# Readme\n",
++        })
++        self.assertEqual(errors, [f"llms.txt:2: missing link target: https://github.com/{REPO}/blob/main/NOPE.md"])
++
++    def test_links_in_code_are_ignored(self):
++        errors = self.run_check({
++            "README.md": "`[x](nope.md)`\n\n```\n[y](nope.md)\n```\n",
++        })
++        self.assertEqual(errors, [])
++
++    def test_whitespace_and_conflict_markers_fail(self):
++        errors = self.run_check({"README.md": "text  \n<<<<<<< HEAD\n"})
++        self.assertEqual(errors, ["README.md:1: trailing whitespace",
++                                  "README.md:2: merge-conflict marker"])
++
++    def test_angle_bracket_target_with_space_is_checked(self):
++        errors = self.run_check({
++            "README.md": "[ok](<docs/my guide.md>) [bad](<docs/no such.md>)\n",
++            "docs/my guide.md": "# Guide\n",
++        })
++        self.assertEqual(errors, ["README.md:1: missing link target: docs/no such.md"])
++
++    def test_indented_fence_in_list_is_ignored(self):
++        errors = self.run_check({
++            "README.md": "- step\n\n    ```\n    [x](nope.md)\n    ```\n",
++        })
++        self.assertEqual(errors, [])
++
++    def test_only_matching_fences_end_code_blocks(self):
++        for opener, inner, closer in (
++            ("```", "~~~", "```"),
++            ("~~~", "```", "~~~"),
++            ("````", "```", "````"),
++            ("~~~~", "~~~", "~~~~~"),
++            ("```", "```python", "````"),
++        ):
++            with self.subTest(opener=opener, inner=inner, closer=closer):
++                errors = self.run_check({
++                    "README.md": ("[hidden](#hidden) [visible](#visible)\n"
++                                  f"{opener}markdown\n{inner}\n"
++                                  "## Hidden\n[example](example.md)\n"
++                                  f"{closer}\n"
++                                  "## Visible\n[broken](missing.md)\n"),
++                })
++                self.assertEqual(errors, [
++                    "README.md:1: missing heading anchor: #hidden",
++                    "README.md:8: missing link target: missing.md",
++                ])
++
++    def test_link_outside_repository_fails(self):
++        errors = self.run_check({"README.md": "[up](../outside.md)\n"})
++        self.assertEqual(errors, ["README.md:1: link leaves the repository: ../outside.md"])
++
++
++class RepositoryDocsTests(unittest.TestCase):
++    def test_repository_links_anchors_and_whitespace(self):
++        if not (ROOT / ".git").exists():
++            self.skipTest("needs a git checkout")
++        errors = check_docs.check(ROOT, REPO)
++        self.assertEqual(errors, [], "\n" + "\n".join(errors))
++
++
++if __name__ == "__main__":
++    unittest.main()
