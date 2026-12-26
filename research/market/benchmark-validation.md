@@ -127,19 +127,11 @@ For byte identification of this mutable web observation, the retrieved leaderboa
 
 ### Publisher answer and repository licence (2026-12-23)
 
-**Answer.** A repository collaborator [replied on the data request](https://github.com/Qihoo360/harness-bench/issues/2#issuecomment-7977539660) at 03:13 UTC, about the requested model snapshots, grader and judge versions, and per-configuration manifests:
+**Answer.** A repository collaborator [replied on the data request](https://github.com/Qihoo360/harness-bench/issues/2#issuecomment-7977539660) at 03:13 UTC on 2026-12-23. In short, the public record of model snapshots, grader and judge versions and per-configuration manifests is incomplete, so details that are not documented should be treated as unavailable for now and not be filled in from the repository's current defaults. More evaluation data is planned, without a date.
 
-> We don’t yet have a complete public record of those details for each published run. For your comparison, please mark anything not explicitly documented as unavailable for now rather than inferring it from the current repository defaults.
+This note therefore records every undocumented run detail as **unavailable from the publisher as of 2026-12-23**, and fills none of them from repository defaults.
 
-This note therefore records every undocumented run detail as **unavailable from the publisher as of 2026-12-23**, and fills none of them from repository defaults. The publisher is "planning to share additional evaluation data, including per-task outcomes and configuration details where available". It gave no date.
-
-**Licence.** `main` moved from `b8d8963` to [`4b68fac`](https://github.com/Qihoo360/harness-bench/commit/4b68fac5826615b235aa4499af545d94d9d8fb8d), which changes only `LICENSE`, `README.md` and `README.zh-CN.md`. The [README](https://github.com/Qihoo360/harness-bench/blob/4b68fac5826615b235aa4499af545d94d9d8fb8d/README.md#license) states the scope:
-
-> Unless otherwise noted, the Apache License 2.0 covers the Harness-Bench framework, harness adapters, and original content in `tasks/` and `multimodal-tasks/`, including hidden tests and ground truth.
->
-> Third-party materials and separately licensed assets retain their own terms.
-
-Its examples of separate terms are the task 267 fixture licence and the task 269 Mind2Web attribution. The licence covers the repository. It does not cover the website, the paper (still v2, CC BY 4.0) or the published results.
+**Licence.** `main` moved from `b8d8963` to [`4b68fac`](https://github.com/Qihoo360/harness-bench/commit/4b68fac5826615b235aa4499af545d94d9d8fb8d), which changes only `LICENSE`, `README.md` and `README.zh-CN.md`. According to the [README](https://github.com/Qihoo360/harness-bench/blob/4b68fac5826615b235aa4499af545d94d9d8fb8d/README.md#license) (read 2026-12-23), Apache 2.0 applies by default to the framework, the harness adapters and the publisher's own task content, hidden tests and ground truth included. Third-party and separately licensed material keeps its own terms; the README points to a fixture in task 267 and the Mind2Web data in task 269. The licence covers the repository. It does not cover the website, the paper (still v2, CC BY 4.0) or the published results.
 
 **Still open.** Whether this project may now reuse the tasks or code is for the rights owner to decide under #60 and #41; this note does not decide it. No task, lock or result file changed, so the findings pinned to `b8d8963` stand. The leaderboard was not re-read because the site's TLS certificate has expired.
 
