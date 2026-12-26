@@ -210,9 +210,9 @@ Original entries were accessed on 2026-10-16; A85 is a lifecycle recheck from 20
 | A71 | Mastra, https://mastra.ai/docs/observability/overview | 2026-10-16 | current | Primary documentation | OTLP not named |
 | A72 | PyPI https://pypi.org/pypi/strands-agents/json; npm https://registry.npmjs.org/@strands-agents/sdk; https://raw.githubusercontent.com/strands-agents/harness-sdk/main/LICENSE.APACHE | 2026-10-16 | 1.61.1 (2026-10-15); TS 1.21.0 (2026-10-14) | Primary documentation | Repo moved to `strands-agents/harness-sdk` |
 | A73 | AWS, https://github.com/strands-agents/sdk-python/blob/main/README.md (monorepo README) and https://raw.githubusercontent.com/strands-agents/harness-sdk/main/strands-py/README.md | 2026-10-16 | main | Primary documentation | — |
-| A74 | AWS, https://strandsagents.com/docs/user-guide/concepts/tools/mcp-tools/ | 2026-10-16 | current | Primary documentation | — |
+| A74 | AWS, https://strandsagents.com/docs/user-guide/concepts/tools/mcp-tools/ | 2026-10-16 | current | Primary documentation | Locator returned HTTP 404 on 2026-12-04; the 2026-10-16 reading is retained as recorded, not re-read. See A95 |
 | A75 | AWS, https://strandsagents.com/docs/user-guide/observability-evaluation/traces/index.md | 2026-10-16 | current | Primary documentation | — |
-| A76 | AWS, https://strandsagents.com/docs/user-guide/concepts/agents/session-management/index.md | 2026-10-16 | current | Primary documentation | — |
+| A76 | AWS, https://strandsagents.com/docs/user-guide/concepts/agents/session-management/index.md | 2026-10-16 | current | Primary documentation | Locator returned HTTP 404 on 2026-12-04; the 2026-10-16 reading is retained as recorded, not re-read. See A95 |
 | A77 | vLLM, https://raw.githubusercontent.com/vllm-project/vllm/main/docs/features/tool_calling.md; https://pypi.org/pypi/vllm/json | 2026-10-16 | main; 0.31.0 (2026-10-05) | Primary documentation | Main-branch docs may run ahead of the release |
 | A78 | Ollama, https://raw.githubusercontent.com/ollama/ollama/main/docs/capabilities/tool-calling.mdx | 2026-10-16 | main | Primary documentation | Server version not pinned |
 | A79 | Ollama, https://raw.githubusercontent.com/ollama/ollama/main/docs/api/openai-compatibility.mdx | 2026-10-16 | main | Primary documentation | Server version not pinned |
@@ -652,6 +652,14 @@ The following primary sources were actually read on **2026-10-18**. A89 used pub
 | npm: [`@strands-agents/sdk`](https://registry.npmjs.org/@strands-agents/sdk) | 1.21.0 | [1.21.0](https://registry.npmjs.org/@strands-agents/sdk) |
 | npm: [`@anthropic-ai/claude-agent-sdk`](https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk) | 0.3.301 | [0.3.302](https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk) |
 | npm: [`ai`](https://registry.npmjs.org/ai) | 7.0.142 | [7.0.143](https://registry.npmjs.org/ai) |
+
+### A95: Strands Agents Python 1.61.1 pinned source (2026-12-04)
+
+A74 and A76 returned HTTP 404 on 2026-12-04. A95 replaces them only as the catalog evidence for `agent_framework.strands-agents-python`. It does not re-establish A76's session-manager quote or the TypeScript claims in the matrix. The source was read without importing or executing anything, and remains **Primary documentation, source checked / unverified** under #41.
+
+| ID | Publisher / actual source | Version and claim scope | Limits |
+| --- | --- | --- | --- |
+| A95 | AWS, tag [`python/v1.61.1`](https://api.github.com/repos/strands-agents/harness-sdk/git/ref/tags/python/v1.61.1) → `5cb880559e5ed88bd55de2779e72d060020f756b`: [mcp_client.py](https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/tools/mcp/mcp_client.py), [graph.py](https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/multiagent/graph.py), [swarm.py](https://github.com/strands-agents/harness-sdk/blob/5cb880559e5ed88bd55de2779e72d060020f756b/strands-py/src/strands/multiagent/swarm.py) | Python SDK 1.61.1. `MCPClient` accepts an MCP transport callable or a streamable-HTTP `url`; server configs select stdio (`command`) or streamable-http/sse (`url`/`transport`). `GraphBuilder`/`Graph` and `Swarm` implement `MultiAgentBase`. The three files are byte-identical in the PyPI sdist (SHA256 `ccf14ac4…e803`) | No transport, interoperability or multi-agent run. TypeScript `@strands-agents/sdk` not inspected. Session-manager semantics (A76) not re-read |
 
 ### Complete claim-source audit
 
