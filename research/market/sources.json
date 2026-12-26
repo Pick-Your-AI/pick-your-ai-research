@@ -2910,5 +2910,22 @@
     "version": "Unversioned public pages retrieved 2026-11-03; terms show no last-updated date",
     "region": "Global website; terms select Australian law; not a regional rate quote",
     "confidence": "Low"
+  },
+  {
+    "id": "src-harness-bench-repo-4b68fac",
+    "url": "https://github.com/Qihoo360/harness-bench/tree/4b68fac5826615b235aa4499af545d94d9d8fb8d",
+    "supporting_urls": [
+      "https://github.com/Qihoo360/harness-bench/blob/4b68fac5826615b235aa4499af545d94d9d8fb8d/LICENSE",
+      "https://github.com/Qihoo360/harness-bench/blob/4b68fac5826615b235aa4499af545d94d9d8fb8d/README.md",
+      "https://github.com/Qihoo360/harness-bench/issues/2#issuecomment-7977539660"
+    ],
+    "publisher": "Qihoo360 / Harness Bench Team",
+    "access_date": "2026-12-23",
+    "access_status": "retrieved",
+    "evidence_grade": "Primary documentation",
+    "limitations": "Licence, README and publisher answer only; nothing was run. Apache 2.0 covers the repository's framework, adapters and original task content unless otherwise noted; third-party materials keep their own terms. It does not cover the website, paper or published results. Undocumented run details are unavailable for now. Project reuse is undecided (#60, #41).",
+    "version": "Commit 4b68fac5826615b235aa4499af545d94d9d8fb8d (2026-12-23)",
+    "region": "Not applicable",
+    "confidence": "High"
   }
 ]
