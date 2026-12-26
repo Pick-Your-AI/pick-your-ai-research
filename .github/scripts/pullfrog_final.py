@@ -109,17 +109,24 @@ def start():
                 key=lambda entry: entry["id"], default=None)
     if (existing["total_count"] == len(existing["check_runs"]) and check
             and check["external_id"] == ext and check["conclusion"] == "success"):
-        prior = producer_run(check)
-        if prior:
-            previous_run = request("GET", f"actions/runs/{prior}")
-            if (previous_run["path"] == ".github/workflows/pullfrog-final.yml"
-                    and previous_run["event"] == "workflow_dispatch"
-                    and previous_run["head_branch"] == c["base_ref"]
-                    and previous_run["head_sha"] == c["base_sha"]
-                    and previous_run["conclusion"] == "success"
-                    and verified_previous_check(check, prior, c)):
-                output("cached", "true")
-                return
+        cached = False
+        try:
+            prior = producer_run(check)
+            if prior:
+                previous_run = request("GET", f"actions/runs/{prior}")
+                if (previous_run["path"] == ".github/workflows/pullfrog-final.yml"
+                        and previous_run["event"] == "workflow_dispatch"
+                        and previous_run["head_branch"] == c["base_ref"]
+                        and previous_run["head_sha"] == c["base_sha"]
+                        and previous_run["conclusion"] == "success"
+                        and verified_previous_check(check, prior, c)):
+                    cached = True
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
+            # A prior result is optional; an unverifiable one cannot be reused.
+            pass
+        if cached:
+            output("cached", "true")
+            return
     check = request("POST", "check-runs", {"name": CHECK_NAME, "head_sha": c["head_sha"],
                     "external_id": ext, "status": "in_progress", "details_url": RUN_URL,
                     "output": {"title": "Final review in progress", "summary": "Reviewing this candidate.",

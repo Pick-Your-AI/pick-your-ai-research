@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 import unittest
 from unittest import mock
 
@@ -61,6 +62,75 @@ class PullfrogFinalTests(unittest.TestCase):
                 }
             )
         )
+
+    def test_start_cache_verification_failures_register_fresh_check(self):
+        context = {"pr": 620, "base_ref": "main", "base_sha": "a" * 40,
+                   "head_sha": "b" * 40, "repository_review_focus": "new focus"}
+        run_url = f"https://github.com/{pf.REPO}/actions/runs/12345"
+        previous = {"id": 77, "app": {"id": pf.ACTIONS_APP_ID},
+                    "external_id": pf.check_key(context), "conclusion": "success",
+                    "details_url": "", "output": {"text": f"Workflow run: {run_url}"}}
+        run = {"path": ".github/workflows/pullfrog-final.yml", "event": "workflow_dispatch",
+               "head_branch": "main", "head_sha": context["base_sha"], "conclusion": "success"}
+        for canonical in (False, True):
+            for failure in ("run", "jobs", "logs", "malformed", "bad-output", "focus"):
+                with self.subTest(canonical=canonical, failure=failure):
+                    previous["details_url"] = (pf.canonical_check_url(previous) if canonical else run_url)
+                    previous["output"] = "bad output" if failure == "bad-output" else {"text": f"Workflow run: {run_url}"}
+                    calls = []
+
+                    def fake_request(method, path, body=None):
+                        calls.append((method, path, body))
+                        if path.startswith("commits/"):
+                            return {"total_count": 1, "check_runs": [previous]}
+                        if path == "actions/runs/12345":
+                            if failure == "run":
+                                raise ValueError("GitHub lookup failed")
+                            return {} if failure == "malformed" else run
+                        if path.startswith("actions/runs/12345/jobs"):
+                            if failure == "jobs":
+                                raise ValueError("GitHub lookup failed")
+                            return {"jobs": [{"id": 55, "name": "Register final review", "conclusion": "success"}]}
+                        if method == "POST" and path == "check-runs":
+                            return {"id": 88}
+                        raise AssertionError((method, path))
+
+                    log = mock.Mock(returncode=0, stdout=b"wrong focus")
+                    if failure == "logs":
+                        log = subprocess.TimeoutExpired("gh", 45)
+                    with mock.patch.dict(os.environ, {"DEFAULT_BRANCH": "main", "GITHUB_SHA": context["base_sha"]}), \
+                            mock.patch.object(pf, "capture_context", return_value=context), \
+                            mock.patch.object(pf, "request", side_effect=fake_request), \
+                            mock.patch.object(pf.subprocess, "run", side_effect=log if failure == "logs" else None, return_value=log), \
+                            mock.patch.object(pf, "packet_digest", return_value="packet"), \
+                            mock.patch.object(pf, "output") as output:
+                        pf.start()
+                    self.assertTrue(any(method == "POST" and path == "check-runs" for method, path, _ in calls))
+                    output.assert_any_call("cached", "false")
+
+    def test_start_reuses_only_fully_verified_success(self):
+        context = {"pr": 620, "base_ref": "main", "base_sha": "a" * 40,
+                   "head_sha": "b" * 40, "repository_review_focus": "focus"}
+        run_url = f"https://github.com/{pf.REPO}/actions/runs/12345"
+        record = {"id": 77, "app": {"id": pf.ACTIONS_APP_ID},
+                  "external_id": pf.check_key(context), "conclusion": "success",
+                  "details_url": pf.canonical_check_url({"id": 77}),
+                  "output": {"text": f"Workflow run: {run_url}"}}
+        run = {"path": ".github/workflows/pullfrog-final.yml", "event": "workflow_dispatch",
+               "head_branch": "main", "head_sha": context["base_sha"], "conclusion": "success"}
+        focus_hash = hashlib.sha256(b"focus").hexdigest()
+        log = (f"2026-12-20T00:00:00Z Repository review focus ID: {focus_hash}\n"
+               f"2026-12-20T00:00:01Z Final candidate evidence: 77 {pf.check_key(context)}\n").encode()
+        responses = [{"total_count": 1, "check_runs": [record]}, run,
+                     {"jobs": [{"id": 55, "name": "Register final review", "conclusion": "success"}]}]
+        with mock.patch.dict(os.environ, {"DEFAULT_BRANCH": "main", "GITHUB_SHA": context["base_sha"]}), \
+                mock.patch.object(pf, "capture_context", return_value=context), \
+                mock.patch.object(pf, "request", side_effect=responses) as request, \
+                mock.patch.object(pf.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=log)), \
+                mock.patch.object(pf, "output") as output:
+            pf.start()
+        output.assert_called_once_with("cached", "true")
+        self.assertEqual(request.call_count, 3)
 
     def test_finish_canonical_url_attaches_focus_and_succeeds_when_verified(self):
         focus = "Trace changed contracts"
