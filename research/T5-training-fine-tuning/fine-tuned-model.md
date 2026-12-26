@@ -465,3 +465,38 @@ The following are actual scoped decisions, not inferred reverse acceptances. His
 | #37 Deployment | [6255762785](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/37#issuecomment-6255762785): actual #37 → #33 lifecycle/readiness acceptance | The same receipt separately records #33 → #37 artifact-input acceptance; [6232138142](https://github.com/Pick-Your-AI/pick-your-ai-research/pull/121#issuecomment-6232138142) retains the older A-13/D-R87 lifecycle slice | Exact artifact/base/loaded identity, applicable evaluation and rehearsed rollback remain required. The classic-FAQ condition is more than 15 days without the named calls, deleting the deployment while retaining the model; it is not a universal Foundry policy or actual idle-deployment observation. |
 
 The [H40-33 receipt 6254608662](https://github.com/Pick-Your-AI/pick-your-ai-research/issues/33#issuecomment-6254608662) separately accepts the selected research representation and retained conditions. It supplies no executable adoption of these A-series successors. Pricing, source lifecycle, unresolved artifact forms and the other named questions above retain their actual owners and evidence limits; this correction records no new disposition for those directions. The broader #32 four-note reconciliation remains with its existing writer. These receipts and this note establish no training/serving/evaluation execution, account entitlement, legal determination, production readiness or complete #33/#29 acceptance.
+
+## Public fine-tune candidates held as research, 2026-12-04
+
+**Decision: the gate remains.** No `fine_tuned_model` proposal is added. Intake requires `base_model_ref` to resolve to a `model` proposal in this repository. A v1 `model` requires both `/spec/context_window_tokens` and `/spec/max_output_tokens`, and neither is documented for the exact base artifact in weights-access scope. The base and provider records are therefore not submitted in this change. The model research note's rule applies: an output limit needs an actual published cap for the route ([context-window.md](../T1-model-selection/context-window.md) comparison fields). It is never inferred from context size, sliding window, generation defaults or an unrelated API host. All reads below were source-checked on 2026-12-04 (`unverified`).
+
+### Candidate lineages (complete except for the base model)
+
+| Candidate (Hub commit) | Base | Dataset → proposal | Framework → proposal | `artifact_format` / `adapter_only` | Licence label | Source |
+|---|---|---|---|---|---|---|
+| alignment-handbook/zephyr-7b-sft-full (`92f9fac4529acacb2c33a35c46917393690c6311`) | mistralai/Mistral-7B-v0.1 | HuggingFaceH4/ultrachat_200k → `cat.training_dataset.ultrachat-200k` | TRL (tags `trl`, `alignment-handbook`) → `cat.training_framework.trl` | `safetensors` / `false` (3 shards, BF16) | apache-2.0 | https://huggingface.co/alignment-handbook/zephyr-7b-sft-full |
+| alignment-handbook/zephyr-7b-sft-qlora (`156bec577ff12a65236cfc90860dcc61e96c6fd6`) | mistralai/Mistral-7B-v0.1 (adapter_config `base_model_name_or_path`) | ultrachat_200k → `cat.training_dataset.ultrachat-200k` | PEFT 0.7.1 with TRL; 4-bit bitsandbytes → `cat.training_framework.peft` | `safetensors` / `true` | apache-2.0 | https://huggingface.co/alignment-handbook/zephyr-7b-sft-qlora |
+| teknium/OpenHermes-2.5-Mistral-7B (`24c0bea14d53e6f67f1fbe2eca5bfe7cae389b33`) | mistralai/Mistral-7B-v0.1 | teknium/OpenHermes-2.5 → `cat.training_dataset.openhermes-2-5` | Axolotl ("Built with Axolotl") → `cat.training_framework.axolotl` | `safetensors` / `false` (pytorch `.bin` also published) | apache-2.0 | https://huggingface.co/teknium/OpenHermes-2.5-Mistral-7B |
+
+`supported_access_modes` would be `["weights"]` for all three. The OpenHermes dataset declares no licence, so that derived model's licence label is not a verified grant (C13/C14 in [training-dataset.md](training-dataset.md)).
+
+### The two v1 limits for the shared base, mistralai/Mistral-7B-v0.1 (`27d67f1b5f57dc0953326b2601d68371d40ea8da`)
+
+| v1 field | Status | Evidence |
+|---|---|---|
+| `context_window_tokens` | **Ambiguous**: three publisher figures with different meanings | [config.json at the pinned commit](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/config.json): `max_position_embeddings` 32768, `sliding_window` 4096. [Mistral 7B paper, Table 1](https://arxiv.org/abs/2310.06825v1): `context_len` 8192, `window_size` 4096, and a "theoretical attention span of approximately 131K tokens". The [model card](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/README.md) states no context length. |
+| `max_output_tokens` | **Missing**: no publisher statement | The card and paper state no output limit. [generation_config.json](https://huggingface.co/mistralai/Mistral-7B-v0.1/blob/27d67f1b5f57dc0953326b2601d68371d40ea8da/generation_config.json) sets no `max_new_tokens`/`max_length`. In weights scope the runtime chooses generation length. |
+
+Mistral AI `model_provider` facts could be sourced, but a provider record alone would resolve nothing. It is held back with the model.
+
+### Comparable bases checked and rejected (2026-12-04)
+
+- **Qwen/Qwen2.5-7B-Instruct** (`a09a35458c702b33eeacc393d103063234e8bc28`; existing `cat.model_provider.qwen`). The [card](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/README.md) says "can generate up to 8K tokens" and "Context Length: Full 131,072 tokens and generation 8192 tokens". The same card also claims improvements in "generating long texts (over 8K tokens)". The 131,072 figure needs a user-added YaRN `rope_scaling` block; the shipped config is "set for context length up to 32,768 tokens" (`max_position_embeddings` 32768). The output figure is a self-contradicting capability statement, not a cap, and the T1 note already treats Qwen card output figures as recommendations. Its only reputable TRL-tagged fine-tune found, **simplescaling/s1.1-7B** (`ff0270ab653ee96811d034acba1a880e48612cc1`), declares no licence and no dataset in its metadata. Its `model_name` reads "Qwen2.5-14B-Instruct-…" and the card says "Not evaluated", so its lineage is not source-backed enough either. The other reputable Qwen2.5 fine-tunes found (open-thoughts, bespokelabs) are tagged LLaMA-Factory, which has no `training_framework` proposal. The NVIDIA ones state no framework.
+- **Google Gemma 3** (existing `cat.model_provider.google`). The [model card](https://ai.google.dev/gemma/docs/core/model_card_3) gives output as "up to 128K tokens … per request, subtracting the request input tokens". That is the shared context budget, not an independent output limit. The only reputable derived models found (NVIDIA content-safety classifiers) cite no catalogued training framework.
+
+### Choices that would unblock the kind
+
+1. **T1 model research.** Choose which Mistral 7B figure is `context_window_tokens` (8192 trained, 32768 configured), and record a policy for `max_output_tokens` on weights-access models where no publisher cap exists.
+2. **Contract vNext (#40).** Make `max_output_tokens` optional, or allow an explicit "bounded by context" value, for `access_modes: ["weights"]`. This is additive: existing records stay valid.
+3. **Contract vNext (#40), alternative.** Allow `fine_tuned_model.base_model_ref` to name an immutable external identity (repository plus commit) instead of a catalog ID.
+4. Otherwise `fine_tuned_model` stays empty until a base model with both limits documented is promoted. The three lineages above can then be added unchanged.

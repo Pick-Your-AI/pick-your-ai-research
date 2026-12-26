@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.deployment_target.modal-web-endpoint",
+  "kind": "deployment_target",
+  "tier": "T6",
+  "name": "Modal web endpoint",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "target_type": "api_endpoint",
+    "hosting_ref": "modal-functions",
+    "supports_autoscale": true,
+    "supports_rollback": true
+  },
+  "description": "HTTP endpoint from a Modal Function (fastapi_endpoint, asgi_app, wsgi_app, web_server). Containers autoscale with min/max/buffer settings and scale to zero by default (4,000 containers per Function hard limit; default 200 requests/s per Function). Deployed apps can be rolled back with \"modal app rollback\" (rolling or recreate).",
+  "provenance": [
+    {
+      "source_uri": "https://modal.com/docs/guide/webhooks",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Web endpoint decorators; rate limit; auth. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://modal.com/docs/guide/scale",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Scale to zero by default; autoscaler settings; container limit. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://modal.com/docs/reference/cli/app",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"modal app rollback\": \"Redeploy a previous version of an App.\" Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

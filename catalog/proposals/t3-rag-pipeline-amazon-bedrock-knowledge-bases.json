@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.rag_pipeline.amazon-bedrock-knowledge-bases",
+  "kind": "rag_pipeline",
+  "tier": "T3",
+  "name": "Amazon Bedrock Knowledge Bases (Retrieve / RetrieveAndGenerate)",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "retrieval_mode": "hybrid",
+    "supports_rerank": true,
+    "supported_chunking": [
+      "fixed",
+      "semantic",
+      "none"
+    ]
+  },
+  "description": "Managed retrieval and RAG over a knowledge base. Search type SEMANTIC or HYBRID; hybrid only on Amazon RDS, OpenSearch Serverless and MongoDB stores with a filterable text field, otherwise semantic. Reranking (Amazon Rerank 1.0, Cohere Rerank 3.5; text only; region-dependent, Amazon Rerank not in us-east-1). Chunking: default (~300 tokens), fixed-size, hierarchical, semantic, none; hierarchical has no v1 enum value. Whether metadata filters are a security boundary is unknown (rag-retrieval.md R12).",
+  "tags": [
+    "managed"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Default, fixed-size, hierarchical, semantic and no chunking. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "overrideSearchType HYBRID | SEMANTIC; hybrid store limits; Retrieve/RetrieveAndGenerate(Stream). Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/rerank.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Reranking for textual data in Retrieve or RetrieveAndGenerate. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/rerank-supported.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Supported rerank models and region exclusion. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T3-knowledge-retrieval/rag-retrieval.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T3 candidate row Amazon Bedrock Knowledge Bases (R12). Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

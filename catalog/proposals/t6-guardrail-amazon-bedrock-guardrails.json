@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.guardrail.amazon-bedrock-guardrails",
+  "kind": "guardrail",
+  "tier": "T6",
+  "name": "Amazon Bedrock Guardrails",
+  "version": "docs-checked-2026-12-04",
+  "status": "active",
+  "billing_class": "metered",
+  "spec": {
+    "targets": [
+      "input",
+      "output"
+    ],
+    "policies": [
+      "content",
+      "prompt_injection",
+      "pii"
+    ],
+    "enforcement": "block"
+  },
+  "description": "Managed guardrail evaluating user inputs and model responses: content filters (including Prompt Attack), denied topics, word filters, sensitive-information filters (block or mask), contextual grounding and Automated Reasoning checks. ApplyGuardrail is decoupled from foundation models and accepts any text with source INPUT or OUTPUT. Masking would map to \"redact\"; v1 allows one enforcement value. InvokeGuardrailChecks is detect-only.",
+  "tags": [
+    "managed"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Policy types; evaluates input prompts and FM completions. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"ApplyGuardrail API is decoupled from foundational models.\" Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T6 hosted-service row Bedrock Guardrails. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}

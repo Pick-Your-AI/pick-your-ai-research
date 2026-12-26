@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.guardrail.meta-llama-prompt-guard-2-86m",
+  "kind": "guardrail",
+  "tier": "T6",
+  "name": "Meta Llama Prompt Guard 2 86M",
+  "version": "a8ded8e697ce",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "targets": [
+      "input",
+      "retrieval"
+    ],
+    "policies": [
+      "prompt_injection"
+    ],
+    "enforcement": "audit"
+  },
+  "description": "Encoder classifier (mDeBERTa-base) that labels text benign or malicious for prompt injection and jailbreaks, including untrusted third-party data in the context window; 512-token window. Classification only, so enforcement is audit. Gated, Llama 4 Community License.",
+  "tags": [
+    "self_hosted",
+    "classifier"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "Detects prompt injection and jailbreaking; untrusted third-party and user data; license llama4. Hub commit a8ded8e697ce7c355e395a0df51f94adb4a2fd27, last modified 2025-04-29. Source checked on the access date; not independently reproduced."
+    },
+    {
+      "source_uri": "https://github.com/Pick-Your-AI/pick-your-ai-research/blob/01608126652bd67bafd61763039a2e2d9ffaf8e1/research/T6-deployment-operations/guardrails.md",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "T6 classifier row Llama Prompt Guard 2. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "license": {
+    "self_hosting_allowed": true
+  },
+  "updated_at": "2026-12-04T00:40:00Z"
+}

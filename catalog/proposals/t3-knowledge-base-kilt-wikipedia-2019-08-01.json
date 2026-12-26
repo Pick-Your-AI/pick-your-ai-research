@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "id": "cat.knowledge_base.kilt-wikipedia-2019-08-01",
+  "kind": "knowledge_base",
+  "tier": "T3",
+  "name": "KILT knowledge source (Wikipedia 2019-08-01)",
+  "version": "kilt_knowledgesource.json",
+  "status": "active",
+  "billing_class": "free",
+  "spec": {
+    "data_source_refs": [
+      "cat.data_source.wikimedia-enwiki-dumps"
+    ],
+    "supported_modalities": [
+      "text"
+    ],
+    "supports_acl": false,
+    "supports_incremental_sync": false
+  },
+  "description": "Curated corpus of 5,903,530 Wikipedia pages built from the 2019/08/01 English Wikipedia dump, distributed as one 34.76 GiB JSON file for the KILT knowledge-intensive benchmark. The repository is archived (read-only since 2023-10-31); the corpus is a fixed snapshot. The current Wikimedia dumps site no longer serves the 2019 dump; the data_source reference records the publisher channel.",
+  "tags": [
+    "benchmark_corpus"
+  ],
+  "provenance": [
+    {
+      "source_uri": "https://github.com/facebookresearch/KILT/tree/2664322b9a994be686e4c3a9e8f75a0b70927f22",
+      "checked_at": "2026-12-04T00:40:00Z",
+      "verification_status": "unverified",
+      "notes": "\"based on the 2019/08/01 Wikipedia dump\"; usage example counts 5903530 entries; kilt_knowledgesource.json (34.76GiB); \"KILT is MIT licensed\"; repository archived. Source checked on the access date; not independently reproduced."
+    }
+  ],
+  "updated_at": "2026-12-04T00:40:00Z"
+}
