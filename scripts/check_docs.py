@@ -87,7 +87,7 @@ class Tags(HTMLParser):
 
     def __init__(self, source: str, line: int) -> None:
         super().__init__()
-        self.lineno = line
+        self.lineno = line  # the parser's own line counter, which getpos() returns
         self.found: list[tuple[int, str, str]] = []
         self.feed(source)
         self.close()
