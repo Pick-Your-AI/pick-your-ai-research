@@ -1,6 +1,6 @@
 # Proposed hosting compatibility rules
 
-Issue: #9 · Contract review: #40 · Status: proposed / unverified · Version: 0.3.0
+Issue: #9 · Contract review: #40 · Status: proposed / unverified · Version: 0.3.1
 
 Evidence IDs refer to [hosting.md](../hosting.md), accessed 2026-10-16. These follow [the proposal template](../../../templates/rule-proposal.md). Documentation supports premises; no rule is an approved Ruleset or independently verified joint deployment. Examples are synthetic policy examples. Outcomes and severities are separate.
 
@@ -23,6 +23,12 @@ Each group below separates a constraint, an evidence diagnostic and an applicabi
 - Failing example: private request plus explicitly evidenced `false` gives constraint `fail/error`.
 - Unknown / non-applicable example: private request with absent capability evidence gives constraint `unknown` and evidence diagnostic `unknown/warning`. A public host selection plus private-network workload still applies. Skip only when neither host nor workload requests private networking and both are known; missing workload scope is unknown. An air-gap request remains W-R8's separate assessment.
 - Version and migration impact: existing v1 pointers suffice for this narrow assertion; retain evidence scope and service version, invalidate on changes; no schema edit or final rule publication.
+
+**Machine-readable constraint clause (v1 syntax, proposal only).** The JSON line below expresses only the constraint clause, with the host-side input that v1 has. It is a service-level screen of the single enabled `primary` host. It applies when that host selection exists and sets `network_isolation` to `private`; builds with no primary host selection (such as API-only builds) skip. A missing setting on that host gives `unknown`, as the missing-data policy above requires, and `public` or `air_gapped` gives `skipped` (air-gap stays W-R8's assessment). No other host selection is checked, so the clause can skip or pass while a secondary host requests private isolation. Two enabled `primary` hosts also skip, because `exists` is false for several matches as well as for none; [semantic validation](../../../contracts/v1/docs/DEPENDENCIES.md#operand-types) must reject duplicate primary roles before this clause runs. A `pass` rests only on the platform's capability flag and says nothing about the selected region; regional capability needs a separate assessment. The workload `network` input from #81 W-R8 is not a v1 field, so a public host with a private-network workload cannot be detected yet. The evidence and applicability clauses wait for CD-1. Publishing this line approves nothing: #40 still reviews it. Regression coverage: `tests/test_t2_hosting_private_networking_rule.py`. Crosswalk of all T2 rule groups to v1: [v1-expressibility.md](v1-expressibility.md).
+
+```json
+{"id":"rule.t2.hosting.private-networking","severity":"error","applies_when":{"op":"all","args":[{"op":"exists","value":{"ref":{"scope":"selection","kind":"hosting_platform","role":"primary","pointer":"/id"}}},{"op":"eq","left":{"ref":{"scope":"selection","kind":"hosting_platform","role":"primary","pointer":"/settings/network_isolation"}},"right":{"literal":"private"}}]},"assert":{"op":"eq","left":{"ref":{"scope":"catalog","kind":"hosting_platform","role":"primary","pointer":"/spec/supports_private_networking"}},"right":{"literal":true}},"on_unknown":"review","message":"This rule could not confirm the private-networking requirement or the primary hosting platform's support for it.","remediation":"Verify both before changing hosts: whether the build needs private networking, and what the platform documents for the selected service and region. If support is missing, choose a platform with documented private networking or obtain a deployment and network review (#37). A documented capability does not prove a configured route.","affected_kinds":["hosting_platform"],"owner":"t2-research"}
+```
 
 ## t2-hosting-mounted-storage-locality
 
