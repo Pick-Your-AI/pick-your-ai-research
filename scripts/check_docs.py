@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Check single-line inline Markdown links, heading anchors, and line hygiene.
+"""Check Markdown links, heading anchors, and line hygiene.
 
 Checks tracked ``*.md`` and ``llms.txt`` files for:
-- single-line inline links (``[label](target)``, ``![alt](target)``, and
+- links (``[label](target)``, ``![alt](target)``, ``[label]: target``, and
   ``href``/``src`` attributes) whose relative or own-repo ``blob|tree/main``
   targets resolve inside the repository;
-- ``#anchor`` fragments against ATX headings (``#``..``######``) and HTML
-  ``<a id/name>`` anchors in the target Markdown file;
+- ``#anchor`` fragments against headings and HTML ``<a id/name>`` anchors in the
+  target Markdown file;
 - trailing whitespace and merge-conflict markers on each line.
 
-Supported-syntax limits: line-wrapped link labels or targets, linked-image
-destinations (``[![alt](img)](url)``), reference-style links, setext headings,
-and some GitHub slug forms (such as non-ASCII stripping or complex inline
-formatting) are not covered, and a Markdown hard break is flagged as trailing
-whitespace. Links to other hosts and other repositories are not fetched. Uses
-only the Python standard library. Exit 0 when clean, 1 when not.
+Markdown is parsed with markdown-it-py (see ``requirements-research.txt``), so
+links, headings and anchors in code or comments do not count, as on GitHub.
+Supported-syntax limits: headings written as raw HTML (``<h2>``) and a few GitHub
+slug forms (such as emoji variation selectors) are not covered, and a Markdown
+hard break is flagged as trailing whitespace. Links to other hosts and other
+repositories are not fetched. Exit 0 when clean, 1 when not.
 """
 from __future__ import annotations
 
@@ -23,14 +23,17 @@ import re
 import subprocess
 import sys
 import urllib.parse
+from html.parser import HTMLParser
 from pathlib import Path
 
+from markdown_it import MarkdownIt
+from markdown_it.rules_block import reference
+from markdown_it.rules_inline import html_inline, image, link
+
+# LINK and unfenced_lines() read the table in INDEX.md line by line (tests/test_vocab_index.py).
 LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^<>\n]+)>|([^)\s]+))(?:\s+\"[^\"]*\")?\s*\)")
-HREF = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 SKIP = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 LINE_ANCHOR = re.compile(r"^L\d+(?:C\d+)?(?:-L\d+(?:C\d+)?)?$")
-HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-HTML_ANCHOR = re.compile(r"""<a\s+(?:name|id)=["']([^"']+)["']""")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?: |$)")
 
@@ -39,15 +42,6 @@ def tracked_files(root: Path) -> list[str]:
     out = subprocess.run(["git", "-C", str(root), "ls-files"], check=True,
                          capture_output=True, text=True).stdout
     return [line for line in out.splitlines() if line]
-
-
-def slug(text: str) -> str:
-    """GitHub heading anchor: lower case, drop punctuation, spaces to '-'."""
-    text = re.sub(r"<[^>]+>", "", text)
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = text.replace("`", "").strip().lower()
-    text = re.sub(r"[^\w\- ]", "", text)
-    return text.replace(" ", "-")
 
 
 def unfenced_lines(text: str):
@@ -64,28 +58,101 @@ def unfenced_lines(text: str):
             yield number, line
 
 
+def located(rule):
+    """Make an inline rule note in its tokens which part of the text they come from."""
+    def wrapped(state, silent):
+        start, known = state.pos, len(state.tokens)
+        matched = rule(state, silent)
+        for token in state.tokens[known:]:
+            token.meta.setdefault("span", (start, state.pos))
+        return matched
+    return wrapped
+
+
+def definition(state, line, *rest):
+    """Read "[label]: target", but not "[^1]: text", which is a footnote on GitHub."""
+    start = state.bMarks[line] + state.tShift[line]
+    return not state.src.startswith("[^", start) and reference(state, line, *rest)
+
+
+MARKDOWN = MarkdownIt("commonmark", {"store_labels": True}).enable("table")
+MARKDOWN.normalizeLink = lambda url: url  # report each target as it is written
+MARKDOWN.block.ruler.at("reference", definition)
+for rule in (html_inline, image, link):
+    MARKDOWN.inline.ruler.at(rule.__name__, located(rule))
+
+
+class Tags(HTMLParser):
+    """Find the link targets and <a> names in raw HTML that starts on the given line."""
+
+    def __init__(self, source: str, line: int) -> None:
+        super().__init__()
+        self.lineno = line  # the parser's own line counter, which getpos() returns
+        self.found: list[tuple[int, str, str]] = []
+        self.feed(source)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if value and name in ("href", "src"):
+                self.found.append((self.getpos()[0], "link", value))
+            elif value and tag == "a" and name in ("id", "name"):
+                self.found.append((self.getpos()[0], "id", value))
+
+
+def scan(text: str) -> list[tuple[int, str, str]]:
+    """List the (line number, kind, value) of each "link" target, <a> "id" and "heading"."""
+    found: list[tuple[int, str, str]] = []
+
+    def add_link(target: str, line: int, source: str) -> None:
+        """Add a link whose source starts on the given line; its target may be further down."""
+        found.append((line + source[:source.rfind(target)].count("\n"), "link", target))
+
+    env: dict = {}
+    blocks = MARKDOWN.parse(text, env)
+    for opening, block in zip([None, *blocks], blocks):
+        if block.type == "html_block":
+            found += Tags(block.content, block.map[0] + 1).found
+        elif block.type == "inline":
+            for token in block.children:
+                start, stop = token.meta.get("span", (0, 0))
+                line = block.map[0] + 1 + block.content.count("\n", 0, start)
+                target = token.attrs.get("href") or token.attrs.get("src")
+                if token.type == "html_inline":
+                    found += Tags(token.content, line).found
+                elif target and token.markup != "autolink" and "label" not in token.meta:
+                    # "[text][label]" counts where the label is defined.
+                    add_link(target, line, block.content[start:stop])
+            if opening.type == "heading_open":
+                words = [t.content for t in block.children if t.type in ("text", "code_inline")]
+                found.append((block.map[0] + 1, "heading", "".join(words)))
+    lines = text.split("\n")
+    for defined in env.get("references", {}).values():
+        first, last = defined["map"]
+        add_link(defined["href"], first + 1, "\n".join(lines[first:last]))
+    return sorted(found, key=lambda item: item[0])
+
+
+def slug(text: str) -> str:
+    """GitHub heading anchor: lower case, drop punctuation, spaces to '-'."""
+    return re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-")
+
+
 def anchors(path: Path) -> set[str]:
     found: set[str] = set()
     seen: dict[str, int] = {}
-    for _, line in unfenced_lines(path.read_text(encoding="utf-8")):
-        m = HEADING.match(line)
-        if m:
-            base = slug(m.group(2))
+    for _, kind, value in scan(path.read_text(encoding="utf-8")):
+        if kind == "id":
+            found.add(value.lower())
+        elif kind == "heading" and (base := slug(value)):
             n = seen.get(base, 0)
             seen[base] = n + 1
             found.add(base if n == 0 else f"{base}-{n}")
-        for am in HTML_ANCHOR.finditer(line):
-            found.add(am.group(1))
     return found
 
 
-def link_targets(text: str):
-    for number, line in unfenced_lines(text):
-        stripped = re.sub(r"`[^`]*`", "", line)
-        for m in LINK.finditer(stripped):
-            yield number, m.group(1) or m.group(2)
-        for m in HREF.finditer(stripped):
-            yield number, m.group(1)
+def link_targets(text: str) -> list[tuple[int, str]]:
+    return [(number, value) for number, kind, value in scan(text) if kind == "link"]
 
 
 def check(root: Path, repo: str) -> list[str]:

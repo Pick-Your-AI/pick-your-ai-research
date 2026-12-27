@@ -44,7 +44,7 @@ python scripts/validate_handoff_audit.py
 python prompts/mobile/validate_prompts.py
 ```
 
-The docs checker scans tracked Markdown files and `llms.txt` for broken local links, missing heading anchors, trailing whitespace and merge-conflict markers. It checks single-line inline links and ATX headings (`line-wrapped` link labels or targets, reference-style links and Setext headings are outside its covered subset), resolves this repository's GitHub `blob/main` and `tree/main` links locally, and makes no network requests.
+The docs checker scans tracked Markdown files and `llms.txt` for broken local links, missing heading anchors, trailing whitespace and merge-conflict markers. It reads Markdown with a CommonMark parser, so links, headings and anchors in code or comments do not count, resolves this repository's GitHub `blob/main` and `tree/main` links locally, and makes no network requests.
 
 To inspect one payload separately:
 
