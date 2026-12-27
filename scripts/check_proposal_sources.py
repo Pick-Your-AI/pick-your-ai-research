@@ -12,13 +12,14 @@ Usage:
 Default mode is --offline (no network requests). Pass --live to send HEAD/GET
 requests to validated public HTTP(S) destinations (GET when HEAD is refused),
 enforcing the public-only egress boundary on every connection and redirect hop.
+A URL without a complete answer after 60 seconds is reported as unreachable.
 The script always exits 0 when it could read the proposals: network results
 change from run to run, so it is not a gate.
 """
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import http.client
@@ -27,7 +28,10 @@ import json
 from pathlib import Path
 import re
 import socket
+import string
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,6 +45,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PROPOSALS = Path('catalog/proposals')
 USER_AGENT = ('pick-your-ai-research-source-check/1 '
               '(+https://github.com/Pick-Your-AI/pick-your-ai-research)')
+# Seconds for one URL in total: DNS, connection, headers, redirects and the GET retry.
+URL_DEADLINE = 60.0
 
 # Order is severity, lowest first. The worst result of a record's sources is its result.
 RESULTS = ('ok', 'not_checked', 'redirected', 'blocked_by_site', 'unreachable',
@@ -98,7 +104,7 @@ def collect(root: Path = ROOT) -> list[Record]:
         record = Record(payload['id'], payload.get('kind', ''), path.relative_to(root).as_posix())
         for entry in payload.get('provenance') or []:
             uri = entry.get('source_uri') if isinstance(entry, dict) else None
-            if isinstance(uri, str) and uri.startswith(('http://', 'https://')):
+            if isinstance(uri, str) and uri.lower().startswith(('http://', 'https://')):
                 record.sources.append(Source(
                     record.record_id, record.kind, record.path, uri,
                     str(entry.get('checked_at', '')), str(entry.get('verification_status', ''))))
@@ -106,11 +112,17 @@ def collect(root: Path = ROOT) -> list[Record]:
     return records
 
 
+def _page(url: str) -> urllib.parse.SplitResult:
+    """Split a URL for comparison. Only the root path is the same page with and without its slash."""
+    parts = urllib.parse.urlsplit(url)
+    return parts._replace(path=parts.path or '/')
+
+
 def classify(url: str, status: int | None, final_url: str | None) -> str:
     if status is None:
         return 'unreachable'
     if 200 <= status < 300:
-        if final_url and final_url.rstrip('/') != url.rstrip('/'):
+        if final_url and _page(final_url) != _page(url):
             return 'redirected'
         return 'ok'
     if status in (404, 410):
@@ -174,7 +186,11 @@ def _validate_public_host(host: str, *, bracketed: bool = False) -> str:
 
 
 def validate_public_destination(url: str) -> str:
-    """Reject non-HTTP(S), credentialed, reserved, or non-public network URLs."""
+    """Reject non-HTTP(S), credentialed, reserved, or non-public network URLs.
+
+    Returns the URL to request, in ASCII and with the validated host, so that DNS, TLS and the
+    Host header all get the same name.
+    """
     if not isinstance(url, str) or not url or any(
             ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7f for ch in url):
         raise ValueError('destination URL must be nonempty without whitespace or control characters')
@@ -185,8 +201,11 @@ def validate_public_destination(url: str) -> str:
             or parts.username is not None or parts.password is not None
             or '@' in parts.netloc):
         raise ValueError('destination must be an uncredentialed public http/https URL')
-    _validate_public_host(host, bracketed=parts.netloc.startswith('['))
-    return url
+    host = _validate_public_host(host, bracketed=parts.netloc.startswith('['))
+    netloc = f'[{host}]' if ':' in host else host
+    if parts.port is not None:
+        netloc += f':{parts.port}'
+    return urllib.parse.quote(parts._replace(netloc=netloc).geturl(), safe=string.punctuation)
 
 
 def _resolve_public_addresses(host: str, port: int) -> list[tuple[int, int, int, tuple]]:
@@ -256,14 +275,14 @@ class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         target = urllib.parse.urljoin(req.full_url, newurl)
         try:
-            validate_public_destination(target)
+            target = validate_public_destination(target)
         except Exception:
             if fp is not None:
                 fp.close()
             raise
         if fp is not None:
             fp.close()
-        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        new_req = super().redirect_request(req, fp, code, msg, headers, target)
         if new_req is not None and new_req.get_method() != req.get_method():
             new_headers = {k: v for k, v in new_req.header_items()}
             new_req = urllib.request.Request(
@@ -276,10 +295,24 @@ class _PublicRedirectHandler(urllib.request.HTTPRedirectHandler):
         return new_req
 
 
-def http_check(url: str, timeout: float = 20.0) -> Check:
+class _DeadlineHandler(urllib.request.BaseHandler):
+    """Start no request after the deadline, neither a redirect hop nor the GET retry."""
+
+    def __init__(self, deadline: float) -> None:
+        self.deadline = deadline
+
+    def http_request(self, req):
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('no time left for another request')
+        return req
+
+    https_request = http_request
+
+
+def _request_url(url: str, timeout: float, deadline: float) -> Check:
     last_error = None
     try:
-        validate_public_destination(url)
+        requested = validate_public_destination(url)
     except ValueError as exc:
         return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {exc}')
     opener = urllib.request.build_opener(
@@ -287,13 +320,14 @@ def http_check(url: str, timeout: float = 20.0) -> Check:
         _PublicHTTPHandler(),
         _PublicHTTPSHandler(),
         _PublicRedirectHandler(),
+        _DeadlineHandler(deadline),
     )
     for method in ('HEAD', 'GET'):
-        request = urllib.request.Request(url, method=method, headers={'User-Agent': USER_AGENT})
+        request = urllib.request.Request(requested, method=method, headers={'User-Agent': USER_AGENT})
         try:
             with opener.open(request, timeout=timeout) as response:
                 status, final = response.status, response.geturl()
-                return Check(url, classify(url, status, final), status, final)
+                return Check(url, classify(requested, status, final), status, final)
         except urllib.error.HTTPError as exc:
             code, final_url, reason = exc.code, exc.geturl(), exc.reason
             exc.close()
@@ -310,6 +344,28 @@ def http_check(url: str, timeout: float = 20.0) -> Check:
             return Check(url, 'unreachable', None, None, f'{type(exc).__name__}: {reason}')
     code = last_error.code if last_error else None
     return Check(url, classify(url, code, None), code, None)
+
+
+def http_check(url: str, timeout: float = 20.0) -> Check:
+    """Check one URL, but wait at most URL_DEADLINE seconds, whatever is slow.
+
+    ``timeout`` limits one socket operation. A name lookup has no such limit, and a server that sends
+    a byte now and then never reaches it. So the requests run in a daemon thread that can be left behind.
+    """
+    outcome: Future = Future()
+
+    def run() -> None:
+        try:
+            outcome.set_result(_request_url(url, timeout, time.monotonic() + URL_DEADLINE))
+        except BaseException as exc:
+            outcome.set_exception(exc)
+
+    threading.Thread(target=run, daemon=True).start()
+    try:
+        return outcome.result(URL_DEADLINE)
+    except TimeoutError:
+        return Check(url, 'unreachable', None, None,
+                     f'TimeoutError: no complete answer within {URL_DEADLINE:g} seconds')
 
 
 def check_all(records: list[Record], fetcher=None, workers: int = 4) -> dict[str, Check]:
@@ -349,7 +405,21 @@ def to_json(records, checks, run_at: str) -> dict:
 
 
 def cell(text) -> str:
-    return str(text if text is not None else '').replace('|', '\\|').replace('\n', ' ')
+    """Keep text in its table cell: line breaks and other control characters become spaces."""
+    line = ''.join(ch if ch.isprintable() else ' ' for ch in str(text if text is not None else ''))
+    return line.replace('|', '\\|')
+
+
+def literal(text: str) -> str:
+    """Show text from a site as code, so that no image, link or HTML in it becomes active."""
+    return '`' + cell(text).strip().replace('`', "'") + '`'
+
+
+def link(url: str) -> str:
+    """Show a URL as a link. Between angle brackets Markdown reads nothing but the URL."""
+    quoted = (urllib.parse.quote(ch, errors='replace') if ch in ' <>' or not ch.isprintable() else ch
+              for ch in url)
+    return f'<{cell("".join(quoted))}>'
 
 
 def to_markdown(records, checks, run_at: str, offline: bool) -> str:
@@ -384,8 +454,8 @@ def to_markdown(records, checks, run_at: str, offline: bool) -> str:
         lines += ['', '## URLs to look at first', '',
                   '| Result | Status | URL | Final URL or error | Records |', '| --- | --- | --- | --- | --- |']
         for c in sorted(problems, key=lambda c: (-RESULTS.index(c.result), c.url)):
-            detail = c.final_url if c.result == 'redirected' else (c.error or c.final_url or '')
-            lines.append(f'| `{c.result}` | {cell(c.status)} | {cell(c.url)} | {cell(detail)} | '
+            detail = literal(c.error) if c.error else link(c.final_url) if c.final_url else ''
+            lines.append(f'| `{c.result}` | {cell(c.status)} | {link(c.url)} | {detail} | '
                          f'{cell(", ".join(f"`{i}`" for i in sorted(users[c.url])))} |')
     lines += ['', '## Review worksheet', '',
               'One row per record, worst source result first. Oldest check is the earliest '
