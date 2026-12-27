@@ -45,7 +45,62 @@ REPORTED_TIME_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 
 class ArtifactError(Exception):
-    """An input file is missing, the wrong size, or does not match its pin."""
+    """An input file is missing, invalid, the wrong size, or does not match its pin."""
+
+
+def parse_record_json(data, label="record", *, exact_numbers=False):
+    """Decode strict JSON for a power record, rejecting ambiguity and non-finite numbers."""
+    if isinstance(data, (bytes, bytearray)):
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ArtifactError(label + " is not valid UTF-8") from error
+    else:
+        text = data
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ArtifactError("%s has duplicate JSON object key: %r" % (label, key))
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ArtifactError("%s has non-finite JSON number: %s" % (label, value))
+
+    def finite_float(value):
+        parsed = float(value)
+        if not math.isfinite(parsed):
+            raise ArtifactError("%s has JSON number outside finite numeric range: %s" % (label, value))
+        if not exact_numbers:
+            return parsed
+        # Zero has an exact value even when its exponent exceeds Decimal's range.
+        mantissa = value.lower().split("e", 1)[0]
+        if not any(digit in "123456789" for digit in mantissa):
+            return Decimal(0)
+        try:
+            exact_value = Decimal(value)
+        except InvalidOperation as error:
+            raise ArtifactError("%s has JSON number outside exact decimal range: %s" % (label, value)) from error
+        if not exact_value.is_finite():
+            raise ArtifactError("%s has JSON number outside exact decimal range: %s" % (label, value))
+        return exact_value
+
+    try:
+        document = json.loads(
+            text,
+            object_pairs_hook=unique_object,
+            parse_constant=reject_constant,
+            parse_float=finite_float,
+        )
+    except json.JSONDecodeError as error:
+        raise ArtifactError("%s is not valid JSON: %s" % (label, error.msg)) from error
+    except ValueError as error:
+        raise ArtifactError("%s is not valid JSON: %s" % (label, error)) from error
+    if not isinstance(document, dict):
+        raise ArtifactError(label + " JSON root must be an object")
+    return document
 
 
 def sha256_hex(data):
@@ -404,52 +459,72 @@ def check_record(record, captures, exact_record=None):
 
     # High-utilization series.
     limit = exact(exact_card["power_limit_w"])  # exact Decimal; None if not a number
+    series = record["load"]["series"]
+    res.check("load.nonempty_series",
+              lambda: (isinstance(series, dict) and bool(series), "no load series declared"))
+    if not isinstance(series, dict) or not series:
+        return res  # nothing to recompute; the failed check above is the result
     series_rows, means, maxima = {}, [], []
-    for name, rec in record["load"]["series"].items():
+    threshold = Decimal(LOAD_UTILIZATION_PCT)
+    for name, rec in series.items():
         exact_rec = exact_record["load"]["series"][name]
         d_rows = [r for r in rows[rec["source_file"]] if r["index"] == rec["device"]["index"]]
         series_rows[name] = d_rows
         res.equal("series.%s.device_pci" % name, sorted({r["pci.bus_id"] for r in d_rows}), [rec["device"]["pci_bus_id"]])
         # The selection is a discrete count: compare exact decimals, never floats
         # (79.999999999999999999 % is below 80 even though float() rounds it to 80).
-        threshold = Decimal(LOAD_UTILIZATION_PCT)
         qualifying = [r for r in d_rows if cell_decimal(r["utilization.gpu [%]"]) >= threshold]
         below = [r for r in d_rows if cell_decimal(r["utilization.gpu [%]"]) < threshold]
-        p = [number(r["power.draw [W]"]) for r in qualifying]
         res.count("series.%s.total" % name, len(d_rows), exact_rec["samples_total"])
         res.count("series.%s.excluded_count" % name, len(below), exact_rec["samples_excluded_below_80pct"])
         res.count("series.%s.samples_used" % name, len(qualifying), exact_rec["samples_used"])
+        res.check("series.%s.nonempty_rows" % name,
+                  lambda d=d_rows: (bool(d), "no capture rows match the series device"))
+        if not d_rows:
+            continue
         for which, row, key in (("first", d_rows[0], "first_sample_reported_utc"), ("last", d_rows[-1], "last_sample_reported_utc")):
             res.check("series.%s.boundary_%s" % (name, which),
                       lambda r=row, k=key, rc=rec: (clock(rc[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
                                                     "record %r, file clock text %r" % (rc[k], r["timestamp"])))
-        res.close("series.%s.min" % name, min(p), rec["min_w"])
-        res.close("series.%s.mean" % name, statistics.mean(p), rec["mean_w"])
-        res.close("series.%s.max" % name, max(p), rec["max_w"])
+        res.check("series.%s.nonempty_qualifying" % name,
+                  lambda q=qualifying: (bool(q), "no rows meet >= %d%% utilization threshold" % LOAD_UTILIZATION_PCT))
+        if not qualifying:
+            continue
+        p = [number(r["power.draw [W]"]) for r in qualifying]
+        series_min = min(p)
+        series_mean = statistics.mean(p)
+        series_max = max(p)
+        res.close("series.%s.min" % name, series_min, rec["min_w"])
+        res.close("series.%s.mean" % name, series_mean, rec["mean_w"])
+        res.close("series.%s.max" % name, series_max, rec["max_w"])
         above = (sum(cell_decimal(r["power.draw [W]"]) > limit for r in qualifying)
                  if limit is not None else None)
         res.count("series.%s.above_limit" % name, above, exact_rec["samples_above_limit"])
-        means.append(statistics.mean(p))
-        maxima.append(max(p))
-    all_rows = [r for rs in series_rows.values() for r in rs]
-    for key, row in (("load_series_first_sample", min(all_rows, key=lambda r: r["timestamp"])),
-                     ("load_series_last_sample", max(all_rows, key=lambda r: r["timestamp"]))):
-        res.check("window." + key,
-                  lambda k=key, r=row: (clock(reported[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
-                                        "record %r, file clock text %r" % (reported[k], r["timestamp"])))
-    rng = record["load"]["range_of_series_means_w"]
-    res.close("load.range_low", min(means), rng["low"])
-    res.close("load.range_high", max(means), rng["high"])
-    res.close("load.max_sample", max(maxima), record["load"]["max_sample_w"])
+        means.append(series_mean)
+        maxima.append(series_max)
+    if series_rows and all(series_rows.values()):
+        all_rows = [r for rs in series_rows.values() for r in rs]
+        for key, row in (("load_series_first_sample", min(all_rows, key=lambda r: r["timestamp"])),
+                         ("load_series_last_sample", max(all_rows, key=lambda r: r["timestamp"]))):
+            res.check("window." + key,
+                      lambda k=key, r=row: (clock(reported[k], REPORTED_TIME_FORMAT) == clock(r["timestamp"], CSV_TIME_FORMAT),
+                                            "record %r, file clock text %r" % (reported[k], r["timestamp"])))
+    if means and len(means) == len(series):
+        rng = record["load"]["range_of_series_means_w"]
+        res.close("load.range_low", min(means), rng["low"])
+        res.close("load.range_high", max(means), rng["high"])
+        res.close("load.max_sample", max(maxima), record["load"]["max_sample_w"])
     return res
 
 
 def run(artifact_dir, record_path=DEFAULT_RECORD, pins=None):
-    """Verify inputs first, then check. Raises ArtifactError before any parse."""
+    """Verify inputs and strict record JSON first, then check. Raises ArtifactError before CSV parsing."""
     contents = verify_artifacts(artifact_dir, PINS if pins is None else pins)
     record_bytes = read_regular_file(record_path, "record")
-    res = check_record(json.loads(record_bytes), contents,
-                       exact_record=json.loads(record_bytes, parse_float=Decimal))
+    label = "record " + Path(record_path).name
+    record = parse_record_json(record_bytes, label)
+    exact_record = parse_record_json(record_bytes, label, exact_numbers=True)
+    res = check_record(record, contents, exact_record=exact_record)
     failed = res.failed()
     return {
         "classification": "real-artifact execution of check_t2_sff_power_artifacts.py on supplied files; "
