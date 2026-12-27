@@ -212,7 +212,7 @@ RFC3339 = re.compile(
     r'(?:[Zz]|[+-]([0-9]{2}):([0-9]{2}))'
 )
 URI_SCHEME = re.compile(r'^[A-Za-z][A-Za-z0-9+.\-]*:')
-URI_FORBIDDEN = re.compile(r'[\s<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
+URI_FORBIDDEN = re.compile(r'[\x00-\x1f\x7f\s<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
 
 
 def strict_date_time(value):
@@ -234,7 +234,7 @@ def strict_date_time(value):
 
 
 def strict_uri(value):
-    """Absolute URI per RFC 3986 shape: scheme, no whitespace or unescaped delimiters."""
+    """Absolute URI per RFC 3986 shape: scheme, no control chars, whitespace or unescaped delimiters."""
     if not isinstance(value, str):
         return True
     if not value.isascii() or not URI_SCHEME.match(value) or URI_FORBIDDEN.search(value):
@@ -1150,13 +1150,26 @@ def node_label(node):
     return name if key is None else f'{name}#/$defs/{key}'
 
 
+def _json_equal(a, b):
+    """JSON Schema equality: booleans are distinct from numbers, recursively; 1 equals 1.0."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, (dict, list)) or isinstance(b, (dict, list)):
+        return False
+    return a == b
+
+
 def changed_nodes(baseline_schemas, candidate_schemas):
     """Schema roots and ``$defs`` entries whose content differs between baseline and candidate."""
     base, _ = schema_nodes(baseline_schemas)
     cand, _ = schema_nodes(candidate_schemas)
-    missing = object()
-    return sorted((n for n in set(base) | set(cand) if base.get(n, missing) != cand.get(n, missing)),
-                  key=lambda n: (n[0], n[1] or ''))
+    return sorted(
+        (n for n in set(base) | set(cand) if n not in base or n not in cand or not _json_equal(base[n], cand[n])),
+        key=lambda n: (n[0], n[1] or ''))
 
 
 def uncovered_changes(baseline_schemas, candidate_schemas, record_schemas, output_schemas):
@@ -1224,7 +1237,7 @@ def _narrowings(base, cand, path):
 
     Conservative: anything not known to keep or widen the accepted set is reported.
     """
-    if base == cand:
+    if _json_equal(base, cand):
         return []
     if cand is False:
         return [f'{path or "/"}: now rejects every value']
@@ -1238,19 +1251,19 @@ def _narrowings(base, cand, path):
     for key in sorted(set(base) | set(cand)):
         b, c = base.get(key), cand.get(key)
         here = f'{path}/{key}'
-        if ((key in base) == (key in cand) and b == c) or key in ANNOTATIONS:
+        if ((key in base) == (key in cand) and _json_equal(b, c)) or key in ANNOTATIONS:
             continue
         if key == 'enum':
             if c is None:
                 continue
-            removed = [v for v in (b or []) if v not in c] if b is not None else None
+            removed = [v for v in (b or []) if not any(_json_equal(v, w) for w in c)] if b is not None else None
             if removed is None:
                 out.append(f'{here}: enum added')
             elif removed:
                 out.append(f'{here}: removed {", ".join(json.dumps(v) for v in removed)}')
         elif key == 'const':
             if key in cand:
-                out.append(f'{here}: const {"added" if b is None else "changed"}')
+                out.append(f'{here}: const {"added" if key not in base else "changed"}')
         elif key == 'type':
             bt, ct = _types(b), _types(c)
             if ct is not None and (bt is None or not bt <= ct):
@@ -1285,7 +1298,7 @@ def _narrowings(base, cand, path):
                 elif name not in bm:
                     if key in ('patternProperties', 'dependentSchemas'):
                         out.append(f'{sub}: added')
-                    elif key == 'properties' and cm[name] not in ({}, True) and (
+                    elif key == 'properties' and cm[name] != {} and cm[name] is not True and (
                             (base.get('additionalProperties') is not False and base.get('unevaluatedProperties') is not False)
                             or _pattern_allows(base.get('patternProperties'), name)):
                         # Unless the baseline rejected unknown members outright, a document could already
@@ -1565,7 +1578,7 @@ def evaluate_candidate(corpus, candidate, baseline_schemas, records, consumers, 
     gaps += [f'{name}: changed, and the checker does not evaluate this file'
              for name in sorted(set(baseline_files) | set(cand_files))
              if baseline_files.get(name) != cand_files.get(name)]
-    schemas_changed = bool(gaps) or cand_schemas != baseline_schemas
+    schemas_changed = bool(gaps) or not _json_equal(cand_schemas, baseline_schemas)
     # A domain check that found nothing to compare is no evidence of a passing read.
     gaps += domain_gaps
     exercised = {c['consumer'] for c in cells if c['direction'] == D2}

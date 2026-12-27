@@ -783,11 +783,24 @@ class HelperTest(unittest.TestCase):
 
     def test_strict_uri(self):
         for good in ('https://example.org/a?b=c#d', 'urn:isbn:0451450523', 'http://[::1]:8080/x', 'mailto:a@example.org',
-                     'https://user@example.org:443/'):
+                     'https://user@example.org:443/', 'https://example.org/%00', 'https://example.org/%1B',
+                     'https://example.org/%7F'):
             self.assertTrue(cc.strict_uri(good), good)
         for bad in ('not a uri', '/relative/path', 'https://example.org/a b', 'http://[zz]/', 'https://example.org/%zz',
-                    'https://ex\u00e4mple.com/', 'http://a:b:c/', 'http://[::1/'):
-            self.assertFalse(cc.strict_uri(bad), bad)
+                    'https://ex\u00e4mple.com/', 'http://a:b:c/', 'http://[::1/',
+                    'https://example.org/\x00', 'https://example.org/\x1b[31m', 'https://example.org/\x7f'):
+            self.assertFalse(cc.strict_uri(bad), repr(bad))
+        for code in (*range(0x00, 0x20), 0x7f):
+            candidate = f'https://example.org/{chr(code)}'
+            with self.subTest(control=hex(code)):
+                self.assertFalse(cc.strict_uri(candidate), repr(candidate))
+        reader = cc.Reader('strict', {
+            'u.schema.json': {'$schema': cc.DIALECT, '$id': 'https://example.test/u.schema.json',
+                              'type': 'string', 'format': 'uri'},
+        }, 'strict')
+        for bad in ('https://example.org/\x00', 'https://example.org/\x1b[31m', 'https://example.org/\x7f'):
+            failures = reader.validate('u.schema.json', bad)
+            self.assertEqual([f['failure_type'] for f in failures], ['format'], repr(bad))
 
     def test_patch_operations_and_wildcards(self):
         doc = {'items': [{'a': 1}, {'a': 2}], 'x': {'y': 1}}
@@ -895,6 +908,62 @@ class HelperTest(unittest.TestCase):
         self.assertEqual(cc._narrowings({}, {'const': None}, ''), ['/const: const added'])
         # anyOf and allOf branches still compare one by one.
         self.assertEqual(cc._narrowings({'anyOf': [{'type': 'string'}]}, {'anyOf': [{'type': ['string', 'null']}]}, ''), [])
+
+    def test_bool_and_number_values_are_distinct_in_narrowings_and_changed_nodes(self):
+        for left, right in (
+            (True, 1), (1, True), (False, 0), (0, False), (True, 1.0), (False, 0.0),
+            ([0, 1], [False, True]), ({'a': [1]}, {'a': [True]}), ([{'k': 0}], [{'k': False}]),
+            (None, False), ({}, []),
+        ):
+            with self.subTest(distinct=(left, right)):
+                self.assertFalse(cc._json_equal(left, right))
+        for left, right in (
+            (True, True), (False, False), (1, 1.0), (0, 0.0),
+            ([0, 1], [0.0, 1.0]), ({'a': [1, {'b': 0}]}, {'a': [1.0, {'b': 0.0}]}),
+        ):
+            with self.subTest(equal=(left, right)):
+                self.assertTrue(cc._json_equal(left, right))
+
+        self.assertEqual(cc._narrowings({'enum': [0, 1]}, {'enum': [False, True]}, ''), ['/enum: removed 0, 1'])
+        self.assertEqual(cc._narrowings({'enum': [False, True]}, {'enum': [0, 1]}, ''), ['/enum: removed false, true'])
+        self.assertEqual(cc._narrowings({'enum': [1, 2]}, {'enum': [True, 2]}, ''), ['/enum: removed 1'])
+        self.assertEqual(cc._narrowings({'enum': [True, 1]}, {'enum': [1]}, ''), ['/enum: removed true'])
+        self.assertEqual(cc._narrowings({'enum': [1]}, {'enum': [True, 1]}, ''), [])
+        self.assertEqual(cc._narrowings({'enum': [[1], {'a': 0}]}, {'enum': [[True], {'a': False}]}, ''),
+                         ['/enum: removed [1], {"a": 0}'])
+        self.assertEqual(cc._narrowings({'const': 1}, {'const': True}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': True}, {'const': 1}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': 0}, {'const': False}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': False}, {'const': 0}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': [1]}, {'const': [True]}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': {'a': 0}}, {'const': {'a': False}}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'const': None}, {'const': False}, ''), ['/const: const changed'])
+        self.assertEqual(cc._narrowings({'not': {'const': 1}}, {'not': {'const': True}}, ''), ['/not: changed'])
+        self.assertEqual(cc._narrowings({'anyOf': [{'const': 1}]}, {'anyOf': [{'const': True}]}, ''),
+                         ['/anyOf/0/const: const changed'])
+        self.assertEqual(cc._narrowings({'properties': {'x': {'const': 1}}},
+                                        {'properties': {'x': {'const': True}}}, ''),
+                         ['/properties/x/const: const changed'])
+        # JSON Schema treats 1 and 1.0 as equal numbers, so float/int spelling changes do not narrow.
+        self.assertEqual(cc._narrowings({'const': 1}, {'const': 1.0}, ''), [])
+        self.assertEqual(cc._narrowings({'enum': [0, 1]}, {'enum': [0.0, 1.0]}, ''), [])
+        self.assertEqual(cc._narrowings({'enum': [1, 2]}, {'enum': [1.0, 2.0, 3]}, ''), [])
+        self.assertEqual(cc._narrowings({'enum': [[1], {'a': 0}]}, {'enum': [[1.0], {'a': 0.0}]}, ''), [])
+
+        self.assertEqual(cc.changed_nodes({'a.schema.json': {'const': 1}}, {'a.schema.json': {'const': True}}),
+                         [('a.schema.json', None)])
+        self.assertEqual(cc.changed_nodes({'a.schema.json': {'enum': [0, 1]}}, {'a.schema.json': {'enum': [False, True]}}),
+                         [('a.schema.json', None)])
+        self.assertEqual(cc.changed_nodes({'a.schema.json': {'$defs': {'flag': {'const': 0}}}},
+                                          {'a.schema.json': {'$defs': {'flag': {'const': False}}}}),
+                         [('a.schema.json', 'flag')])
+        self.assertEqual(cc.changed_nodes({'a.schema.json': {'const': 1}}, {'a.schema.json': {'const': 1.0}}), [])
+        self.assertEqual(cc.narrowing_changes({'a.schema.json': {'enum': [0, 1]}},
+                                              {'a.schema.json': {'enum': [False, True]}}),
+                         [('a.schema.json', '/enum', 'a.schema.json#/enum: removed 0, 1')])
+        self.assertEqual(cc.narrowing_changes({'a.schema.json': {'const': 1}}, {'a.schema.json': {'const': True}}),
+                         [('a.schema.json', '/const', 'a.schema.json#/const: const changed')])
+        self.assertTrue(cc.uncovered_changes({'a.schema.json': {'const': 1}}, {'a.schema.json': {'const': True}}, [], []))
 
     def test_tolerant_reader_only_drops_closed_objects(self):
         schema = {'type': 'object', 'additionalProperties': False, 'properties': {'p': {'additionalProperties': {'type': 'string'}}}}
