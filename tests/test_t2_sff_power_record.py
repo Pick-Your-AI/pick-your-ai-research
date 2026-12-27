@@ -225,6 +225,70 @@ class CorruptedControls(SyntheticBase):
         self.assertEqual(set(failed), {"idle.nonempty_run"})
         self.assertIn("no rows satisfy", failed["idle.nonempty_run"])
 
+    def test_load_series_with_no_qualifying_rows_fails_cleanly(self):
+        # Lower all SYN_A_index_0 rows below 80 % so qualifying is empty.
+        record, captures = drop_qualifying_utilization("SYN_A_index_0")(
+            self.mutated_record(), dict(self.captures))
+        result = CHECKER.check_record(record, captures)
+        failed = {c["check"]: c["detail"] for c in result.failed()}
+        self.assertIn("series.SYN_A_index_0.nonempty_qualifying", failed)
+        self.assertIn("80%", failed["series.SYN_A_index_0.nonempty_qualifying"])
+        self.assertIn("series.SYN_A_index_0.samples_used", failed)
+        self.assertIn("series.SYN_A_index_0.excluded_count", failed)
+        # Other series and full-capture load window checks still run and pass.
+        checked = {c["check"] for c in result.checks}
+        self.assertIn("series.SYN_A_index_1.mean", checked)
+        self.assertIn("series.SYN_IDLE_index_1.mean", checked)
+        self.assertIn("window.load_series_first_sample", checked)
+        self.assertIn("window.load_series_last_sample", checked)
+        for skipped in ("series.SYN_A_index_0.min", "series.SYN_A_index_0.mean",
+                        "series.SYN_A_index_0.max", "series.SYN_A_index_0.above_limit",
+                        "load.range_low", "load.range_high", "load.max_sample"):
+            self.assertNotIn(skipped, checked)
+            self.assertNotIn(skipped, result.values)
+
+        # Even if the record declares 0 qualifying samples, the empty load slice must still fail.
+        record["load"]["series"]["SYN_A_index_0"]["samples_used"] = 0
+        record["load"]["series"]["SYN_A_index_0"]["samples_excluded_below_80pct"] = 3
+        self.assertEqual(failing(record, captures), {"series.SYN_A_index_0.nonempty_qualifying"})
+
+        # Lowering every load series below 80 % must also fail without crashing on min(means)/max(maxima).
+        all_empty_record, all_empty_captures = self.mutated_record(), dict(self.captures)
+        for series_name in SERIES:
+            all_empty_record, all_empty_captures = drop_qualifying_utilization(series_name)(
+                all_empty_record, all_empty_captures)
+        all_failed = failing(all_empty_record, all_empty_captures)
+        for series_name in SERIES:
+            self.assertIn("series.%s.nonempty_qualifying" % series_name, all_failed)
+
+    def test_load_series_with_no_matching_device_rows_fails_cleanly(self):
+        record = self.mutated_record()
+        record["load"]["series"]["SYN_A_index_0"]["device"]["index"] = "9"
+        result = CHECKER.check_record(record, self.captures)
+        failed = {c["check"]: c["detail"] for c in result.failed()}
+        self.assertIn("series.SYN_A_index_0.nonempty_rows", failed)
+        self.assertIn("series.SYN_A_index_0.device_pci", failed)
+        checked = {c["check"] for c in result.checks}
+        self.assertNotIn("series.SYN_A_index_0.boundary_first", checked)
+        self.assertNotIn("series.SYN_A_index_0.nonempty_qualifying", checked)
+        self.assertNotIn("window.load_series_first_sample", checked)
+        self.assertIn("series.SYN_A_index_1.mean", checked)
+
+        # All series missing device rows must not crash on min(all_rows)/min(means).
+        all_missing = self.mutated_record()
+        for series_name in SERIES:
+            all_missing["load"]["series"][series_name]["device"]["index"] = "9"
+        all_failed = failing(all_missing, self.captures)
+        for series_name in SERIES:
+            self.assertIn("series.%s.nonempty_rows" % series_name, all_failed)
+
+    def test_empty_load_series_fails_cleanly(self):
+        for bad_series in ({}, []):
+            with self.subTest(bad_series=bad_series):
+                record = self.mutated_record()
+                record["load"]["series"] = bad_series
+                self.assertEqual(failing(record, self.captures), {"load.nonempty_series"})
+
     def test_boolean_is_not_accepted_as_an_integer_count(self):
         # samples_excluded_below_80pct is 1 in the fixture; True == 1 in Python.
         record = self.mutated_record()
@@ -319,6 +383,30 @@ def duplicate_header(name):
     return mutate
 
 
+def drop_qualifying_utilization(series_name):
+    """Lower utilization.gpu [%] below 80 % for every row of one load series."""
+    def mutate(record, captures):
+        series = record["load"]["series"][series_name]
+        name = series["source_file"]
+        device_index = series["device"]["index"]
+        lines = captures[name].decode().split("\n")
+        header = [c.strip() for c in lines[0].split(",")]
+        idx_col = header.index("index")
+        util_col = header.index("utilization.gpu [%]")
+        changed = False
+        for n, line in enumerate(lines[1:], 1):
+            cells = line.split(",")
+            if len(cells) == len(header) and cells[idx_col].strip() == device_index:
+                cells[util_col] = " 10 %"
+                lines[n] = ",".join(cells)
+                changed = True
+        if not changed:
+            raise AssertionError("no capture rows found for " + series_name)
+        captures[name] = "\n".join(lines).encode()
+        return record, captures
+    return mutate
+
+
 def drop_first(rows):
     return rows[1:]
 
@@ -368,6 +456,7 @@ CORRUPTING_CASES = {
     "idle.excluded_count": set_record(("idle", "excluded_rows", "count"), plus_one),
     "idle.excluded_rows_listed": set_record(("idle", "excluded_rows", "rows"), drop_first),
     "idle.excluded_rows": set_record(("idle", "excluded_rows", "rows", 0, "power_draw_w"), plus_one),
+    "load.nonempty_series": set_record(("load", "series"), lambda _v: {}),
     "load.range_low": set_record(("load", "range_of_series_means_w", "low"), plus_one),
     "load.range_high": set_record(("load", "range_of_series_means_w", "high"), plus_one),
     "load.max_sample": set_record(("load", "max_sample_w"), plus_one),
@@ -378,6 +467,7 @@ for _name in SERIES:
             ("total", ("samples_total",), plus_one),
             ("excluded_count", ("samples_excluded_below_80pct",), plus_one),
             ("samples_used", ("samples_used",), plus_one),
+            ("nonempty_rows", ("device", "index"), lambda _v: "9"),
             ("boundary_first", ("first_sample_reported_utc",), other_clock),
             ("boundary_last", ("last_sample_reported_utc",), other_clock),
             ("min", ("min_w",), plus_one),
@@ -385,6 +475,7 @@ for _name in SERIES:
             ("max", ("max_w",), plus_one),
             ("above_limit", ("samples_above_limit",), plus_one)):
         CORRUPTING_CASES["series.%s.%s" % (_name, _check)] = set_record(("load", "series", _name) + _path, _change)
+    CORRUPTING_CASES["series.%s.nonempty_qualifying" % _name] = drop_qualifying_utilization(_name)
 
 # Checks that cannot fail independently of the selection they verify.
 EXEMPT = {
@@ -874,13 +965,19 @@ class ExcludedRowsAreExact(SyntheticBase):
     def test_excluded_booleans_strings_null_and_nonfinite_numbers_fail(self):
         for row, original in enumerate(self.record["idle"]["excluded_rows"]["rows"]):
             for key, _column, _unit in self.FIELDS:
-                for bad in (True, False, str(original[key]), None,
-                            float("nan"), float("inf"), float("-inf")):
+                for bad in (True, False, str(original[key]), None):
                     with self.subTest(row=row, key=key, bad=repr(bad)):
                         record = self.mutated_record()
                         record["idle"]["excluded_rows"]["rows"][row][key] = bad
                         self.assertEqual(failing(record, self.captures), {"idle.excluded_rows"})
-                        self.assertEqual(self.failures_for(json.dumps(record)), {"idle.excluded_rows"})
+                        self.assertEqual(self.failures_for(json.dumps(record, allow_nan=False)), {"idle.excluded_rows"})
+                for bad in (float("nan"), float("inf"), float("-inf")):
+                    with self.subTest(row=row, key=key, bad=repr(bad)):
+                        record = self.mutated_record()
+                        record["idle"]["excluded_rows"]["rows"][row][key] = bad
+                        self.assertEqual(failing(record, self.captures), {"idle.excluded_rows"})
+                        with self.assertRaisesRegex(CHECKER.ArtifactError, "non-finite JSON number"):
+                            self.result_for(json.dumps(record))
 
     def test_excluded_row_keys_and_pstate_remain_required(self):
         for row in range(len(self.DATA_ROWS)):
@@ -1335,6 +1432,89 @@ finally:
         self.assertNotIn("idle.power_median", result["recomputed"])
         self.assertEqual(result["recomputed"]["idle.power_max"], largest)
         json.dumps(result, allow_nan=False)
+
+    def test_cli_empty_qualifying_load_slice_emits_structured_failure(self):
+        record, captures = drop_qualifying_utilization("SYN_A_index_0")(
+            self.mutated_record(), dict(self.captures))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stdout"):
+            self.stage(tmp, overrides=captures)
+            record_path, out = Path(tmp) / "record.json", Path(tmp) / "result.json"
+            record_path.write_text(json.dumps(record, allow_nan=False))
+            with mock.patch.object(CHECKER, "PINS", synthetic_pins(captures)):
+                code = CHECKER.main(["--artifact-dir", tmp, "--record", str(record_path),
+                                     "--output", str(out)])
+            result = json.loads(out.read_text())
+        self.assertEqual(code, 1)
+        self.assertFalse(result["all_passed"])
+        json.dumps(result, allow_nan=False)
+        failed = {c["check"] for c in result["checks"] if not c["passed"]}
+        self.assertIn("series.SYN_A_index_0.nonempty_qualifying", failed)
+        self.assertNotIn("series.SYN_A_index_0.min", result["recomputed"])
+        self.assertNotIn("load.range_low", result["recomputed"])
+
+    def test_strict_record_json_rejects_nonfinite_and_duplicate_keys_before_csv_parse(self):
+        base = SYNTHETIC_RECORD.read_text()
+        pins = synthetic_pins(self.captures)
+        cases = (
+            ("NaN", base.replace('"synthetic":', '"extra_nan": NaN, "synthetic":', 1), "non-finite JSON number"),
+            ("Infinity", base.replace('"synthetic":', '"extra_inf": Infinity, "synthetic":', 1), "non-finite JSON number"),
+            ("-Infinity", base.replace('"synthetic":', '"extra_ninf": -Infinity, "synthetic":', 1), "non-finite JSON number"),
+            ("overflow_pos", base.replace('"synthetic":', '"extra_big": 1e309, "synthetic":', 1), "finite numeric range"),
+            ("overflow_neg", base.replace('"synthetic":', '"extra_big": -1e309, "synthetic":', 1), "finite numeric range"),
+            ("decimal_range", base.replace('"synthetic":', '"extra_tiny": 1e-99999999999999999999, "synthetic":', 1), "exact decimal range"),
+            ("oversized_int", base.replace('"synthetic":', '"extra_huge": ' + ("9" * 5000) + ', "synthetic":', 1), "not valid JSON"),
+            ("duplicate_top", base.replace('"synthetic":', '"card": {}, "synthetic":', 1), "duplicate JSON object key"),
+            ("duplicate_nested", base.replace('"samples_total": 3,', '"samples_total": 999, "samples_total": 3,', 1), "duplicate JSON object key"),
+            ("syntax", "{not valid json", "not valid JSON"),
+            ("non_object_list", "[]", "JSON root must be an object"),
+            ("non_object_null", "null", "JSON root must be an object"),
+        )
+        for label, payload, pattern in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
+                self.stage(tmp)
+                record_path = Path(tmp) / "record.json"
+                record_path.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(CHECKER.ArtifactError, pattern):
+                    CHECKER.run(tmp, record_path, pins=pins)
+                parser.assert_not_called()
+
+        with self.subTest(case="invalid_utf8"), tempfile.TemporaryDirectory() as tmp, self.guard_parse() as parser:
+            self.stage(tmp)
+            record_path = Path(tmp) / "record.json"
+            record_path.write_bytes(b"\xff\xfe")
+            with self.assertRaisesRegex(CHECKER.ArtifactError, "not valid UTF-8"):
+                CHECKER.run(tmp, record_path, pins=pins)
+            parser.assert_not_called()
+
+    def test_strict_record_json_accepts_zero_with_large_exponent(self):
+        base = SYNTHETIC_RECORD.read_text()
+        payload = base.replace('"utilization_pct": 0,', '"utilization_pct": 0.0e99999999999999999999,', 1)
+        pins = synthetic_pins(self.captures)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.stage(tmp)
+            record_path = Path(tmp) / "record.json"
+            record_path.write_text(payload, encoding="utf-8")
+            result = CHECKER.run(tmp, record_path, pins=pins)
+        self.assertTrue(result["all_passed"], result["checks"])
+
+    def test_cli_strict_record_json_rejection_exits_2_without_writing_output(self):
+        base = SYNTHETIC_RECORD.read_text()
+        pins = synthetic_pins(self.captures)
+        for label, payload in (
+                ("NaN", base.replace('"synthetic":', '"extra": NaN, "synthetic":', 1)),
+                ("1e309", base.replace('"synthetic":', '"extra": 1e309, "synthetic":', 1)),
+                ("duplicate_key", base.replace('"samples_total": 3,', '"samples_total": 999, "samples_total": 3,', 1))):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stderr"):
+                self.stage(tmp)
+                record_path = Path(tmp) / "record.json"
+                out = Path(tmp) / "result.json"
+                record_path.write_text(payload, encoding="utf-8")
+                with mock.patch.object(CHECKER, "PINS", pins):
+                    with self.assertRaises(SystemExit) as raised:
+                        CHECKER.main(["--artifact-dir", tmp, "--record", str(record_path),
+                                      "--output", str(out)])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertFalse(out.exists())
 
     def test_real_pins_name_the_published_redacted_files(self):
         self.assertEqual(set(CHECKER.PINS), {A_NAME, IDLE_NAME})
