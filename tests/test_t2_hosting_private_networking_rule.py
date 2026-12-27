@@ -80,7 +80,11 @@ class T2HostingPrivateNetworking(unittest.TestCase):
     def test_missing_request_is_unknown_not_skipped(self):
         self.set_capability(True)
         self.selection['settings'].pop('network_isolation', None)
-        self.assertEqual(self.finding()['outcome'], 'unknown')
+        finding = self.finding()
+        self.assertEqual(finding['outcome'], 'unknown')
+        # Nothing was requested, so the finding must not say that it was.
+        self.assertIn('could not confirm the private-networking requirement', finding['message'])
+        self.assertIn('Verify both before changing hosts', finding['remediation'])
 
     def test_no_host_selection_skips(self):
         self.set_capability(False)
@@ -89,10 +93,39 @@ class T2HostingPrivateNetworking(unittest.TestCase):
             if not (s['kind'] == 'hosting_platform' and s['role'] == 'primary')
         ]
         self.build['links'] = [
-            link for link in self.build.get('links', [])
-            if link.get('from') != self.selection['id'] and link.get('to') != self.selection['id']
+            link for link in self.build['links']
+            if self.selection['id'] not in (link['from_selection_id'], link['to_selection_id'])
         ]
+        selected = {s['id'] for s in self.build['selections']}
+        for link in self.build['links']:
+            self.assertIn(link['from_selection_id'], selected)
+            self.assertIn(link['to_selection_id'], selected)
         self.assertEqual(self.finding()['outcome'], 'skipped')
+
+    def add_unsupported_private_host(self, role):
+        host = {**self.host, 'id': 'cat.hosting_platform.second',
+                'spec': {**self.host['spec'], 'supports_private_networking': False}}
+        self.catalog['items'].append(host)
+        self.build['selections'].append({**self.selection, 'id': 'sel_second_host', 'role': role,
+                                         'catalog_item_id': host['id'],
+                                         'settings': {'network_isolation': 'private'}})
+
+    def test_secondary_host_request_is_not_checked(self):
+        self.add_unsupported_private_host('secondary')
+        for isolation, expected in [('public', 'skipped'), ('private', 'pass')]:
+            with self.subTest(primary=isolation):
+                self.selection['settings']['network_isolation'] = isolation
+                self.assertEqual(self.finding()['outcome'], expected)
+
+    def test_two_enabled_primary_hosts_skip(self):
+        # v1 cannot tell several primary hosts from none, so semantic validation must reject this build.
+        self.add_unsupported_private_host('primary')
+        self.assertEqual(self.finding()['outcome'], 'skipped')
+
+    def test_pass_says_nothing_about_the_selected_region(self):
+        self.selection['settings']['region'] = 'undocumented-region'
+        self.assertNotIn('undocumented-region', self.host['spec']['regions'])
+        self.assertEqual(self.finding()['outcome'], 'pass')
 
     def assert_readable_host_capability(self, proposal):
         if not isinstance(proposal, dict) or proposal.get('kind') != 'hosting_platform':
